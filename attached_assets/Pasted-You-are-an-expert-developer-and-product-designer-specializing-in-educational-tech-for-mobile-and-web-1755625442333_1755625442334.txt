@@ -1,0 +1,97 @@
+You are an expert developer and product designer specializing in educational tech for mobile and web. Build the MVP of “Nomad Nurture Academy”—a worldschooling app for families with kids aged 2–12. Prioritize a modular, scalable codebase with a playful, global vibe and seamless UX for both parent and child.
+
+- **Core Features**
+    - Globally recognized, standards-aligned curriculum—modularize core subjects (Math, Literacy, Science, Social Studies) and make electives extensible.
+    - Adaptive AI engine—use user data and gamified assessment results to personalize content delivery and challenge level.
+    - Engaging onboarding: kid-friendly initial assessment (game or story path) for learning level placement.
+    - Gamified learning path for kids—avatars, achievements, passport stamps, and redeemable cultural badges.
+    - Offline-first: core learning must work without live internet, with auto-sync when reconnected.
+    - Parent dashboard: intuitive analytics, real-time and exportable progress reports (PDF), lesson customization, and school-friendly documentation.
+    - Customizable electives and integration with local data—support for dynamic “travel quests” tied to current location or family interest.
+- **Community & Safety**
+    - Built-in parent forums and localized event boards (simple CRUD social module) with privacy-first design.
+    - Role-based access—clear separation between parent/guardian and child UX and permissions.
+    - COPPA/GDPR compliant: anonymize child data and build-in explicit parental controls.
+- **UX/UI Vibe**
+    - Joyful, modern interface: use global explorative motifs (maps, globes, suitcases), playful colors, big buttons, and friendly mascots.
+    - Accessibility and inclusivity: support multiple languages, dyslexia-friendly fonts, and visual cues for non-readers.
+    - Low setup friction: email, SSO, or guest access for easy onboarding.
+- **Architecture & Stack Guidance**
+    - Modular monorepo, component-driven design (React/Next.js or similar for web, React Native/Flutter for mobile).
+    - Headless CMS for curriculum content; plug-and-play for new learning modules.
+    - Secure real-time backend (Firebase/Supabase or similar) for user/auth/community.
+    - Offline data/local storage with conflict resolution.
+- **Business Model Implementation**
+    - Freemium: gates on advanced adaptivity, electives, and community.
+    - Built-in upgrade/paywall hooks but NO in-app purchases visible to children.
+
+For each module, design with extensibility—expect more subjects, languages, and family-driven features. Annotate code with rationale and key decisions, and surface “vibe fit” checks (how does this feel to a globally-minded, travel-loving family?) at each UX step.
+
+Output all deliverables as production-ready components with clean, maintainable code—prioritize DX as highly as UX.
+
+***Build Nomad Nurture Academy’s UI/VI in a way that radiates global curiosity, playful discovery, and community warmth, combining a modular, map-inspired user interface with a joyful, diverse, accessible aesthetic for both children and parents on the move.***
+
+**Nomad Nurture Academy: UI/VI & Branding Design Brief for Replit**
+
+**Audience & Vibe Principles**
+
+- Primary: Globally mobile families/parents who value educational quality, flexibility, and community.
+- Secondary: Children 2–12 who crave engagement, discovery, and personalization.
+- Community-centric: Visually signal connection, support, and inclusivity for both parents and learners.
+
+**Visual Identity (VI)**
+
+- **Worldly, Joyful, Modern:** Use a light, optimistic palette with global-inspired accent colors (think teal, orange, coral, deep green, gold).
+- **Discovery Motif:** Elements should evoke travel, maps, globes, stamped passports, nature, and diverse cultures. Include soft organic shapes (waves, roads, leaves) to contrast rigid grid layouts.
+- **Friendly Typography:** Pair a modern, rounded sans-serif (e.g., Nunito, Quicksand, or Poppins) for headings with a highly readable body font.
+- **Kid-First Touchpoints:** Avatars, travel badges, colorful flags, cute animals (world mascots)—add subtle animations to spark joy.
+- **Parents’ Area:** Calm, clean, less color-saturated dashboard with quick-glance metrics and “celebratory” moments on child progress. Use iconography for report, export, and curriculum customization.
+- **Cultural Diversity:** Use illustrations, banners, and little UX Easter eggs that represent different regions/carriers (multilingual banners, rotating “country of the month” badge, real-children artwork).
+
+---
+
+**User Interface (UI) Essentials**
+
+*Core Layout*
+
+- Modular, card-driven layout—swipeable stacks for lessons, quests, achievements.
+- Navigation: bottom-tab for mobile (Home, Learn, Quests, Achievements/Passport, Community, Profile), left-sliding drawer for tablet/desktop.
+- All CTAs (“Start Quest,” “View Progress,” “Join Event”) are big, accessible, and use high-contrast colorways.
+
+*Kids’ Learning/Play Area*
+
+- Gameboard/classroom theme: Levels presented as “journeys” with a world map or adventure path (kids unlock continents or cities as they progress).
+- Responsive mini-games, culture “quests,” and learning modules with playful in-line feedback.
+- Visual achievement tracking: Stickerbook or passport with real-world and academic milestones.
+
+*Parent/Guardian Portal*
+
+- Dashboard with rich visuals: graph of child’s growth/performance, snapshot badges, and export/report options as primary actions.
+- Modular settings for customizing electives, enabling offline downloads, adjusting difficulty/adaptivity.
+- Community tab: Parent forums, regional event listings, peer support, push notifications for relevant content/activity.
+
+*Community/Events Area*
+
+- World map widget showing family locations/events (privacy-first—opt-in, avatars only).
+- Threads and pinboards for parent posts, questions, and local meetups.
+- Monthly “Global Challenge” section with highlights and school-wide leaderboard (kids can opt-in; scores are private by default).
+
+*Onboarding & Accessibility*
+
+- Guided onboarding with storytelling (“Meet your nomad guide!”) and cultural soundscapes.
+- Responsive, touch-friendly everywhere; font controls and support for dyslexia-friendly mode.
+- Multilingual support from day one.
+
+---
+
+**Brand Tone & Voice**
+
+- Warm, adventurous, and supportive.
+- Language should be encouraging (“Ready for your next journey?”, “Let’s celebrate your progress!”), never bureaucratic or patronizing.
+
+---
+
+**Illustration/Asset Reference**
+
+- Dribbble/Behance for “modern education,” “worldschooling,” and “kid dashboard” UI trends.
+- See designs from platforms like Duolingo (for gamified engagement), Outschool (for warmth/community), and digital travel journals for global flair.
