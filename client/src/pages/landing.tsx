@@ -229,7 +229,7 @@ export default function Landing() {
           <p className="text-xl mb-8 opacity-90" data-testid="text-cta-subtitle">
             Join thousands of families already learning and exploring the world together.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex justify-center">
             <Button 
               size="lg" 
               className="bg-white text-primary-purple hover:bg-gray-100 text-lg px-8"
@@ -237,14 +237,6 @@ export default function Landing() {
               data-testid="button-cta-primary"
             >
               Start Your Free Trial
-            </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="border-white text-white hover:bg-white hover:text-primary-purple text-lg px-8"
-              data-testid="button-cta-secondary"
-            >
-              Schedule Demo
             </Button>
           </div>
         </div>
