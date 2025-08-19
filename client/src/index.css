@@ -10,7 +10,7 @@
   --card-foreground: hsl(210, 25%, 7.8431%);
   --popover: hsl(0, 0%, 100%);
   --popover-foreground: hsl(210, 25%, 7.8431%);
-  --primary: hsl(203.8863, 88.2845%, 53.1373%);
+  --primary: hsl(264, 89%, 67%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(210, 25%, 7.8431%);
   --secondary-foreground: hsl(0, 0%, 100%);
@@ -52,12 +52,17 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
   
-  /* Custom Nomad Nurture Academy Colors */
-  --coral: hsl(5, 100%, 69%);
-  --turquoise: hsl(174, 62%, 57%);
-  --sky: hsl(201, 71%, 60%);
-  --mint: hsl(147, 64%, 66%);
-  --sunny: hsl(47, 89%, 73%);
+  /* Playful Modern Color Palette - Inspired by Khan Academy Kids & Duolingo */
+  --primary-purple: hsl(264, 89%, 67%);
+  --primary-blue: hsl(220, 87%, 64%);
+  --ocean-teal: hsl(180, 71%, 51%);
+  --forest-green: hsl(145, 72%, 54%);
+  --sunshine-yellow: hsl(48, 100%, 67%);
+  --coral-pink: hsl(350, 85%, 70%);
+  --lavender: hsl(270, 65%, 85%);
+  --mint-fresh: hsl(160, 50%, 82%);
+  --warm-orange: hsl(25, 95%, 65%);
+  --sky-blue: hsl(200, 85%, 75%);
 }
 
 .dark {
@@ -67,7 +72,7 @@
   --card-foreground: hsl(0, 0%, 85.0980%);
   --popover: hsl(0, 0%, 0%);
   --popover-foreground: hsl(200, 6.6667%, 91.1765%);
-  --primary: hsl(203.7736, 87.6033%, 52.5490%);
+  --primary: hsl(264, 78%, 62%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(195.0000, 15.3846%, 94.9020%);
   --secondary-foreground: hsl(210, 25%, 7.8431%);
@@ -94,12 +99,17 @@
   --sidebar-border: hsl(205.7143, 15.7895%, 26.0784%);
   --sidebar-ring: hsl(202.8169, 89.1213%, 53.1373%);
   
-  /* Dark mode custom colors */
-  --coral: hsl(5, 85%, 65%);
-  --turquoise: hsl(174, 55%, 52%);
-  --sky: hsl(201, 68%, 55%);
-  --mint: hsl(147, 58%, 60%);
-  --sunny: hsl(47, 82%, 68%);
+  /* Dark mode playful colors */
+  --primary-purple: hsl(264, 78%, 62%);
+  --primary-blue: hsl(220, 78%, 58%);
+  --ocean-teal: hsl(180, 61%, 46%);
+  --forest-green: hsl(145, 62%, 49%);
+  --sunshine-yellow: hsl(48, 90%, 62%);
+  --coral-pink: hsl(350, 75%, 65%);
+  --lavender: hsl(270, 55%, 80%);
+  --mint-fresh: hsl(160, 40%, 77%);
+  --warm-orange: hsl(25, 85%, 60%);
+  --sky-blue: hsl(200, 75%, 70%);
 }
 
 @layer base {
@@ -115,24 +125,44 @@
     font-family: var(--font-nunito);
   }
   
-  /* Custom color utilities */
-  .bg-coral { background-color: var(--coral); }
-  .text-coral { color: var(--coral); }
-  .border-coral { border-color: var(--coral); }
+  /* Playful color utilities */
+  .bg-primary-purple { background-color: var(--primary-purple); }
+  .text-primary-purple { color: var(--primary-purple); }
+  .border-primary-purple { border-color: var(--primary-purple); }
   
-  .bg-turquoise { background-color: var(--turquoise); }
-  .text-turquoise { color: var(--turquoise); }
-  .border-turquoise { border-color: var(--turquoise); }
+  .bg-primary-blue { background-color: var(--primary-blue); }
+  .text-primary-blue { color: var(--primary-blue); }
+  .border-primary-blue { border-color: var(--primary-blue); }
   
-  .bg-sky { background-color: var(--sky); }
-  .text-sky { color: var(--sky); }
-  .border-sky { border-color: var(--sky); }
+  .bg-ocean-teal { background-color: var(--ocean-teal); }
+  .text-ocean-teal { color: var(--ocean-teal); }
+  .border-ocean-teal { border-color: var(--ocean-teal); }
   
-  .bg-mint { background-color: var(--mint); }
-  .text-mint { color: var(--mint); }
-  .border-mint { border-color: var(--mint); }
+  .bg-forest-green { background-color: var(--forest-green); }
+  .text-forest-green { color: var(--forest-green); }
+  .border-forest-green { border-color: var(--forest-green); }
   
-  .bg-sunny { background-color: var(--sunny); }
-  .text-sunny { color: var(--sunny); }
-  .border-sunny { border-color: var(--sunny); }
+  .bg-sunshine-yellow { background-color: var(--sunshine-yellow); }
+  .text-sunshine-yellow { color: var(--sunshine-yellow); }
+  .border-sunshine-yellow { border-color: var(--sunshine-yellow); }
+  
+  .bg-coral-pink { background-color: var(--coral-pink); }
+  .text-coral-pink { color: var(--coral-pink); }
+  .border-coral-pink { border-color: var(--coral-pink); }
+  
+  .bg-lavender { background-color: var(--lavender); }
+  .text-lavender { color: var(--lavender); }
+  .border-lavender { border-color: var(--lavender); }
+  
+  .bg-mint-fresh { background-color: var(--mint-fresh); }
+  .text-mint-fresh { color: var(--mint-fresh); }
+  .border-mint-fresh { border-color: var(--mint-fresh); }
+  
+  .bg-warm-orange { background-color: var(--warm-orange); }
+  .text-warm-orange { color: var(--warm-orange); }
+  .border-warm-orange { border-color: var(--warm-orange); }
+  
+  .bg-sky-blue { background-color: var(--sky-blue); }
+  .text-sky-blue { color: var(--sky-blue); }
+  .border-sky-blue { border-color: var(--sky-blue); }
 }

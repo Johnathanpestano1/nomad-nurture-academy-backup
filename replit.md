@@ -13,7 +13,7 @@ Preferred communication style: Simple, everyday language.
 ### Frontend Architecture
 - **Framework**: React with TypeScript using Vite as the build tool
 - **UI Library**: Shadcn/ui components built on Radix UI primitives
-- **Styling**: Tailwind CSS with custom design tokens for worldschooling themes (coral, turquoise, sunny colors)
+- **Styling**: Tailwind CSS with playful modern color palette inspired by Khan Academy Kids and Duolingo (primary purple, ocean teal, forest green, coral pink, sunshine yellow)
 - **Routing**: Wouter for lightweight client-side routing
 - **State Management**: TanStack Query for server state management with optimistic updates
 - **Component Structure**: Modular component architecture with clear separation between parent and child interfaces

@@ -63,12 +63,17 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        // Custom Nomad Nurture Academy colors
-        coral: "var(--coral)",
-        turquoise: "var(--turquoise)", 
-        sky: "var(--sky)",
-        mint: "var(--mint)",
-        sunny: "var(--sunny)",
+        // Playful Modern Color Palette
+        "primary-purple": "var(--primary-purple)",
+        "primary-blue": "var(--primary-blue)",
+        "ocean-teal": "var(--ocean-teal)",
+        "forest-green": "var(--forest-green)",
+        "sunshine-yellow": "var(--sunshine-yellow)",
+        "coral-pink": "var(--coral-pink)",
+        "lavender": "var(--lavender)",
+        "mint-fresh": "var(--mint-fresh)",
+        "warm-orange": "var(--warm-orange)",
+        "sky-blue": "var(--sky-blue)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
