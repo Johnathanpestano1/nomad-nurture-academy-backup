@@ -25,17 +25,32 @@ export default function Home() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-coral"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-purple"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header activeView={activeView} onViewChange={setActiveView} />
+    <div className="min-h-screen bg-gradient-to-br from-lavender/20 via-mint-fresh/30 to-sky-blue/20 relative overflow-hidden">
+      {/* Playful Background Elements */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Floating geometric shapes */}
+        <div className="absolute top-20 left-10 w-32 h-32 bg-primary-purple/10 rounded-full blur-xl animate-pulse"></div>
+        <div className="absolute top-40 right-20 w-24 h-24 bg-coral-pink/15 rounded-lg rotate-45 blur-lg animate-bounce delay-100"></div>
+        <div className="absolute bottom-32 left-1/4 w-40 h-40 bg-ocean-teal/10 rounded-full blur-2xl animate-pulse delay-500"></div>
+        <div className="absolute bottom-20 right-1/3 w-28 h-28 bg-sunshine-yellow/15 rounded-xl rotate-12 blur-lg animate-bounce delay-700"></div>
+        <div className="absolute top-1/3 left-1/2 w-20 h-20 bg-forest-green/12 rounded-full blur-lg animate-pulse delay-300"></div>
+        
+        {/* Subtle pattern overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-pulse"></div>
+      </div>
+      <div className="relative z-10">
+        <Header activeView={activeView} onViewChange={setActiveView} />
 
-      {/* Welcome Section */}
-      <section className="py-8 bg-gradient-to-br from-coral to-pink-500 text-white">
+        {/* Welcome Section */}
+        <section className="py-8 bg-gradient-to-br from-primary-purple to-primary-blue text-white relative">
+          {/* Additional creative elements for welcome section */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div>
@@ -56,21 +71,21 @@ export default function Home() {
               </Badge>
             </div>
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* Parent View */}
+        {/* Parent View */}
       {activeView === 'parent' && (
         <div>
           {/* Quick Stats */}
-          <section className="py-8">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <section className="py-8 relative">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <QuickStats />
             </div>
           </section>
 
           {/* Main Dashboard */}
-          <section className="pb-16">
+          <section className="pb-16 relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid lg:grid-cols-3 gap-8">
                 {/* Left Column - Progress and Activities */}
@@ -87,21 +102,21 @@ export default function Home() {
                       <h3 className="font-nunito font-bold text-lg mb-4" data-testid="text-quick-actions">Quick Actions</h3>
                       <div className="space-y-3">
                         <Button 
-                          className="w-full bg-coral hover:bg-red-600 text-white"
+                          className="w-full bg-primary-purple hover:bg-primary-blue text-white"
                           data-testid="button-customize-curriculum"
                         >
                           <Settings className="mr-2 w-4 h-4" />
                           Customize Curriculum
                         </Button>
                         <Button 
-                          className="w-full bg-sky hover:bg-blue-600 text-white"
+                          className="w-full bg-ocean-teal hover:bg-primary-blue text-white"
                           data-testid="button-plan-destination"
                         >
                           <Plane className="mr-2 w-4 h-4" />
                           Plan Next Destination
                         </Button>
                         <Button 
-                          className="w-full bg-turquoise hover:bg-teal-600 text-white"
+                          className="w-full bg-forest-green hover:bg-ocean-teal text-white"
                           data-testid="button-find-families"
                         >
                           <Users className="mr-2 w-4 h-4" />
@@ -112,7 +127,7 @@ export default function Home() {
                   </Card>
 
                   {/* Travel Planning Widget */}
-                  <Card className="bg-gradient-to-r from-sky to-blue-500 text-white">
+                  <Card className="bg-gradient-to-r from-ocean-teal to-primary-blue text-white">
                     <CardContent className="p-6">
                       <h3 className="font-nunito font-bold text-lg mb-4" data-testid="text-current-location">Current Location</h3>
                       <div className="flex items-center space-x-3 mb-4">
@@ -123,7 +138,7 @@ export default function Home() {
                         </div>
                       </div>
                       <Button 
-                        className="bg-white text-sky hover:bg-gray-100"
+                        className="bg-white text-ocean-teal hover:bg-gray-100"
                         data-testid="button-local-opportunities"
                       >
                         View Local Learning Opportunities
@@ -137,7 +152,7 @@ export default function Home() {
                       <h3 className="font-nunito font-bold text-lg mb-4" data-testid="text-community-highlights">Community Highlights</h3>
                       <div className="space-y-3">
                         <div className="flex items-start space-x-3">
-                          <div className="w-8 h-8 bg-coral rounded-full flex items-center justify-center">
+                          <div className="w-8 h-8 bg-coral-pink rounded-full flex items-center justify-center">
                             <span className="text-white text-sm font-bold">M</span>
                           </div>
                           <div>
@@ -146,7 +161,7 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="flex items-start space-x-3">
-                          <div className="w-8 h-8 bg-turquoise rounded-full flex items-center justify-center">
+                          <div className="w-8 h-8 bg-ocean-teal rounded-full flex items-center justify-center">
                             <span className="text-white text-sm font-bold">J</span>
                           </div>
                           <div>
@@ -162,9 +177,9 @@ export default function Home() {
             </div>
           </section>
         </div>
-      )}
+        )}
 
-      {/* Child View */}
+        {/* Child View */}
       {activeView === 'child' && (
         <div>
           {/* Learning Activities */}
@@ -175,15 +190,16 @@ export default function Home() {
           </section>
 
           {/* Achievement Passport */}
-          <section className="py-8 bg-white">
+          <section className="py-8 bg-gradient-to-br from-mint-fresh/30 to-lavender/20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <AchievementPassport />
             </div>
           </section>
         </div>
-      )}
+        )}
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   );
 }
