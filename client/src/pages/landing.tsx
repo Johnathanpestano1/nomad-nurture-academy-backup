@@ -32,6 +32,7 @@ export default function Landing() {
             </div>
             
             <nav className="hidden md:flex items-center space-x-6">
+              <a href="/about" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">About</a>
               <a href="#features" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Features</a>
               <a href="#community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Community</a>
               <a href="#pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Pricing</a>
@@ -67,12 +68,28 @@ export default function Landing() {
                 ✨ New Platform Launch
               </Badge>
               <h1 className="font-nunito font-bold text-4xl lg:text-6xl leading-tight mb-6" data-testid="text-hero-title">
-                Learn While You 
-                <span className="text-forest-green"> Explore </span> 
-                the World
+                Welcome to Nomad Nurture Academy
               </h1>
-              <p className="text-xl lg:text-2xl mb-8 text-gray-600" data-testid="text-hero-description">
-                A complete worldschooling platform for families on the move. Globally recognized curriculum meets adventure-based learning.
+              <p className="text-2xl lg:text-3xl font-medium text-primary-purple mb-4" data-testid="text-hero-subtitle">
+                The world's first school designed for families on the move.
+              </p>
+              <div className="flex flex-wrap gap-3 mb-8">
+                <Badge className="bg-ocean-teal text-white text-lg px-4 py-2" data-testid="badge-child-led">
+                  Child-led
+                </Badge>
+                <Badge className="bg-coral-pink text-white text-lg px-4 py-2" data-testid="badge-globally-connected">
+                  Globally connected
+                </Badge>
+                <Badge className="bg-sunshine-yellow text-white text-lg px-4 py-2" data-testid="badge-wonder-fueled">
+                  Wonder-fueled
+                </Badge>
+              </div>
+              <p className="text-xl lg:text-2xl mb-6 text-gray-600" data-testid="text-hero-description">
+                Wherever you go, our world-class, playfully adaptive curriculum travels with you. 
+                Discover an education that grows with your journey.
+              </p>
+              <p className="text-lg text-gray-500 mb-8 italic" data-testid="text-hero-tagline">
+                "A school that fits your life, not the other way around."
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
@@ -81,7 +98,7 @@ export default function Landing() {
                   onClick={() => window.location.href = "/api/login"}
                   data-testid="button-start-trial"
                 >
-                  Start Free Trial
+                  Start Your Journey
                 </Button>
                 <Button 
                   size="lg" 
@@ -140,6 +157,70 @@ export default function Landing() {
                 <Trophy className="w-6 h-6 text-warm-orange" />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Manifesto Section */}
+      <section className="py-16 bg-gradient-to-br from-primary-purple to-primary-blue text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="font-nunito font-bold text-3xl lg:text-4xl mb-6" data-testid="text-manifesto-title">
+              Education Without Borders
+            </h2>
+            <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8" data-testid="text-manifesto-subtitle">
+              Join a global community of families charting their own learning adventures—with the guidance, 
+              flexibility, and support you need, every step (and continent) of the way.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <Card className="bg-white/10 backdrop-blur-sm border-0 hover:bg-white/20 transition-all">
+              <CardContent className="p-6 text-center">
+                <Globe className="w-12 h-12 text-sunshine-yellow mx-auto mb-4" />
+                <h3 className="font-nunito font-bold text-lg mb-3" data-testid="text-belief-world-classroom">
+                  The world is our greatest classroom
+                </h3>
+                <p className="opacity-90" data-testid="text-belief-world-classroom-desc">
+                  Learning happens everywhere, from bustling markets to quiet forests
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white/10 backdrop-blur-sm border-0 hover:bg-white/20 transition-all">
+              <CardContent className="p-6 text-center">
+                <Star className="w-12 h-12 text-sunshine-yellow mx-auto mb-4" />
+                <h3 className="font-nunito font-bold text-lg mb-3" data-testid="text-belief-natural-explorer">
+                  Every child is a natural explorer
+                </h3>
+                <p className="opacity-90" data-testid="text-belief-natural-explorer-desc">
+                  Artist, scientist, and storyteller—curiosity leads the way
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white/10 backdrop-blur-sm border-0 hover:bg-white/20 transition-all">
+              <CardContent className="p-6 text-center">
+                <Users className="w-12 h-12 text-sunshine-yellow mx-auto mb-4" />
+                <h3 className="font-nunito font-bold text-lg mb-3" data-testid="text-belief-global-community">
+                  Communities are essential partners
+                </h3>
+                <p className="opacity-90" data-testid="text-belief-global-community-desc">
+                  From Chiang Mai to Cape Town, we learn together
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="text-center mt-12">
+            <Button 
+              size="lg" 
+              className="bg-white text-primary-purple hover:bg-gray-100 text-lg px-8 py-4"
+              onClick={() => window.location.href = "/about"}
+              data-testid="button-read-manifesto"
+            >
+              Read Our Full Manifesto
+            </Button>
           </div>
         </div>
       </section>
