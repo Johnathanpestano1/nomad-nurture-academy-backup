@@ -123,9 +123,6 @@ export const usersRelations = relations(users, ({ many, one }) => ({
     relationName: "ParentChild"
   }),
   childProfiles: many(childProfiles, { relationName: "ParentChildren" }),
-  forumPosts: many(forumPosts),
-  localEvents: many(localEvents),
-  userLocations: many(userLocations),
 }));
 
 export const childProfilesRelations = relations(childProfiles, ({ one, many }) => ({
