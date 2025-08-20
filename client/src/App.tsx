@@ -15,19 +15,10 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/about" component={About} />
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/dashboard" component={Home} />
-          <Route path="/child-learning" component={ChildLearning} />
-          <Route path="/about" component={About} />
-        </>
-      )}
+      <Route path="/" component={isLoading || !isAuthenticated ? Landing : Home} />
+      <Route path="/dashboard" component={Home} />
+      <Route path="/child-learning" component={ChildLearning} />
+      <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>
   );
