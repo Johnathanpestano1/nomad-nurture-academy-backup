@@ -62,7 +62,7 @@ export default function Pricing() {
   const queryClient = useQueryClient();
   
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
-  const [selectedPlan, setSelectedPlan] = useState<string>('pro_family');
+  const [selectedPlan, setSelectedPlan] = useState<string>('pro');
   const [childrenCount, setChildrenCount] = useState<number>(2);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'quarterly' | 'semi_annual' | 'annual'>('annual');
 
@@ -137,28 +137,28 @@ export default function Pricing() {
       { text: "All curriculum standards", included: false },
       { text: "Priority support", included: false }
     ],
-    pro_family: [
-      { text: "2 children included", included: true },
+    pro: [
+      { text: "Per child subscription ($16/month)", included: true },
       { text: "Unlimited activities", included: true },
       { text: "Full adaptive assessments", included: true },
       { text: "All curriculum standards (AU/UK/US)", included: true },
       { text: "Complete offline packs", included: true },
-      { text: "Detailed analytics", included: true },
+      { text: "Detailed progress analytics", included: true },
       { text: "Email support", included: true },
       { text: "Portfolio exports", included: true },
-      { text: "Family collaboration", included: true },
+      { text: "Live group tutoring sessions", included: true },
       { text: "14-day free trial", included: true }
     ],
     pro_plus: [
-      { text: "3 children included", included: true },
-      { text: "Everything in Pro Family", included: true },
-      { text: "Advanced assessments", included: true },
+      { text: "Per child subscription ($22/month)", included: true },
+      { text: "Everything in Pro Plan", included: true },
+      { text: "Advanced adaptive assessments", included: true },
       { text: "Priority support", included: true },
       { text: "Live workshops access", included: true },
       { text: "Early access to new features", included: true },
-      { text: "Advanced analytics", included: true },
-      { text: "Custom learning paths", included: true },
-      { text: "1-on-1 consultations", included: true },
+      { text: "Advanced analytics & insights", included: true },
+      { text: "Personal learning coach", included: true },
+      { text: "1-on-1 tutoring sessions", included: true },
       { text: "14-day free trial", included: true }
     ]
   };
@@ -172,7 +172,7 @@ export default function Pricing() {
   }
 
   const freePlan = plans?.find((p: PricingPlan) => p.name === 'free');
-  const proFamilyPlan = plans?.find((p: PricingPlan) => p.name === 'pro_family');
+  const proPlan = plans?.find((p: PricingPlan) => p.name === 'pro');
   const proPlusPlan = plans?.find((p: PricingPlan) => p.name === 'pro_plus');
 
   return (
@@ -341,40 +341,42 @@ export default function Pricing() {
 
               {/* Pricing Summary */}
               {pricing && !pricingLoading && selectedPlan !== 'free' && (
-                <div className="bg-gray-50 rounded-lg p-6">
-                  <h3 className="font-semibold text-lg mb-4">Pricing Breakdown</h3>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span>Base plan ({childrenCount <= (proFamilyPlan?.includedChildren || 0) ? proFamilyPlan?.includedChildren : proPlusPlan?.includedChildren} children included)</span>
-                      <span>${formatPrice(pricing.baseCost * (billingPeriod === 'annual' ? 12 : billingPeriod === 'semi_annual' ? 6 : billingPeriod === 'quarterly' ? 3 : 1))}</span>
+                <div className="bg-gradient-to-br from-primary-purple/5 via-coral/5 to-sunshine-yellow/5 rounded-lg p-6 border border-primary-purple/20">
+                  <h3 className="font-semibold text-lg mb-4 text-center">💰 Your Custom Pricing</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-700">{childrenCount} × {selectedPlan === 'pro_plus' ? 'Pro Plus' : 'Pro'} subscription{childrenCount > 1 ? 's' : ''}</span>
+                      <span className="font-semibold">${formatPrice(pricing.baseCost)}/month</span>
                     </div>
                     
-                    {pricing.additionalChildrenCost > 0 && (
-                      <div className="flex justify-between">
-                        <span>Additional children ({childrenCount - (selectedPlan === 'pro_plus' ? 3 : 2)} × ${formatPrice((selectedPlan === 'pro_plus' ? proPlusPlan?.additionalChildPriceUsd : proFamilyPlan?.additionalChildPriceUsd) || 0)}/month)</span>
-                        <span>${formatPrice(pricing.additionalChildrenCost * (billingPeriod === 'annual' ? 12 : billingPeriod === 'semi_annual' ? 6 : billingPeriod === 'quarterly' ? 3 : 1))}</span>
-                      </div>
-                    )}
+                    <div className="flex justify-between items-center text-sm text-gray-600">
+                      <span>Billing period: {billingPeriod}</span>
+                      <span>${formatPrice(pricing.subtotal)} subtotal</span>
+                    </div>
 
                     {pricing.appliedDiscounts.length > 0 && (
                       <>
-                        <Separator />
+                        <Separator className="my-3" />
                         {pricing.appliedDiscounts.map((discount, index) => (
-                          <div key={index} className="flex justify-between text-green-600">
-                            <span>{discount.description}</span>
-                            <span>-${formatPrice(discount.amount)}</span>
+                          <div key={index} className="flex justify-between items-center text-green-600">
+                            <span className="text-sm">🎉 {discount.description}</span>
+                            <span className="font-semibold">-${formatPrice(discount.amount)}</span>
                           </div>
                         ))}
                       </>
                     )}
 
-                    <Separator />
-                    <div className="flex justify-between font-bold text-lg">
-                      <span>Total ({billingPeriod})</span>
-                      <span>${formatPrice(pricing.finalAmount)}</span>
+                    <Separator className="my-4" />
+                    <div className="flex justify-between items-center font-bold text-lg bg-white/50 rounded-lg p-3">
+                      <span>Total for {billingPeriod === 'annual' ? '12 months' : billingPeriod === 'semi_annual' ? '6 months' : billingPeriod === 'quarterly' ? '3 months' : '1 month'}</span>
+                      <span className="text-primary-purple">${formatPrice(pricing.finalAmount)}</span>
                     </div>
-                    <div className="text-center text-gray-600">
-                      <span>${formatPrice(pricing.monthlyEquivalent)}/month effective rate</span>
+                    <div className="text-center">
+                      <span className="text-lg font-semibold text-coral">${formatPrice(pricing.monthlyEquivalent)}/month</span>
+                      <span className="text-sm text-gray-600 ml-2">effective rate</span>
+                      {childrenCount > 1 && pricing.siblingDiscount > 0 && (
+                        <div className="text-sm text-green-600 mt-1">Includes family discount! 👨‍👩‍👧‍👦</div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -418,7 +420,7 @@ export default function Pricing() {
               </CardContent>
             </Card>
 
-            {/* Pro Family Plan */}
+            {/* Pro Plan */}
             <Card className="relative border-2 border-primary-purple shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:-translate-y-2 bg-gradient-to-br from-white via-primary-purple/5 to-white">
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <Badge className="bg-gradient-to-r from-primary-purple to-coral text-white px-4 py-1 shadow-lg animate-pulse">
@@ -429,23 +431,23 @@ export default function Pricing() {
                 <div className="w-12 h-12 bg-gradient-to-br from-primary-purple/10 via-primary-purple/20 to-primary-purple/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-primary-purple/20">
                   <Users className="w-6 h-6 text-primary-purple" />
                 </div>
-                <CardTitle className="text-2xl">Pro Family</CardTitle>
-                <p className="text-gray-600">Complete learning solution</p>
+                <CardTitle className="text-2xl">Pro Plan</CardTitle>
+                <p className="text-gray-600">Complete per-child subscription</p>
                 <div className="mt-4">
                   <span className="text-4xl font-bold">
-                    ${pricing && selectedPlan === 'pro_family' && !pricingLoading ? formatPrice(pricing.monthlyEquivalent) : formatPrice(proFamilyPlan?.basePriceUsd || 1600)}
+                    ${formatPrice(proPlan?.basePriceUsd || 1600)}
                   </span>
-                  <span className="text-gray-600">/month</span>
-                  {billingPeriod !== 'monthly' && pricing && selectedPlan === 'pro_family' && (
-                    <div className="text-sm text-green-600 font-medium">
-                      Save ${formatPrice(pricing.totalDiscount)} with {billingPeriod} billing
+                  <span className="text-gray-600">/month per child</span>
+                  {childrenCount > 1 && pricing && selectedPlan === 'pro' && (
+                    <div className="text-sm text-primary-purple font-medium mt-2">
+                      {childrenCount} children = ${formatPrice(pricing.monthlyEquivalent)}/month total
                     </div>
                   )}
                 </div>
               </CardHeader>
               <CardContent className="space-y-6">
                 <ul className="space-y-3">
-                  {planFeatures.pro_family.map((feature, index) => (
+                  {planFeatures.pro.map((feature, index) => (
                     <li key={index} className="flex items-center space-x-3">
                       <Check className="w-5 h-5 text-green-500" />
                       <span className="text-gray-900">{feature.text}</span>
@@ -455,11 +457,11 @@ export default function Pricing() {
                 <Button 
                   className="w-full bg-primary-purple hover:bg-primary-purple/90" 
                   onClick={() => {
-                    setSelectedPlan('pro_family');
-                    handleStartTrial('pro_family');
+                    setSelectedPlan('pro');
+                    handleStartTrial('pro');
                   }}
                   disabled={createSubscriptionMutation.isPending}
-                  data-testid="button-plan-pro-family"
+                  data-testid="button-plan-pro"
                 >
                   {createSubscriptionMutation.isPending ? 'Processing...' : 'Start 14-Day Free Trial'}
                 </Button>
@@ -473,15 +475,15 @@ export default function Pricing() {
                   <Star className="w-6 h-6 text-coral" />
                 </div>
                 <CardTitle className="text-2xl">Pro Plus</CardTitle>
-                <p className="text-gray-600">Premium experience</p>
+                <p className="text-gray-600">Premium per-child subscription</p>
                 <div className="mt-4">
                   <span className="text-4xl font-bold">
-                    ${pricing && selectedPlan === 'pro_plus' && !pricingLoading ? formatPrice(pricing.monthlyEquivalent) : formatPrice(proPlusPlan?.basePriceUsd || 2200)}
+                    ${formatPrice(proPlusPlan?.basePriceUsd || 2200)}
                   </span>
-                  <span className="text-gray-600">/month</span>
-                  {billingPeriod !== 'monthly' && pricing && selectedPlan === 'pro_plus' && (
-                    <div className="text-sm text-green-600 font-medium">
-                      Save ${formatPrice(pricing.totalDiscount)} with {billingPeriod} billing
+                  <span className="text-gray-600">/month per child</span>
+                  {childrenCount > 1 && pricing && selectedPlan === 'pro_plus' && (
+                    <div className="text-sm text-coral font-medium mt-2">
+                      {childrenCount} children = ${formatPrice(pricing.monthlyEquivalent)}/month total
                     </div>
                   )}
                 </div>

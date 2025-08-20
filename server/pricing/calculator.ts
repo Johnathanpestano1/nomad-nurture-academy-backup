@@ -1,5 +1,5 @@
 export interface PricingInput {
-  planName: 'free' | 'pro_family' | 'pro_plus';
+  planName: 'free' | 'pro' | 'pro_plus';
   childrenCount: number;
   billingPeriod: 'monthly' | 'quarterly' | 'semi_annual' | 'annual';
 }
@@ -50,20 +50,19 @@ export class PricingCalculator {
     const plan = this.plans.get(input.planName);
     if (!plan) throw new Error(`Plan ${input.planName} not found`);
 
-    // Step 1: Calculate base cost
-    const baseCost = plan.basePriceUsd;
+    // Step 1: Calculate per-child cost (each plan is for 1 child)
+    const perChildCost = plan.basePriceUsd;
+    const baseCost = perChildCost * input.childrenCount;
     
-    // Step 2: Calculate additional children cost
-    const extraChildren = Math.max(0, input.childrenCount - plan.includedChildren);
-    const additionalChildrenCost = extraChildren * plan.additionalChildPriceUsd;
+    // Step 2: No additional children cost (each subscription is per-child)
+    const additionalChildrenCost = 0;
     
-    // Step 3: Calculate subtotal
-    const monthlySubtotal = baseCost + additionalChildrenCost;
+    // Step 3: Calculate subtotal 
     const periodMultiplier = this.getPeriodMultiplier(input.billingPeriod);
-    const subtotal = monthlySubtotal * periodMultiplier;
+    const subtotal = baseCost * periodMultiplier;
 
-    // Step 4: Apply sibling discount (before upfront discount)
-    const siblingDiscountResult = this.calculateSiblingDiscount(subtotal, extraChildren);
+    // Step 4: Apply sibling discount (simplified: 5% for 2+ children)
+    const siblingDiscountResult = this.calculateSiblingDiscount(subtotal, input.childrenCount);
     const afterSiblingDiscount = subtotal - siblingDiscountResult.amount;
 
     // Step 5: Apply upfront discount (after sibling discount)
@@ -99,8 +98,8 @@ export class PricingCalculator {
     }
   }
 
-  private calculateSiblingDiscount(subtotal: number, extraChildren: number) {
-    if (extraChildren === 0) {
+  private calculateSiblingDiscount(subtotal: number, totalChildren: number) {
+    if (totalChildren < 2) {
       return { amount: 0, applied: [] };
     }
 
@@ -109,19 +108,17 @@ export class PricingCalculator {
       return { amount: 0, applied: [] };
     }
 
-    const maxSiblings = siblingDiscount.conditions?.max_siblings || 5;
-    const discountPerSibling = siblingDiscount.discountValue;
-    const effectiveSiblings = Math.min(extraChildren, maxSiblings);
-    const totalPercentage = Math.min(effectiveSiblings * discountPerSibling, 25);
-    const discountAmount = Math.round(subtotal * (totalPercentage / 100));
+    // Simple 5% discount for families with 2+ children
+    const discountPercentage = 5;
+    const discountAmount = Math.round(subtotal * (discountPercentage / 100));
 
     return {
       amount: discountAmount,
       applied: [{
         type: 'sibling',
-        description: `${totalPercentage}% sibling discount (${effectiveSiblings} additional children)`,
+        description: `${discountPercentage}% multi-child family discount (${totalChildren} children)`,
         amount: discountAmount,
-        percentage: totalPercentage
+        percentage: discountPercentage
       }]
     };
   }
