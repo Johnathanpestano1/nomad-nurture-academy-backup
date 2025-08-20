@@ -95,7 +95,7 @@ export default function LocalEvents() {
       currentAttendees: 7,
       organizer: 'Blue Elephant',
       category: 'cultural',
-      color: 'border-sunny'
+      color: 'border-sunshine-yellow'
     },
     {
       id: '6',

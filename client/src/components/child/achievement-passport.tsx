@@ -168,7 +168,7 @@ export default function AchievementPassport() {
                 Your Amazing Achievements!
               </h3>
               <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-4 bg-gradient-to-br from-sunny to-orange-300 rounded-xl">
+                <div className="text-center p-4 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl">
                   <Trophy className="w-8 h-8 text-white mb-2 mx-auto" />
                   <p className="text-white font-bold text-sm" data-testid="text-achievement-math">Math Wizard</p>
                 </div>

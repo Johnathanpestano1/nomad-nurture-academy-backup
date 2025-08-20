@@ -111,10 +111,10 @@ export default function LearningActivities() {
   return (
     <div>
       {/* Learning Path Progress */}
-      <Card className="mb-8 bg-gradient-to-br from-sunny to-orange-300 text-white">
+      <Card className="mb-8 bg-gradient-to-br from-sunshine-yellow to-warm-orange text-white">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-nunito font-bold text-xl" data-testid="text-journey-title">
+            <h3 className="font-nunito font-bold text-xl text-white drop-shadow-lg" data-testid="text-journey-title">
               Wee Explorers Journey (Ages 2-4)
             </h3>
             <div className="flex items-center space-x-2">
@@ -126,7 +126,7 @@ export default function LearningActivities() {
                   <Star key={star} className="w-4 h-4 text-white/50" />
                 ))}
               </div>
-              <span className="text-sm" data-testid="text-current-level">Beginner Explorer</span>
+              <span className="text-sm font-semibold text-white drop-shadow-sm" data-testid="text-current-level">Beginner Explorer</span>
             </div>
           </div>
           
@@ -136,21 +136,21 @@ export default function LearningActivities() {
               <div className="w-16 h-16 bg-mint rounded-full flex items-center justify-center mb-2 shadow-lg">
                 <Apple className="w-8 h-8 text-white" />
               </div>
-              <p className="text-sm font-medium" data-testid="text-path-nutrition">Nutrition Fun</p>
+              <p className="text-sm font-semibold text-white drop-shadow-sm" data-testid="text-path-nutrition">Nutrition Fun</p>
             </div>
             <div className="w-8 h-1 bg-white/30 rounded-full"></div>
             <div className="flex-shrink-0 text-center">
               <div className="w-16 h-16 bg-white/30 rounded-full flex items-center justify-center mb-2">
                 <MessageCircle className="w-8 h-8 text-white/50" />
               </div>
-              <p className="text-sm font-medium text-white/75" data-testid="text-path-language">Language Play</p>
+              <p className="text-sm font-semibold text-white/90 drop-shadow-sm" data-testid="text-path-language">Language Play</p>
             </div>
             <div className="w-8 h-1 bg-white/30 rounded-full"></div>
             <div className="flex-shrink-0 text-center">
               <div className="w-16 h-16 bg-white/30 rounded-full flex items-center justify-center mb-2">
                 <Microscope className="w-8 h-8 text-white/50" />
               </div>
-              <p className="text-sm font-medium text-white/75" data-testid="text-path-science">Science Discover</p>
+              <p className="text-sm font-semibold text-white/90 drop-shadow-sm" data-testid="text-path-science">Science Discover</p>
             </div>
           </div>
         </CardContent>
@@ -176,7 +176,7 @@ export default function LearningActivities() {
                   )}
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-sunny to-orange-300 rounded-xl flex items-center justify-center shadow-lg">
+                      <div className="w-12 h-12 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl flex items-center justify-center shadow-lg">
                         <SubjectIcon className="text-white w-6 h-6" />
                       </div>
                       <div className="flex flex-col items-end space-y-1">
@@ -223,7 +223,7 @@ export default function LearningActivities() {
               <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-sunny to-orange-300 rounded-xl flex items-center justify-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl flex items-center justify-center shadow-lg">
                       <SubjectIcon className="text-white w-6 h-6" />
                     </div>
                     <div>

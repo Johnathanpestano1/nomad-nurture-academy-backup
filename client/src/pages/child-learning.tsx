@@ -39,7 +39,7 @@ export default function ChildLearning() {
       <Header activeView={activeView} onViewChange={setActiveView} />
 
       {/* Hero Welcome */}
-      <section className="py-16 bg-gradient-to-br from-sunny to-orange-300 text-white">
+      <section className="py-16 bg-gradient-to-br from-sunshine-yellow to-warm-orange text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="flex justify-center mb-6">
@@ -50,7 +50,7 @@ export default function ChildLearning() {
             <h1 className="font-nunito font-bold text-3xl lg:text-5xl mb-4" data-testid="text-child-welcome">
               Hi Explorer! Ready to Learn?
             </h1>
-            <p className="text-xl opacity-90 mb-8" data-testid="text-child-subtitle">
+            <p className="text-xl mb-8 text-white drop-shadow-lg" data-testid="text-child-subtitle">
               Choose your adventure and discover amazing things!
             </p>
             
@@ -58,10 +58,10 @@ export default function ChildLearning() {
             <Card className="max-w-2xl mx-auto bg-white/10 backdrop-blur-sm border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-nunito font-bold text-lg" data-testid="text-daily-goals">
+                  <h3 className="font-nunito font-bold text-lg text-white drop-shadow-sm" data-testid="text-daily-goals">
                     Today's Goals
                   </h3>
-                  <Badge className="bg-mint text-white" data-testid="badge-goals-progress">
+                  <Badge className="bg-mint-fresh text-gray-800 font-semibold" data-testid="badge-goals-progress">
                     2 of 3 complete!
                   </Badge>
                 </div>
@@ -70,22 +70,22 @@ export default function ChildLearning() {
                     <div className="w-12 h-12 bg-mint rounded-full flex items-center justify-center mx-auto mb-2">
                       <Star className="w-6 h-6 text-white" />
                     </div>
-                    <p className="text-xs font-medium" data-testid="text-goal-math">Math Fun</p>
-                    <p className="text-xs opacity-75" data-testid="text-goal-math-status">Complete!</p>
+                    <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-math">Math Fun</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-math-status">Complete!</p>
                   </div>
                   <div className="text-center">
                     <div className="w-12 h-12 bg-mint rounded-full flex items-center justify-center mx-auto mb-2">
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
-                    <p className="text-xs font-medium" data-testid="text-goal-reading">Reading</p>
-                    <p className="text-xs opacity-75" data-testid="text-goal-reading-status">Complete!</p>
+                    <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-reading">Reading</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-reading-status">Complete!</p>
                   </div>
                   <div className="text-center">
                     <div className="w-12 h-12 bg-white/30 rounded-full flex items-center justify-center mx-auto mb-2">
                       <Target className="w-6 h-6 text-white" />
                     </div>
-                    <p className="text-xs font-medium" data-testid="text-goal-science">Science</p>
-                    <p className="text-xs opacity-75" data-testid="text-goal-science-status">In Progress</p>
+                    <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-science">Science</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-science-status">In Progress</p>
                   </div>
                 </div>
               </CardContent>

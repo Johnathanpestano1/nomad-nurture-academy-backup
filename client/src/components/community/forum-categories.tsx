@@ -129,7 +129,7 @@ export default function ForumCategories() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   {category.postCount > 20 && (
-                    <Badge className="bg-sunny text-orange-700 hover:bg-sunny" data-testid={`category-${index}-trending`}>
+                    <Badge className="bg-sunshine-yellow text-orange-800 hover:bg-sunshine-yellow font-semibold" data-testid={`category-${index}-trending`}>
                       <TrendingUp className="w-3 h-3 mr-1" />
                       Trending
                     </Badge>

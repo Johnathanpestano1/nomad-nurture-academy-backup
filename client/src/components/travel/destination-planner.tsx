@@ -200,7 +200,7 @@ export default function DestinationPlanner() {
                   </p>
                 </div>
                 {destination.isPopular && (
-                  <Badge className="absolute top-3 right-3 bg-sunny text-orange-700 hover:bg-sunny" data-testid={`destination-${index}-popular`}>
+                  <Badge className="absolute top-3 right-3 bg-sunshine-yellow text-orange-800 hover:bg-sunshine-yellow font-semibold" data-testid={`destination-${index}-popular`}>
                     <Star className="w-3 h-3 mr-1" />
                     Popular
                   </Badge>
@@ -214,7 +214,7 @@ export default function DestinationPlanner() {
                     {destination.country}
                   </h4>
                   <div className="flex items-center space-x-1">
-                    <Star className="w-4 h-4 text-sunny fill-current" />
+                    <Star className="w-4 h-4 text-sunshine-yellow fill-current" />
                     <span className="text-sm font-medium" data-testid={`destination-${index}-rating`}>
                       {destination.familyRating}
                     </span>

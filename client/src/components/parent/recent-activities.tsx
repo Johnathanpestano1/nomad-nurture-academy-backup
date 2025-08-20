@@ -19,7 +19,7 @@ export default function RecentActivities() {
     },
     {
       icon: Microscope,
-      iconBg: "bg-sunny",
+      iconBg: "bg-sunshine-yellow",
       title: "Science Exploration: Ocean Life",
       subtitle: "Discovered 5 new species • 2 days ago",
       testId: "activity-science-exploration"
