@@ -30,14 +30,14 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
-            <Link href="/dashboard" data-testid="link-dashboard">
-              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Dashboard</a>
+            <Link href="/dashboard" data-testid="link-dashboard" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
+              Dashboard
             </Link>
-            <Link href="/community" data-testid="link-community">
-              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Community</a>
+            <Link href="/community" data-testid="link-community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
+              Community
             </Link>
-            <Link href="/travel" data-testid="link-travel">
-              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Travel</a>
+            <Link href="/travel" data-testid="link-travel" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
+              Travel
             </Link>
           </nav>
 
@@ -75,7 +75,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 {/* Profile Avatar */}
                 <div className="w-8 h-8 bg-primary-purple rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-bold" data-testid="text-user-initial">
-                    {user.firstName?.charAt(0) || user.email?.charAt(0) || 'U'}
+                    U
                   </span>
                 </div>
                 <Button 
@@ -106,14 +106,14 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-gray-200 py-4">
             <nav className="flex flex-col space-y-2">
-              <Link href="/dashboard" data-testid="link-mobile-dashboard">
-                <a className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">Dashboard</a>
+              <Link href="/dashboard" data-testid="link-mobile-dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
+                Dashboard
               </Link>
-              <Link href="/community" data-testid="link-mobile-community">
-                <a className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">Community</a>
+              <Link href="/community" data-testid="link-mobile-community" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
+                Community
               </Link>
-              <Link href="/travel" data-testid="link-mobile-travel">
-                <a className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">Travel</a>
+              <Link href="/travel" data-testid="link-mobile-travel" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
+                Travel
               </Link>
             </nav>
           </div>
