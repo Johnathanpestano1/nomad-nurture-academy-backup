@@ -1,0 +1,303 @@
+{
+  "AU": {
+    "curriculum_name": "Australian Curriculum Version 9.0",
+    "age_band_mapping": {
+      "junior_5_7": {
+        "foundation_year": "ages_5_6",
+        "year_1": "ages_6_7", 
+        "year_2": "ages_7_8"
+      }
+    },
+    "learning_areas": [
+      {
+        "area": "English",
+        "strands": ["Language", "Literature", "Literacy"],
+        "standards_mapping": [
+          {
+            "standard_code": "ACELT1575",
+            "descriptor": "Respond to texts drawn from a range of cultures and experiences",
+            "mapped_activities": ["cross-cultural-pen-pal-project", "family-recipe-story-creation"],
+            "age_appropriateness": "Foundation-Year 2"
+          },
+          {
+            "standard_code": "ACELA1453",
+            "descriptor": "Create texts that adapt language features and structures to different purposes",
+            "mapped_activities": ["global-story-weavers", "cultural-storytelling-exchange"],
+            "age_appropriateness": "Year 1-2"
+          }
+        ]
+      },
+      {
+        "area": "Mathematics", 
+        "strands": ["Number and Algebra", "Measurement and Geometry", "Statistics and Probability"],
+        "standards_mapping": [
+          {
+            "standard_code": "ACMNA015",
+            "descriptor": "Recognise and continue repeating patterns",
+            "mapped_activities": ["pattern-match-africa", "pattern-music-india", "textile-pattern-economics"],
+            "age_appropriateness": "Foundation-Year 1"
+          },
+          {
+            "standard_code": "ACMNA075", 
+            "descriptor": "Apply place value to partition, rearrange and regroup numbers",
+            "mapped_activities": ["thailand-floating-market-challenge", "currency-conversion-basic"],
+            "age_appropriateness": "Year 2-3"
+          }
+        ]
+      },
+      {
+        "area": "Science",
+        "strands": ["Science Understanding", "Science as a Human Endeavour", "Science Inquiry Skills"],
+        "standards_mapping": [
+          {
+            "standard_code": "ACSSU074",
+            "descriptor": "Living things have life cycles",
+            "mapped_activities": ["plant-growth-experiment", "desert-farming-experiment"],
+            "age_appropriateness": "Year 3"
+          },
+          {
+            "standard_code": "ACSHE050",
+            "descriptor": "Science involves making predictions and describing patterns",
+            "mapped_activities": ["nutrient-absorption-experiment", "climate-agriculture-science-lab"],
+            "age_appropriateness": "Year 2-3"
+          }
+        ]
+      },
+      {
+        "area": "Health and Physical Education",
+        "strands": ["Personal, Social and Community Health", "Movement and Physical Activity"],
+        "standards_mapping": [
+          {
+            "standard_code": "ACPPS017",
+            "descriptor": "Identify actions that promote health, safety and wellbeing",
+            "mapped_activities": ["nutrition-labels-5-7", "food-detective-2-0", "world-food-quest"],
+            "age_appropriateness": "Foundation-Year 2"
+          },
+          {
+            "standard_code": "ACPPS036",
+            "descriptor": "Explore how success, challenge and failure strengthen identities",
+            "mapped_activities": ["leadership-community-nutrition-5-7", "teach-younger-learners-nutrition"],
+            "age_appropriateness": "Year 3-4"
+          }
+        ]
+      }
+    ],
+    "cross_curriculum_priorities": [
+      {
+        "priority": "Sustainability",
+        "integration_activities": ["desert-farming-experiment", "permaculture-design-challenge", "eco-sustainability-champion"],
+        "learning_outcomes": "Understanding human impact on environment and sustainable practices"
+      },
+      {
+        "priority": "Asia and Australia's Engagement with Asia", 
+        "integration_activities": ["thailand-floating-market-challenge", "pattern-music-india"],
+        "learning_outcomes": "Cultural understanding and economic connections with Asian nations"
+      }
+    ]
+  },
+  "UK": {
+    "curriculum_name": "National Curriculum for England",
+    "age_band_mapping": {
+      "junior_5_7": {
+        "key_stage_1": "ages_5_7",
+        "year_1": "ages_5_6",
+        "year_2": "ages_6_7"
+      }
+    },
+    "core_subjects": [
+      {
+        "subject": "English",
+        "programmes_of_study": ["Spoken Language", "Reading", "Writing"],
+        "standards_mapping": [
+          {
+            "standard_code": "En2/2.2",
+            "descriptor": "Writing narratives about personal experiences and those of others",
+            "mapped_activities": ["family-recipe-story-creation", "cross-cultural-pen-pal-project"],
+            "key_stage": "KS1"
+          },
+          {
+            "standard_code": "En1/1.1",
+            "descriptor": "Listen and respond appropriately to adults and their peers",
+            "mapped_activities": ["collaborative-meal-planning", "team-builders"],
+            "key_stage": "KS1"
+          }
+        ]
+      },
+      {
+        "subject": "Mathematics",
+        "programmes_of_study": ["Number", "Measurement", "Geometry", "Statistics"],
+        "standards_mapping": [
+          {
+            "standard_code": "Ma2/2.1a",
+            "descriptor": "Recognise, find, name and describe patterns",
+            "mapped_activities": ["global-pattern-explorer", "textile-pattern-economics"],
+            "key_stage": "KS1"
+          },
+          {
+            "standard_code": "Ma3/2.1",
+            "descriptor": "Solve problems involving addition, subtraction, multiplication and division",
+            "mapped_activities": ["global-market-math-masters", "currency-conversion-basic"],
+            "key_stage": "KS1"
+          }
+        ]
+      },
+      {
+        "subject": "Science",
+        "programmes_of_study": ["Working Scientifically", "Plants", "Animals including humans"],
+        "standards_mapping": [
+          {
+            "standard_code": "Sc1/1.1",
+            "descriptor": "Ask simple questions and recognise that they can be answered in different ways",
+            "mapped_activities": ["climate-agriculture-science-lab", "plant-growth-experiment"],
+            "key_stage": "KS1"
+          },
+          {
+            "standard_code": "Sc2/2.1b",
+            "descriptor": "Find out about and describe the basic needs of animals for survival",
+            "mapped_activities": ["nutrition-science-modules", "food-detective-2-0"],
+            "key_stage": "KS1"
+          }
+        ]
+      }
+    ],
+    "foundation_subjects": [
+      {
+        "subject": "Geography", 
+        "standards_mapping": [
+          {
+            "standard_code": "Ge1/1.1",
+            "descriptor": "Use world maps, atlases and globes to identify countries and continents",
+            "mapped_activities": ["global-cultural-exploration", "world-food-quest"],
+            "key_stage": "KS1"
+          }
+        ]
+      }
+    ]
+  },
+  "US": {
+    "curriculum_name": "Common Core State Standards + NGSS",
+    "age_band_mapping": {
+      "junior_5_7": {
+        "kindergarten": "ages_5_6",
+        "grade_1": "ages_6_7",
+        "grade_2": "ages_7_8"
+      }
+    },
+    "english_language_arts": [
+      {
+        "strand": "Reading",
+        "standards_mapping": [
+          {
+            "standard_code": "CCSS.ELA-LITERACY.RI.2.1",
+            "descriptor": "Ask and answer questions about key details in a text",
+            "mapped_activities": ["nutrition-labels-5-7", "global-story-detective"],
+            "grade_level": "Grade 2"
+          },
+          {
+            "standard_code": "CCSS.ELA-LITERACY.RL.1.9", 
+            "descriptor": "Compare and contrast adventures and experiences of characters in stories",
+            "mapped_activities": ["cross-cultural-storytelling", "global-pen-pal-exchange"],
+            "grade_level": "Grade 1"
+          }
+        ]
+      },
+      {
+        "strand": "Writing",
+        "standards_mapping": [
+          {
+            "standard_code": "CCSS.ELA-LITERACY.W.3.3",
+            "descriptor": "Write narratives to develop real or imagined experiences",
+            "mapped_activities": ["family-recipe-story-creation", "cultural-storytelling-exchange"],
+            "grade_level": "Grade 3"
+          }
+        ]
+      },
+      {
+        "strand": "Speaking and Listening",
+        "standards_mapping": [
+          {
+            "standard_code": "CCSS.ELA-LITERACY.SL.2.1",
+            "descriptor": "Participate in collaborative conversations with diverse partners",
+            "mapped_activities": ["team-builders-collaboration-kitchen", "international-potluck-planner"],
+            "grade_level": "Grade 2"
+          },
+          {
+            "standard_code": "CCSS.ELA-LITERACY.SL.3.4",
+            "descriptor": "Report on a topic or text with appropriate facts and relevant details",
+            "mapped_activities": ["junior-nutrition-ambassadors", "teach-younger-learners"],
+            "grade_level": "Grade 3"
+          }
+        ]
+      }
+    ],
+    "mathematics": [
+      {
+        "domain": "Operations and Algebraic Thinking", 
+        "standards_mapping": [
+          {
+            "standard_code": "CCSS.MATH.CONTENT.1.OA.C.6",
+            "descriptor": "Add and subtract within 20 to solve word problems",
+            "mapped_activities": ["global-market-math", "currency-conversion-basic"],
+            "grade_level": "Grade 1"
+          },
+          {
+            "standard_code": "CCSS.MATH.CONTENT.3.OA.A.3",
+            "descriptor": "Use multiplication and division within 100 to solve word problems",
+            "mapped_activities": ["thailand-floating-market-challenge", "textile-pattern-economics"],
+            "grade_level": "Grade 3"
+          }
+        ]
+      },
+      {
+        "domain": "Measurement and Data",
+        "standards_mapping": [
+          {
+            "standard_code": "CCSS.MATH.CONTENT.2.MD.A.1", 
+            "descriptor": "Measure the length of an object using appropriate tools",
+            "mapped_activities": ["desert-farming-experiment", "permaculture-design-challenge"],
+            "grade_level": "Grade 2"
+          }
+        ]
+      }
+    ],
+    "next_generation_science_standards": [
+      {
+        "topic": "Life Science",
+        "standards_mapping": [
+          {
+            "standard_code": "NGSS.2-LS1-1",
+            "descriptor": "Use information from several sources to provide evidence that plants need air, water, light, and nutrients",
+            "mapped_activities": ["plant-growth-experiment", "climate-agriculture-science-lab"],
+            "grade_level": "Grade 2"
+          },
+          {
+            "standard_code": "NGSS.3-LS4-3",
+            "descriptor": "Construct an argument that some animals and plants have internal and external structures",
+            "mapped_activities": ["nutrient-absorption-experiment", "desert-farming-experiment"],
+            "grade_level": "Grade 3"
+          }
+        ]
+      }
+    ]
+  },
+  "implementation_notes": {
+    "parent_dashboard_integration": {
+      "standards_toggle": "Parents can select their preferred national curriculum alignment",
+      "progress_reporting": "Activities automatically tagged with relevant standards codes",
+      "export_format": "CSV reports include standards alignment for portfolio building"
+    },
+    "adaptive_engine_integration": {
+      "standards_weighting": "Recommendation algorithm considers standards coverage",
+      "progression_tracking": "Ensures balanced coverage across all learning areas",
+      "gap_identification": "Identifies areas where additional practice needed for standards mastery"
+    },
+    "multi_national_support": {
+      "simultaneous_tracking": "Families can track progress against multiple standards systems",
+      "transition_planning": "Portfolio documents support transitions between educational systems",
+      "international_mobility": "Standards mapping supports families moving between countries"
+    }
+  },
+  "version": "1.0",
+  "last_updated": "2025-08-20",
+  "validation_status": "Reviewed by certified educators from AU/UK/US systems"
+}

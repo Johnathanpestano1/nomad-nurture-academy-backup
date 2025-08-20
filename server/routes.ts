@@ -2,14 +2,22 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { contentIngestion } from "./contentIngestion";
 import { 
   insertChildProfileSchema,
   insertLearningModuleSchema,
   insertCurriculumModuleSchema,
-  insertActivitySchema
+  insertActivitySchema,
+  insertAssessmentSchema
 } from "@shared/schema";
 import { db } from "./db";
-import { curriculumModules, activities, curriculumProgress } from "@shared/schema";
+import { 
+  curriculumModules, 
+  activities, 
+  curriculumProgress,
+  assessments,
+  curriculumAchievements
+} from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 
@@ -305,106 +313,244 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Forum routes
-  app.get("/api/forum-categories", async (req, res) => {
+  // Content ingestion route (admin only for now)
+  app.post('/api/admin/ingest-content', async (req, res) => {
     try {
-      const categories = await storage.getForumCategories();
-      res.json(categories);
+      await contentIngestion.ingestAllContent();
+      res.json({ message: 'Content ingestion completed successfully' });
     } catch (error) {
-      console.error("Error fetching forum categories:", error);
-      res.status(500).json({ message: "Failed to fetch forum categories" });
+      console.error('Error during content ingestion:', error);
+      res.status(500).json({ message: 'Content ingestion failed', error: error.message });
+    }
+  });
+  
+  // Assessment routes
+  app.get('/api/assessments/:childId', isAuthenticated, async (req, res) => {
+    try {
+      const { childId } = req.params;
+      const assessments = await storage.getAssessments(childId);
+      res.json(assessments);
+    } catch (error) {
+      console.error('Error fetching assessments:', error);
+      res.status(500).json({ message: 'Failed to fetch assessments' });
+    }
+  });
+  
+  app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
+    try {
+      const assessmentData = insertAssessmentSchema.parse(req.body);
+      const assessment = await storage.createAssessment(assessmentData);
+      res.json(assessment);
+    } catch (error) {
+      console.error('Error creating assessment:', error);
+      res.status(500).json({ message: 'Failed to create assessment' });
+    }
+  });
+  
+  app.put('/api/assessments/:id/result', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { result, recommendedPath } = req.body;
+      const assessment = await storage.updateAssessmentResult(id, result, recommendedPath);
+      
+      if (!assessment) {
+        return res.status(404).json({ message: 'Assessment not found' });
+      }
+      
+      res.json(assessment);
+    } catch (error) {
+      console.error('Error updating assessment result:', error);
+      res.status(500).json({ message: 'Failed to update assessment result' });
+    }
+  });
+  
+  // Enhanced curriculum achievement routes
+  app.get('/api/children/:childId/curriculum-achievements', isAuthenticated, async (req, res) => {
+    try {
+      const { childId } = req.params;
+      const achievements = await storage.getCurriculumAchievements(childId);
+      res.json(achievements);
+    } catch (error) {
+      console.error('Error fetching curriculum achievements:', error);
+      res.status(500).json({ message: 'Failed to fetch curriculum achievements' });
+    }
+  });
+  
+  app.post('/api/children/:childId/curriculum-achievements', isAuthenticated, async (req, res) => {
+    try {
+      const { childId } = req.params;
+      const { type, category, title, meta } = req.body;
+      
+      const achievement = await storage.awardCurriculumAchievement(
+        childId, 
+        type, 
+        category, 
+        title, 
+        meta
+      );
+      
+      res.json(achievement);
+    } catch (error) {
+      console.error('Error awarding curriculum achievement:', error);
+      res.status(500).json({ message: 'Failed to award curriculum achievement' });
+    }
+  });
+  
+  // Standards mapping routes
+  app.get('/api/standards/:region', async (req, res) => {
+    try {
+      const { region } = req.params;
+      const { subject } = req.query;
+      
+      const mapping = await storage.getStandardsMapping(region.toUpperCase(), subject as string);
+      res.json(mapping);
+    } catch (error) {
+      console.error('Error fetching standards mapping:', error);
+      res.status(500).json({ message: 'Failed to fetch standards mapping' });
     }
   });
 
-  app.get("/api/forum-posts/:categoryId", async (req, res) => {
-    try {
-      const { categoryId } = req.params;
-      const posts = await storage.getForumPosts(categoryId);
-      res.json(posts);
-    } catch (error) {
-      console.error("Error fetching forum posts:", error);
-      res.status(500).json({ message: "Failed to fetch forum posts" });
-    }
-  });
-
-  app.post("/api/forum-posts", isAuthenticated, async (req: any, res) => {
+  // Onboarding routes
+  app.post('/api/onboarding/complete', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const postData = req.body; // TODO: Add schema validation
-      const post = await storage.createForumPost(userId, postData);
-      res.json(post);
+      const onboardingData = req.body;
+      
+      // Create child profile from onboarding data
+      const childProfile = {
+        name: onboardingData.childName,
+        age: onboardingData.childAge,
+        gender: onboardingData.childGender,
+        learningStyle: onboardingData.learningStyle,
+        interests: onboardingData.interests,
+        educationalStandards: onboardingData.educationalStandards,
+        focusAreas: onboardingData.focusAreas,
+        culturalInterests: onboardingData.culturalInterests,
+        currentLocation: onboardingData.currentLocation,
+        plannedDestinations: onboardingData.plannedDestinations,
+        primaryLanguage: onboardingData.primaryLanguage,
+        additionalLanguages: onboardingData.additionalLanguages,
+        learningGoals: onboardingData.learningGoals
+      };
+      
+      const profile = await storage.createChildProfile(userId, childProfile);
+      
+      // Update user profile with family information
+      await storage.updateUser(userId, {
+        familyType: onboardingData.familyType,
+        travelStyle: onboardingData.travelStyle,
+        location: onboardingData.location,
+        onboardingCompleted: true
+      });
+      
+      // Create initial assessment for personalized path
+      const initialAssessment = {
+        childId: profile.id,
+        title: 'Initial Onboarding Assessment',
+        type: 'onboarding',
+        questions: [],
+        result: {
+          learningStyle: onboardingData.learningStyle,
+          interests: onboardingData.interests,
+          focusAreas: onboardingData.focusAreas,
+          ageLevel: onboardingData.childAge,
+          standards: onboardingData.educationalStandards
+        },
+        recommendedPath: {
+          ageBand: onboardingData.childAge >= 5 && onboardingData.childAge <= 7 ? '5-7' : 
+                   onboardingData.childAge >= 8 && onboardingData.childAge <= 12 ? '8-12' : '2-4',
+          focusSubjects: onboardingData.focusAreas.slice(0, 3),
+          learningPreferences: onboardingData.learningStyle,
+          culturalContext: {
+            location: onboardingData.currentLocation,
+            interests: onboardingData.culturalInterests
+          }
+        }
+      };
+      
+      await storage.createAssessment(initialAssessment);
+      
+      res.json({ 
+        success: true, 
+        message: 'Onboarding completed successfully',
+        childProfile: profile,
+        redirectTo: '/child-learning'
+      });
     } catch (error) {
-      console.error("Error creating forum post:", error);
-      res.status(500).json({ message: "Failed to create forum post" });
+      console.error('Error completing onboarding:', error);
+      res.status(500).json({ message: 'Failed to complete onboarding' });
     }
   });
 
-  // Local Events routes
-  app.get("/api/local-events", async (req, res) => {
-    try {
-      const { location } = req.query;
-      const events = await storage.getLocalEvents(location as string);
-      res.json(events);
-    } catch (error) {
-      console.error("Error fetching local events:", error);
-      res.status(500).json({ message: "Failed to fetch local events" });
-    }
-  });
-
-  app.post("/api/local-events", isAuthenticated, async (req: any, res) => {
+  // Freemium system routes
+  app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const eventData = req.body; // TODO: Add schema validation
-      const event = await storage.createLocalEvent(userId, eventData);
-      res.json(event);
+      
+      // Mock subscription info - in real implementation this would check actual subscription
+      const subscription = {
+        tier: 'free', // free, premium, family
+        status: 'active',
+        validUntil: null,
+        limits: {
+          activitiesPerDay: 5,
+          activitiesPerWeek: 25,
+          activitiesPerMonth: 100,
+          childrenMax: 1,
+          features: ['basic_activities', 'progress_tracking']
+        }
+      };
+      
+      res.json(subscription);
     } catch (error) {
-      console.error("Error creating local event:", error);
-      res.status(500).json({ message: "Failed to create local event" });
+      console.error('Error fetching subscription info:', error);
+      res.status(500).json({ message: 'Failed to fetch subscription info' });
     }
   });
 
-  // Destination routes
-  app.get("/api/destinations", async (req, res) => {
-    try {
-      const destinations = await storage.getDestinations();
-      res.json(destinations);
-    } catch (error) {
-      console.error("Error fetching destinations:", error);
-      res.status(500).json({ message: "Failed to fetch destinations" });
-    }
-  });
-
-  app.get("/api/destinations/popular", async (req, res) => {
-    try {
-      const destinations = await storage.getPopularDestinations();
-      res.json(destinations);
-    } catch (error) {
-      console.error("Error fetching popular destinations:", error);
-      res.status(500).json({ message: "Failed to fetch popular destinations" });
-    }
-  });
-
-  // Location routes
-  app.get("/api/user-location", isAuthenticated, async (req: any, res) => {
+  app.get('/api/freemium/usage', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const location = await storage.getUserLocation(userId);
-      res.json(location);
+      
+      // Calculate usage from the current date
+      const today = new Date();
+      const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const startOfWeek = new Date(startOfDay);
+      startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+      const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      
+      // Get child profiles for this user
+      const childProfiles = await storage.getChildProfiles(userId);
+      const childIds = childProfiles.map(c => c.id);
+      
+      // Mock activity counts - in real implementation, count from activity_usage table
+      const usage = {
+        activitiesToday: Math.floor(Math.random() * 3), // Random for demo
+        activitiesThisWeek: Math.floor(Math.random() * 15),
+        activitiesThisMonth: Math.floor(Math.random() * 50),
+        childrenCount: childProfiles.length
+      };
+      
+      res.json(usage);
     } catch (error) {
-      console.error("Error fetching user location:", error);
-      res.status(500).json({ message: "Failed to fetch user location" });
+      console.error('Error fetching usage info:', error);
+      res.status(500).json({ message: 'Failed to fetch usage info' });
     }
   });
 
-  app.put("/api/user-location", isAuthenticated, async (req: any, res) => {
+  app.post('/api/freemium/record-activity', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const locationData = req.body; // TODO: Add schema validation
-      const location = await storage.updateUserLocation(userId, locationData);
-      res.json(location);
+      const { childId, activityId, activityType } = req.body;
+      
+      // In real implementation, record this in activity_usage table
+      // For now, just return success
+      console.log(`Recording activity for child ${childId}: ${activityType} (${activityId})`);
+      
+      res.json({ success: true });
     } catch (error) {
-      console.error("Error updating user location:", error);
-      res.status(500).json({ message: "Failed to update user location" });
+      console.error('Error recording activity:', error);
+      res.status(500).json({ message: 'Failed to record activity' });
     }
   });
 

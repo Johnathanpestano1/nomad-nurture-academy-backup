@@ -9,6 +9,9 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import About from "@/pages/about";
 import ChildLearning from "@/pages/child-learning";
+import ParentDashboard from "@/pages/ParentDashboard";
+import Onboarding from "@/pages/Onboarding";
+import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -17,7 +20,9 @@ function Router() {
     <Switch>
       <Route path="/" component={isLoading || !isAuthenticated ? Landing : Home} />
       <Route path="/dashboard" component={Home} />
+      <Route path="/parent-dashboard" component={ParentDashboard} />
       <Route path="/child-learning" component={ChildLearning} />
+      <Route path="/onboarding" component={Onboarding} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>
@@ -28,8 +33,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <FreemiumProvider>
+          <Toaster />
+          <Router />
+        </FreemiumProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

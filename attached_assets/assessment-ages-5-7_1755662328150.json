@@ -1,0 +1,169 @@
+{
+  "assessment_domains": [
+    {
+      "domain": "language_literacy",
+      "title": "Language & Reading Adventures",
+      "age_band": "junior_5_7",
+      "items": [
+        {
+          "id": "reading_comprehension_global_stories",
+          "type": "interactive_story",
+          "title": "Story Detective: Around the World",
+          "description": "Listen to or read a story from another culture, then answer questions about characters, setting, and main events.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Mexico", "Japan", "Kenya", "Australia"],
+          "scoring_rubric": {
+            "comprehension": { "max_points": 4, "criteria": ["main_idea", "details", "sequence", "inference"] },
+            "cultural_awareness": { "max_points": 2, "criteria": ["cultural_elements_identified", "respectful_interpretation"] }
+          },
+          "adaptive_branching": {
+            "low_score": "simpler_vocabulary_stories",
+            "mid_score": "grade_level_stories",
+            "high_score": "advanced_cultural_narratives"
+          }
+        },
+        {
+          "id": "vocabulary_multilingual",
+          "type": "word_matching",
+          "title": "Hello World Language Match",
+          "description": "Match pictures with words in different languages, focusing on food, family, and daily life vocabulary.",
+          "difficulty_levels": [1, 2, 3],
+          "languages": ["Spanish", "Mandarin", "Swahili", "French", "Hindi"],
+          "scoring_rubric": {
+            "accuracy": { "max_points": 5, "criteria": ["correct_matches"] },
+            "cross_linguistic_awareness": { "max_points": 3, "criteria": ["pattern_recognition", "pronunciation_attempts"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "mathematical_reasoning",
+      "title": "Math Through Cultural Exploration",
+      "age_band": "junior_5_7",
+      "items": [
+        {
+          "id": "currency_conversion_basic",
+          "type": "problem_solving",
+          "title": "Global Market Math",
+          "description": "Help a character buy fruits and vegetables in markets around the world using different currencies and counting systems.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Thailand", "Morocco", "Peru", "India"],
+          "scoring_rubric": {
+            "computation": { "max_points": 4, "criteria": ["addition_subtraction", "multiplication_basics", "money_concepts"] },
+            "problem_solving": { "max_points": 3, "criteria": ["strategy_selection", "checking_work", "real_world_application"] }
+          }
+        },
+        {
+          "id": "pattern_recognition_cultural",
+          "type": "pattern_completion",
+          "title": "Pattern Masters: World Art",
+          "description": "Complete and create patterns using traditional designs from different cultures.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Islamic_geometric", "Native_American", "Celtic", "Aboriginal_Australian"],
+          "scoring_rubric": {
+            "pattern_logic": { "max_points": 4, "criteria": ["extending_patterns", "creating_patterns", "identifying_rules"] },
+            "cultural_appreciation": { "max_points": 2, "criteria": ["respectful_engagement", "cultural_learning"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "nutrition_science",
+      "title": "Advanced Food & Nutrition Discovery",
+      "age_band": "junior_5_7",
+      "items": [
+        {
+          "id": "food_groups_global",
+          "type": "categorization",
+          "title": "World Food Groups Explorer",
+          "description": "Sort foods from different cultures into categories: proteins, carbohydrates, healthy fats, vitamins/minerals.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Mediterranean", "East_Asian", "West_African", "Latin_American"],
+          "scoring_rubric": {
+            "classification_accuracy": { "max_points": 5, "criteria": ["correct_sorting", "understanding_functions"] },
+            "cultural_nutrition_awareness": { "max_points": 3, "criteria": ["diverse_protein_sources", "traditional_health_foods"] }
+          },
+          "evidence_based_content": {
+            "citations": ["45", "55", "58"],
+            "key_concepts": ["plant_protein_diversity", "nutrient_density", "cultural_food_wisdom"]
+          }
+        }
+      ]
+    },
+    {
+      "domain": "scientific_inquiry",
+      "title": "Hands-On Global Science",
+      "age_band": "junior_5_7",
+      "items": [
+        {
+          "id": "plant_growth_experiment",
+          "type": "virtual_experiment",
+          "title": "Growing Food Around the World",
+          "description": "Design experiments to see how different plants grow in various climates and conditions.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Desert_farming", "Tropical_agriculture", "Cold_climate_growing", "Urban_farming"],
+          "scoring_rubric": {
+            "scientific_method": { "max_points": 4, "criteria": ["hypothesis_formation", "variable_identification", "observation_recording", "conclusion_drawing"] },
+            "environmental_awareness": { "max_points": 2, "criteria": ["sustainability_understanding", "climate_adaptation"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "cultural_collaboration",
+      "title": "Global Teamwork & Social Skills",
+      "age_band": "junior_5_7",
+      "items": [
+        {
+          "id": "collaborative_meal_planning",
+          "type": "group_project",
+          "title": "International Potluck Planner",
+          "description": "Work with virtual teammates to plan a diverse, nutritious meal representing multiple cultures.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Mixed_global"],
+          "scoring_rubric": {
+            "collaboration_skills": { "max_points": 4, "criteria": ["active_participation", "respectful_communication", "compromise", "shared_responsibility"] },
+            "cultural_inclusion": { "max_points": 3, "criteria": ["diverse_representation", "cultural_respect", "learning_from_others"] }
+          }
+        }
+      ]
+    }
+  ],
+  "adaptive_algorithm": {
+    "assessment_weights": {
+      "accuracy": 0.4,
+      "engagement_time": 0.2,
+      "cultural_sensitivity": 0.2,
+      "problem_solving_approach": 0.2
+    },
+    "recommendation_logic": {
+      "high_performer": {
+        "next_activities": ["advanced_cultural_analysis", "leadership_opportunities", "peer_mentoring"],
+        "difficulty_adjustment": "+1 level",
+        "cultural_focus": "deeper_cultural_connections"
+      },
+      "developing_learner": {
+        "next_activities": ["foundational_skill_building", "guided_practice", "scaffolded_support"],
+        "difficulty_adjustment": "maintain current level",
+        "cultural_focus": "familiar_cultural_bridges"
+      },
+      "struggling_learner": {
+        "next_activities": ["remediation_activities", "multi_modal_support", "family_involvement"],
+        "difficulty_adjustment": "-1 level",
+        "cultural_focus": "home_culture_connections"
+      }
+    }
+  },
+  "metadata": {
+    "version": "1.0",
+    "last_updated": "2025-08-20",
+    "standards_alignment": {
+      "AU": ["ACARA_curriculum_v9"],
+      "UK": ["National_Curriculum_2014"],
+      "US": ["Common_Core_NGSS"]
+    },
+    "offline_support": true,
+    "languages_supported": ["English", "Spanish", "French", "Mandarin"],
+    "accessibility_features": ["audio_narration", "visual_supports", "simplified_language", "extended_time"]
+  }
+}

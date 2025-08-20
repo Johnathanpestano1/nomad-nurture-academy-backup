@@ -1,0 +1,128 @@
+[
+  {
+    "id": "math-patterns-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Mathematics",
+    "title": "Global Pattern Explorer",
+    "summary": "Discover patterns from nature, art, and world cultures. Create your own repeating patterns with tiles, shapes, and rhythms inspired by global traditions.",
+    "activities": [
+      {
+        "slug": "pattern-match-africa",
+        "kind": "hands_on",
+        "duration_min": 15,
+        "learning_objectives": [
+          "Identify and extend repeating patterns using African print motifs",
+          "Analyze symmetry and color sequences"
+        ],
+        "description": "Drag and drop shapes to complete and create patterns inspired by kente cloth."
+      },
+      {
+        "slug": "pattern-music-india",
+        "kind": "creative",
+        "duration_min": 20,
+        "learning_objectives": [
+          "Identify rhythmic patterns in Indian music",
+          "Create clapping rhythms that repeat and transform"
+        ],
+        "description": "Listen to traditional tabla patterns, then use the music builder to layer and rearrange claps and beats."
+      }
+    ],
+    "standards_tags": ["AU:ACMNA015", "UK:Ma2/2.1a", "US:CCSS.MATH.CONTENT.1.OA.C.6"],
+    "cultural_tags": ["Africa", "India", "Music"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "nutrition-labels-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Nutrition Science",
+    "title": "Label Hero",
+    "summary": "Become a food detective: scan nutrition labels from around the world, compare contents, and make smart snack swaps.",
+    "activities": [
+      {
+        "slug": "basic-label-read",
+        "kind": "quiz",
+        "duration_min": 10,
+        "learning_objectives": [
+          "Identify sugars, fiber, and protein on a nutrition label",
+          "Compare two foods and choose the healthier option"
+        ],
+        "description": "Scan two virtual food labels and click to highlight which is a smarter snack option and why."
+      },
+      {
+        "slug": "guess-the-ingredient-japan",
+        "kind": "reading",
+        "duration_min": 10,
+        "learning_objectives": [
+          "Recognize common plant-based ingredients in Japanese snacks",
+          "Consider additive and sugar content differences across countries"
+        ],
+        "description": "Explore virtual packaging, practice reading, and answer questions about the contents."
+      }
+    ],
+    "standards_tags": ["AU:ACPPS017", "UK:Sc2/2.1b", "US:CCSS.ELA-LITERACY.RI.2.1"],
+    "cultural_tags": ["Japan", "Global"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "food-group-quest-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Global Nutrition",
+    "title": "World Food Quest",
+    "summary": "Journey through cuisines and markets in different continents and build plant-powered, nutrient-rich meals with local ingredients.",
+    "activities": [
+      {
+        "slug": "market-adventure-mexico",
+        "kind": "hands_on",
+        "duration_min": 20,
+        "learning_objectives": [
+          "Recognize whole plant foods in a Mexican market",
+          "Assemble a balanced meal from local offerings"
+        ],
+        "description": "Collect fruits, vegetables, beans, and grains from the stalls to fill your plate."
+      },
+      {
+        "slug": "balanced-plate-europe",
+        "kind": "creative",
+        "duration_min": 15,
+        "learning_objectives": [
+          "Balance food groups for lunch based on European traditions",
+          "Identify similarities and differences in meal building across cultures"
+        ],
+        "description": "Drag foods onto a virtual plate and get real-time feedback."
+      }
+    ],
+    "standards_tags": ["AU:ACELA1453", "UK:PSHE.2.g", "US:CCSS.MATH.CONTENT.2.MD.A.1"],
+    "cultural_tags": ["Mexico", "Europe"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "collaboration-kitchen-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Social Learning",
+    "title": "Team Builders: Collaboration Kitchen",
+    "summary": "Work together with your virtual classmates to create the most diverse, nutritious, and delicious group meal.",
+    "activities": [
+      {
+        "slug": "picnic-challenge-global",
+        "kind": "hands_on",
+        "duration_min": 30,
+        "learning_objectives": [
+          "Practice teamwork and negotiation in menu building",
+          "Include foods from diverse cultural backgrounds"
+        ],
+        "description": "Negotiate with teammates to ensure everyone’s cultural food traditions are represented in a picnic basket."
+      }
+    ],
+    "standards_tags": ["AU:ACPPS018", "UK:PE.2.c", "US:CCSS.ELA-LITERACY.SL.2.1"],
+    "cultural_tags": ["Global", "Peer Learning"],
+    "difficulty": 3,
+    "offline_pack": true,
+    "version": 1
+  }
+]

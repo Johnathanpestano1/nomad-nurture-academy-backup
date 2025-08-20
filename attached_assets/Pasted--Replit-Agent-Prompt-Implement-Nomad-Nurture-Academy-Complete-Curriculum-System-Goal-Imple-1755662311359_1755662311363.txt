@@ -1,0 +1,483 @@
+# Replit Agent Prompt — Implement Nomad Nurture Academy Complete Curriculum System
+
+## Goal
+Implement the complete Nomad Nurture Academy curriculum system with adaptive assessments, gamified learning modules, and standards-aligned progress tracking for ages 5-7 (Junior Problem-Solvers), building on the existing framework to create a fully functional worldschooling education platform.
+
+## High-Level Milestones
+- M1: Database schema + content ingestion system for curriculum JSON files
+- M2: Adaptive assessment engine with cultural sensitivity scoring
+- M3: Activity player components for all activity types (hands_on, quiz, creative, outdoor, reading)
+- M4: Gamification system with achievement badges and progress tracking
+- M5: Parent dashboard with standards alignment toggle (AU/UK/US) and CSV export
+- M6: Offline-first PWA with content synchronization
+
+## Repository Structure (Extend Existing)
+```
+/content-packages/ages-5-7/
+├── assessment-ages-5-7.json
+├── curriculum-modules-ages-5-7.json
+├── achievements-ages-5-7.json
+├── standards-mapping-ages-5-7.json
+└── curriculum-ages-5-7.json
+
+/apps/app/src/components/
+├── assessment/
+│   ├── AdaptiveAssessmentRunner.tsx
+│   ├── CulturalSensitivityScorer.tsx
+│   └── AssessmentResults.tsx
+├── curriculum/
+│   ├── ActivityPlayer.tsx
+│   ├── HandsOnActivity.tsx
+│   ├── QuizActivity.tsx
+│   ├── CreativeActivity.tsx
+│   ├── OutdoorActivity.tsx
+│   └── ReadingActivity.tsx
+├── gamification/
+│   ├── AchievementBadges.tsx
+│   ├── ProgressTracker.tsx
+│   ├── CulturalPassport.tsx
+│   └── StreakCounter.tsx
+├── parent/
+│   ├── StandardsToggle.tsx
+│   ├── ProgressDashboard.tsx
+│   ├── ReportExporter.tsx
+│   └── ChildProfileManager.tsx
+└── nutrition/
+    ├── NutritionDetective.tsx
+    ├── LabelComparison.tsx
+    ├── RecipeUpgrader.tsx
+    └── NutrientTracker.tsx
+```
+
+## Database Schema Extensions
+```sql
+-- Curriculum content tables
+CREATE TABLE curriculum_modules (
+  id VARCHAR(100) PRIMARY KEY,
+  age_band VARCHAR(20) NOT NULL,
+  subject VARCHAR(50) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  summary TEXT,
+  learning_objectives TEXT[],
+  standards_tags TEXT[],
+  cultural_tags TEXT[],
+  difficulty INTEGER,
+  nutrition_focus BOOLEAN DEFAULT FALSE,
+  offline_pack BOOLEAN DEFAULT TRUE,
+  version INTEGER DEFAULT 1,
+  content_data JSONB
+);
+
+CREATE TABLE activities (
+  id UUID PRIMARY KEY,
+  module_id VARCHAR(100) REFERENCES curriculum_modules(id),
+  slug VARCHAR(100) NOT NULL,
+  kind VARCHAR(20) NOT NULL, -- hands_on, quiz, creative, outdoor, reading
+  duration_min INTEGER,
+  title VARCHAR(200),
+  description TEXT,
+  learning_objectives TEXT[],
+  content_data JSONB,
+  assessment_criteria JSONB,
+  offline_assets JSONB
+);
+
+-- Assessment system
+CREATE TABLE assessment_domains (
+  id UUID PRIMARY KEY,
+  domain VARCHAR(50) NOT NULL,
+  title VARCHAR(200),
+  age_band VARCHAR(20),
+  items JSONB
+);
+
+CREATE TABLE child_assessments (
+  id UUID PRIMARY KEY,
+  child_id UUID REFERENCES children(id),
+  domain VARCHAR(50),
+  assessment_data JSONB,
+  scores JSONB,
+  cultural_sensitivity_score INTEGER,
+  adaptive_recommendations JSONB,
+  completed_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Gamification & achievements
+CREATE TABLE achievements_catalog (
+  id VARCHAR(100) PRIMARY KEY,
+  age_band VARCHAR(20),
+  category VARCHAR(20),
+  title VARCHAR(200),
+  description TEXT,
+  requirements JSONB,
+  badge_design JSONB,
+  celebration_message TEXT,
+  next_steps TEXT[],
+  parent_insight TEXT
+);
+
+CREATE TABLE child_achievements (
+  id UUID PRIMARY KEY,
+  child_id UUID REFERENCES children(id),
+  achievement_id VARCHAR(100) REFERENCES achievements_catalog(id),
+  earned_at TIMESTAMP DEFAULT NOW(),
+  celebration_viewed BOOLEAN DEFAULT FALSE
+);
+
+-- Standards alignment
+CREATE TABLE standards_mapping (
+  id UUID PRIMARY KEY,
+  region VARCHAR(5), -- AU, UK, US
+  standard_code VARCHAR(50),
+  descriptor TEXT,
+  mapped_activities TEXT[],
+  age_appropriateness VARCHAR(50)
+);
+
+-- Progress tracking with cultural context
+CREATE TABLE learning_progress (
+  id UUID PRIMARY KEY,
+  child_id UUID REFERENCES children(id),
+  activity_id UUID REFERENCES activities(id),
+  status VARCHAR(20) DEFAULT 'not_started',
+  progress_percentage INTEGER DEFAULT 0,
+  time_spent_minutes INTEGER DEFAULT 0,
+  mastery_score INTEGER,
+  cultural_context VARCHAR(100),
+  engagement_metrics JSONB,
+  completed_at TIMESTAMP,
+  sync_status VARCHAR(20) DEFAULT 'pending' -- for offline support
+);
+```
+
+## Content Ingestion System
+Create content loader service that:
+1. Reads attached JSON files from `/content-packages/ages-5-7/`
+2. Validates schema and data integrity
+3. Populates database tables with curriculum content
+4. Handles version updates and content migrations
+5. Generates offline content packages for PWA
+
+```typescript
+interface ContentIngestionService {
+  ingestCurriculumModules(filePath: string): Promise<void>;
+  ingestAssessments(filePath: string): Promise<void>;
+  ingestAchievements(filePath: string): Promise<void>;
+  ingestStandardsMapping(filePath: string): Promise<void>;
+  validateContentSchema(content: any, type: string): boolean;
+  generateOfflinePackages(): Promise<void>;
+}
+```
+
+## API Endpoints to Implement
+```typescript
+// Assessment system
+POST /api/assessments/start
+GET /api/assessments/domains?age_band=junior_5_7
+POST /api/assessments/submit
+GET /api/assessments/recommendations?child_id=
+
+// Curriculum & activities
+GET /api/curriculum/modules?age_band=&subject=&standards_region=
+GET /api/activities?module_id=&difficulty=
+POST /api/activities/start
+POST /api/activities/complete
+
+// Progress tracking
+GET /api/progress?child_id=&time_range=
+POST /api/progress/update
+GET /api/progress/summary?child_id=
+
+// Gamification
+GET /api/achievements/earned?child_id=
+GET /api/achievements/available?child_id=
+POST /api/achievements/award
+GET /api/gamification/streaks?child_id=
+
+// Standards & reporting
+GET /api/standards/mapping?region=AU|UK|US
+POST /api/standards/toggle
+GET /api/reports/progress.csv?child_id=&standards_region=
+GET /api/reports/portfolio?child_id=&format=pdf|json
+
+// Nutrition-specific
+GET /api/nutrition/evidence-base
+POST /api/nutrition/recipe-analysis
+GET /api/nutrition/label-comparison
+```
+
+## Frontend Components Implementation
+
+### Adaptive Assessment Runner
+```typescript
+interface AssessmentRunnerProps {
+  ageBand: 'junior_5_7';
+  domains: string[];
+  onComplete: (results: AssessmentResults) => void;
+}
+
+// Features:
+// - Load assessment items from JSON
+// - Adaptive branching based on performance
+// - Cultural sensitivity scoring
+// - Progress visualization
+// - Audio narration support
+// - Offline capability
+```
+
+### Activity Player System
+```typescript
+interface ActivityPlayerProps {
+  activity: Activity;
+  childProfile: ChildProfile;
+  onProgress: (progress: ProgressUpdate) => void;
+  onComplete: (completion: CompletionData) => void;
+}
+
+// Activity-specific players:
+// - HandsOnActivity: drag-drop, interactive elements
+// - QuizActivity: multiple choice, matching, categorization
+// - CreativeActivity: drawing tools, story builders
+// - OutdoorActivity: photo capture, measurement tools
+// - ReadingActivity: text display, comprehension questions
+```
+
+### Gamification Components
+```typescript
+// Achievement badge display with animations
+<AchievementBadges 
+  childId={childId}
+  recentlyEarned={true}
+  showCelebration={true}
+/>
+
+// Cultural passport with stamps
+<CulturalPassport 
+  childId={childId}
+  countriesExplored={countriesExplored}
+  achievements={achievements}
+/>
+
+// Learning streak tracker
+<StreakCounter 
+  childId={childId}
+  currentStreak={14}
+  milestones={[7, 14, 21, 30]}
+/>
+```
+
+### Parent Dashboard
+```typescript
+// Standards alignment toggle
+<StandardsToggle 
+  currentRegion={standardsRegion}
+  onRegionChange={handleRegionChange}
+  supportedRegions={['AU', 'UK', 'US']}
+/>
+
+// Progress visualization
+<ProgressDashboard 
+  childId={childId}
+  timeRange="month"
+  standardsRegion={standardsRegion}
+  showCulturalContext={true}
+/>
+
+// Report export functionality
+<ReportExporter 
+  childId={childId}
+  format="csv"
+  includeStandards={true}
+  dateRange={dateRange}
+/>
+```
+
+## Nutrition Science Integration
+Implement evidence-based nutrition modules with:
+
+1. **Research Citation System**: Link content to research IDs , ,[1][2][3]
+2. **Plant-Based Nutrition Focus**: 
+   - B12, Vitamin D, Iron, Omega-3 education
+   - Cultural food wisdom integration
+   - Recipe upgrade challenges
+3. **Age-Appropriate Content**:
+   - Simple experiments for nutrient absorption
+   - Label reading skills
+   - Global food exploration
+4. **Cultural Sensitivity**: Respect family dietary choices while providing evidence
+
+## Offline-First Implementation
+```typescript
+// Service worker for content caching
+registerSW({
+  onNeedRefresh() {
+    // Update available notification
+  },
+  onOfflineReady() {
+    // Offline capability notification
+  }
+});
+
+// IndexedDB for offline data
+interface OfflineDataStore {
+  activities: Activity[];
+  progress: ProgressEntry[];
+  achievements: Achievement[];
+  assessments: AssessmentData[];
+}
+
+// Background sync for progress updates
+navigator.serviceWorker.ready.then(registration => {
+  registration.sync.register('sync-progress');
+});
+```
+
+## Assessment Algorithm Implementation
+```typescript
+class AdaptiveAssessmentEngine {
+  calculateCulturalSensitivity(responses: AssessmentResponse[]): number {
+    // Score based on respectful cultural engagement
+    // Weight: cultural_awareness * respectful_interpretation
+  }
+  
+  generateRecommendations(
+    scores: AssessmentScores,
+    culturalContext: string[],
+    familyPreferences: FamilyPreferences
+  ): ActivityRecommendation[] {
+    // Use weighted scoring from attached assessment JSON
+    // Prioritize cultural relevance and learning gaps
+  }
+  
+  adaptDifficulty(
+    currentPerformance: number,
+    engagementLevel: number,
+    streakData: StreakData
+  ): DifficultyAdjustment {
+    // Dynamic difficulty adjustment based on multiple factors
+  }
+}
+```
+
+## Standards Alignment Engine
+```typescript
+interface StandardsAlignmentEngine {
+  mapActivityToStandards(
+    activityId: string,
+    region: 'AU' | 'UK' | 'US'
+  ): StandardMapping[];
+  
+  generateProgressReport(
+    childId: string,
+    region: 'AU' | 'UK' | 'US',
+    timeRange: DateRange
+  ): StandardsProgressReport;
+  
+  identifyStandardsGaps(
+    completedActivities: Activity[],
+    targetStandards: Standard[],
+    region: string
+  ): StandardsGap[];
+}
+```
+
+## Testing Requirements
+```typescript
+// Unit tests
+describe('AdaptiveAssessmentEngine', () => {
+  test('cultural sensitivity scoring', () => {
+    // Test scoring algorithm accuracy
+  });
+  
+  test('recommendation generation', () => {
+    // Test personalized recommendations
+  });
+});
+
+// Integration tests
+describe('Activity Player', () => {
+  test('hands-on activity completion flow', () => {
+    // Test complete user journey
+  });
+  
+  test('offline activity sync', () => {
+    // Test offline functionality
+  });
+});
+
+// E2E tests with Playwright
+test('Complete assessment to activity workflow', async ({ page }) => {
+  // Child takes assessment
+  // Receives personalized recommendations
+  // Completes activity
+  // Earns achievement badge
+  // Progress visible in parent dashboard
+});
+```
+
+## Security & Privacy
+- COPPA/GDPR compliance for child data
+- Minimal PII collection
+- Parent-controlled data export/deletion
+- Secure authentication with Replit Auth
+- Rate limiting on all endpoints
+- Input validation with Zod schemas
+
+## Performance Optimization
+- Lazy loading of activity content
+- Image optimization for cultural assets
+- Efficient database indexing
+- CDN for static content
+- Progressive loading for large datasets
+- Memory management for offline storage
+
+## Accessibility Features
+- WCAG AA compliance
+- Screen reader support
+- Keyboard navigation
+- High contrast mode
+- Audio narration for all content
+- Adjustable text sizes
+- Multiple language support
+
+## Implementation Tasks (Sequential)
+1. **Database Setup**: Create tables, indexes, seed data from JSON files
+2. **Content Ingestion**: Build service to load curriculum content
+3. **Assessment Engine**: Implement adaptive assessment with cultural scoring
+4. **Activity Players**: Build components for each activity type
+5. **Gamification**: Achievement system with progress tracking
+6. **Parent Dashboard**: Standards toggle, progress visualization, reporting
+7. **Offline Support**: Service worker, IndexedDB, background sync
+8. **Nutrition Integration**: Evidence-based content with research citations
+9. **Testing**: Unit, integration, and E2E test coverage
+10. **Performance**: Optimization and accessibility audits
+
+## Success Criteria
+- All JSON content successfully ingested and displayable
+- Assessment engine provides culturally sensitive, adaptive recommendations
+- Activity players support all content types with offline functionality
+- Achievement system accurately tracks progress and awards badges
+- Parent dashboard displays standards-aligned progress with export capability
+- PWA works offline with reliable sync when online
+- Lighthouse scores ≥90 for performance, accessibility, SEO
+- All user journeys tested and functional
+
+## Content Files to Process
+The attached files contain the complete curriculum structure:
+- `assessment-ages-5-7.json`: Assessment domains and adaptive logic
+- `curriculum-modules-ages-5-7.json`: Detailed learning modules with activities
+- `achievements-ages-5-7.json`: Badge system with celebration messages
+- `standards-mapping-ages-5-7.json`: AU/UK/US curriculum alignment
+- `curriculum-ages-5-7.json`: Basic curriculum structure
+
+Begin implementation with content ingestion, then build the assessment engine, followed by activity players and gamification systems.
+
+[1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10934552/)
+[2](https://pmc.ncbi.nlm.nih.gov/articles/PMC11593778/)
+[3](https://www.alprofoundation.org/scientific-updates/intake-of-micronutrients-and-fatty-acids-of-vegetarian-vegan-and-omnivorous-children/)
+[4](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/516058d3-ad78-4c1b-81eb-9759c786fe33/achievements-ages-5-7.json)
+[5](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/0ad04381-a388-4a1b-bdb3-2ab2da946f99/assessment-ages-5-7.json)
+[6](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/ce34b2b9-65ed-4142-b0bc-8cf91d8d7b47/curriculum-ages-5-7.json)
+[7](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/d520dcf9-a740-4ecd-9073-7a64848d74f4/curriculum-modules-ages-5-7.json)
+[8](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/ee6eb9de-7ed2-46f3-88a8-8e34368c6aa1/nna-curriculum-ages-8-12.md)
+[9](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/c399b33e-81c5-47d1-a566-2ea4986b1dc0/standards-mapping-ages-5-7.json)
