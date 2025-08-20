@@ -1,0 +1,393 @@
+Project
+Nomad Nurture Academy — worldschooling platform for families with children aged 2–12.
+
+Delivery Strategy
+Two parallel stages with explicit gates:
+
+Stage 1: Marketing website + waitlist capture to validate demand.
+
+Stage 2: Core app MVP using the specified Replit-friendly stack.
+
+Gate targets:
+
+Gate 1: Website live, analytics events flowing, ≥50 confirmed waitlist signups.
+
+Gate 2: App MVP flow usable by internal testers end‑to‑end (parent creates child, starts a learning path, completes an activity, sees progress, exports report).
+
+Operating Principles
+Ship small, vertical slices; keep scope tight.
+
+Prefer type safety, accessibility, and offline resilience.
+
+Every PR references Stage 1 or Stage 2.
+
+Privacy-by-design (COPPA/GDPR aware), no secrets committed.
+
+Tech Stack (locked-in)
+Frontend
+
+React + TypeScript with Vite
+
+Tailwind CSS
+
+shadcn/ui on Radix UI
+
+Wouter (routing)
+
+TanStack Query (server state, optimistic updates)
+
+React Hook Form + Zod (forms/validation)
+
+Lucide React (icons)
+
+Fonts: Nunito (headings), Inter (body), preloaded
+
+Backend
+
+Node.js + Express
+
+REST API with role-based access
+
+Drizzle ORM + Drizzle Kit (PostgreSQL on Neon)
+
+Sessions: express-session with PG store
+
+Auth: Replit Auth via OpenID Connect
+
+Rate limiting: express-rate-limit
+
+Input validation: Zod on the server
+
+Logging: pino
+
+Data
+
+PostgreSQL (Neon serverless)
+
+Schemas: users/roles, children, learning modules, activities, progress events, achievements, locations, community posts/events
+
+Offline-first
+
+Service worker + Workbox
+
+IndexedDB (via idb) for cached content and queue
+
+Conflict resolution: last-write-wins with server reconciliation markers
+
+Analytics
+
+Lightweight privacy-friendly (Plausible or simple server event logs)
+
+Events: page_view, signup_submitted, signup_confirmed, activity_completed, streak_incremented
+
+Email (updated)
+
+Provider: Resend for transactional emails (double opt‑in, welcome) and light broadcasts during validation.
+
+Abstraction: EmailService interface to allow future providers.
+
+Repository Structure
+/apps
+
+/website (Stage 1 marketing site + waitlist)
+
+/app (Stage 2 core app)
+
+/server (Express API + Drizzle)
+
+/packages
+
+/ui (shared shadcn components)
+
+/types (shared TS types + Zod schemas)
+
+/config (eslint, prettier, tailwind)
+
+/infra
+
+/db (drizzle schema, migrations, seeds)
+
+/public (shared static, fonts preload)
+
+/docs
+
+/adr
+
+roadmap.md
+
+backlog.md
+
+progress/YYYY-MM-DD.md
+
+a11y-checklist.md
+
+.env.example
+
+Database Schema (initial tables)
+users: id, email, role(enum: parent, child), created_at
+
+parents: user_id PK/FK, name, country
+
+children: id, parent_id FK, name, birthdate, avatar, preferences(jsonb)
+
+learning_paths: id, title, age_min, age_max, subjects(text[]), description
+
+modules: id, path_id FK, title, order, estimated_minutes
+
+activities: id, module_id FK, title, kind(enum: reading, hands_on, outdoor, creative), content(jsonb), offline_pack(boolean)
+
+progress_events: id, child_id FK, activity_id FK, status(enum: started, completed), points, created_at, client_version, sync_state(enum: pending, synced, conflicted)
+
+achievements: id, child_id FK, type(enum: stamp, badge, streak), meta(jsonb), awarded_at
+
+locations: id, country_code, city, tags(text[])
+
+community_posts: id, parent_id FK, title, body, created_at
+
+events: id, title, starts_at, location, description
+
+Email-related tables (new)
+
+waitlist: id, email(unique), consent boolean, source, utm jsonb, created_at, confirmed_at, confirm_token_hash, unsub_token_hash, unsubscribed_at
+
+email_events: id, email, kind(enum: sent, delivered, bounced, complaint), provider_id, meta jsonb, created_at
+
+Roles & Access
+Parent: manage account/children, view progress, export reports, community.
+
+Child: access assigned paths/activities, earn badges, customize avatar.
+
+Public: website + waitlist only.
+
+Server enforces RBAC at route level; client gates UI by role.
+
+Stage 1 — Website & Waitlist
+Scope
+
+Pages: Home, About, Privacy, Terms, Thanks, Confirm, Unsubscribe.
+
+Components: Hero, FeaturesGrid, SocialProof, WaitlistForm, Footer.
+
+Branding: playful modern palette (primary purple, ocean teal, forest green, coral pink, sunshine yellow).
+
+Performance: Lighthouse ≥90 on mobile; A11y WCAG AA.
+
+Analytics: page_view, signup_submitted, signup_confirmed.
+
+Implementation
+
+Vite + React + Tailwind + shadcn/ui.
+
+WaitlistForm posts to server: POST /api/waitlist {email, consent, source, utm}.
+
+Server persists to waitlist and sends a Resend double opt‑in email with confirm token.
+
+Confirm page hits GET /api/waitlist/confirm?token=… to mark confirmed_at and sends welcome via Resend.
+
+Unsubscribe page hits POST /api/waitlist/unsubscribe?token=… to set unsubscribed_at.
+
+Thank-you page encourages referral share.
+
+Acceptance Criteria
+
+Emails deduped; consent stored with timestamp and source.
+
+Double opt‑in required; confirmed_at set after verification.
+
+Events recorded; admin-only CSV export route for signups.
+
+Mobile-first responsive; axe-core shows no critical issues.
+
+Stage 2 — Core App MVP
+Scope (first vertical slice)
+
+Auth via Replit Auth OIDC; session stored in PG.
+
+Parent dashboard: add child profile, see progress summary.
+
+Learning path browser: 1–2 seeded paths per age band (2–4, 5–7, 8–10, 11–12).
+
+Activity view: mark complete; gamification awards stars, streaks, and 1–2 badges.
+
+Export progress: CSV from parent dashboard.
+
+Offline: installable PWA, cache latest modules/activities; queue progress offline and auto-sync on reconnect.
+
+Acceptance Criteria
+
+New parent can: sign in → create child → start path → complete activity → see streak/badge → export CSV.
+
+TanStack Query optimistic update shows completion immediately; server reconciles.
+
+Basic e2e tests pass in Replit CI.
+
+Security, Privacy, and Compliance
+Minimal PII; child accounts only created by parents.
+
+COPPA/GDPR aligned: consent flag, delete/export endpoints, clear privacy copy.
+
+Rate limiting on auth and write routes; input validation with Zod; helmet for headers.
+
+Email compliance: unsubscribe links in non-transactional emails; store consent and confirmation times.
+
+Automation & CI
+ESLint, Prettier, TypeScript checks on push/PR.
+
+Vitest unit tests; Playwright e2e for critical flows.
+
+Replit Deploy or GitHub Actions to build: apps/website, apps/app, server.
+
+Tag PR titles with [Stage 1] or [Stage 2].
+
+Environment Variables (.env.example)
+DATABASE_URL=
+
+SESSION_SECRET=
+
+REPLIT_AUTH_CLIENT_ID=
+
+REPLIT_AUTH_CLIENT_SECRET=
+
+REPLIT_AUTH_ISSUER=
+
+RESEND_API_KEY=
+
+EMAIL_PROVIDER=resend
+
+EMAIL_FROM="Nomad Nurture Academy hello@yourdomain"
+
+PLAUSIBLE_DOMAIN=
+
+EMAIL_LIST_EXPORT_SECRET=
+
+NODE_ENV=development
+
+(Removed: MAILCHIMP_API_KEY, MAILCHIMP_LIST_ID)
+
+Initial Tasks — Agent, start now
+Bootstrap repo
+
+Create folders per structure above.
+
+Set up TypeScript, ESLint, Prettier, Tailwind config in /packages/config and consume in apps.
+
+Add .editorconfig and basic scripts.
+
+Server scaffold (/server)
+
+Express app with health route and version header.
+
+Middleware: helmet, cors, json, rate-limit, session (PG store), pino.
+
+Replit Auth OIDC setup; test public, parent, child-protected routes.
+
+Drizzle + Neon connection; run initial migrations incl. waitlist and email_events.
+
+EmailService abstraction and ResendService implementation.
+
+Routes:
+
+POST /api/waitlist (create + send confirm)
+
+GET /api/waitlist/confirm (verify token → confirmed_at + welcome)
+
+POST /api/waitlist/unsubscribe (verify token → unsubscribed_at)
+
+GET /api/waitlist/export (admin-only, signed with EMAIL_LIST_EXPORT_SECRET)
+
+Auth-protected stubs: /api/children, /api/learning-paths, /api/progress
+
+Database schema & seeds (/infra/db)
+
+Implement Drizzle schemas listed above.
+
+Seed script: sample learning paths/modules/activities across age bands.
+
+Add npm scripts: db:migrate, db:seed.
+
+Website scaffold (/apps/website)
+
+Vite + React + TS + Tailwind + shadcn.
+
+Pages and components as defined; hook up WaitlistForm to server route.
+
+Add Plausible snippet env-guarded; fire events.
+
+Add Confirm and Unsubscribe pages wired to API.
+
+App scaffold (/apps/app)
+
+Vite + React + TS + Tailwind + shadcn.
+
+Wouter routes: /, /login, /dashboard, /child/:id, /learn/path/:id/activity/:id.
+
+TanStack Query client with auth fetcher.
+
+Implement parent dashboard, child profile creation, learning path list, activity detail with “Complete”, and CSV export.
+
+Offline-first
+
+Workbox service worker in apps/app: cache shell + content bundles flagged offline_pack=true.
+
+Queue POST /api/progress when offline to IndexedDB; retry on regain.
+
+Tests & CI
+
+Vitest unit tests for utils and reducers.
+
+Playwright e2e:
+
+Stage 1: waitlist submission → confirm flow.
+
+Stage 2: parent flow through activity completion and export.
+
+Replit CI: build/test for server, website, app.
+
+Email templates (templates/)
+
+waitlist-confirmation.html (CTA → /confirm?token=…)
+
+welcome.html (next steps + referral)
+
+broadcast-update.html (footer includes unsubscribe link)
+
+Docs
+
+README with quickstart commands.
+
+roadmap.md with stage gates and KPIs (visitors→confirmed signups conversion, D1 retention for MVP testers).
+
+backlog.md: create at least 30 tasks labeled by stage/type.
+
+ADR-0001: Express/Drizzle/Vite choice; ADR-0002: Offline strategy; ADR-0003: RBAC; ADR-0004: Resend as email provider.
+
+Commands (suggested package.json scripts)
+dev: concurrent “server”, “website”, “app”
+
+server:dev | server:build | server:start
+
+website:dev | website:build | website:preview
+
+app:dev | app:build | app:preview
+
+db:migrate | db:seed
+
+test | test:e2e
+
+lint | typecheck
+
+UX & Content Guardrails
+Copy tone: simple, everyday language; warm and encouraging.
+
+Visual style: rounded corners, friendly icons, high-contrast accessible palette.
+
+Include badges/stamps visuals and “The world is our greatest classroom” storyline.
+
+Avoid dark patterns; always show consent and unsubscribe.
+
+Ongoing Agent Behavior
+After each milestone, update /docs/progress/YYYY-MM-DD.md with: what changed, metrics snapshot, next steps, blockers.
+
+Propose scope reductions if they accelerate Gate 1 or Gate 2 without harming learning outcomes.
+
+— End of instructions for Replit Agent —
