@@ -78,6 +78,7 @@ export default {
       fontFamily: {
         sans: ["var(--font-sans)"],
         nunito: ["var(--font-nunito)"],
+        fredoka: ["var(--font-fredoka)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },

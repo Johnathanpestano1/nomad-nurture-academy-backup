@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fredoka+One:wght@400&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -40,6 +40,7 @@
   --font-nunito: 'Nunito', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
+  --font-fredoka: 'Fredoka One', cursive;
   --radius: 0.75rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373%, 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373%, 0.00);
@@ -52,17 +53,17 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
   
-  /* Playful Modern Color Palette - Inspired by Khan Academy Kids & Duolingo */
-  --primary-purple: hsl(264, 89%, 67%);
+  /* Nomad Nurture Academy Brand Colors - From Brand Guidelines */
+  --primary-purple: hsl(264, 78%, 52%); /* Nomad Purple #6B46C1 */
   --primary-blue: hsl(220, 87%, 64%);
-  --ocean-teal: hsl(180, 71%, 51%);
-  --forest-green: hsl(145, 72%, 54%);
-  --sunshine-yellow: hsl(48, 100%, 67%);
-  --coral-pink: hsl(350, 85%, 70%);
+  --ocean-teal: hsl(180, 71%, 47%); /* Ocean Teal #0D9488 */
+  --forest-green: hsl(145, 85%, 40%); /* Forest Green #059669 */
+  --sunshine-yellow: hsl(48, 97%, 59%); /* Sunshine Yellow #FCD34D */
+  --coral-pink: hsl(350, 85%, 73%); /* Coral Pink #FB7185 */
   --lavender: hsl(270, 65%, 85%);
   --mint-fresh: hsl(160, 50%, 82%);
   --warm-orange: hsl(25, 95%, 65%);
-  --sky-blue: hsl(200, 85%, 75%);
+  --sky-blue: hsl(200, 93%, 57%); /* Sky Blue #0EA5E9 */
 }
 
 .dark {
@@ -99,17 +100,17 @@
   --sidebar-border: hsl(205.7143, 15.7895%, 26.0784%);
   --sidebar-ring: hsl(202.8169, 89.1213%, 53.1373%);
   
-  /* Dark mode playful colors */
-  --primary-purple: hsl(264, 78%, 62%);
+  /* Dark mode brand colors */
+  --primary-purple: hsl(264, 78%, 58%); /* Nomad Purple (dark) */
   --primary-blue: hsl(220, 78%, 58%);
-  --ocean-teal: hsl(180, 61%, 46%);
-  --forest-green: hsl(145, 62%, 49%);
-  --sunshine-yellow: hsl(48, 90%, 62%);
-  --coral-pink: hsl(350, 75%, 65%);
+  --ocean-teal: hsl(180, 61%, 51%); /* Ocean Teal (dark) */
+  --forest-green: hsl(145, 75%, 44%); /* Forest Green (dark) */
+  --sunshine-yellow: hsl(48, 90%, 62%); /* Sunshine Yellow (dark) */
+  --coral-pink: hsl(350, 75%, 68%); /* Coral Pink (dark) */
   --lavender: hsl(270, 55%, 80%);
   --mint-fresh: hsl(160, 40%, 77%);
   --warm-orange: hsl(25, 85%, 60%);
-  --sky-blue: hsl(200, 75%, 70%);
+  --sky-blue: hsl(200, 85%, 62%); /* Sky Blue (dark) */
 }
 
 @layer base {
@@ -123,6 +124,10 @@
   
   .font-nunito {
     font-family: var(--font-nunito);
+  }
+  
+  .font-fredoka {
+    font-family: var(--font-fredoka);
   }
   
   /* Playful color utilities */

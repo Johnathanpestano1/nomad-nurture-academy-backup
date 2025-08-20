@@ -13,6 +13,10 @@ import {
   Brain,
   BarChart3
 } from "lucide-react";
+import logoMain from "@/assets/branding/logo-main.png";
+import mascotCharacter from "@/assets/branding/mascot-character.png";
+import worldMap from "@/assets/branding/world-map.png";
+import achievementBadges from "@/assets/branding/achievement-badges.png";
 
 export default function Landing() {
   return (
@@ -21,10 +25,12 @@ export default function Landing() {
       <header className="bg-white shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
-              <div className="bg-gradient-to-br from-primary-purple to-primary-blue p-3 rounded-2xl shadow-lg">
-                <Globe className="text-white w-7 h-7" />
-              </div>
+            <div className="flex items-center space-x-3">
+              <img 
+                src={logoMain} 
+                alt="Nomad Nurture Academy Logo" 
+                className="h-10 w-auto"
+              />
               <div>
                 <h1 className="font-nunito font-bold text-xl text-gray-900">Nomad Nurture</h1>
                 <p className="text-sm text-primary-purple font-medium">Academy</p>
@@ -112,49 +118,20 @@ export default function Landing() {
               </div>
             </div>
             
-            <div className="relative">
-              <Card className="bg-white/80 backdrop-blur-sm shadow-2xl">
-                <CardContent className="p-8">
-                  <div className="text-center mb-6">
-                    <div className="w-16 h-16 bg-primary-purple rounded-full mx-auto mb-4 flex items-center justify-center">
-                      <Users className="w-8 h-8 text-white" />
-                    </div>
-                    <h3 className="font-nunito font-bold text-xl" data-testid="text-demo-title">Join 2,500+ Families</h3>
-                    <p className="text-gray-600" data-testid="text-demo-subtitle">Learning across 45 countries</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4 mb-6">
-                    <div className="text-center p-4 bg-mint-fresh rounded-lg">
-                      <Trophy className="w-6 h-6 mx-auto mb-2 text-forest-green" />
-                      <p className="font-bold text-lg" data-testid="text-stat-achievements">247</p>
-                      <p className="text-xs text-forest-green" data-testid="text-stat-achievements-label">Achievements</p>
-                    </div>
-                    <div className="text-center p-4 bg-sky-blue/30 rounded-lg">
-                      <MapPin className="w-6 h-6 mx-auto mb-2 text-ocean-teal" />
-                      <p className="font-bold text-lg" data-testid="text-stat-countries">7</p>
-                      <p className="text-xs text-ocean-teal" data-testid="text-stat-countries-label">Countries</p>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-sunshine-yellow/20 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium" data-testid="text-progress-label">Learning Streak</span>
-                      <Star className="w-4 h-4 text-warm-orange" />
-                    </div>
-                    <div className="w-full bg-white rounded-full h-2">
-                      <div className="bg-sunshine-yellow h-2 rounded-full" style={{ width: '85%' }} data-testid="progress-streak"></div>
-                    </div>
-                    <p className="text-sm text-warm-orange mt-1" data-testid="text-streak-days">15 days strong!</p>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="flex justify-center lg:justify-end relative">
+              <img 
+                src={mascotCharacter} 
+                alt="Nomad Nurture Academy Mascot - Your Learning Companion" 
+                className="w-96 h-auto max-w-full drop-shadow-2xl"
+                data-testid="img-mascot-hero"
+              />
               
-              {/* Floating badges */}
-              <div className="absolute -top-4 -right-4 bg-mint-fresh p-3 rounded-full shadow-lg">
-                <Star className="w-6 h-6 text-forest-green" />
+              {/* Floating achievement elements */}
+              <div className="absolute top-8 right-8 bg-sunshine-yellow p-3 rounded-full shadow-lg animate-bounce">
+                <Star className="w-6 h-6 text-white" />
               </div>
-              <div className="absolute -bottom-4 -left-4 bg-sunshine-yellow p-3 rounded-full shadow-lg">
-                <Trophy className="w-6 h-6 text-warm-orange" />
+              <div className="absolute bottom-12 left-8 bg-ocean-teal p-3 rounded-full shadow-lg animate-pulse">
+                <Trophy className="w-6 h-6 text-white" />
               </div>
             </div>
           </div>
@@ -221,6 +198,119 @@ export default function Landing() {
             >
               Read Our Full Manifesto
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Global Learning Map */}
+      <section className="py-16 bg-gradient-to-br from-mint-fresh/20 to-ocean-teal/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="font-nunito font-bold text-3xl lg:text-4xl text-gray-900 mb-4" data-testid="text-world-map-title">
+              Explore. Learn. Grow.
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-world-map-subtitle">
+              Every destination becomes a classroom. Track your family's learning journey across the globe.
+            </p>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-2xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-sunshine-yellow/20 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-ocean-teal/20 rounded-full blur-2xl"></div>
+            
+            <div className="relative z-10">
+              <img 
+                src={worldMap} 
+                alt="Interactive World Map showing global learning opportunities" 
+                className="w-full h-auto rounded-xl"
+                data-testid="img-world-map-preview"
+              />
+              
+              <div className="text-center mt-8">
+                <p className="text-lg text-gray-600 font-medium mb-4">
+                  Connect with families, discover local learning opportunities, and track cultural milestones
+                </p>
+                <Button 
+                  size="lg" 
+                  className="bg-ocean-teal hover:bg-primary-blue text-white px-8"
+                  data-testid="button-explore-map"
+                >
+                  <Globe className="mr-2 w-5 h-5" />
+                  Explore Interactive Map
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Achievement System Preview */}
+      <section className="py-16 bg-white relative overflow-hidden">
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-10 w-20 h-20 bg-coral-pink/10 rounded-full blur-xl animate-pulse"></div>
+          <div className="absolute bottom-20 right-20 w-32 h-32 bg-forest-green/10 rounded-full blur-2xl animate-pulse delay-300"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-16">
+            <h2 className="font-nunito font-bold text-3xl lg:text-4xl text-gray-900 mb-4" data-testid="text-achievements-title">
+              Celebrate Every Milestone
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-achievements-subtitle">
+              Our gamified learning system rewards curiosity, progress, and cultural discoveries with passport stamps and achievement badges
+            </p>
+          </div>
+          
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <img 
+                src={achievementBadges} 
+                alt="Achievement badges including Young Explorer, Super Curious, Learning Achievement, and more" 
+                className="w-full h-auto rounded-2xl shadow-lg"
+                data-testid="img-achievement-badges"
+              />
+            </div>
+            <div className="space-y-8">
+              <div className="flex items-start space-x-4">
+                <div className="bg-sunshine-yellow p-4 rounded-xl flex-shrink-0">
+                  <Star className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-nunito font-bold text-xl text-gray-900 mb-2" data-testid="text-feature-passport">Passport Stamps</h3>
+                  <p className="text-gray-600 text-lg" data-testid="text-feature-passport-desc">Collect unique stamps for each country and culture explored, building a digital passport of your family's adventures</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4">
+                <div className="bg-ocean-teal p-4 rounded-xl flex-shrink-0">
+                  <Trophy className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-nunito font-bold text-xl text-gray-900 mb-2" data-testid="text-feature-badges">Learning Badges</h3>
+                  <p className="text-gray-600 text-lg" data-testid="text-feature-badges-desc">Earn special badges like 'Young Explorer', 'Super Curious', and 'Resilient Reader' for mastering subjects and developing skills</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4">
+                <div className="bg-coral-pink p-4 rounded-xl flex-shrink-0">
+                  <Brain className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-nunito font-bold text-xl text-gray-900 mb-2" data-testid="text-feature-discoveries">Cultural Discoveries</h3>
+                  <p className="text-gray-600 text-lg" data-testid="text-feature-discoveries-desc">Unlock achievements for experiencing local traditions, trying new foods, and connecting with communities worldwide</p>
+                </div>
+              </div>
+              
+              <div className="mt-8">
+                <Button 
+                  size="lg" 
+                  className="bg-primary-purple hover:bg-primary-blue text-white px-8"
+                  data-testid="button-see-achievements"
+                >
+                  See All Achievements
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -329,9 +419,11 @@ export default function Landing() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-3 mb-6">
-                <div className="bg-gradient-to-br from-primary-purple to-primary-blue p-3 rounded-2xl">
-                  <Globe className="text-white w-7 h-7" />
-                </div>
+                <img 
+                  src={logoMain} 
+                  alt="Nomad Nurture Academy Logo" 
+                  className="h-12 w-auto"
+                />
                 <div>
                   <h3 className="font-nunito font-bold text-xl" data-testid="text-footer-brand">Nomad Nurture</h3>
                   <p className="text-sm text-gray-400" data-testid="text-footer-tagline">Academy</p>

@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Globe, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
+import logoMain from "@/assets/branding/logo-main.png";
 
 interface HeaderProps {
   activeView: 'parent' | 'child';
@@ -18,26 +19,29 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           <Link href="/">
-            <div className="flex items-center space-x-4 cursor-pointer">
-              <div className="bg-coral p-2 rounded-xl">
-                <Globe className="text-white w-6 h-6" />
-              </div>
+            <div className="flex items-center space-x-3 cursor-pointer">
+              <img 
+                src={logoMain} 
+                alt="Nomad Nurture Academy Logo" 
+                className="h-12 w-auto"
+                data-testid="img-logo"
+              />
               <div>
                 <h1 className="font-nunito font-bold text-xl text-gray-900" data-testid="text-logo">Nomad Nurture</h1>
-                <p className="text-sm text-gray-600" data-testid="text-tagline">Academy</p>
+                <p className="text-sm text-primary-purple font-medium" data-testid="text-tagline">Academy</p>
               </div>
             </div>
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
             <Link href="/dashboard" data-testid="link-dashboard">
-              <a className="text-gray-700 hover:text-coral transition-colors">Dashboard</a>
+              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Dashboard</a>
             </Link>
             <Link href="/community" data-testid="link-community">
-              <a className="text-gray-700 hover:text-coral transition-colors">Community</a>
+              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Community</a>
             </Link>
             <Link href="/travel" data-testid="link-travel">
-              <a className="text-gray-700 hover:text-coral transition-colors">Travel</a>
+              <a className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Travel</a>
             </Link>
           </nav>
 
@@ -48,8 +52,8 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <button 
                   className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                     activeView === 'parent' 
-                      ? 'bg-white shadow-sm text-coral' 
-                      : 'text-gray-600 hover:text-coral'
+                      ? 'bg-white shadow-sm text-primary-purple' 
+                      : 'text-gray-600 hover:text-primary-purple'
                   }`}
                   onClick={() => onViewChange('parent')}
                   data-testid="button-parent-view"
@@ -59,8 +63,8 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <button 
                   className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                     activeView === 'child' 
-                      ? 'bg-white shadow-sm text-coral' 
-                      : 'text-gray-600 hover:text-coral'
+                      ? 'bg-white shadow-sm text-primary-purple' 
+                      : 'text-gray-600 hover:text-primary-purple'
                   }`}
                   onClick={() => onViewChange('child')}
                   data-testid="button-child-view"
@@ -73,7 +77,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             {user && (
               <div className="flex items-center space-x-2">
                 {/* Profile Avatar */}
-                <div className="w-8 h-8 bg-sky rounded-full flex items-center justify-center">
+                <div className="w-8 h-8 bg-primary-purple rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-bold" data-testid="text-user-initial">
                     {user.firstName?.charAt(0) || user.email?.charAt(0) || 'U'}
                   </span>
