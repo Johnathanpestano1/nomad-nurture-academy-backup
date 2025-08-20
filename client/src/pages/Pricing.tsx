@@ -258,10 +258,7 @@ export default function Pricing() {
           <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6 bg-gradient-to-r from-white via-sunshine-yellow to-white bg-clip-text text-transparent drop-shadow-lg" data-testid="text-pricing-title">
             Choose Your Learning Adventure
           </h1>
-          <p className="text-xl mb-8 max-w-3xl mx-auto text-white/90 leading-relaxed" data-testid="text-pricing-subtitle">
-            🌍 Flexible plans designed for worldschooling families who learn while they explore. 
-            Try our free-forever plan or start with a 14-day free trial on any paid plan.
-          </p>
+          <p className="text-xl mb-8 max-w-3xl mx-auto text-white/90 leading-relaxed" data-testid="text-pricing-subtitle">🌍 Flexible plans designed for worldschooling and homeschooling families who learn while they explore. Try our free-forever plan or start with a 14-day free trial on any paid plan.</p>
           
           {/* Key benefits highlight */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 max-w-4xl mx-auto">
