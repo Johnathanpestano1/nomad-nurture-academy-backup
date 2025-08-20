@@ -117,18 +117,18 @@ export default function AchievementPassport() {
           </Card>
 
           {/* Next Adventure */}
-          <Card className="bg-gradient-to-r from-sky to-blue-500 text-white">
+          <Card className="bg-gradient-to-r from-primary-purple to-ocean-blue text-white">
             <CardContent className="p-6">
               <h3 className="font-nunito font-bold text-lg mb-4" data-testid="text-next-adventure">Next Adventure</h3>
               <div className="flex items-center space-x-3 mb-4">
                 <MapPin className="w-6 h-6" />
                 <div>
                   <p className="font-semibold" data-testid="text-next-destination">Explore France!</p>
-                  <p className="text-sm opacity-75" data-testid="text-next-description">Learn about art and culture</p>
+                  <p className="text-sm font-medium text-white/90" data-testid="text-next-description">Learn about art and culture</p>
                 </div>
               </div>
               <Button 
-                className="bg-white text-sky hover:bg-gray-100"
+                className="bg-white text-primary-purple hover:bg-gray-100 font-semibold"
                 data-testid="button-start-journey"
               >
                 <Plane className="w-4 h-4 mr-2" />
