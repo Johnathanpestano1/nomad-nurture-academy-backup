@@ -7,28 +7,28 @@ export default function QuickStats() {
       title: "Weekly Progress",
       value: "92%",
       icon: TrendingUp,
-      gradient: "from-coral to-pink-500",
+      gradient: "from-coral-pink to-warm-orange",
       testId: "stat-progress"
     },
     {
       title: "Badges Earned",
       value: "24",
       icon: Trophy,
-      gradient: "from-turquoise to-teal-500",
+      gradient: "from-ocean-teal to-forest-green",
       testId: "stat-badges"
     },
     {
       title: "Countries Explored",
       value: "7",
       icon: Globe,
-      gradient: "from-sky to-blue-500",
+      gradient: "from-ocean-blue to-primary-purple",
       testId: "stat-countries"
     },
     {
       title: "Learning Streak",
       value: "15 days",
       icon: Flame,
-      gradient: "from-mint to-green-500",
+      gradient: "from-mint-fresh to-ocean-teal",
       testId: "stat-streak"
     }
   ];
@@ -40,10 +40,10 @@ export default function QuickStats() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90" data-testid={`${stat.testId}-label`}>{stat.title}</p>
-                <p className="text-2xl font-bold" data-testid={`${stat.testId}-value`}>{stat.value}</p>
+                <p className="text-sm font-semibold text-white drop-shadow-sm" data-testid={`${stat.testId}-label`}>{stat.title}</p>
+                <p className="text-2xl font-bold text-white drop-shadow-lg" data-testid={`${stat.testId}-value`}>{stat.value}</p>
               </div>
-              <stat.icon className="w-8 h-8 opacity-75" data-testid={`${stat.testId}-icon`} />
+              <stat.icon className="w-8 h-8 text-white/90 drop-shadow-sm" data-testid={`${stat.testId}-icon`} />
             </div>
           </CardContent>
         </Card>
