@@ -29,7 +29,7 @@ export default function Landing() {
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-20 w-auto"
+                className="h-28 w-auto"
               />
             </div>
             
@@ -418,7 +418,7 @@ export default function Landing() {
                 <img 
                   src={logoMain} 
                   alt="Nomad Nurture Academy Logo" 
-                  className="h-12 w-auto"
+                  className="h-20 w-auto"
                 />
                 <div>
                   <h3 className="font-nunito font-bold text-xl" data-testid="text-footer-brand">Nomad Nurture</h3>
