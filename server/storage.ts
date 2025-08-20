@@ -43,6 +43,7 @@ export interface IStorage {
   // (IMPORTANT) these user operations are mandatory for Replit Auth.
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
 
   // Child operations (new primary table)
   getChildren(guardianId: string): Promise<Child[]>;
@@ -121,6 +122,18 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
   // Child operations (new primary table)
   async getChildren(guardianId: string): Promise<Child[]> {
     return db.select().from(children).where(eq(children.guardianId, guardianId));
@@ -172,17 +185,17 @@ export class DatabaseStorage implements IStorage {
 
   // Curriculum Module operations
   async getCurriculumModules(ageBand?: string, subject?: string): Promise<CurriculumModule[]> {
-    const query = db.select().from(curriculumModules);
-    
-    const conditions = [];
-    if (ageBand) conditions.push(eq(curriculumModules.ageBand, ageBand));
-    if (subject) conditions.push(eq(curriculumModules.subject, subject));
-    
-    if (conditions.length > 0) {
-      return query.where(and(...conditions));
+    if (ageBand && subject) {
+      return db.select().from(curriculumModules).where(and(
+        eq(curriculumModules.ageBand, ageBand as any),
+        eq(curriculumModules.subject, subject)
+      ));
+    } else if (ageBand) {
+      return db.select().from(curriculumModules).where(eq(curriculumModules.ageBand, ageBand as any));
+    } else if (subject) {
+      return db.select().from(curriculumModules).where(eq(curriculumModules.subject, subject));
     }
-    
-    return query;
+    return db.select().from(curriculumModules);
   }
 
   async getCurriculumModule(id: string): Promise<CurriculumModule | undefined> {
@@ -200,18 +213,16 @@ export class DatabaseStorage implements IStorage {
   
   // Activity operations
   async getActivities(moduleId?: string, kind?: string, ageBand?: string): Promise<Activity[]> {
-    const query = db.select().from(activities);
-    
     const conditions = [];
     if (moduleId) conditions.push(eq(activities.moduleId, moduleId));
-    if (kind) conditions.push(eq(activities.kind, kind));
-    if (ageBand) conditions.push(eq(activities.ageBand, ageBand));
+    if (kind) conditions.push(eq(activities.kind, kind as any));
+    if (ageBand) conditions.push(eq(activities.ageBand, ageBand as any));
     
     if (conditions.length > 0) {
-      return query.where(and(...conditions));
+      return db.select().from(activities).where(and(...conditions));
     }
     
-    return query;
+    return db.select().from(activities);
   }
 
   async getActivity(id: string): Promise<Activity | undefined> {
@@ -262,17 +273,15 @@ export class DatabaseStorage implements IStorage {
   
   // Assessment operations
   async getAssessments(ageBand?: string, domain?: string): Promise<Assessment[]> {
-    const query = db.select().from(assessments);
-    
     const conditions = [];
-    if (ageBand) conditions.push(eq(assessments.ageBand, ageBand));
+    if (ageBand) conditions.push(eq(assessments.ageBand, ageBand as any));
     if (domain) conditions.push(eq(assessments.domain, domain));
     
     if (conditions.length > 0) {
-      return query.where(and(...conditions));
+      return db.select().from(assessments).where(and(...conditions));
     }
     
-    return query;
+    return db.select().from(assessments);
   }
 
   async getAssessment(id: string): Promise<Assessment | undefined> {
@@ -309,13 +318,11 @@ export class DatabaseStorage implements IStorage {
   
   // Achievement operations
   async getAchievements(ageBand?: string): Promise<Achievement[]> {
-    const query = db.select().from(achievements);
-    
     if (ageBand) {
-      return query.where(eq(achievements.ageBand, ageBand));
+      return db.select().from(achievements).where(eq(achievements.ageBand, ageBand as any));
     }
     
-    return query;
+    return db.select().from(achievements);
   }
 
   async getChildAchievements(childId: string): Promise<ChildAchievement[]> {
@@ -377,13 +384,11 @@ export class DatabaseStorage implements IStorage {
   
   // Standards mapping operations
   async getStandardsMapping(countryCode: string, ageBand?: string, subject?: string): Promise<StandardsMap[]> {
-    const query = db.select().from(standardsMaps).where(eq(standardsMaps.countryCode, countryCode));
-    
-    const conditions = [eq(standardsMaps.countryCode, countryCode)];
-    if (ageBand) conditions.push(eq(standardsMaps.ageBand, ageBand));
+    const conditions = [eq(standardsMaps.countryCode, countryCode as any)];
+    if (ageBand) conditions.push(eq(standardsMaps.ageBand, ageBand as any));
     if (subject) conditions.push(eq(standardsMaps.subject, subject));
     
-    return query.where(and(...conditions));
+    return db.select().from(standardsMaps).where(and(...conditions));
   }
 
   async createStandardsMapping(mapping: InsertStandardsMap): Promise<StandardsMap> {
@@ -395,23 +400,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Legacy operations (for backward compatibility)
-  async getLearningModules(subject?: string, gradeLevel?: string): Promise<LearningModule[]> {
-    const query = db.select().from(learningModules);
-    
-    const conditions = [];
-    if (subject) conditions.push(eq(learningModules.subject, subject));
-    if (gradeLevel) conditions.push(eq(learningModules.gradeLevel, gradeLevel));
-    
-    if (conditions.length > 0) {
-      return query.where(and(...conditions));
-    }
-    
-    return query;
+  async getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]> {
+    return this.getCurriculumModules(gradeLevel, subject);
   }
 
-  async getLearningModule(id: string): Promise<LearningModule | undefined> {
-    const [module] = await db.select().from(learningModules).where(eq(learningModules.id, id));
-    return module;
+  async getLearningModule(id: string): Promise<CurriculumModule | undefined> {
+    return this.getCurriculumModule(id);
   }
 }
 

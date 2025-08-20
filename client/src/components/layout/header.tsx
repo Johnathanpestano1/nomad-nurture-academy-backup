@@ -33,6 +33,9 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Link href="/dashboard" data-testid="link-dashboard" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
               Dashboard
             </Link>
+            <Link href="/pricing" data-testid="link-pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
+              Pricing
+            </Link>
             <Link href="/community" data-testid="link-community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
               Community
             </Link>
@@ -108,6 +111,9 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <nav className="flex flex-col space-y-2">
               <Link href="/dashboard" data-testid="link-mobile-dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
                 Dashboard
+              </Link>
+              <Link href="/pricing" data-testid="link-mobile-pricing" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
+                Pricing
               </Link>
               <Link href="/community" data-testid="link-mobile-community" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
                 Community

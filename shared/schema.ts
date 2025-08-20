@@ -10,6 +10,7 @@ import {
   boolean,
   real,
   serial,
+  decimal,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -41,6 +42,7 @@ export const users = pgTable("users", {
   travelStyle: varchar("travel_style"),
   location: varchar("location"),
   onboardingCompleted: boolean("onboarding_completed").default(false),
+  stripeCustomerId: varchar("stripe_customer_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -508,8 +510,75 @@ export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
 });
 
 // Types
+// Pricing Plans
+export const pricingPlans = pgTable("pricing_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name", { length: 50 }).notNull(),
+  displayName: varchar("display_name", { length: 100 }).notNull(),
+  description: text("description"),
+  basePriceUsd: integer("base_price_usd").notNull(),
+  includedChildren: integer("included_children").notNull().default(0),
+  additionalChildPriceUsd: integer("additional_child_price_usd").default(0),
+  features: jsonb("features").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Subscription Discounts
+export const subscriptionDiscounts = pgTable("subscription_discounts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  discountType: varchar("discount_type", { length: 20 }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  calculationMethod: varchar("calculation_method", { length: 20 }).notNull(),
+  discountValue: decimal("discount_value", { precision: 5, scale: 2 }).notNull(),
+  conditions: jsonb("conditions"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User Subscriptions
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  pricingPlanId: varchar("pricing_plan_id").notNull().references(() => pricingPlans.id),
+  childrenCount: integer("children_count").notNull().default(1),
+  billingPeriod: varchar("billing_period", { length: 20 }).notNull(),
+  baseAmountUsd: integer("base_amount_usd").notNull(),
+  discountAmountUsd: integer("discount_amount_usd").default(0),
+  finalAmountUsd: integer("final_amount_usd").notNull(),
+  status: varchar("status", { length: 20 }).default('active'),
+  trialEndsAt: timestamp("trial_ends_at"),
+  currentPeriodStart: timestamp("current_period_start").notNull(),
+  currentPeriodEnd: timestamp("current_period_end").notNull(),
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
+  appliedDiscounts: jsonb("applied_discounts"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Billing Transactions
+export const billingTransactions = pgTable("billing_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  subscriptionId: varchar("subscription_id").references(() => userSubscriptions.id),
+  amountUsd: integer("amount_usd").notNull(),
+  currency: varchar("currency", { length: 3 }).default('USD'),
+  status: varchar("status", { length: 20 }).notNull(),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id", { length: 255 }),
+  invoiceUrl: text("invoice_url"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+export type PricingPlan = typeof pricingPlans.$inferSelect;
+export type SubscriptionDiscount = typeof subscriptionDiscounts.$inferSelect;
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type BillingTransaction = typeof billingTransactions.$inferSelect;
 export type Child = typeof children.$inferSelect;
 export type InsertChild = z.infer<typeof insertChildSchema>;
 export type Activity = typeof activities.$inferSelect;

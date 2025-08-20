@@ -12,6 +12,7 @@ import ChildLearning from "@/pages/child-learning";
 import ChildDashboard from "@/pages/ChildDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
 import Onboarding from "@/pages/Onboarding";
+import Pricing from "@/pages/Pricing";
 import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/child-learning" component={ChildLearning} />
       <Route path="/child-dashboard" component={ChildDashboard} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>

@@ -16,10 +16,23 @@ import {
   activities, 
   activityProgress,
   assessments,
-  achievements
+  achievements,
+  pricingPlans,
+  subscriptionDiscounts,
+  userSubscriptions,
+  billingTransactions
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import Stripe from "stripe";
+import { PricingCalculator, type PricingInput } from "./pricing/calculator";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -425,6 +438,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating activity progress:', error);
       res.status(500).json({ message: 'Failed to update activity progress' });
+    }
+  });
+
+  // Pricing API routes
+  app.get('/api/pricing/plans', async (req, res) => {
+    try {
+      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
+      res.json(plans);
+    } catch (error) {
+      console.error('Error fetching pricing plans:', error);
+      res.status(500).json({ message: 'Failed to fetch pricing plans' });
+    }
+  });
+
+  app.post('/api/pricing/calculate', async (req, res) => {
+    try {
+      const { planName, childrenCount, billingPeriod } = req.body;
+
+      if (!planName || !childrenCount || !billingPeriod) {
+        return res.status(400).json({ error: 'Missing required parameters' });
+      }
+
+      // Fetch plans and discounts
+      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
+      const discounts = await db.select().from(subscriptionDiscounts).where(eq(subscriptionDiscounts.isActive, true));
+
+      // Create calculator
+      const plansMap = new Map(plans.map(p => [p.name, p]));
+      const calculator = new PricingCalculator(plansMap, discounts);
+
+      // Calculate pricing
+      const result = calculator.calculate({
+        planName,
+        childrenCount: parseInt(childrenCount),
+        billingPeriod
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error('Pricing calculation error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Subscription management routes
+  app.post('/api/subscriptions/create', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { planName, childrenCount, billingPeriod } = req.body;
+
+      // Calculate pricing
+      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
+      const discounts = await db.select().from(subscriptionDiscounts).where(eq(subscriptionDiscounts.isActive, true));
+      const plansMap = new Map(plans.map(p => [p.name, p]));
+      const calculator = new PricingCalculator(plansMap, discounts);
+      const pricing = calculator.calculate({ planName, childrenCount, billingPeriod });
+
+      // Get or create Stripe customer
+      const user = await storage.getUser(userId);
+      let customerId = user?.stripeCustomerId;
+      
+      if (!customerId) {
+        const customer = await stripe.customers.create({
+          email: user?.email,
+          metadata: { userId }
+        });
+        customerId = customer.id;
+        // Update user with Stripe customer ID
+        await storage.updateUser(userId, { stripeCustomerId: customerId });
+      }
+
+      // Create Stripe subscription
+      const intervalMap = {
+        monthly: { interval: 'month' as const, interval_count: 1 },
+        quarterly: { interval: 'month' as const, interval_count: 3 },
+        semi_annual: { interval: 'month' as const, interval_count: 6 },
+        annual: { interval: 'year' as const, interval_count: 1 }
+      };
+
+      const { interval, interval_count } = intervalMap[billingPeriod as keyof typeof intervalMap];
+
+      const subscription = await stripe.subscriptions.create({
+        customer: customerId,
+        items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: `Nomad Nurture Academy - ${planName}`,
+              description: `${childrenCount} children, ${billingPeriod} billing`
+            },
+            unit_amount: pricing.finalAmount,
+            recurring: { interval, interval_count }
+          }
+        }],
+        trial_period_days: planName !== 'free' ? 14 : undefined,
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent']
+      });
+
+      // Save subscription to database
+      const plan = plans.find(p => p.name === planName);
+      if (plan) {
+        await db.insert(userSubscriptions).values({
+          userId,
+          pricingPlanId: plan.id,
+          childrenCount,
+          billingPeriod,
+          baseAmountUsd: pricing.subtotal,
+          discountAmountUsd: pricing.totalDiscount,
+          finalAmountUsd: pricing.finalAmount,
+          status: 'trialing',
+          trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+          currentPeriodStart: new Date(),
+          currentPeriodEnd: new Date(Date.now() + (billingPeriod === 'annual' ? 365 : 30) * 24 * 60 * 60 * 1000),
+          stripeSubscriptionId: subscription.id,
+          appliedDiscounts: pricing.appliedDiscounts
+        });
+      }
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
+        trialDays: 14
+      });
+    } catch (error) {
+      console.error('Error creating subscription:', error);
+      res.status(500).json({ message: 'Failed to create subscription' });
+    }
+  });
+
+  app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const [subscription] = await db.select()
+        .from(userSubscriptions)
+        .where(eq(userSubscriptions.userId, userId))
+        .orderBy(userSubscriptions.createdAt);
+
+      if (!subscription) {
+        return res.json({ plan: 'free', status: 'none' });
+      }
+
+      const plan = await db.select()
+        .from(pricingPlans)
+        .where(eq(pricingPlans.id, subscription.pricingPlanId));
+
+      res.json({
+        plan: plan[0]?.name || 'free',
+        status: subscription.status,
+        trialEndsAt: subscription.trialEndsAt,
+        currentPeriodEnd: subscription.currentPeriodEnd,
+        billingPeriod: subscription.billingPeriod,
+        childrenCount: subscription.childrenCount,
+        finalAmount: subscription.finalAmountUsd
+      });
+    } catch (error) {
+      console.error('Error fetching subscription info:', error);
+      res.status(500).json({ message: 'Failed to fetch subscription info' });
     }
   });
 

@@ -37,7 +37,7 @@ export default function Landing() {
               <a href="/about" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">About</a>
               <a href="#features" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Features</a>
               <a href="#community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Community</a>
-              <a href="#pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Pricing</a>
+              <a href="/pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Pricing</a>
             </nav>
 
             <div className="flex items-center space-x-4">
@@ -97,7 +97,7 @@ export default function Landing() {
                 <Button 
                   size="lg" 
                   className="bg-primary-purple hover:bg-primary-blue text-white text-lg px-8"
-                  onClick={() => window.location.href = "/api/login"}
+                  onClick={() => window.location.href = "/pricing"}
                   data-testid="button-start-trial"
                 >
                   Start Your Journey
