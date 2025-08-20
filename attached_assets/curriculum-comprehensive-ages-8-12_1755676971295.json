@@ -1,0 +1,446 @@
+[
+  {
+    "id": "english-language-arts-advanced-8-12",
+    "age_band": "tween_8_12",
+    "subject": "English Language Arts",
+    "title": "Global Literary Analysis & Communication",
+    "summary": "Develop advanced literacy skills through complex multicultural texts, research-based writing, critical analysis, and digital communication with global peers.",
+    "learning_objectives": [
+      "Analyze complex literary texts from diverse cultural perspectives",
+      "Conduct research and write argumentative and informational texts",
+      "Develop advanced speaking and presentation skills",
+      "Use technology effectively for communication and research"
+    ],
+    "activities": [
+      {
+        "slug": "comparative-literature-analysis",
+        "kind": "reading",
+        "duration_min": 50,
+        "title": "Voices Across Cultures: Literary Analysis",
+        "description": "Analyze and compare literature from different cultures, examining themes, literary devices, and cultural contexts while developing critical thinking skills.",
+        "learning_objectives": [
+          "Identify and analyze literary themes across cultures",
+          "Compare and contrast author perspectives and cultural contexts",
+          "Use textual evidence to support analytical arguments",
+          "Understand how historical and cultural context influences literature"
+        ],
+        "content": {
+          "text_selections": ["contemporary_global_novels", "classical_world_literature", "poetry_from_diverse_voices", "graphic_novels_global_perspectives"],
+          "analytical_skills": ["theme_identification", "character_development_analysis", "cultural_context_evaluation", "literary_device_recognition"],
+          "research_components": ["author_biography_research", "historical_context_investigation", "cultural_significance_analysis", "literary_criticism_review"]
+        }
+      },
+      {
+        "slug": "research-based-argumentative-writing",
+        "kind": "hands_on",
+        "duration_min": 60,
+        "title": "Global Issues Research & Advocacy",
+        "description": "Research global issues and write persuasive essays, op-eds, and advocacy pieces using credible sources and evidence-based arguments.",
+        "learning_objectives": [
+          "Conduct thorough research using multiple credible sources",
+          "Write clear, well-structured argumentative essays",
+          "Use proper citation and avoid plagiarism",
+          "Present compelling arguments with supporting evidence"
+        ],
+        "content": {
+          "research_topics": ["climate_change_solutions", "education_equality", "cultural_preservation", "human_rights_issues", "technological_ethics"],
+          "research_skills": ["source_evaluation", "note_taking_organization", "fact_checking", "bias_identification"],
+          "writing_formats": ["argumentative_essays", "position_papers", "op_ed_articles", "policy_proposals", "advocacy_letters"]
+        }
+      },
+      {
+        "slug": "digital-storytelling-multimedia",
+        "kind": "creative",
+        "duration_min": 45,
+        "title": "Digital Narratives & Multimedia Communication",
+        "description": "Create digital stories, podcasts, and multimedia presentations that combine text, audio, and visual elements for global audiences.",
+        "learning_objectives": [
+          "Create engaging digital narratives using multimedia tools",
+          "Adapt communication style for different audiences and platforms",
+          "Collaborate effectively in digital environments",
+          "Understand digital citizenship and ethical media use"
+        ],
+        "content": {
+          "digital_formats": ["podcast_creation", "video_storytelling", "interactive_presentations", "digital_magazines", "social_media_campaigns"],
+          "technical_skills": ["audio_editing", "video_production", "graphic_design", "web_publishing", "social_media_management"],
+          "collaboration_tools": ["shared_documents", "video_conferencing", "project_management_platforms", "peer_review_systems"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACELT1620", "UK:En4/1.1", "US:CCSS.ELA-LITERACY.RL.8.9"],
+    "cultural_tags": ["Global Literature", "Research Skills", "Digital Communication"],
+    "difficulty": 4,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "mathematics-advanced-8-12",
+    "age_band": "tween_8_12",
+    "subject": "Mathematics",
+    "title": "Applied Mathematics & Global Problem Solving",
+    "summary": "Explore advanced mathematical concepts through real-world applications, data analysis, and cross-cultural mathematical practices while building strong computational and analytical skills.",
+    "learning_objectives": [
+      "Apply algebraic thinking to solve complex problems",
+      "Understand geometric concepts through global architecture and design",
+      "Analyze and interpret data from worldwide sources",
+      "Use mathematical modeling to understand real-world phenomena"
+    ],
+    "activities": [
+      {
+        "slug": "algebraic-modeling-global-economics",
+        "kind": "hands_on",
+        "duration_min": 55,
+        "title": "Economic Systems & Algebraic Modeling",
+        "description": "Use algebraic equations and functions to model economic systems, currency exchange, and global trade patterns.",
+        "learning_objectives": [
+          "Solve linear and basic quadratic equations",
+          "Understand functions and their real-world applications",
+          "Model economic relationships using mathematical expressions",
+          "Interpret graphs and tables in economic contexts"
+        ],
+        "content": {
+          "economic_applications": ["currency_exchange_rates", "supply_demand_curves", "population_growth_models", "trade_balance_calculations"],
+          "algebraic_concepts": ["linear_equations", "functions", "graphing", "systems_of_equations", "exponential_growth"],
+          "modeling_projects": ["poverty_reduction_analysis", "education_investment_returns", "renewable_energy_economics", "food_security_planning"]
+        }
+      },
+      {
+        "slug": "geometry-architectural-design",
+        "kind": "creative",
+        "duration_min": 50,
+        "title": "Global Architecture & Geometric Design",
+        "description": "Study geometric principles through analysis of world architecture and create original designs using geometric concepts.",
+        "learning_objectives": [
+          "Understand properties of geometric shapes and solids",
+          "Calculate area, perimeter, surface area, and volume",
+          "Apply geometric transformations and symmetry",
+          "Use geometric principles in design and construction"
+        ],
+        "content": {
+          "architectural_studies": ["Islamic_geometric_patterns", "Gothic_cathedral_design", "Japanese_traditional_architecture", "Modern_sustainable_buildings"],
+          "geometric_concepts": ["polygon_properties", "circle_geometry", "3D_shapes", "transformations", "similarity_congruence"],
+          "design_projects": ["sustainable_housing_design", "public_space_planning", "cultural_center_architecture", "disaster_resistant_structures"]
+        }
+      },
+      {
+        "slug": "statistics-global-data-analysis",
+        "kind": "hands_on",
+        "duration_min": 60,
+        "title": "Global Data Analysis & Statistical Thinking",
+        "description": "Collect, analyze, and interpret real-world data from global sources using statistical methods and technology tools.",
+        "learning_objectives": [
+          "Collect and organize data using appropriate methods",
+          "Calculate and interpret measures of central tendency and spread",
+          "Create and analyze various types of graphs and charts",
+          "Draw valid conclusions from data analysis"
+        ],
+        "content": {
+          "data_sources": ["UN_development_indicators", "WHO_health_statistics", "UNESCO_education_data", "World_Bank_economic_data"],
+          "statistical_concepts": ["mean_median_mode", "range_standard_deviation", "correlation", "probability", "sampling"],
+          "analysis_tools": ["spreadsheet_software", "graphing_calculators", "online_data_platforms", "statistical_software_basics"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACMNA291", "UK:Ma5/1.1", "US:CCSS.MATH.CONTENT.8.F.A.1"],
+    "cultural_tags": ["Applied Mathematics", "Global Economics", "Statistical Analysis"],
+    "difficulty": 4,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "science-advanced-8-12",
+    "age_band": "tween_8_12",
+    "subject": "Science",
+    "title": "Global Scientific Investigation & Innovation",
+    "summary": "Conduct advanced scientific investigations, understand global environmental challenges, and explore scientific innovations from different cultures and time periods.",
+    "learning_objectives": [
+      "Design and conduct controlled scientific experiments",
+      "Understand Earth systems and global environmental challenges",
+      "Explore life science concepts through global biodiversity studies",
+      "Investigate physical science through technology and innovation"
+    ],
+    "activities": [
+      {
+        "slug": "climate-science-global-investigation",
+        "kind": "outdoor",
+        "duration_min": 75,
+        "title": "Climate Systems & Global Change Investigation",
+        "description": "Study Earth's climate systems, analyze climate data from around the world, and investigate the impacts of climate change on different regions.",
+        "learning_objectives": [
+          "Understand Earth's climate systems and energy balance",
+          "Analyze climate data and identify patterns and trends",
+          "Investigate human impacts on climate systems",
+          "Evaluate climate change mitigation and adaptation strategies"
+        ],
+        "content": {
+          "climate_concepts": ["greenhouse_effect", "carbon_cycle", "ocean_currents", "atmospheric_circulation", "feedback_loops"],
+          "data_analysis": ["temperature_trends", "precipitation_patterns", "sea_level_changes", "extreme_weather_events"],
+          "global_impacts": ["arctic_ice_melting", "desertification", "coral_bleaching", "species_migration", "agricultural_changes"]
+        }
+      },
+      {
+        "slug": "biodiversity-conservation-research",
+        "kind": "hands_on",
+        "duration_min": 65,
+        "title": "Global Biodiversity & Conservation Science",
+        "description": "Study biodiversity in different ecosystems worldwide and investigate conservation strategies and their effectiveness.",
+        "learning_objectives": [
+          "Understand concepts of biodiversity and ecosystem services",
+          "Investigate threats to biodiversity and species conservation",
+          "Analyze conservation strategies and their effectiveness",
+          "Design solutions for local biodiversity challenges"
+        ],
+        "content": {
+          "biodiversity_concepts": ["species_diversity", "genetic_diversity", "ecosystem_diversity", "keystone_species", "food_webs"],
+          "conservation_strategies": ["protected_areas", "habitat_restoration", "species_reintroduction", "community_conservation", "international_agreements"],
+          "research_methods": ["species_surveys", "habitat_assessment", "population_monitoring", "conservation_genetics", "camera_trapping"]
+        }
+      },
+      {
+        "slug": "physics-technology-innovation",
+        "kind": "hands_on",
+        "duration_min": 55,
+        "title": "Physics of Global Technologies",
+        "description": "Explore physics concepts through the study of technologies that address global challenges, from renewable energy to communications.",
+        "learning_objectives": [
+          "Understand fundamental physics concepts through technology applications",
+          "Investigate energy transformations in renewable energy systems",
+          "Study wave properties through communication technologies",
+          "Apply physics principles to design solutions"
+        ],
+        "content": {
+          "physics_concepts": ["energy_conservation", "wave_properties", "electricity_magnetism", "forces_motion", "thermodynamics"],
+          "technology_applications": ["solar_panels", "wind_turbines", "satellite_communication", "water_purification", "medical_imaging"],
+          "innovation_projects": ["renewable_energy_design", "communication_system_modeling", "transportation_efficiency", "sustainable_technology_solutions"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACSSU153", "UK:Sc4/1.1", "US:NGSS.MS-ESS3-3"],
+    "cultural_tags": ["Global Science", "Environmental Studies", "Technology Innovation"],
+    "difficulty": 4,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "social-studies-advanced-8-12",
+    "age_band": "tween_8_12",
+    "subject": "Social Studies",
+    "title": "Global Citizenship & Historical Analysis",
+    "summary": "Develop advanced understanding of history, geography, civics, and economics through global perspectives, primary source analysis, and civic engagement projects.",
+    "learning_objectives": [
+      "Analyze historical events from multiple perspectives",
+      "Understand geographic factors in human settlement and development",
+      "Participate actively in democratic processes and civic life",
+      "Understand economic systems and global interconnections"
+    ],
+    "activities": [
+      {
+        "slug": "primary-source-historical-analysis",
+        "kind": "reading",
+        "duration_min": 60,
+        "title": "Voices from History: Primary Source Investigation",
+        "description": "Analyze primary sources from different historical periods and cultures to understand multiple perspectives on historical events.",
+        "learning_objectives": [
+          "Evaluate the credibility and perspective of primary sources",
+          "Compare different accounts of the same historical events",
+          "Understand how historical context influences perspective",
+          "Draw evidence-based conclusions about historical events"
+        ],
+        "content": {
+          "historical_periods": ["ancient_civilizations", "age_of_exploration", "industrial_revolution", "world_wars", "decolonization", "civil_rights_movements"],
+          "source_types": ["letters_diaries", "government_documents", "newspaper_articles", "photographs", "oral_histories", "artifacts"],
+          "analysis_skills": ["source_evaluation", "bias_identification", "context_consideration", "evidence_synthesis", "perspective_comparison"]
+        }
+      },
+      {
+        "slug": "global-economics-trade-simulation",
+        "kind": "hands_on",
+        "duration_min": 70,
+        "title": "Global Trade & Economic Systems Simulation",
+        "description": "Participate in simulations of global trade, economic systems, and international relations to understand economic concepts and global interdependence.",
+        "learning_objectives": [
+          "Understand different economic systems and their characteristics",
+          "Analyze the benefits and challenges of global trade",
+          "Investigate economic inequality and development issues",
+          "Evaluate the role of international organizations"
+        ],
+        "content": {
+          "economic_concepts": ["supply_demand", "market_systems", "trade_barriers", "currency_exchange", "economic_development"],
+          "simulation_scenarios": ["international_trade_negotiations", "development_aid_allocation", "environmental_economics", "labor_migration", "technology_transfer"],
+          "global_organizations": ["United_Nations", "World_Bank", "International_Monetary_Fund", "World_Trade_Organization", "Regional_trade_blocs"]
+        }
+      },
+      {
+        "slug": "civic-engagement-democracy-project",
+        "kind": "outdoor",
+        "duration_min": 80,
+        "title": "Democratic Participation & Civic Action",
+        "description": "Engage in real civic processes by researching local and global issues, advocating for solutions, and participating in democratic decision-making.",
+        "learning_objectives": [
+          "Understand democratic principles and processes",
+          "Research and analyze public policy issues",
+          "Develop advocacy and communication skills",
+          "Participate in democratic decision-making processes"
+        ],
+        "content": {
+          "civic_concepts": ["democratic_principles", "constitutional_rights", "separation_of_powers", "federalism", "international_law"],
+          "engagement_activities": ["policy_research", "community_organizing", "public_speaking", "petition_campaigns", "voter_education"],
+          "global_issues": ["human_rights", "environmental_protection", "education_access", "poverty_reduction", "conflict_resolution"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACHHS153", "UK:Hi3/1.1", "US:NCSS.II.2"],
+    "cultural_tags": ["Global History", "Economics", "Civic Engagement"],
+    "difficulty": 4,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "world-languages-8-12",
+    "age_band": "tween_8_12", 
+    "subject": "World Languages",
+    "title": "Global Communication & Cultural Immersion",
+    "summary": "Develop proficiency in world languages through cultural immersion, digital exchanges, and real-world communication with native speakers worldwide.",
+    "learning_objectives": [
+      "Develop conversational skills in chosen world languages",
+      "Understand cultural contexts and practices of target language communities",
+      "Use technology for authentic communication with global peers",
+      "Compare and contrast language structures and cultural expressions"
+    ],
+    "activities": [
+      {
+        "slug": "virtual-cultural-immersion",
+        "kind": "hands_on",
+        "duration_min": 50,
+        "title": "Virtual Exchange & Cultural Immersion",
+        "description": "Participate in structured virtual exchanges with students from target language countries, practicing communication skills in authentic contexts.",
+        "learning_objectives": [
+          "Engage in meaningful conversations with native speakers",
+          "Learn about daily life and culture in target language communities",
+          "Practice listening and speaking skills in real contexts",
+          "Develop cultural sensitivity and global awareness"
+        ],
+        "content": {
+          "language_options": ["Spanish", "French", "Mandarin", "Arabic", "German", "Japanese", "Portuguese"],
+          "communication_formats": ["video_calls", "text_chats", "voice_messages", "collaborative_projects", "cultural_presentations"],
+          "cultural_topics": ["family_traditions", "school_life", "local_festivals", "food_culture", "environmental_practices", "youth_perspectives"]
+        }
+      },
+      {
+        "slug": "multimedia-language-projects",
+        "kind": "creative",
+        "duration_min": 45,
+        "title": "Digital Storytelling in Target Languages",
+        "description": "Create multimedia projects in target languages including videos, podcasts, and digital presentations about cultural topics.",
+        "learning_objectives": [
+          "Practice writing and speaking skills through creative projects",
+          "Research and present information about target cultures",
+          "Use technology tools for language learning and presentation",
+          "Develop confidence in using target language for real purposes"
+        ],
+        "content": {
+          "project_formats": ["cultural_documentary", "travel_guides", "recipe_demonstrations", "music_analysis", "historical_presentations"],
+          "language_skills": ["vocabulary_expansion", "pronunciation_practice", "grammar_application", "cultural_expressions", "formal_informal_registers"],
+          "technology_tools": ["video_editing", "audio_recording", "presentation_software", "translation_verification", "cultural_research_databases"]
+        }
+      },
+      {
+        "slug": "comparative-linguistics-analysis",
+        "kind": "reading",
+        "duration_min": 40,
+        "title": "Languages of the World: Comparative Analysis",
+        "description": "Study linguistic diversity, language families, and the relationship between language and culture through comparative analysis.",
+        "learning_objectives": [
+          "Understand concepts of linguistic diversity and language families",
+          "Compare grammatical structures across different languages",
+          "Investigate the relationship between language and culture",
+          "Appreciate the value of multilingualism and language preservation"
+        ],
+        "content": {
+          "linguistic_concepts": ["language_families", "grammatical_structures", "phonetic_systems", "writing_systems", "language_evolution"],
+          "comparative_studies": ["cognates_across_languages", "grammatical_differences", "cultural_expressions", "borrowed_words", "language_contact"],
+          "cultural_connections": ["language_identity", "cultural_preservation", "endangered_languages", "multilingual_societies", "translation_challenges"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACLSPU159", "UK:MFL2/1.1", "US:ACTFL.Interpretive"],
+    "cultural_tags": ["Global Languages", "Cultural Exchange", "Linguistic Diversity"],
+    "difficulty": 3,
+    "offline_pack": false,
+    "version": 1
+  },
+  {
+    "id": "technology-digital-literacy-8-12",
+    "age_band": "tween_8_12",
+    "subject": "Technology & Digital Literacy", 
+    "title": "Global Technology Innovation & Digital Citizenship",
+    "summary": "Develop advanced technology skills, understand global digital systems, create innovative solutions, and practice responsible digital citizenship.",
+    "learning_objectives": [
+      "Design and program technological solutions to global problems",
+      "Understand digital systems and global connectivity",
+      "Practice ethical technology use and digital citizenship",
+      "Create multimedia content and manage digital portfolios"
+    ],
+    "activities": [
+      {
+        "slug": "coding-global-solutions",
+        "kind": "hands_on",
+        "duration_min": 65,
+        "title": "Programming for Global Impact",
+        "description": "Learn programming languages and create applications or websites that address global challenges or facilitate international communication.",
+        "learning_objectives": [
+          "Learn basic programming concepts and languages",
+          "Design user interfaces for global accessibility",
+          "Create solutions that address real-world problems",
+          "Collaborate on coding projects with international peers"
+        ],
+        "content": {
+          "programming_languages": ["Python", "JavaScript", "HTML_CSS", "Scratch_advanced", "App_development_basics"],
+          "project_types": ["educational_games", "communication_apps", "data_visualization", "website_design", "mobile_applications"],
+          "global_focus": ["accessibility_design", "multilingual_interfaces", "cultural_sensitivity", "international_collaboration", "social_impact"]
+        }
+      },
+      {
+        "slug": "digital-citizenship-ethics",
+        "kind": "reading",
+        "duration_min": 40,
+        "title": "Digital Rights & Global Internet Governance",
+        "description": "Study digital citizenship, internet governance, and technology ethics from global perspectives, understanding both opportunities and challenges.",
+        "learning_objectives": [
+          "Understand digital rights and responsibilities",
+          "Analyze technology's impact on global society",
+          "Practice ethical decision-making in digital environments",
+          "Investigate digital divides and equity issues"
+        ],
+        "content": {
+          "digital_citizenship_topics": ["privacy_security", "digital_footprints", "cyberbullying_prevention", "information_literacy", "online_collaboration_etiquette"],
+          "global_perspectives": ["internet_access_inequality", "digital_surveillance", "cultural_differences_online", "technology_governance", "artificial_intelligence_ethics"],
+          "ethical_frameworks": ["decision_making_models", "cultural_value_systems", "human_rights_digital_age", "sustainable_technology", "equitable_access"]
+        }
+      },
+      {
+        "slug": "digital-portfolio-management",
+        "kind": "creative",
+        "duration_min": 35,
+        "title": "Global Digital Portfolio & Personal Branding",
+        "description": "Create and manage comprehensive digital portfolios showcasing learning, projects, and cultural exchanges for academic and future career preparation.",
+        "learning_objectives": [
+          "Curate and organize digital learning artifacts",
+          "Create professional online presence",
+          "Understand digital portfolio best practices",
+          "Develop personal branding for global contexts"
+        ],
+        "content": {
+          "portfolio_components": ["academic_projects", "creative_works", "cultural_exchanges", "volunteer_experiences", "skill_demonstrations"],
+          "technical_skills": ["website_creation", "multimedia_integration", "search_optimization", "responsive_design", "content_management"],
+          "professional_development": ["personal_branding", "networking_skills", "online_reputation_management", "career_exploration", "university_preparation"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACTDIK034", "UK:Co3/1.1", "US:ISTE.1.1"],
+    "cultural_tags": ["Technology Innovation", "Digital Citizenship", "Global Connectivity"],
+    "difficulty": 4,
+    "offline_pack": false,
+    "version": 1
+  }
+]

@@ -9,6 +9,7 @@ import {
   integer,
   boolean,
   real,
+  serial,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -35,12 +36,261 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role", { enum: ['parent', 'child'] }).default('parent'),
-  parentId: varchar("parent_id").references(() => users.id),
+  parentId: varchar("parent_id"),
+  familyType: varchar("family_type"),
+  travelStyle: varchar("travel_style"),
+  location: varchar("location"),
+  onboardingCompleted: boolean("onboarding_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Child profiles simplified for MVP
+// Children table (primary table for learners)
+export const children = pgTable("children", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  guardianId: varchar("guardian_id").notNull().references(() => users.id),
+  locales: jsonb("locales").default('["en"]'),
+  gender: varchar("gender"),
+  learningStyle: jsonb("learning_style").default('[]'),
+  interests: jsonb("interests").default('[]'),
+  educationalStandards: varchar("educational_standards", { enum: ['AU', 'UK', 'US'] }).default('AU'),
+  focusAreas: jsonb("focus_areas").default('[]'),
+  culturalInterests: jsonb("cultural_interests").default('[]'),
+  currentLocation: varchar("current_location"),
+  plannedDestinations: jsonb("planned_destinations").default('[]'),
+  primaryLanguage: varchar("primary_language").default('English'),
+  additionalLanguages: jsonb("additional_languages").default('[]'),
+  learningGoals: text("learning_goals"),
+  avatarUrl: varchar("avatar_url"),
+  currentLevel: integer("current_level").default(1),
+  totalStars: integer("total_stars").default(0),
+  streakDays: integer("streak_days").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Activities table (individual learning activities)
+export const activities = pgTable("activities", {
+  id: varchar("id").primaryKey(),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  subject: varchar("subject").notNull(),
+  slug: varchar("slug").notNull(),
+  kind: varchar("kind", { 
+    enum: ['hands_on', 'creative', 'reading', 'quiz', 'outdoor', 'group_project', 'virtual_experiment', 'recipe', 'game'] 
+  }).notNull(),
+  title: varchar("title").notNull(),
+  durationMin: integer("duration_min").default(15),
+  objectives: jsonb("objectives").default('[]'),
+  description: text("description"),
+  content: jsonb("content").notNull().default('{}'),
+  standardsTags: jsonb("standards_tags").default('[]'),
+  culturalTags: jsonb("cultural_tags").default('[]'),
+  difficulty: integer("difficulty").default(1),
+  offlinePack: boolean("offline_pack").default(true),
+  version: varchar("version").default('1'),
+  moduleId: varchar("module_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Assessments table
+export const assessments = pgTable("assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  domain: varchar("domain").notNull(),
+  title: varchar("title").notNull(),
+  type: varchar("type").default('adaptive'),
+  items: jsonb("items").notNull().default('[]'),
+  adaptiveBranching: jsonb("adaptive_branching").default('{}'),
+  scoringRubric: jsonb("scoring_rubric").default('{}'),
+  questions: jsonb("questions").default('[]'),
+  result: jsonb("result").default('{}'),
+  recommendedPath: jsonb("recommended_path").default('{}'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Assessment attempts
+export const assessmentAttempts = pgTable("assessment_attempts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  assessmentId: varchar("assessment_id").notNull().references(() => assessments.id),
+  itemScores: jsonb("item_scores").default('{}'),
+  totalScore: real("total_score").default(0),
+  timeSpentS: integer("time_spent_s").default(0),
+  culturalSensitivity: real("cultural_sensitivity").default(0),
+  result: jsonb("result").default('{}'),
+  recommendedPath: jsonb("recommended_path").default('{}'),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Achievements table
+export const achievements = pgTable("achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  category: varchar("category").notNull(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  requirements: jsonb("requirements").default('{}'),
+  badgeDesign: jsonb("badge_design").default('{}'),
+  celebrationMessage: text("celebration_message"),
+  metadata: jsonb("metadata").default('{}'),
+  iconUrl: varchar("icon_url"),
+  rewardStars: integer("reward_stars").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Child achievements
+export const childAchievements = pgTable("child_achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  achievementId: varchar("achievement_id").notNull().references(() => achievements.id),
+  earnedAt: timestamp("earned_at").defaultNow(),
+  evidence: jsonb("evidence").default('{}'),
+  location: varchar("location"),
+});
+
+// Standards maps
+export const standardsMaps = pgTable("standards_maps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  countryCode: varchar("country_code", { enum: ['AU', 'UK', 'US'] }).notNull(),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  subject: varchar("subject"),
+  payload: jsonb("payload").notNull().default('{}'),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+// Portfolios
+export const portfolios = pgTable("portfolios", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  title: varchar("title").default('Learning Portfolio'),
+  sections: jsonb("sections").default('{}'),
+  artifacts: jsonb("artifacts").default('[]'),
+  standardsAlignment: jsonb("standards_alignment").default('{}'),
+  isPublic: boolean("is_public").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Recommendations
+export const recommendations = pgTable("recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  enginePayload: jsonb("engine_payload").default('{}'),
+  nextActivities: jsonb("next_activities").default('[]'),
+  rationale: text("rationale"),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Research projects (ages 8-12)
+export const researchProjects = pgTable("research_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  title: varchar("title").notNull(),
+  topic: varchar("topic").notNull(),
+  hypothesis: text("hypothesis"),
+  methodology: text("methodology"),
+  findings: text("findings"),
+  culturalContext: varchar("cultural_context"),
+  sources: jsonb("sources").default('[]'),
+  artifacts: jsonb("artifacts").default('[]'),
+  peerReviewers: jsonb("peer_reviewers").default('[]'),
+  status: varchar("status", { enum: ['planning', 'researching', 'writing', 'peer_review', 'completed'] }).default('planning'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Leadership activities (ages 8-12)
+export const leadershipActivities = pgTable("leadership_activities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  activityType: varchar("activity_type").notNull(), // community_project, mentoring, initiative_leading
+  title: varchar("title").notNull(),
+  description: text("description"),
+  goals: jsonb("goals").default('[]'),
+  participants: jsonb("participants").default('[]'),
+  impact: text("impact"),
+  reflections: text("reflections"),
+  skills: jsonb("skills").default('[]'), // communication, empathy, problem_solving
+  duration: varchar("duration"), // ongoing, 1_week, 1_month
+  status: varchar("status", { enum: ['planning', 'active', 'completed', 'on_hold'] }).default('planning'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Critical thinking assessments (ages 8-12)
+export const criticalThinkingAssessments = pgTable("critical_thinking_assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  scenario: text("scenario").notNull(),
+  questions: jsonb("questions").default('[]'),
+  responses: jsonb("responses").default('[]'),
+  reasoning: text("reasoning"),
+  evidenceEvaluation: text("evidence_evaluation"),
+  culturalPerspectives: jsonb("cultural_perspectives").default('[]'),
+  score: real("score").default(0),
+  feedback: text("feedback"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Peer collaborations (ages 5-7, 8-12)
+export const peerCollaborations = pgTable("peer_collaborations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  initiatorId: varchar("initiator_id").notNull().references(() => children.id),
+  participantIds: jsonb("participant_ids").default('[]'),
+  projectType: varchar("project_type").notNull(), // pen_pal, joint_research, cultural_exchange
+  title: varchar("title").notNull(),
+  description: text("description"),
+  goals: jsonb("goals").default('[]'),
+  artifacts: jsonb("artifacts").default('[]'),
+  messages: jsonb("messages").default('[]'),
+  moderationStatus: varchar("moderation_status", { enum: ['pending', 'approved', 'flagged'] }).default('pending'),
+  parentApproval: jsonb("parent_approval").default('{}'), // tracks which parents approved
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Activity progress tracking
+export const activityProgress = pgTable("activity_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => children.id),
+  activityId: varchar("activity_id").notNull().references(() => activities.id),
+  status: varchar("status", { enum: ['not_started', 'in_progress', 'completed'] }).default('not_started'),
+  mastery: integer("mastery").default(0), // 0-100 scale
+  timeSpentMin: integer("time_spent_min").default(0),
+  engagementScore: real("engagement_score").default(0), // 0-1 scale
+  culturalContext: varchar("cultural_context"),
+  artifacts: jsonb("artifacts").default('[]'),
+  reflections: text("reflections"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Curriculum modules (collections of activities)
+export const curriculumModules = pgTable("curriculum_modules", {
+  id: varchar("id").primaryKey(),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  subject: varchar("subject").notNull(),
+  title: varchar("title").notNull(),
+  summary: text("summary"),
+  learningObjectives: jsonb("learning_objectives").default('[]'),
+  standardsTags: jsonb("standards_tags").default('[]'),
+  culturalTags: jsonb("cultural_tags").default('[]'),
+  difficulty: integer("difficulty").default(1),
+  offlinePack: boolean("offline_pack").default(true),
+  version: varchar("version").default('1'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Legacy tables (keeping for backward compatibility)
 export const childProfiles = pgTable("child_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -57,185 +307,97 @@ export const childProfiles = pgTable("child_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Learning modules simplified for MVP
-export const learningModules = pgTable("learning_modules", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title").notNull(),
-  description: text("description"),
-  subject: varchar("subject").notNull(), // Math, Literacy, Science, Social Studies
-  gradeLevel: varchar("grade_level").notNull(),
-  estimatedDuration: integer("estimated_duration"), // in minutes
-  contentType: varchar("content_type", { 
-    enum: ['video', 'interactive', 'reading', 'quiz', 'game'] 
-  }),
-  contentUrl: varchar("content_url"),
-  thumbnailUrl: varchar("thumbnail_url"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Child progress tracking
-export const childProgress = pgTable("child_progress", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  moduleId: varchar("module_id").notNull().references(() => learningModules.id),
-  status: varchar("status", { enum: ['not_started', 'in_progress', 'completed'] }).default('not_started'),
-  progressPercentage: real("progress_percentage").default(0),
-  completedAt: timestamp("completed_at"),
-  timeSpentMinutes: integer("time_spent_minutes").default(0),
-  starsEarned: integer("stars_earned").default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Achievement badges and passport stamps
-export const achievements = pgTable("achievements", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: varchar("name").notNull(),
-  description: text("description"),
-  iconUrl: varchar("icon_url"),
-  category: varchar("category"), // academic, cultural, travel, community
-  country: varchar("country"),
-  requirements: jsonb("requirements"),
-  rewardStars: integer("reward_stars").default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Child achievements earned
-export const childAchievements = pgTable("child_achievements", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  achievementId: varchar("achievement_id").notNull().references(() => achievements.id),
-  earnedAt: timestamp("earned_at").defaultNow(),
-  location: varchar("location"),
-});
-
-// Enhanced curriculum modules with age bands and standards alignment
-export const curriculumModules = pgTable("curriculum_modules", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  ageBand: varchar("age_band", { enum: ['wee_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
-  subject: varchar("subject").notNull(), // nutrition, math, science, language, social_emotional
-  title: varchar("title").notNull(),
-  summary: text("summary"),
-  standardsTags: jsonb("standards_tags").default('[]'),
-  culturalTags: jsonb("cultural_tags").default('[]'),
-  difficulty: integer("difficulty").default(1),
-  offlinePack: boolean("offline_pack").default(true),
-  version: varchar("version").default('1.0.0'),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Individual activities within curriculum modules
-export const activities = pgTable("activities", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  moduleId: varchar("module_id").notNull().references(() => curriculumModules.id),
-  slug: varchar("slug").notNull(),
-  kind: varchar("kind", { 
-    enum: ['reading', 'hands_on', 'outdoor', 'creative', 'quiz', 'recipe', 'game'] 
-  }).notNull(),
-  durationMin: integer("duration_min").default(15),
-  content: jsonb("content").notNull().default('{}'),
-  media: jsonb("media").default('{}'),
-  learningObjectives: jsonb("learning_objectives").default('[]'),
-  nutritionFocus: boolean("nutrition_focus").default(false),
-  culturalContext: varchar("cultural_context"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Adaptive assessment system
-export const assessments = pgTable("assessments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  domain: varchar("domain").notNull(), // language, math, science, cultural, social_emotional
-  ageBand: varchar("age_band", { enum: ['wee_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
-  items: jsonb("items").notNull().default('[]'),
-  scoring: jsonb("scoring").default('{}'),
-  result: jsonb("result").default('{}'),
-  recommendedPath: jsonb("recommended_path").default('{}'),
-  takenAt: timestamp("taken_at").defaultNow(),
-});
-
-// Enhanced progress tracking for curriculum activities
-export const curriculumProgress = pgTable("curriculum_progress", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  moduleId: varchar("module_id").notNull().references(() => curriculumModules.id),
-  activityId: varchar("activity_id").references(() => activities.id),
-  status: varchar("status", { 
-    enum: ['not_started', 'in_progress', 'completed'] 
-  }).default('not_started'),
-  mastery: integer("mastery").default(0), // 0-100 scale
-  timeSpentMin: integer("time_spent_min").default(0),
-  engagementScore: real("engagement_score").default(0), // 0-1 scale
-  culturalContext: varchar("cultural_context"),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Enhanced achievements with passport stamps and badges
-export const curriculumAchievements = pgTable("curriculum_achievements", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  type: varchar("type", { enum: ['passport_stamp', 'badge', 'streak'] }).notNull(),
-  category: varchar("category", { 
-    enum: ['explorer', 'chef', 'language', 'scientist', 'artist', 'helper'] 
-  }).notNull(),
-  title: varchar("title").notNull(),
-  meta: jsonb("meta").default('{}'), // country, level, streak count, etc.
-  earnedAt: timestamp("earned_at").defaultNow(),
-});
-
-// Nutrition-specific activity tracking
-export const nutritionActivities = pgTable("nutrition_activities", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  activityType: varchar("activity_type").notNull(), // rainbow_food, garden_to_plate, food_detective
-  foods: jsonb("foods").default('[]'),
-  nutrientFocus: jsonb("nutrient_focus").default('[]'), // b12, iron, calcium, etc.
-  evidenceRefs: jsonb("evidence_refs").default('[]'), // research citation IDs
-  culturalContext: varchar("cultural_context"),
-  completedAt: timestamp("completed_at").defaultNow(),
-});
-
-// Cultural experiences and travel tracking
-export const culturalExperiences = pgTable("cultural_experiences", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  childId: varchar("child_id").notNull().references(() => childProfiles.id),
-  country: varchar("country").notNull(),
-  city: varchar("city"),
-  type: varchar("type").notNull(), // food, festival, landmark, nature, community
-  objectives: jsonb("objectives").default('[]'),
-  artifacts: jsonb("artifacts").default('{}'), // photos, recordings, notes
-  reflection: text("reflection"),
-  date: timestamp("date").defaultNow(),
-});
-
-// Standards mapping for AU/UK/US alignment
-export const standardsMaps = pgTable("standards_maps", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  region: varchar("region", { enum: ['AU', 'UK', 'US'] }).notNull(),
-  subject: varchar("subject").notNull(),
-  gradeBand: varchar("grade_band").notNull(),
-  standardCode: varchar("standard_code").notNull(),
-  descriptor: text("descriptor"),
-  mappedModuleIds: jsonb("mapped_module_ids").default('[]'),
-});
-
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
-  children: many(users, { relationName: "ParentChild" }),
-  parent: one(users, { 
-    fields: [users.parentId], 
-    references: [users.id],
-    relationName: "ParentChild"
-  }),
+  childrenAsGuardian: many(children, { relationName: "GuardianChildren" }),
   childProfiles: many(childProfiles, { relationName: "ParentChildren" }),
 }));
 
+export const childrenRelations = relations(children, ({ one, many }) => ({
+  guardian: one(users, {
+    fields: [children.guardianId],
+    references: [users.id],
+    relationName: "GuardianChildren"
+  }),
+  assessmentAttempts: many(assessmentAttempts),
+  achievements: many(childAchievements),
+  portfolios: many(portfolios),
+  recommendations: many(recommendations),
+  activityProgress: many(activityProgress),
+  researchProjects: many(researchProjects),
+  leadershipActivities: many(leadershipActivities),
+  criticalThinkingAssessments: many(criticalThinkingAssessments),
+  peerCollaborations: many(peerCollaborations, { relationName: "InitiatedCollaborations" }),
+}));
+
+export const activitiesRelations = relations(activities, ({ one, many }) => ({
+  module: one(curriculumModules, {
+    fields: [activities.moduleId],
+    references: [curriculumModules.id],
+  }),
+  progress: many(activityProgress),
+}));
+
+export const assessmentsRelations = relations(assessments, ({ many }) => ({
+  attempts: many(assessmentAttempts),
+}));
+
+export const assessmentAttemptsRelations = relations(assessmentAttempts, ({ one }) => ({
+  child: one(children, {
+    fields: [assessmentAttempts.childId],
+    references: [children.id],
+  }),
+  assessment: one(assessments, {
+    fields: [assessmentAttempts.assessmentId],
+    references: [assessments.id],
+  }),
+}));
+
+export const achievementsRelations = relations(achievements, ({ many }) => ({
+  childAchievements: many(childAchievements),
+}));
+
+export const childAchievementsRelations = relations(childAchievements, ({ one }) => ({
+  child: one(children, {
+    fields: [childAchievements.childId],
+    references: [children.id],
+  }),
+  achievement: one(achievements, {
+    fields: [childAchievements.achievementId],
+    references: [achievements.id],
+  }),
+}));
+
+export const portfoliosRelations = relations(portfolios, ({ one }) => ({
+  child: one(children, {
+    fields: [portfolios.childId],
+    references: [children.id],
+  }),
+}));
+
+export const recommendationsRelations = relations(recommendations, ({ one }) => ({
+  child: one(children, {
+    fields: [recommendations.childId],
+    references: [children.id],
+  }),
+}));
+
+export const curriculumModulesRelations = relations(curriculumModules, ({ many }) => ({
+  activities: many(activities),
+}));
+
+export const activityProgressRelations = relations(activityProgress, ({ one }) => ({
+  child: one(children, {
+    fields: [activityProgress.childId],
+    references: [children.id],
+  }),
+  activity: one(activities, {
+    fields: [activityProgress.activityId],
+    references: [activities.id],
+  }),
+}));
+
+// Legacy relations
 export const childProfilesRelations = relations(childProfiles, ({ one, many }) => ({
   user: one(users, {
     fields: [childProfiles.userId],
@@ -246,103 +408,97 @@ export const childProfilesRelations = relations(childProfiles, ({ one, many }) =
     references: [users.id],
     relationName: "ParentChildren"
   }),
-  progress: many(childProgress),
-  achievements: many(childAchievements),
-  curriculumProgress: many(curriculumProgress),
-  curriculumAchievements: many(curriculumAchievements),
-  nutritionActivities: many(nutritionActivities),
-  culturalExperiences: many(culturalExperiences),
-  assessments: many(assessments),
-}));
-
-export const learningModulesRelations = relations(learningModules, ({ many }) => ({
-  progress: many(childProgress),
-}));
-
-export const childProgressRelations = relations(childProgress, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [childProgress.childId],
-    references: [childProfiles.id],
-  }),
-  module: one(learningModules, {
-    fields: [childProgress.moduleId],
-    references: [learningModules.id],
-  }),
-}));
-
-export const achievementsRelations = relations(achievements, ({ many }) => ({
-  childAchievements: many(childAchievements),
-}));
-
-export const childAchievementsRelations = relations(childAchievements, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [childAchievements.childId],
-    references: [childProfiles.id],
-  }),
-  achievement: one(achievements, {
-    fields: [childAchievements.achievementId],
-    references: [achievements.id],
-  }),
-}));
-
-// New curriculum relations
-export const curriculumModulesRelations = relations(curriculumModules, ({ many }) => ({
-  activities: many(activities),
-  progress: many(curriculumProgress),
-}));
-
-export const activitiesRelations = relations(activities, ({ one, many }) => ({
-  module: one(curriculumModules, {
-    fields: [activities.moduleId],
-    references: [curriculumModules.id],
-  }),
-  progress: many(curriculumProgress),
-}));
-
-export const assessmentsRelations = relations(assessments, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [assessments.childId],
-    references: [childProfiles.id],
-  }),
-}));
-
-export const curriculumProgressRelations = relations(curriculumProgress, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [curriculumProgress.childId],
-    references: [childProfiles.id],
-  }),
-  module: one(curriculumModules, {
-    fields: [curriculumProgress.moduleId],
-    references: [curriculumModules.id],
-  }),
-  activity: one(activities, {
-    fields: [curriculumProgress.activityId],
-    references: [activities.id],
-  }),
-}));
-
-export const curriculumAchievementsRelations = relations(curriculumAchievements, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [curriculumAchievements.childId],
-    references: [childProfiles.id],
-  }),
-}));
-
-export const nutritionActivitiesRelations = relations(nutritionActivities, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [nutritionActivities.childId],
-    references: [childProfiles.id],
-  }),
-}));
-
-export const culturalExperiencesRelations = relations(culturalExperiences, ({ one }) => ({
-  child: one(childProfiles, {
-    fields: [culturalExperiences.childId],
-    references: [childProfiles.id],
-  }),
 }));
 
 // Insert schemas
+export const insertChildSchema = createInsertSchema(children).pick({
+  name: true,
+  ageBand: true,
+  guardianId: true,
+  locales: true,
+  gender: true,
+  learningStyle: true,
+  interests: true,
+  educationalStandards: true,
+  focusAreas: true,
+  culturalInterests: true,
+  currentLocation: true,
+  plannedDestinations: true,
+  primaryLanguage: true,
+  additionalLanguages: true,
+  learningGoals: true,
+  avatarUrl: true,
+});
+
+export const insertActivitySchema = createInsertSchema(activities).pick({
+  id: true,
+  ageBand: true,
+  subject: true,
+  slug: true,
+  kind: true,
+  title: true,
+  durationMin: true,
+  objectives: true,
+  description: true,
+  content: true,
+  standardsTags: true,
+  culturalTags: true,
+  difficulty: true,
+  offlinePack: true,
+  version: true,
+  moduleId: true,
+});
+
+export const insertAssessmentSchema = createInsertSchema(assessments).pick({
+  id: true,
+  ageBand: true,
+  domain: true,
+  title: true,
+  type: true,
+  items: true,
+  adaptiveBranching: true,
+  scoringRubric: true,
+  questions: true,
+  result: true,
+  recommendedPath: true,
+});
+
+export const insertAchievementSchema = createInsertSchema(achievements).pick({
+  id: true,
+  ageBand: true,
+  category: true,
+  title: true,
+  description: true,
+  requirements: true,
+  badgeDesign: true,
+  celebrationMessage: true,
+  metadata: true,
+  iconUrl: true,
+  rewardStars: true,
+});
+
+export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules).pick({
+  id: true,
+  ageBand: true,
+  subject: true,
+  title: true,
+  summary: true,
+  learningObjectives: true,
+  standardsTags: true,
+  culturalTags: true,
+  difficulty: true,
+  offlinePack: true,
+  version: true,
+});
+
+export const insertStandardsMapSchema = createInsertSchema(standardsMaps).pick({
+  countryCode: true,
+  ageBand: true,
+  subject: true,
+  payload: true,
+});
+
+// Legacy schemas
 export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
   name: true,
   age: true,
@@ -351,72 +507,31 @@ export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
   learningPreferences: true,
 });
 
-export const insertLearningModuleSchema = createInsertSchema(learningModules).pick({
-  title: true,
-  description: true,
-  subject: true,
-  gradeLevel: true,
-  estimatedDuration: true,
-  contentType: true,
-  contentUrl: true,
-  thumbnailUrl: true,
-});
-
-// Insert schemas for new tables
-export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules).pick({
-  ageBand: true,
-  subject: true,
-  title: true,
-  summary: true,
-  standardsTags: true,
-  culturalTags: true,
-  difficulty: true,
-  offlinePack: true,
-  version: true,
-});
-
-export const insertActivitySchema = createInsertSchema(activities).pick({
-  moduleId: true,
-  slug: true,
-  kind: true,
-  durationMin: true,
-  content: true,
-  media: true,
-  learningObjectives: true,
-  nutritionFocus: true,
-  culturalContext: true,
-});
-
-export const insertAssessmentSchema = createInsertSchema(assessments).pick({
-  childId: true,
-  domain: true,
-  ageBand: true,
-  items: true,
-  scoring: true,
-  result: true,
-  recommendedPath: true,
-});
-
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
-export type ChildProfile = typeof childProfiles.$inferSelect;
-export type InsertChildProfile = z.infer<typeof insertChildProfileSchema>;
-export type LearningModule = typeof learningModules.$inferSelect;
-export type InsertLearningModule = z.infer<typeof insertLearningModuleSchema>;
-export type ChildProgress = typeof childProgress.$inferSelect;
-export type Achievement = typeof achievements.$inferSelect;
-export type ChildAchievement = typeof childAchievements.$inferSelect;
-
-// New curriculum types
-export type CurriculumModule = typeof curriculumModules.$inferSelect;
-export type InsertCurriculumModule = z.infer<typeof insertCurriculumModuleSchema>;
+export type Child = typeof children.$inferSelect;
+export type InsertChild = z.infer<typeof insertChildSchema>;
 export type Activity = typeof activities.$inferSelect;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
-export type CurriculumProgress = typeof curriculumProgress.$inferSelect;
-export type CurriculumAchievement = typeof curriculumAchievements.$inferSelect;
-export type NutritionActivity = typeof nutritionActivities.$inferSelect;
-export type CulturalExperience = typeof culturalExperiences.$inferSelect;
+export type AssessmentAttempt = typeof assessmentAttempts.$inferSelect;
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
+export type ChildAchievement = typeof childAchievements.$inferSelect;
 export type StandardsMap = typeof standardsMaps.$inferSelect;
+export type InsertStandardsMap = z.infer<typeof insertStandardsMapSchema>;
+export type Portfolio = typeof portfolios.$inferSelect;
+export type Recommendation = typeof recommendations.$inferSelect;
+export type CurriculumModule = typeof curriculumModules.$inferSelect;
+export type InsertCurriculumModule = z.infer<typeof insertCurriculumModuleSchema>;
+export type ActivityProgress = typeof activityProgress.$inferSelect;
+export type ResearchProject = typeof researchProjects.$inferSelect;
+export type LeadershipActivity = typeof leadershipActivities.$inferSelect;
+export type CriticalThinkingAssessment = typeof criticalThinkingAssessments.$inferSelect;
+export type PeerCollaboration = typeof peerCollaborations.$inferSelect;
+
+// Legacy types
+export type ChildProfile = typeof childProfiles.$inferSelect;
+export type InsertChildProfile = z.infer<typeof insertChildProfileSchema>;

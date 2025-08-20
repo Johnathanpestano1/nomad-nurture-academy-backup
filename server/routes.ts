@@ -14,9 +14,9 @@ import { db } from "./db";
 import { 
   curriculumModules, 
   activities, 
-  curriculumProgress,
+  activityProgress,
   assessments,
-  curriculumAchievements
+  achievements
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
@@ -310,6 +310,121 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating child progress:', error);
       res.status(500).json({ message: 'Failed to update child progress' });
+    }
+  });
+
+  // Child Dashboard specific API routes
+  
+  // Alias for child-profiles (dashboard expects /api/children)
+  app.get("/api/children", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profiles = await storage.getChildProfiles(userId);
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching children:", error);
+      res.status(500).json({ message: "Failed to fetch children" });
+    }
+  });
+
+  // Curriculum modules for dashboard (expects /api/curriculum-modules)
+  app.get('/api/curriculum-modules', async (req, res) => {
+    try {
+      const { ageBand, subject } = req.query;
+      
+      let query = db.select().from(curriculumModules).$dynamic();
+      
+      if (ageBand) {
+        query = query.where(eq(curriculumModules.ageBand, ageBand as any));
+      }
+      
+      const modules = await query;
+      res.json(modules);
+    } catch (error) {
+      console.error('Error fetching curriculum modules:', error);
+      res.status(500).json({ message: 'Failed to fetch curriculum modules' });
+    }
+  });
+
+  // Activities for dashboard (expects /api/activities)
+  app.get('/api/activities', async (req, res) => {
+    try {
+      const { ageBand, subject, kind } = req.query;
+      
+      let query = db.select().from(activities).$dynamic();
+      
+      if (ageBand) {
+        query = query.where(eq(activities.ageBand, ageBand as any));
+      }
+      
+      const activityList = await query;
+      res.json(activityList);
+    } catch (error) {
+      console.error('Error fetching activities:', error);
+      res.status(500).json({ message: 'Failed to fetch activities' });
+    }
+  });
+
+  // Activity progress for dashboard (expects /api/activity-progress/:childId)
+  app.get('/api/activity-progress/:childId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      
+      const progress = await db.select()
+        .from(activityProgress)
+        .where(eq(activityProgress.childId, childId));
+      
+      res.json(progress);
+    } catch (error) {
+      console.error('Error fetching activity progress:', error);
+      res.status(500).json({ message: 'Failed to fetch activity progress' });
+    }
+  });
+
+  // Create/update activity progress (expects POST /api/activity-progress/:childId/:activityId)
+  app.post('/api/activity-progress/:childId/:activityId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId, activityId } = req.params;
+      const { status, mastery = 0, timeSpentMin = 0 } = req.body;
+      
+      // Check if progress already exists
+      const existingProgress = await db.select()
+        .from(activityProgress)
+        .where(and(
+          eq(activityProgress.childId, childId),
+          eq(activityProgress.activityId, activityId)
+        ));
+        
+      let result;
+      
+      if (existingProgress.length > 0) {
+        // Update existing progress
+        [result] = await db.update(activityProgress)
+          .set({
+            status,
+            mastery,
+            timeSpentMin,
+            updatedAt: new Date()
+          })
+          .where(eq(activityProgress.id, existingProgress[0].id))
+          .returning();
+      } else {
+        // Insert new progress
+        [result] = await db.insert(activityProgress)
+          .values({
+            childId,
+            activityId,
+            status,
+            mastery,
+            timeSpentMin
+          })
+          .returning();
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Error updating activity progress:', error);
+      res.status(500).json({ message: 'Failed to update activity progress' });
     }
   });
 

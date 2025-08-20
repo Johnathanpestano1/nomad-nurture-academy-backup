@@ -1,0 +1,484 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  Star, 
+  Trophy,
+  Target,
+  Sparkles,
+  BookOpen,
+  Play,
+  Clock,
+  Award,
+  Globe,
+  Palette,
+  Calculator,
+  FlaskConical,
+  Heart,
+  Users,
+  Gamepad2
+} from "lucide-react";
+
+interface Child {
+  id: string;
+  name: string;
+  age: number;
+  gradeLevel?: string;
+  avatarUrl?: string;
+  currentLevel: number;
+  totalStars: number;
+  streakDays: number;
+  interests?: string[];
+  learningGoals?: string;
+}
+
+interface CurriculumModule {
+  id: string;
+  ageBand: string;
+  subject: string;
+  title: string;
+  summary: string;
+  learningObjectives: string[];
+  difficulty: number;
+}
+
+interface Activity {
+  id: string;
+  ageBand: string;
+  subject: string;
+  slug: string;
+  kind: 'hands_on' | 'creative' | 'reading' | 'quiz' | 'outdoor' | 'group_project' | 'virtual_experiment' | 'recipe' | 'game';
+  title: string;
+  durationMin: number;
+  description: string;
+  objectives: string[];
+  content: Record<string, any>;
+  difficulty: number;
+}
+
+interface ActivityProgress {
+  id: string;
+  activityId: string;
+  status: 'not_started' | 'in_progress' | 'completed';
+  mastery: number;
+  timeSpentMin: number;
+}
+
+const subjectIcons = {
+  'Language Development': BookOpen,
+  'English Language Arts': BookOpen,
+  'Mathematical Foundations': Calculator,
+  'Mathematics': Calculator,
+  'Scientific Discovery': FlaskConical,
+  'Science': FlaskConical,
+  'Social-Emotional Development': Heart,
+  'Social Studies': Users,
+  'Physical Development': Target,
+  'Health & Physical Education': Target,
+  'Creative Arts': Palette,
+  'Arts & Creativity': Palette,
+  'Technology & Digital Literacy': Gamepad2,
+  'World Languages': Globe,
+  'nutrition': Heart
+};
+
+const kindColors = {
+  'hands_on': 'bg-orange-500',
+  'creative': 'bg-purple-500',
+  'reading': 'bg-blue-500',
+  'quiz': 'bg-green-500',
+  'outdoor': 'bg-emerald-500',
+  'group_project': 'bg-indigo-500',
+  'virtual_experiment': 'bg-cyan-500',
+  'recipe': 'bg-yellow-500',
+  'game': 'bg-pink-500'
+};
+
+export default function ChildDashboard() {
+  const { user, isLoading: authLoading } = useAuth();
+  const [selectedChild, setSelectedChild] = useState<Child | null>(null);
+  const [activeView, setActiveView] = useState<'parent' | 'child'>('child');
+  const queryClient = useQueryClient();
+
+  // Fetch child profiles
+  const { data: children, isLoading: childrenLoading } = useQuery({
+    queryKey: ["/api/children"],
+    enabled: !!user,
+  });
+
+  // Auto-select first child or user preference
+  useEffect(() => {
+    if (children && children.length > 0 && !selectedChild) {
+      setSelectedChild(children[0]);
+    }
+  }, [children, selectedChild]);
+
+  // Helper function to get age band from age
+  const getAgeBand = (age: number): 'toddler_2_4' | 'junior_5_7' | 'tween_8_12' => {
+    if (age >= 2 && age <= 4) return 'toddler_2_4';
+    if (age >= 5 && age <= 7) return 'junior_5_7';
+    if (age >= 8 && age <= 12) return 'tween_8_12';
+    return 'toddler_2_4'; // default
+  };
+
+  // Fetch curriculum modules for selected child
+  const { data: curriculumModules, isLoading: modulesLoading } = useQuery({
+    queryKey: ["/api/curriculum-modules", selectedChild ? getAgeBand(selectedChild.age) : null],
+    enabled: !!selectedChild,
+  });
+
+  // Fetch activities for selected child
+  const { data: activities, isLoading: activitiesLoading } = useQuery({
+    queryKey: ["/api/activities", selectedChild ? getAgeBand(selectedChild.age) : null],
+    enabled: !!selectedChild,
+  });
+
+  // Fetch activity progress for selected child
+  const { data: activityProgress, isLoading: progressLoading } = useQuery({
+    queryKey: ["/api/activity-progress", selectedChild?.id],
+    enabled: !!selectedChild,
+  });
+
+  // Start activity mutation
+  const startActivityMutation = useMutation({
+    mutationFn: async (activityId: string) => {
+      return apiRequest("POST", `/api/activity-progress/${selectedChild?.id}/${activityId}`, {
+        status: 'in_progress'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/activity-progress"] });
+    }
+  });
+
+  if (authLoading || childrenLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-coral"></div>
+      </div>
+    );
+  }
+
+  if (!children || children.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header activeView={activeView} onViewChange={setActiveView} />
+        <div className="max-w-4xl mx-auto px-4 py-16">
+          <Card>
+            <CardContent className="p-8 text-center">
+              <h2 className="text-2xl font-bold mb-4">No Children Found</h2>
+              <p className="text-gray-600 mb-6">Create a child profile to start learning!</p>
+              <Button>Add Child Profile</Button>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const getActivityProgress = (activityId: string) => {
+    return activityProgress?.find((p: ActivityProgress) => p.activityId === activityId);
+  };
+
+  const getCompletedActivitiesCount = () => {
+    return activityProgress?.filter((p: ActivityProgress) => p.status === 'completed').length || 0;
+  };
+
+  const getTotalActivitiesCount = () => {
+    return activities?.length || 0;
+  };
+
+  const getProgressPercentage = () => {
+    const total = getTotalActivitiesCount();
+    const completed = getCompletedActivitiesCount();
+    return total > 0 ? Math.round((completed / total) * 100) : 0;
+  };
+
+  const handleStartActivity = (activity: Activity) => {
+    startActivityMutation.mutate(activity.id);
+    // In a real app, navigate to activity player
+    console.log(`Starting activity: ${activity.title}`);
+  };
+
+  const getSubjectIcon = (subject: string) => {
+    const IconComponent = subjectIcons[subject as keyof typeof subjectIcons] || BookOpen;
+    return IconComponent;
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header activeView={activeView} onViewChange={setActiveView} />
+
+      {/* Child Selection & Welcome */}
+      <section className="py-8 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center justify-between">
+            <div className="flex items-center space-x-4 mb-6 md:mb-0">
+              <Avatar className="w-16 h-16 border-4 border-white">
+                <AvatarImage src={selectedChild?.avatarUrl} alt={selectedChild?.name} />
+                <AvatarFallback className="bg-white text-primary-purple font-bold text-xl">
+                  {selectedChild?.name?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="font-nunito font-bold text-2xl lg:text-3xl" data-testid="text-child-welcome">
+                  Hi {selectedChild?.name}! 👋
+                </h1>
+                <p className="text-white/90" data-testid="text-child-subtitle">
+                  Ready for today's learning adventure? (Age {selectedChild?.age})
+                </p>
+              </div>
+            </div>
+
+            {/* Child Stats */}
+            <div className="flex space-x-6">
+              <div className="text-center">
+                <div className="bg-white/20 rounded-lg p-3 mb-2">
+                  <Star className="w-6 h-6 text-yellow-300 mx-auto" />
+                </div>
+                <p className="text-sm font-semibold">{selectedChild?.totalStars || 0}</p>
+                <p className="text-xs text-white/80">Stars</p>
+              </div>
+              <div className="text-center">
+                <div className="bg-white/20 rounded-lg p-3 mb-2">
+                  <Trophy className="w-6 h-6 text-orange-300 mx-auto" />
+                </div>
+                <p className="text-sm font-semibold">{selectedChild?.currentLevel || 1}</p>
+                <p className="text-xs text-white/80">Level</p>
+              </div>
+              <div className="text-center">
+                <div className="bg-white/20 rounded-lg p-3 mb-2">
+                  <Target className="w-6 h-6 text-green-300 mx-auto" />
+                </div>
+                <p className="text-sm font-semibold">{selectedChild?.streakDays || 0}</p>
+                <p className="text-xs text-white/80">Day Streak</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Progress Overview */}
+      <section className="py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Target className="w-5 h-5 text-primary-purple" />
+                <span>Learning Progress</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">Overall Progress</p>
+                  <Progress value={getProgressPercentage()} className="mb-2" />
+                  <p className="text-sm font-semibold">
+                    {getCompletedActivitiesCount()} of {getTotalActivitiesCount()} activities completed
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">This Week</p>
+                  <div className="flex items-center space-x-2">
+                    <Clock className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">2h 30m</span>
+                    <span className="text-sm text-gray-600">learning time</span>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">Recent Achievements</p>
+                  <div className="flex items-center space-x-2">
+                    <Award className="w-4 h-4 text-yellow-500" />
+                    <span className="text-sm">Math Explorer Badge</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Learning Modules */}
+      <section className="py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <h2 className="font-nunito font-bold text-3xl text-gray-900 mb-4" data-testid="text-subjects-title">
+              Learning Subjects
+            </h2>
+            <p className="text-xl text-gray-600" data-testid="text-subjects-subtitle">
+              Explore different subjects at your own pace
+            </p>
+          </div>
+
+          {modulesLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(6)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-4 w-full mb-4" />
+                    <Skeleton className="h-20 w-full mb-4" />
+                    <Skeleton className="h-8 w-24" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {curriculumModules?.map((module: CurriculumModule) => {
+                const IconComponent = getSubjectIcon(module.subject);
+                const moduleActivities = activities?.filter((a: Activity) => a.subject === module.subject) || [];
+                const completedActivities = moduleActivities.filter((a: Activity) => {
+                  const progress = getActivityProgress(a.id);
+                  return progress?.status === 'completed';
+                });
+
+                return (
+                  <Card key={module.id} className="hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="bg-primary-purple/10 p-3 rounded-lg">
+                          <IconComponent className="w-6 h-6 text-primary-purple" />
+                        </div>
+                        <Badge variant="outline">
+                          Level {module.difficulty}
+                        </Badge>
+                      </div>
+                      
+                      <h3 className="font-nunito font-bold text-lg mb-2" data-testid={`module-${module.id}-title`}>
+                        {module.title}
+                      </h3>
+                      
+                      <p className="text-sm text-gray-600 mb-4" data-testid={`module-${module.id}-summary`}>
+                        {module.summary}
+                      </p>
+
+                      <div className="mb-4">
+                        <div className="flex justify-between text-sm mb-2">
+                          <span>Progress</span>
+                          <span>{completedActivities.length}/{moduleActivities.length}</span>
+                        </div>
+                        <Progress 
+                          value={moduleActivities.length > 0 ? (completedActivities.length / moduleActivities.length) * 100 : 0} 
+                        />
+                      </div>
+
+                      <Button 
+                        className="w-full" 
+                        variant={completedActivities.length === moduleActivities.length ? "outline" : "default"}
+                        data-testid={`module-${module.id}-button`}
+                      >
+                        {completedActivities.length === moduleActivities.length ? (
+                          <>
+                            <Trophy className="w-4 h-4 mr-2" />
+                            Completed!
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-4 h-4 mr-2" />
+                            Continue Learning
+                          </>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Quick Activities */}
+      <section className="py-8 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <h2 className="font-nunito font-bold text-3xl text-gray-900 mb-4" data-testid="text-activities-title">
+              Quick Activities
+            </h2>
+            <p className="text-xl text-gray-600" data-testid="text-activities-subtitle">
+              Jump into a quick learning activity!
+            </p>
+          </div>
+
+          {activitiesLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...Array(8)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-4">
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-8 w-full mb-2" />
+                    <Skeleton className="h-6 w-16" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {activities?.slice(0, 8).map((activity: Activity) => {
+                const progress = getActivityProgress(activity.id);
+                const colorClass = kindColors[activity.kind] || 'bg-gray-500';
+                
+                return (
+                  <Card key={activity.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge className={`${colorClass} text-white text-xs`}>
+                          {activity.kind.replace('_', ' ')}
+                        </Badge>
+                        <span className="text-xs text-gray-500 flex items-center">
+                          <Clock className="w-3 h-3 mr-1" />
+                          {activity.durationMin}m
+                        </span>
+                      </div>
+                      
+                      <h4 className="font-semibold text-sm mb-2" data-testid={`activity-${activity.id}-title`}>
+                        {activity.title}
+                      </h4>
+                      
+                      <Button 
+                        size="sm" 
+                        className="w-full"
+                        onClick={() => handleStartActivity(activity)}
+                        disabled={startActivityMutation.isPending}
+                        data-testid={`activity-${activity.id}-button`}
+                      >
+                        {progress?.status === 'completed' ? (
+                          <>
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                            Done
+                          </>
+                        ) : progress?.status === 'in_progress' ? (
+                          <>
+                            <Play className="w-3 h-3 mr-1" />
+                            Continue
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 mr-1" />
+                            Start
+                          </>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

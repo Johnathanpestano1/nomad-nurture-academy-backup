@@ -1,0 +1,428 @@
+[
+  {
+    "id": "language-arts-comprehensive-5-7",
+    "age_band": "junior_5_7", 
+    "subject": "English Language Arts",
+    "title": "Global Literacy Adventure",
+    "summary": "Develop reading, writing, speaking, and listening skills through multicultural literature, storytelling, and communication projects that connect students with peers worldwide.",
+    "learning_objectives": [
+      "Read and comprehend texts from diverse cultural backgrounds",
+      "Write narratives, informational texts, and creative pieces",
+      "Develop speaking and listening skills through global communication",
+      "Understand language structures and vocabulary in cultural contexts"
+    ],
+    "activities": [
+      {
+        "slug": "multicultural-reading-comprehension",
+        "kind": "reading",
+        "duration_min": 25,
+        "title": "Stories from Seven Continents",
+        "description": "Read age-appropriate literature from different cultures and demonstrate comprehension through discussions and creative responses.",
+        "learning_objectives": [
+          "Identify main ideas and supporting details in diverse texts",
+          "Compare and contrast characters and settings across cultures",
+          "Make connections between texts and personal experiences"
+        ],
+        "content": {
+          "text_selections": ["African_folktales", "Asian_fairy_tales", "European_classics", "Indigenous_stories", "Latin_American_legends"],
+          "comprehension_strategies": ["predicting", "questioning", "summarizing", "visualizing"],
+          "cultural_context_learning": ["author_background", "cultural_significance", "historical_context"]
+        }
+      },
+      {
+        "slug": "global-pen-pal-writing",
+        "kind": "creative",
+        "duration_min": 30,
+        "title": "Letters Across Borders",
+        "description": "Write letters, emails, and digital messages to students in other countries, practicing different writing formats and purposes.",
+        "learning_objectives": [
+          "Write for different audiences and purposes",
+          "Use appropriate letter writing conventions",
+          "Express ideas clearly and organize thoughts logically"
+        ],
+        "content": {
+          "writing_formats": ["friendly_letters", "formal_emails", "postcards", "digital_stories"],
+          "cultural_exchange_topics": ["family_traditions", "school_life", "local_geography", "favorite_books"],
+          "language_conventions": ["greeting_closing", "paragraph_structure", "cultural_politeness"]
+        }
+      },
+      {
+        "slug": "storytelling-presentation-skills",
+        "kind": "hands_on",
+        "duration_min": 35,
+        "title": "Cultural Storytelling Theater",
+        "description": "Practice oral presentation skills by retelling stories from different cultures using voice, gesture, and simple props.",
+        "learning_objectives": [
+          "Develop confidence in public speaking",
+          "Use appropriate voice volume, pace, and expression",
+          "Incorporate cultural elements respectfully in presentations"
+        ],
+        "content": {
+          "presentation_skills": ["voice_projection", "eye_contact", "gesture_use", "story_structure"],
+          "cultural_stories": ["creation_myths", "hero_journeys", "moral_tales", "family_legends"],
+          "performance_elements": ["simple_costumes", "props", "background_music", "audience_interaction"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACELT1575", "UK:En2/2.2", "US:CCSS.ELA-LITERACY.RL.2.1"],
+    "cultural_tags": ["Global Literature", "Cross-Cultural Communication", "Storytelling Traditions"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "mathematics-comprehensive-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Mathematics", 
+    "title": "Math Around the World",
+    "summary": "Explore mathematical concepts through real-world problems, cultural patterns, and global contexts while building strong foundational skills in number sense, geometry, and data analysis.",
+    "learning_objectives": [
+      "Develop number sense and computational fluency",
+      "Understand geometric concepts through cultural art and architecture", 
+      "Collect, organize, and interpret data from global contexts",
+      "Apply mathematical thinking to solve real-world problems"
+    ],
+    "activities": [
+      {
+        "slug": "number-systems-cultures",
+        "kind": "hands_on",
+        "duration_min": 30,
+        "title": "Counting Systems Around the World",
+        "description": "Explore different number systems and counting methods used by various cultures throughout history.",
+        "learning_objectives": [
+          "Understand place value in base-10 system",
+          "Compare different counting systems and number representations",
+          "Practice addition and subtraction with cultural contexts"
+        ],
+        "content": {
+          "number_systems": ["Roman_numerals", "Chinese_counting_rods", "Mayan_vigesimal", "Egyptian_hieroglyphs"],
+          "mathematical_concepts": ["place_value", "addition_strategies", "subtraction_methods", "number_patterns"],
+          "cultural_applications": ["market_calculations", "calendar_systems", "architectural_measurements"]
+        }
+      },
+      {
+        "slug": "geometry-world-architecture",
+        "kind": "creative",
+        "duration_min": 25,
+        "title": "Shapes in Global Architecture", 
+        "description": "Identify and create geometric shapes and patterns found in architecture from different cultures around the world.",
+        "learning_objectives": [
+          "Recognize and classify 2D and 3D shapes",
+          "Understand symmetry and pattern in cultural contexts",
+          "Apply geometric concepts to create original designs"
+        ],
+        "content": {
+          "architectural_examples": ["Islamic_geometric_patterns", "Greek_columns", "Japanese_pagodas", "African_mud_architecture"],
+          "geometric_concepts": ["symmetry", "tessellations", "3D_shapes", "angle_relationships"],
+          "design_projects": ["pattern_creation", "building_models", "symmetry_art", "architectural_blueprints"]
+        }
+      },
+      {
+        "slug": "data-collection-global-surveys",
+        "kind": "outdoor",
+        "duration_min": 40,
+        "title": "Global Data Detectives",
+        "description": "Collect, organize, and analyze data about different aspects of life around the world using surveys, charts, and graphs.",
+        "learning_objectives": [
+          "Collect data through surveys and observations",
+          "Create and interpret charts, graphs, and tables",
+          "Compare data sets and draw conclusions"
+        ],
+        "content": {
+          "data_topics": ["weather_patterns", "family_sizes", "favorite_foods", "transportation_methods", "languages_spoken"],
+          "collection_methods": ["surveys", "observations", "research", "interviews"],
+          "representation_tools": ["bar_graphs", "pie_charts", "pictographs", "line_plots", "tables"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACMNA015", "UK:Ma2/2.1a", "US:CCSS.MATH.CONTENT.2.NBT.A.1"],
+    "cultural_tags": ["Global Mathematics", "Architecture", "Data Analysis"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "science-comprehensive-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Science",
+    "title": "World Scientists Laboratory",
+    "summary": "Explore scientific concepts through hands-on experiments, global case studies, and environmental investigations that connect local observations with worldwide phenomena.",
+    "learning_objectives": [
+      "Apply scientific method through hands-on investigations",
+      "Understand Earth systems and environmental connections",
+      "Explore life science concepts through global examples",
+      "Develop scientific thinking and problem-solving skills"
+    ],
+    "activities": [
+      {
+        "slug": "climate-zones-investigation", 
+        "kind": "hands_on",
+        "duration_min": 45,
+        "title": "Climate Detectives Around the World",
+        "description": "Investigate how climate affects life in different regions by studying weather patterns, plant adaptations, and animal behaviors.",
+        "learning_objectives": [
+          "Understand the relationship between climate and living things",
+          "Compare and contrast different climate zones",
+          "Predict how climate change affects different regions"
+        ],
+        "content": {
+          "climate_zones": ["tropical_rainforest", "desert", "temperate_grassland", "arctic_tundra", "mediterranean"],
+          "investigation_methods": ["data_analysis", "plant_growth_experiments", "weather_tracking", "adaptation_studies"],
+          "global_connections": ["climate_change_impacts", "human_adaptations", "animal_migrations", "seasonal_changes"]
+        }
+      },
+      {
+        "slug": "water-cycle-global-perspective",
+        "kind": "outdoor",
+        "duration_min": 35,
+        "title": "Water's Journey Around Earth",
+        "description": "Study the water cycle through local observations and global examples, understanding how water connects all life on Earth.",
+        "learning_objectives": [
+          "Identify stages of the water cycle",
+          "Understand water conservation in different climates",
+          "Connect local water sources to global water systems"
+        ],
+        "content": {
+          "water_cycle_stages": ["evaporation", "condensation", "precipitation", "collection"],
+          "global_examples": ["monsoons_in_Asia", "glaciers_in_Antarctica", "rivers_in_Amazon", "deserts_in_Africa"],
+          "conservation_methods": ["rainwater_harvesting", "water_filtration", "drought_adaptations", "flood_management"]
+        }
+      },
+      {
+        "slug": "biodiversity-ecosystem-study",
+        "kind": "reading",
+        "duration_min": 30,
+        "title": "Life in Different Ecosystems",
+        "description": "Explore how plants and animals adapt to different environments around the world and understand the importance of biodiversity.",
+        "learning_objectives": [
+          "Identify characteristics of different ecosystems",
+          "Understand adaptation and survival strategies",
+          "Recognize the importance of biodiversity conservation"
+        ],
+        "content": {
+          "ecosystems": ["coral_reefs", "rainforests", "grasslands", "mountains", "wetlands"],
+          "adaptation_examples": ["camouflage", "hibernation", "migration", "specialized_feeding", "water_conservation"],
+          "conservation_topics": ["habitat_protection", "endangered_species", "human_impact", "sustainable_practices"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACSSU074", "UK:Sc1/1.1", "US:NGSS.2-LS4-1"],
+    "cultural_tags": ["Global Ecosystems", "Environmental Science", "Climate Studies"],
+    "difficulty": 3,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "social-studies-comprehensive-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Social Studies",
+    "title": "Global Communities Explorer",
+    "summary": "Study communities, cultures, and geography around the world while developing citizenship skills and understanding human connections across different societies.",
+    "learning_objectives": [
+      "Understand geography and its impact on human communities",
+      "Compare and contrast different cultures and societies",
+      "Develop citizenship skills and civic awareness",
+      "Understand historical connections and change over time"
+    ],
+    "activities": [
+      {
+        "slug": "mapping-world-communities",
+        "kind": "hands_on", 
+        "duration_min": 35,
+        "title": "Community Mapmakers",
+        "description": "Create maps showing different types of communities around the world and understand how geography influences how people live.",
+        "learning_objectives": [
+          "Use map skills to locate places and describe locations",
+          "Understand how geography influences community development",
+          "Compare urban, suburban, and rural communities globally"
+        ],
+        "content": {
+          "mapping_skills": ["cardinal_directions", "map_symbols", "scale", "geographic_features"],
+          "community_types": ["urban_cities", "rural_villages", "coastal_towns", "mountain_communities", "island_nations"],
+          "geographic_influences": ["climate_impact", "natural_resources", "transportation_access", "water_sources"]
+        }
+      },
+      {
+        "slug": "cultural-traditions-timeline",
+        "kind": "creative",
+        "duration_min": 40,
+        "title": "Celebrations Around the World",
+        "description": "Research and create presentations about cultural celebrations, traditions, and holidays from different countries and communities.",
+        "learning_objectives": [
+          "Understand cultural diversity and traditions",
+          "Research skills using multiple sources",
+          "Present information clearly and respectfully"
+        ],
+        "content": {
+          "cultural_celebrations": ["Diwali_India", "Lunar_New_Year_Asia", "Día_de_los_Muertos_Mexico", "Carnival_Brazil", "Kwanzaa_African_American"],
+          "research_skills": ["fact_finding", "source_evaluation", "note_taking", "information_organization"],
+          "presentation_formats": ["timeline_creation", "cultural_fair_booth", "storytelling", "multimedia_presentation"]
+        }
+      },
+      {
+        "slug": "citizenship-community-action",
+        "kind": "outdoor",
+        "duration_min": 50,
+        "title": "Young Global Citizens",
+        "description": "Learn about citizenship responsibilities and participate in community service projects that make a positive impact locally and globally.",
+        "learning_objectives": [
+          "Understand rights and responsibilities of citizenship",
+          "Identify community problems and potential solutions",
+          "Participate in democratic processes and community action"
+        ],
+        "content": {
+          "citizenship_concepts": ["rights_responsibilities", "voting_democracy", "community_service", "global_citizenship"],
+          "action_projects": ["environmental_cleanup", "food_drive_organization", "elderly_assistance", "literacy_support"],
+          "democratic_skills": ["discussion_debate", "consensus_building", "project_planning", "advocacy"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACHASSK088", "UK:Ge1/1.1", "US:NCSS.III.1"],
+    "cultural_tags": ["Geography", "Cultural Studies", "Citizenship"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "creative-arts-comprehensive-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Arts & Creativity",
+    "title": "Global Arts Studio",
+    "summary": "Explore visual arts, music, drama, and dance from different cultures while developing creative expression, aesthetic appreciation, and artistic skills.",
+    "learning_objectives": [
+      "Create original artworks using diverse techniques and materials",
+      "Understand and appreciate art from different cultures",
+      "Develop musical skills through global music exploration",
+      "Express ideas through drama and movement"
+    ],
+    "activities": [
+      {
+        "slug": "multicultural-visual-arts",
+        "kind": "creative",
+        "duration_min": 45,
+        "title": "Art Techniques Around the World",
+        "description": "Learn and practice art techniques from different cultures, creating original pieces inspired by global artistic traditions.",
+        "learning_objectives": [
+          "Experiment with various art materials and techniques",
+          "Understand cultural context of different art forms",
+          "Create original artworks showing cultural appreciation"
+        ],
+        "content": {
+          "art_techniques": ["Aboriginal_dot_painting", "Japanese_watercolor", "African_mask_making", "Mexican_folk_art", "Islamic_geometric_patterns"],
+          "materials_exploration": ["natural_pigments", "clay_work", "textile_arts", "paper_crafts", "mixed_media"],
+          "cultural_research": ["artist_backgrounds", "historical_context", "symbolic_meanings", "traditional_purposes"]
+        }
+      },
+      {
+        "slug": "global-music-exploration",
+        "kind": "hands_on",
+        "duration_min": 35,
+        "title": "Instruments and Rhythms of the World",
+        "description": "Explore music from different cultures by learning about instruments, rhythms, and songs from around the world.",
+        "learning_objectives": [
+          "Identify instruments from different cultures",
+          "Practice rhythm and basic musical concepts",
+          "Appreciate diverse musical traditions"
+        ],
+        "content": {
+          "world_instruments": ["African_drums", "Asian_string_instruments", "European_wind_instruments", "Latin_percussion", "Indigenous_flutes"],
+          "musical_concepts": ["rhythm_patterns", "melody_recognition", "tempo_dynamics", "call_response"],
+          "performance_activities": ["ensemble_playing", "song_learning", "rhythm_creation", "cultural_music_sharing"]
+        }
+      },
+      {
+        "slug": "storytelling-drama-movement",
+        "kind": "hands_on",
+        "duration_min": 40,
+        "title": "Stories in Motion",
+        "description": "Use drama, movement, and dance to tell stories from different cultures, developing physical expression and theatrical skills.",
+        "learning_objectives": [
+          "Express ideas through movement and gesture",
+          "Collaborate in dramatic presentations",
+          "Understand storytelling traditions from various cultures"
+        ],
+        "content": {
+          "dramatic_techniques": ["character_development", "voice_expression", "body_language", "stage_presence"],
+          "cultural_stories": ["folktales", "legends", "historical_events", "cultural_celebrations"],
+          "movement_activities": ["traditional_dances", "creative_movement", "pantomime", "physical_storytelling"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACAVAM111", "UK:Art1/1.1", "US:VA:Cr1.1.2"],
+    "cultural_tags": ["Visual Arts", "Music Education", "Drama", "Cultural Appreciation"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "health-physical-education-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Health & Physical Education",
+    "title": "Global Wellness & Movement",
+    "summary": "Develop physical fitness, health awareness, and wellness habits while exploring movement traditions and health practices from cultures around the world.",
+    "learning_objectives": [
+      "Develop fundamental movement skills and physical fitness",
+      "Understand nutrition principles and healthy lifestyle choices",
+      "Learn about health and wellness practices from different cultures",
+      "Develop social skills through team sports and cooperative activities"
+    ],
+    "activities": [
+      {
+        "slug": "traditional-games-worldwide",
+        "kind": "outdoor",
+        "duration_min": 45,
+        "title": "Games Children Play Around the World",
+        "description": "Learn and play traditional games from different cultures while developing physical skills and cultural understanding.",
+        "learning_objectives": [
+          "Develop gross motor skills through active play",
+          "Learn rules and strategies of traditional games",
+          "Understand cultural significance of play and games"
+        ],
+        "content": {
+          "traditional_games": ["Indian_kabaddi", "African_jumping_games", "European_folk_dances", "Asian_martial_arts_basics", "Indigenous_running_games"],
+          "physical_skills": ["coordination", "balance", "agility", "teamwork", "strategic_thinking"],
+          "cultural_learning": ["game_origins", "cultural_values", "community_building", "celebration_contexts"]
+        }
+      },
+      {
+        "slug": "global-nutrition-wellness",
+        "kind": "hands_on",
+        "duration_min": 30,
+        "title": "Healthy Habits Around the World",
+        "description": "Explore nutrition and wellness practices from different cultures while learning about healthy food choices and lifestyle habits.",
+        "learning_objectives": [
+          "Understand basic nutrition principles",
+          "Learn about healthy foods from different cultures",
+          "Develop awareness of wellness practices globally"
+        ],
+        "content": {
+          "nutrition_concepts": ["food_groups", "balanced_meals", "hydration", "cultural_foods", "seasonal_eating"],
+          "wellness_practices": ["meditation_mindfulness", "physical_activity_traditions", "rest_sleep", "stress_management"],
+          "cultural_foods": ["Mediterranean_diet", "Asian_balance", "Indigenous_traditional_foods", "plant_based_traditions"]
+        }
+      },
+      {
+        "slug": "cooperative-team-building",
+        "kind": "hands_on",
+        "duration_min": 35,
+        "title": "Teamwork Across Cultures",
+        "description": "Participate in cooperative activities and team challenges that build social skills and promote inclusive participation.",
+        "learning_objectives": [
+          "Develop teamwork and cooperation skills",
+          "Practice communication and problem-solving",
+          "Build inclusive and respectful relationships"
+        ],
+        "content": {
+          "team_activities": ["cooperative_challenges", "group_problem_solving", "inclusive_games", "communication_exercises"],
+          "social_skills": ["active_listening", "conflict_resolution", "leadership_rotation", "encouragement"],
+          "inclusive_practices": ["adapting_activities", "celebrating_differences", "fair_play", "mutual_support"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACPPS036", "UK:PE1/1.1", "US:SHAPE.K-12.S1.E1"],
+    "cultural_tags": ["Physical Education", "Health Awareness", "Cultural Games", "Wellness Practices"],
+    "difficulty": 2,
+    "offline_pack": true,
+    "version": 1
+  }
+]

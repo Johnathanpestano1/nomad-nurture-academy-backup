@@ -1,38 +1,38 @@
 import {
   users,
+  children,
   childProfiles,
-  learningModules,
-  childProgress,
+  activities,
+  activityProgress,
   achievements,
   childAchievements,
   curriculumModules,
-  activities,
   assessments,
-  curriculumProgress,
-  curriculumAchievements,
-  nutritionActivities,
-  culturalExperiences,
+  assessmentAttempts,
+  portfolios,
+  recommendations,
   standardsMaps,
   type User,
   type UpsertUser,
+  type Child,
+  type InsertChild,
   type ChildProfile,
   type InsertChildProfile,
-  type LearningModule,
-  type InsertLearningModule,
-  type ChildProgress,
+  type Activity,
+  type InsertActivity,
+  type ActivityProgress,
   type Achievement,
+  type InsertAchievement,
   type ChildAchievement,
   type CurriculumModule,
   type InsertCurriculumModule,
-  type Activity,
-  type InsertActivity,
   type Assessment,
   type InsertAssessment,
-  type CurriculumProgress,
-  type CurriculumAchievement,
-  type NutritionActivity,
-  type CulturalExperience,
+  type AssessmentAttempt,
+  type Portfolio,
+  type Recommendation,
   type StandardsMap,
+  type InsertStandardsMap,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -44,24 +44,16 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
 
-  // Child Profile operations
+  // Child operations (new primary table)
+  getChildren(guardianId: string): Promise<Child[]>;
+  createChild(guardianId: string, child: InsertChild): Promise<Child>;
+  updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined>;
+  getChild(childId: string): Promise<Child | undefined>;
+
+  // Legacy Child Profile operations (for backward compatibility)
   getChildProfiles(parentId: string): Promise<ChildProfile[]>;
   createChildProfile(parentId: string, profile: InsertChildProfile): Promise<ChildProfile>;
   updateChildProfile(childId: string, updates: Partial<InsertChildProfile>): Promise<ChildProfile | undefined>;
-
-  // Learning Module operations
-  getLearningModules(subject?: string, gradeLevel?: string): Promise<LearningModule[]>;
-  getLearningModule(id: string): Promise<LearningModule | undefined>;
-  createLearningModule(module: InsertLearningModule): Promise<LearningModule>;
-
-  // Progress operations
-  getChildProgress(childId: string): Promise<ChildProgress[]>;
-  updateProgress(childId: string, moduleId: string, updates: Partial<ChildProgress>): Promise<ChildProgress>;
-
-  // Achievement operations
-  getAchievements(): Promise<Achievement[]>;
-  getChildAchievements(childId: string): Promise<ChildAchievement[]>;
-  awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement>;
 
   // Curriculum Module operations
   getCurriculumModules(ageBand?: string, subject?: string): Promise<CurriculumModule[]>;
@@ -69,26 +61,41 @@ export interface IStorage {
   createCurriculumModule(module: InsertCurriculumModule): Promise<CurriculumModule>;
   
   // Activity operations
-  getActivities(moduleId?: string, kind?: string): Promise<Activity[]>;
+  getActivities(moduleId?: string, kind?: string, ageBand?: string): Promise<Activity[]>;
   getActivity(id: string): Promise<Activity | undefined>;
   createActivity(activity: InsertActivity): Promise<Activity>;
   
+  // Progress operations
+  getActivityProgress(childId: string, activityId?: string): Promise<ActivityProgress[]>;
+  updateActivityProgress(childId: string, activityId: string, updates: Partial<ActivityProgress>): Promise<ActivityProgress>;
+  
   // Assessment operations
-  getAssessments(childId: string): Promise<Assessment[]>;
+  getAssessments(ageBand?: string, domain?: string): Promise<Assessment[]>;
+  getAssessment(id: string): Promise<Assessment | undefined>;
   createAssessment(assessment: InsertAssessment): Promise<Assessment>;
-  updateAssessmentResult(assessmentId: string, result: any, recommendedPath: any): Promise<Assessment | undefined>;
+  createAssessmentAttempt(childId: string, assessmentId: string, scores: any, result: any): Promise<AssessmentAttempt>;
+  getAssessmentAttempts(childId: string): Promise<AssessmentAttempt[]>;
   
-  // Enhanced Progress operations
-  getCurriculumProgress(childId: string, moduleId?: string): Promise<CurriculumProgress[]>;
-  updateCurriculumProgress(childId: string, moduleId: string, activityId?: string, updates?: Partial<CurriculumProgress>): Promise<CurriculumProgress>;
+  // Achievement operations
+  getAchievements(ageBand?: string): Promise<Achievement[]>;
+  getChildAchievements(childId: string): Promise<ChildAchievement[]>;
+  awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement>;
   
-  // Enhanced Achievement operations
-  getCurriculumAchievements(childId: string): Promise<CurriculumAchievement[]>;
-  awardCurriculumAchievement(childId: string, type: string, category: string, title: string, meta?: any): Promise<CurriculumAchievement>;
+  // Portfolio operations
+  getPortfolio(childId: string): Promise<Portfolio | undefined>;
+  updatePortfolio(childId: string, updates: Partial<Portfolio>): Promise<Portfolio>;
+  
+  // Recommendation operations
+  getRecommendations(childId: string): Promise<Recommendation[]>;
+  createRecommendation(childId: string, payload: any, nextActivities: any[]): Promise<Recommendation>;
   
   // Standards mapping operations
-  getStandardsMapping(region: string, subject?: string): Promise<StandardsMap[]>;
-  createStandardsMapping(mapping: Partial<StandardsMap>): Promise<StandardsMap>;
+  getStandardsMapping(countryCode: string, ageBand?: string, subject?: string): Promise<StandardsMap[]>;
+  createStandardsMapping(mapping: InsertStandardsMap): Promise<StandardsMap>;
+
+  // Legacy operations (for backward compatibility)
+  getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]>;
+  getLearningModule(id: string): Promise<CurriculumModule | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -114,7 +121,34 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  // Child Profile operations
+  // Child operations (new primary table)
+  async getChildren(guardianId: string): Promise<Child[]> {
+    return db.select().from(children).where(eq(children.guardianId, guardianId));
+  }
+
+  async createChild(guardianId: string, child: InsertChild): Promise<Child> {
+    const [created] = await db
+      .insert(children)
+      .values({ ...child, guardianId })
+      .returning();
+    return created;
+  }
+
+  async updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined> {
+    const [updated] = await db
+      .update(children)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(children.id, childId))
+      .returning();
+    return updated;
+  }
+
+  async getChild(childId: string): Promise<Child | undefined> {
+    const [child] = await db.select().from(children).where(eq(children.id, childId));
+    return child;
+  }
+
+  // Legacy Child Profile operations (for backward compatibility)
   async getChildProfiles(parentId: string): Promise<ChildProfile[]> {
     return db.select().from(childProfiles).where(eq(childProfiles.parentId, parentId));
   }
@@ -134,78 +168,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(childProfiles.id, childId))
       .returning();
     return updated;
-  }
-
-  // Learning Module operations
-  async getLearningModules(subject?: string, gradeLevel?: string): Promise<LearningModule[]> {
-    const query = db.select().from(learningModules);
-    
-    const conditions = [];
-    if (subject) conditions.push(eq(learningModules.subject, subject));
-    if (gradeLevel) conditions.push(eq(learningModules.gradeLevel, gradeLevel));
-    
-    if (conditions.length > 0) {
-      return query.where(and(...conditions));
-    }
-    
-    return query;
-  }
-
-  async getLearningModule(id: string): Promise<LearningModule | undefined> {
-    const [module] = await db.select().from(learningModules).where(eq(learningModules.id, id));
-    return module;
-  }
-
-  async createLearningModule(module: InsertLearningModule): Promise<LearningModule> {
-    const [created] = await db
-      .insert(learningModules)
-      .values(module)
-      .returning();
-    return created;
-  }
-
-  // Progress operations
-  async getChildProgress(childId: string): Promise<ChildProgress[]> {
-    return db.select().from(childProgress).where(eq(childProgress.childId, childId));
-  }
-
-  async updateProgress(childId: string, moduleId: string, updates: Partial<ChildProgress>): Promise<ChildProgress> {
-    const [existing] = await db
-      .select()
-      .from(childProgress)
-      .where(and(eq(childProgress.childId, childId), eq(childProgress.moduleId, moduleId)));
-
-    if (existing) {
-      const [updated] = await db
-        .update(childProgress)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(childProgress.id, existing.id))
-        .returning();
-      return updated;
-    } else {
-      const [created] = await db
-        .insert(childProgress)
-        .values({ childId, moduleId, ...updates })
-        .returning();
-      return created;
-    }
-  }
-
-  // Achievement operations
-  async getAchievements(): Promise<Achievement[]> {
-    return db.select().from(achievements);
-  }
-
-  async getChildAchievements(childId: string): Promise<ChildAchievement[]> {
-    return db.select().from(childAchievements).where(eq(childAchievements.childId, childId));
-  }
-
-  async awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement> {
-    const [awarded] = await db
-      .insert(childAchievements)
-      .values({ childId, achievementId, location })
-      .returning();
-    return awarded;
   }
 
   // Curriculum Module operations
@@ -237,12 +199,13 @@ export class DatabaseStorage implements IStorage {
   }
   
   // Activity operations
-  async getActivities(moduleId?: string, kind?: string): Promise<Activity[]> {
+  async getActivities(moduleId?: string, kind?: string, ageBand?: string): Promise<Activity[]> {
     const query = db.select().from(activities);
     
     const conditions = [];
     if (moduleId) conditions.push(eq(activities.moduleId, moduleId));
     if (kind) conditions.push(eq(activities.kind, kind));
+    if (ageBand) conditions.push(eq(activities.ageBand, ageBand));
     
     if (conditions.length > 0) {
       return query.where(and(...conditions));
@@ -264,9 +227,57 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
   
+  // Progress operations
+  async getActivityProgress(childId: string, activityId?: string): Promise<ActivityProgress[]> {
+    const query = db.select().from(activityProgress).where(eq(activityProgress.childId, childId));
+    
+    if (activityId) {
+      return query.where(and(eq(activityProgress.childId, childId), eq(activityProgress.activityId, activityId)));
+    }
+    
+    return query;
+  }
+
+  async updateActivityProgress(childId: string, activityId: string, updates: Partial<ActivityProgress>): Promise<ActivityProgress> {
+    const [existing] = await db
+      .select()
+      .from(activityProgress)
+      .where(and(eq(activityProgress.childId, childId), eq(activityProgress.activityId, activityId)));
+
+    if (existing) {
+      const [updated] = await db
+        .update(activityProgress)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(activityProgress.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(activityProgress)
+        .values({ childId, activityId, ...updates })
+        .returning();
+      return created;
+    }
+  }
+  
   // Assessment operations
-  async getAssessments(childId: string): Promise<Assessment[]> {
-    return db.select().from(assessments).where(eq(assessments.childId, childId));
+  async getAssessments(ageBand?: string, domain?: string): Promise<Assessment[]> {
+    const query = db.select().from(assessments);
+    
+    const conditions = [];
+    if (ageBand) conditions.push(eq(assessments.ageBand, ageBand));
+    if (domain) conditions.push(eq(assessments.domain, domain));
+    
+    if (conditions.length > 0) {
+      return query.where(and(...conditions));
+    }
+    
+    return query;
+  }
+
+  async getAssessment(id: string): Promise<Assessment | undefined> {
+    const [assessment] = await db.select().from(assessments).where(eq(assessments.id, id));
+    return assessment;
   }
 
   async createAssessment(assessment: InsertAssessment): Promise<Assessment> {
@@ -277,81 +288,130 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateAssessmentResult(assessmentId: string, result: any, recommendedPath: any): Promise<Assessment | undefined> {
-    const [updated] = await db
-      .update(assessments)
-      .set({ result, recommendedPath })
-      .where(eq(assessments.id, assessmentId))
+  async createAssessmentAttempt(childId: string, assessmentId: string, scores: any, result: any): Promise<AssessmentAttempt> {
+    const [attempt] = await db
+      .insert(assessmentAttempts)
+      .values({
+        childId,
+        assessmentId,
+        itemScores: scores,
+        result,
+        totalScore: scores.totalScore || 0,
+        timeSpentS: scores.timeSpent || 0
+      })
       .returning();
-    return updated;
+    return attempt;
+  }
+
+  async getAssessmentAttempts(childId: string): Promise<AssessmentAttempt[]> {
+    return db.select().from(assessmentAttempts).where(eq(assessmentAttempts.childId, childId));
   }
   
-  // Enhanced Progress operations
-  async getCurriculumProgress(childId: string, moduleId?: string): Promise<CurriculumProgress[]> {
-    const query = db.select().from(curriculumProgress).where(eq(curriculumProgress.childId, childId));
+  // Achievement operations
+  async getAchievements(ageBand?: string): Promise<Achievement[]> {
+    const query = db.select().from(achievements);
     
-    if (moduleId) {
-      return query.where(and(eq(curriculumProgress.childId, childId), eq(curriculumProgress.moduleId, moduleId)));
+    if (ageBand) {
+      return query.where(eq(achievements.ageBand, ageBand));
     }
     
     return query;
   }
 
-  async updateCurriculumProgress(childId: string, moduleId: string, activityId?: string, updates?: Partial<CurriculumProgress>): Promise<CurriculumProgress> {
-    const conditions = [eq(curriculumProgress.childId, childId), eq(curriculumProgress.moduleId, moduleId)];
-    if (activityId) conditions.push(eq(curriculumProgress.activityId, activityId));
-    
-    const [existing] = await db
-      .select()
-      .from(curriculumProgress)
-      .where(and(...conditions));
+  async getChildAchievements(childId: string): Promise<ChildAchievement[]> {
+    return db.select().from(childAchievements).where(eq(childAchievements.childId, childId));
+  }
 
+  async awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement> {
+    const [awarded] = await db
+      .insert(childAchievements)
+      .values({ childId, achievementId, location })
+      .returning();
+    return awarded;
+  }
+  
+  // Portfolio operations
+  async getPortfolio(childId: string): Promise<Portfolio | undefined> {
+    const [portfolio] = await db.select().from(portfolios).where(eq(portfolios.childId, childId));
+    return portfolio;
+  }
+
+  async updatePortfolio(childId: string, updates: Partial<Portfolio>): Promise<Portfolio> {
+    const [existing] = await db.select().from(portfolios).where(eq(portfolios.childId, childId));
+    
     if (existing) {
       const [updated] = await db
-        .update(curriculumProgress)
+        .update(portfolios)
         .set({ ...updates, updatedAt: new Date() })
-        .where(eq(curriculumProgress.id, existing.id))
+        .where(eq(portfolios.id, existing.id))
         .returning();
       return updated;
     } else {
       const [created] = await db
-        .insert(curriculumProgress)
-        .values({ childId, moduleId, activityId, ...updates })
+        .insert(portfolios)
+        .values({ childId, ...updates })
         .returning();
       return created;
     }
   }
   
-  // Enhanced Achievement operations
-  async getCurriculumAchievements(childId: string): Promise<CurriculumAchievement[]> {
-    return db.select().from(curriculumAchievements).where(eq(curriculumAchievements.childId, childId));
+  // Recommendation operations
+  async getRecommendations(childId: string): Promise<Recommendation[]> {
+    return db.select().from(recommendations)
+      .where(eq(recommendations.childId, childId))
+      .orderBy(desc(recommendations.createdAt));
   }
 
-  async awardCurriculumAchievement(childId: string, type: string, category: string, title: string, meta?: any): Promise<CurriculumAchievement> {
-    const [awarded] = await db
-      .insert(curriculumAchievements)
-      .values({ childId, type, category, title, meta })
+  async createRecommendation(childId: string, payload: any, nextActivities: any[]): Promise<Recommendation> {
+    const [recommendation] = await db
+      .insert(recommendations)
+      .values({
+        childId,
+        enginePayload: payload,
+        nextActivities,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+      })
       .returning();
-    return awarded;
+    return recommendation;
   }
   
   // Standards mapping operations
-  async getStandardsMapping(region: string, subject?: string): Promise<StandardsMap[]> {
-    const query = db.select().from(standardsMaps).where(eq(standardsMaps.region, region));
+  async getStandardsMapping(countryCode: string, ageBand?: string, subject?: string): Promise<StandardsMap[]> {
+    const query = db.select().from(standardsMaps).where(eq(standardsMaps.countryCode, countryCode));
     
-    if (subject) {
-      return query.where(and(eq(standardsMaps.region, region), eq(standardsMaps.subject, subject)));
+    const conditions = [eq(standardsMaps.countryCode, countryCode)];
+    if (ageBand) conditions.push(eq(standardsMaps.ageBand, ageBand));
+    if (subject) conditions.push(eq(standardsMaps.subject, subject));
+    
+    return query.where(and(...conditions));
+  }
+
+  async createStandardsMapping(mapping: InsertStandardsMap): Promise<StandardsMap> {
+    const [created] = await db
+      .insert(standardsMaps)
+      .values(mapping)
+      .returning();
+    return created;
+  }
+
+  // Legacy operations (for backward compatibility)
+  async getLearningModules(subject?: string, gradeLevel?: string): Promise<LearningModule[]> {
+    const query = db.select().from(learningModules);
+    
+    const conditions = [];
+    if (subject) conditions.push(eq(learningModules.subject, subject));
+    if (gradeLevel) conditions.push(eq(learningModules.gradeLevel, gradeLevel));
+    
+    if (conditions.length > 0) {
+      return query.where(and(...conditions));
     }
     
     return query;
   }
 
-  async createStandardsMapping(mapping: Partial<StandardsMap>): Promise<StandardsMap> {
-    const [created] = await db
-      .insert(standardsMaps)
-      .values(mapping as any)
-      .returning();
-    return created;
+  async getLearningModule(id: string): Promise<LearningModule | undefined> {
+    const [module] = await db.select().from(learningModules).where(eq(learningModules.id, id));
+    return module;
   }
 }
 

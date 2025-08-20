@@ -1,0 +1,259 @@
+{
+  "assessment_domains": [
+    {
+      "domain": "language_development",
+      "title": "Early Language & Communication",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "vocabulary_recognition",
+          "type": "interactive_game",
+          "title": "Word Treasure Hunt",
+          "description": "Point to and name objects, animals, and people in pictures from different cultures around the world.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["family_words", "food_words", "animal_words", "color_words"],
+          "scoring_rubric": {
+            "vocabulary_size": { "max_points": 3, "criteria": ["single_words", "two_word_phrases", "simple_sentences"] },
+            "cultural_awareness": { "max_points": 2, "criteria": ["diverse_images_recognition", "respectful_engagement"] }
+          },
+          "adaptive_branching": {
+            "emerging": "single_word_focus",
+            "developing": "phrase_building",
+            "advanced": "sentence_construction"
+          }
+        },
+        {
+          "id": "story_comprehension",
+          "type": "interactive_story",
+          "title": "Global Bedtime Stories",
+          "description": "Listen to simple stories from different cultures and answer basic questions about characters and events.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["folktales", "family_stories", "nature_stories"],
+          "scoring_rubric": {
+            "listening_comprehension": { "max_points": 3, "criteria": ["character_identification", "simple_sequence", "basic_emotions"] },
+            "engagement": { "max_points": 2, "criteria": ["attention_span", "verbal_responses"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "mathematical_foundations",
+      "title": "Numbers & Patterns Discovery",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "counting_cultures",
+          "type": "counting_game",
+          "title": "Count Around the World",
+          "description": "Practice counting objects using different cultural contexts - count mangoes in India, kangaroos in Australia, etc.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Indian_markets", "Australian_outback", "African_savanna", "Arctic_wildlife"],
+          "scoring_rubric": {
+            "number_recognition": { "max_points": 4, "criteria": ["1_to_5", "6_to_10", "number_symbols", "quantity_matching"] },
+            "pattern_awareness": { "max_points": 2, "criteria": ["simple_sequences", "size_patterns"] }
+          }
+        },
+        {
+          "id": "shape_geometry_global",
+          "type": "shape_matching",
+          "title": "Shapes from Around the World",
+          "description": "Identify and match basic shapes found in architecture, art, and nature from different cultures.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Islamic_geometric_patterns", "Japanese_origami", "African_textiles", "Native_American_designs"],
+          "scoring_rubric": {
+            "shape_recognition": { "max_points": 4, "criteria": ["circle", "square", "triangle", "rectangle"] },
+            "spatial_awareness": { "max_points": 2, "criteria": ["size_comparison", "position_understanding"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "scientific_exploration",
+      "title": "Wonder & Discovery",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "sensory_science_global",
+          "type": "sensory_exploration",
+          "title": "Global Sensory Adventure",
+          "description": "Explore different textures, sounds, and materials from various cultures through safe, guided sensory activities.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["Asian_spices", "African_fabrics", "Ocean_sounds", "Forest_textures"],
+          "scoring_rubric": {
+            "sensory_engagement": { "max_points": 3, "criteria": ["tactile_exploration", "auditory_attention", "visual_focus"] },
+            "curiosity_demonstration": { "max_points": 2, "criteria": ["asking_questions", "extended_investigation"] }
+          }
+        },
+        {
+          "id": "nature_observation",
+          "type": "outdoor_exploration",
+          "title": "Little Nature Scientist",
+          "description": "Observe and describe plants, animals, and weather patterns with family guidance.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["local_environment", "garden_exploration", "weather_watching"],
+          "scoring_rubric": {
+            "observation_skills": { "max_points": 3, "criteria": ["noticing_details", "describing_observations", "making_comparisons"] },
+            "scientific_curiosity": { "max_points": 2, "criteria": ["wonder_questions", "hypothesis_attempts"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "creative_arts",
+      "title": "Creative Expression & Arts",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "multicultural_art_creation",
+          "type": "creative_project",
+          "title": "Little Artists Around the World",
+          "description": "Create simple art projects inspired by different cultural traditions using age-appropriate materials.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["Aboriginal_dot_painting", "Mexican_papel_picado", "Japanese_sumi_painting", "Indian_rangoli"],
+          "scoring_rubric": {
+            "creative_expression": { "max_points": 3, "criteria": ["color_exploration", "tool_use", "personal_style"] },
+            "cultural_appreciation": { "max_points": 2, "criteria": ["respectful_engagement", "curiosity_about_traditions"] }
+          }
+        },
+        {
+          "id": "music_movement_global",
+          "type": "music_activity",
+          "title": "Dance and Music World Tour",
+          "description": "Move and dance to music from different cultures, exploring rhythm and expression.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["African_drumming", "Irish_dancing", "Asian_classical", "Latin_rhythms"],
+          "scoring_rubric": {
+            "rhythmic_awareness": { "max_points": 3, "criteria": ["beat_recognition", "movement_coordination", "musical_response"] },
+            "expressive_movement": { "max_points": 2, "criteria": ["creative_interpretation", "joy_in_movement"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "social_emotional_development",
+      "title": "Social Skills & Emotional Growth",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "family_cultures_exploration",
+          "type": "family_project",
+          "title": "Our Family, Our World",
+          "description": "Share and celebrate family traditions, foods, and customs while learning about other families around the world.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["family_traditions", "cultural_celebrations", "food_customs", "language_diversity"],
+          "scoring_rubric": {
+            "cultural_identity": { "max_points": 3, "criteria": ["family_pride", "tradition_sharing", "cultural_symbols"] },
+            "social_skills": { "max_points": 3, "criteria": ["sharing", "turn_taking", "respectful_listening"] }
+          }
+        },
+        {
+          "id": "emotion_recognition_global",
+          "type": "emotion_game",
+          "title": "Feelings Around the World",
+          "description": "Identify and express emotions using facial expressions, body language, and cultural context clues.",
+          "difficulty_levels": [1, 2],
+          "cultural_contexts": ["universal_emotions", "cultural_expressions", "family_feelings"],
+          "scoring_rubric": {
+            "emotion_recognition": { "max_points": 4, "criteria": ["happy", "sad", "angry", "surprised"] },
+            "empathy_development": { "max_points": 2, "criteria": ["concern_for_others", "emotional_responses"] }
+          }
+        }
+      ]
+    },
+    {
+      "domain": "physical_development",
+      "title": "Movement & Physical Skills",
+      "age_band": "toddler_2_4",
+      "items": [
+        {
+          "id": "global_movement_games",
+          "type": "physical_activity",
+          "title": "Move Like Animals Around the World",
+          "description": "Practice gross motor skills by mimicking animals from different continents and environments.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["African_safari", "Australian_outback", "Amazon_rainforest", "Arctic_animals"],
+          "scoring_rubric": {
+            "gross_motor_skills": { "max_points": 4, "criteria": ["balance", "coordination", "strength", "agility"] },
+            "following_instructions": { "max_points": 2, "criteria": ["listening_to_directions", "attempting_movements"] }
+          }
+        },
+        {
+          "id": "fine_motor_cultural_crafts",
+          "type": "craft_activity",
+          "title": "Little Hands, Big World",
+          "description": "Develop fine motor skills through culturally-inspired crafts like stringing beads, simple weaving, or playdough sculptures.",
+          "difficulty_levels": [1, 2, 3],
+          "cultural_contexts": ["Native_American_beading", "Asian_origami", "African_weaving", "European_crafts"],
+          "scoring_rubric": {
+            "fine_motor_control": { "max_points": 4, "criteria": ["pincer_grasp", "hand_coordination", "tool_use", "precision"] },
+            "persistence": { "max_points": 2, "criteria": ["task_completion", "problem_solving_attempts"] }
+          }
+        }
+      ]
+    }
+  ],
+  "adaptive_algorithm": {
+    "assessment_weights": {
+      "developmental_appropriateness": 0.4,
+      "engagement_level": 0.3,
+      "cultural_sensitivity": 0.2,
+      "family_involvement": 0.1
+    },
+    "recommendation_logic": {
+      "advanced_for_age": {
+        "next_activities": ["complex_problem_solving", "leadership_activities", "mentoring_opportunities"],
+        "difficulty_adjustment": "+1 level",
+        "cultural_focus": "diverse_cultural_exploration"
+      },
+      "typical_development": {
+        "next_activities": ["skill_building", "guided_exploration", "peer_interaction"],
+        "difficulty_adjustment": "maintain current level",
+        "cultural_focus": "familiar_cultural_bridges"
+      },
+      "needs_support": {
+        "next_activities": ["foundational_skills", "sensory_activities", "family_bonding"],
+        "difficulty_adjustment": "-1 level",
+        "cultural_focus": "home_culture_comfort"
+      }
+    }
+  },
+  "developmental_milestones": {
+    "age_2_3": {
+      "language": ["50_word_vocabulary", "two_word_phrases", "following_simple_instructions"],
+      "cognitive": ["symbolic_play", "cause_effect_understanding", "simple_problem_solving"],
+      "social_emotional": ["parallel_play", "basic_emotion_expression", "attachment_security"],
+      "physical": ["walking_confidently", "climbing_stairs", "scribbling_marks"]
+    },
+    "age_3_4": {
+      "language": ["200_word_vocabulary", "complete_sentences", "asking_questions"],
+      "cognitive": ["pretend_play", "counting_to_5", "shape_recognition"],
+      "social_emotional": ["cooperative_play", "emotion_regulation_attempts", "empathy_emergence"],
+      "physical": ["running_jumping", "pedaling_tricycle", "using_scissors"]
+    }
+  },
+  "family_involvement": {
+    "parent_guidance": {
+      "observation_tools": "Simple checklists for tracking developmental progress",
+      "activity_extensions": "Suggestions for extending learning throughout daily routines",
+      "cultural_integration": "Ideas for incorporating family cultural traditions"
+    },
+    "documentation": {
+      "photo_journals": "Capture learning moments and developmental progress",
+      "milestone_tracking": "Age-appropriate milestone achievement records",
+      "portfolio_building": "Early learning portfolio for future educational transitions"
+    }
+  },
+  "metadata": {
+    "version": "1.0",
+    "last_updated": "2025-08-20",
+    "standards_alignment": {
+      "AU": ["Early_Years_Learning_Framework"],
+      "UK": ["Early_Years_Foundation_Stage"],
+      "US": ["Head_Start_Early_Learning_Outcomes"]
+    },
+    "offline_support": true,
+    "languages_supported": ["English", "Spanish", "French", "Mandarin"],
+    "accessibility_features": ["large_buttons", "audio_narration", "visual_supports", "sensory_accommodations"],
+    "safety_considerations": ["choking_hazard_awareness", "toxic_material_avoidance", "supervised_activities_only"]
+  }
+}

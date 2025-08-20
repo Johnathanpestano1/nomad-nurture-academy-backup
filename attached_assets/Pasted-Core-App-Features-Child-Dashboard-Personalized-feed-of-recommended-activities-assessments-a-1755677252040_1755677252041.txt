@@ -1,0 +1,173 @@
+Core App Features
+
+Child Dashboard:
+
+Personalized feed of recommended activities, assessments, achievements
+
+Quick progress indicators by subject and standards coverage
+
+Offline-capable activity player (pulls offline_pack content)
+
+Activity Player:
+
+Supports kinds: hands_on, creative, reading, quiz, outdoor, group_project, virtual_experiment, etc.
+
+Inline rubric guidance and auto-scoring for eligible items
+
+Cultural context cards and respect guidelines
+
+Assessments:
+
+Render assessment items, scoring rubrics, adaptive branching
+
+Persist attempts; generate feedback and next steps
+
+Achievements:
+
+Real-time tracking against requirements
+
+Badge awarding, celebration messages, and parent insights
+
+Standards Alignment:
+
+Toggle for AU/UK/US; show per-activity mapping and coverage
+
+Export: CSV/PDF portfolio with standards evidence
+
+Portfolios:
+
+Artifact uploads (images, docs, videos), reflection prompts
+
+Auto-ingest best work from assessments/activities with tags
+
+Parent Dashboard:
+
+Multi-country standards toggle, progress analytics, gap analysis
+
+Adaptive recommendations and suggested schedules
+
+Offline sync status and device management
+
+Collaboration:
+
+Safe, family-moderated exchanges for pen-pal, project sharing (ages 5-7, 8-12)
+
+Peer mentorship workflows (ages 8-12 research/leadership)
+
+Offline-First and Internationalization
+
+PWA with Workbox: cache JSON content, images, activity templates
+
+IndexedDB cache for activities and assessments with versioning
+
+i18n: English default; structure for Spanish/French/Mandarin expansion per metadata
+
+Timezone and locale-aware formatting
+
+Security & Privacy
+
+Role-based access: parent/guardian, learner
+
+Content moderation pipeline for uploads and messages
+
+COPPA/GDPR-ready data handling (parental consent, deletion requests)
+
+Minimal PII storage; encrypt sensitive fields at rest
+
+UX/UI
+
+Design system using Tailwind + Headless UI
+
+Accessibility: WCAG AA, keyboard navigation, ARIA labels
+
+Child-friendly modes: simplified UI for Ages 2-4, 5-7
+
+Dark mode; responsive layout for mobile-first
+
+Search & Discovery
+
+Local search index (MiniSearch/Lunr) for offline queries
+
+Filter by age_band, subject, standards, difficulty, duration, cultural_tags
+
+“Discover by Culture” and “Discover by Skill” browsing
+
+Analytics & Reporting
+
+Learning trajectory charts per subject and skill
+
+Standards coverage heatmap by AU/UK/US
+
+Exportable reports (PDF/CSV) for transitions to traditional schools
+
+Achievement audit log
+
+Testing & QA
+
+Unit tests for parsers, adaptive engine, reducers/selectors
+
+Component tests for ActivityPlayer, AssessmentRunner, StandardsView
+
+E2E flows: onboarding → import content → complete activity → earn badge → export portfolio
+
+Performance budgets; Lighthouse PWA checks
+
+Developer Tooling
+
+CLI commands:
+
+pnpm content:validate
+
+pnpm content:import
+
+pnpm seed
+
+pnpm build:pwa
+
+pnpm report:export --child <id> --country AU|UK|US
+
+Feature flags:
+
+enableWorldLanguages, enableCollab, enableOfflinePacks
+
+Acceptance Criteria
+
+Content from all provided files is parsed, validated, stored, and visible in the UI with correct standards mapping and age-band filtering.
+
+Adaptive recommendations change after completing assessments and activities and respect age-specific weighting.
+
+Achievements auto-award when requirements are met and appear in the child and parent dashboards.
+
+Parent can switch national standards (AU/UK/US) and see per-activity alignment and coverage mapping; export a standards-aligned portfolio.
+
+App installs as a PWA and functions offline for all offline_pack content; syncs when back online.
+
+Privacy and safety controls are present for collaboration features (family-moderated exchanges).
+
+Full test suite passes; Lighthouse PWA score ≥90.
+
+Build Order (Milestones)
+
+Data layer + content importers + seed
+
+Activity/Assessment renderers + adaptive engine MVP
+
+Child dashboard + achievements
+
+Parent dashboard + standards alignment + portfolio export
+
+PWA offline + sync
+
+Collaboration features + world languages
+
+Analytics/reporting + polish + tests
+
+Notes
+
+Use strict TypeScript types backed by Zod schemas mirroring JSON structures.
+
+Keep curriculum fidelity: preserve cultural context, respect guidelines, and accessibility features embedded in content.
+
+Ensure extendability for future age bands (13-18) and additional country tracks.
+
+Now implement this app end-to-end following the deliverables and acceptance criteria above.

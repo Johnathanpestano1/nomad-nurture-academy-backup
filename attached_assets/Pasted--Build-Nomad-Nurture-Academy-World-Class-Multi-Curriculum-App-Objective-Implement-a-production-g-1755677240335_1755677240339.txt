@@ -1,0 +1,158 @@
+ Build Nomad Nurture Academy (World-Class Multi-Curriculum App)
+Objective
+Implement a production-grade, multi-country, multi-age educational app for worldschooling families that delivers standards-aligned, culturally responsive learning across Ages 2-4, 5-7, and 8-12. The app must load content from JSON/MD files, support offline-first usage, adaptive assessments, achievements, standards mapping, portfolios, and a parent dashboard.
+
+Core Files To Use
+
+Ages 2-4:
+
+assessment-ages-2-4.json
+
+assessment-ages-2-4.json
+Generated File
+curriculum-comprehensive-ages-2-4.json
+
+curriculum-comprehensive-ages-2-4.json
+Generated File
+Ages 5-7:
+
+achievements-ages-5-7.json
+
+assessment-ages-5-7.json
+
+curriculum-ages-5-7.json
+
+curriculum-modules-ages-5-7.json
+
+curriculum-comprehensive-ages-5-7.json
+
+curriculum-comprehensive-ages-5-7.json
+Generated File
+standards-mapping-ages-5-7.json
+
+Ages 8-12:
+
+nna-curriculum-ages-8-12.md
+
+assessment-ages-8-12.json
+
+assessment-ages-8-12.json
+Generated File
+curriculum-modules-ages-8-12.json
+
+curriculum-modules-ages-8-12.json
+Generated File
+achievements-ages-8-12.json
+
+achievements-ages-8-12.json
+Generated File
+standards-mapping-ages-8-12.json
+
+standards-mapping-ages-8-12.json
+Generated File
+curriculum-comprehensive-ages-8-12.json
+
+curriculum-comprehensive-ages-8-12.json
+Generated File
+Deliverables
+
+Architecture and Stack
+
+Tech stack:
+
+Frontend: React/Next.js (App Router), TypeScript, TailwindCSS
+
+State: Zustand or Redux Toolkit
+
+Backend: Node.js (Express/Fastify) or Next.js API routes
+
+Database: PostgreSQL (Prisma ORM). For PWA/offline, IndexedDB via Dexie.
+
+Auth: Supabase/Auth.js (email/password + magic links)
+
+Storage: Supabase Storage for media artifacts (portfolio uploads)
+
+PWA: Service Worker + Workbox for offline-first content
+
+Testing: Jest + React Testing Library, Playwright for E2E
+
+CI/CD: GitHub Actions; deploy to Vercel (frontend) + Supabase (DB/storage)
+
+Architecture:
+
+content/ loader parses JSON/MD files into normalized DB records on first run
+
+modular feature folders: ages-2-4, ages-5-7, ages-8-12, assessments, achievements, standards, portfolios, analytics
+
+Data Model (Prisma)
+Implement and migrate the following schema (extend where needed):
+
+children(id, name, age_band, guardian_id, locales[], created_at)
+
+activities(id, age_band, subject, slug, kind, title, duration_min, objectives[], description, content JSONB, standards_tags[], cultural_tags[], difficulty, offline_pack, version)
+
+assessments(id, age_band, domain, title, items JSONB, adaptive_branching JSONB, scoring_rubric JSONB)
+
+assessment_attempts(id, child_id, assessment_id, item_scores JSONB, total_score, time_spent_s, cultural_sensitivity, created_at)
+
+achievements(id, age_band, category, title, requirements JSONB, badge_design JSONB, celebration_message, metadata JSONB)
+
+child_achievements(id, child_id, achievement_id, earned_at, evidence JSONB)
+
+standards_maps(id, country_code, age_band, payload JSONB, last_updated)
+
+research_projects (from ages 8-12 spec): see nna-curriculum-ages-8-12.md
+
+leadership_activities (from ages 8-12 spec)
+
+critical_thinking_assessments (from ages 8-12 spec)
+
+peer_collaborations (from ages 8-12 spec)
+
+portfolios(id, child_id, sections JSONB, artifacts JSONB, standards_alignment JSONB, updated_at)
+
+recommendations(id, child_id, engine_payload JSONB, next_activities[], rationale, created_at)
+
+Content Importers
+
+Create scripts to parse and import:
+
+Assessments: assessment-ages-2-4.json , assessment-ages-5-7.json , assessment-ages-8-12.json
+
+Curriculum modules: curriculum-comprehensive-ages-2-4.json , curriculum-comprehensive-ages-5-7.json , curriculum-ages-5-7.json , curriculum-modules-ages-5-7.json , curriculum-modules-ages-8-12.json , curriculum-comprehensive-ages-8-12.json
+
+Achievements: achievements-ages-5-7.json , achievements-ages-8-12.json
+
+Standards: standards-mapping-ages-5-7.json , standards-mapping-ages-8-12.json
+
+Markdown: nna-curriculum-ages-8-12.md into structured content and help docs
+
+Normalization rules:
+
+auto-generate activity ids if missing; ensure unique age_band+slug
+
+move nested content blocks to JSONB; preserve standards_tags, cultural_tags
+
+validate schemas with Zod; log and skip invalid entries
+
+Seed command:
+
+pnpm seed: parse, validate, write to DB, build search index
+
+Adaptive Engine
+
+Implement adaptive recommendation logic for each age band:
+
+Ages 2-4 : developmental_appropriateness, engagement_level, cultural_sensitivity, family_involvement
+
+Ages 5-7 : accuracy, engagement_time, cultural_sensitivity, problem_solving_approach
+
+Ages 8-12 : critical_thinking_accuracy, evidence_evaluation_skill, cultural_sensitivity, leadership_effectiveness, independent_learning
+
+Engine outputs:
+
+next_activities[] with difficulty adjustments and cultural focus
+
+standards coverage tracking and gap identification
+
+rationale and progress notes stored in recommendations table

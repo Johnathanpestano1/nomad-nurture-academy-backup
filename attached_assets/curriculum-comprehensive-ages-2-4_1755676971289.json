@@ -1,0 +1,290 @@
+[
+  {
+    "id": "early-language-development-2-4",
+    "age_band": "toddler_2_4",
+    "subject": "Language Development",
+    "title": "First Words Around the World",
+    "summary": "Build vocabulary, communication skills, and early literacy through songs, stories, and interactive games featuring diverse languages and cultures.",
+    "activities": [
+      {
+        "slug": "multilingual-vocabulary-building",
+        "kind": "hands_on",
+        "duration_min": 15,
+        "title": "Hello World: First Words in Many Languages",
+        "description": "Learn basic words (hello, thank you, family members) in different languages through songs and repetitive play.",
+        "learning_objectives": [
+          "Develop basic vocabulary in multiple languages",
+          "Practice pronunciation and listening skills",
+          "Show interest in different languages and sounds"
+        ],
+        "content": {
+          "vocabulary_themes": ["greetings", "family_words", "colors", "animals", "food"],
+          "languages_featured": ["Spanish", "Mandarin", "French", "Arabic", "Sign_Language"],
+          "interactive_elements": ["songs", "rhymes", "gesture_games", "picture_cards"]
+        }
+      },
+      {
+        "slug": "cultural-storytelling-time",
+        "kind": "reading",
+        "duration_min": 20,
+        "title": "Stories from Around the World",
+        "description": "Listen to simple stories and folktales from different cultures with interactive elements and visual supports.",
+        "learning_objectives": [
+          "Develop listening skills and attention span",
+          "Learn about different cultures through stories",
+          "Practice following simple story sequences"
+        ],
+        "content": {
+          "story_types": ["folktales", "family_stories", "animal_stories", "seasonal_celebrations"],
+          "cultural_origins": ["African_oral_traditions", "Asian_folktales", "Native_American_stories", "European_fairy_tales"],
+          "interactive_elements": ["picture_books", "puppet_shows", "story_props", "movement_activities"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Communication", "UK:EYFS_Communication", "US:Head_Start_Language"],
+    "cultural_tags": ["Multilingual", "Storytelling", "Cultural Appreciation"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "early-mathematical-concepts-2-4",
+    "age_band": "toddler_2_4",
+    "subject": "Mathematical Foundations",
+    "title": "Numbers, Shapes, and Patterns Discovery",
+    "summary": "Explore basic mathematical concepts through hands-on activities, cultural patterns, and playful counting games from around the world.",
+    "activities": [
+      {
+        "slug": "counting-cultural-objects",
+        "kind": "hands_on",
+        "duration_min": 15,
+        "title": "Counting Treasures from Many Lands",
+        "description": "Practice counting using objects from different cultures - seashells from Pacific islands, stones from deserts, etc.",
+        "learning_objectives": [
+          "Count objects from 1 to 10",
+          "Recognize number symbols",
+          "Understand one-to-one correspondence"
+        ],
+        "content": {
+          "counting_materials": ["cultural_artifacts", "natural_objects", "toys_from_different_countries", "food_items"],
+          "cultural_contexts": ["market_counting", "festival_preparations", "nature_collections", "family_celebrations"],
+          "mathematical_concepts": ["number_recognition", "quantity_matching", "more_less_concepts", "simple_patterns"]
+        }
+      },
+      {
+        "slug": "shapes-in-world-art",
+        "kind": "creative",
+        "duration_min": 20,
+        "title": "Shapes Around the World",
+        "description": "Identify and create basic shapes found in art, architecture, and nature from different cultures.",
+        "learning_objectives": [
+          "Recognize basic shapes (circle, square, triangle, rectangle)",
+          "Find shapes in real-world contexts",
+          "Create simple patterns using shapes"
+        ],
+        "content": {
+          "shape_sources": ["Islamic_geometric_art", "African_textile_patterns", "Japanese_origami", "Native_American_designs"],
+          "hands_on_activities": ["shape_sorting", "pattern_making", "building_with_blocks", "shape_art_creation"],
+          "real_world_connections": ["house_shapes", "food_shapes", "toy_shapes", "nature_shapes"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Numeracy", "UK:EYFS_Mathematics", "US:Head_Start_Math"],
+    "cultural_tags": ["Global Patterns", "Cultural Mathematics", "Art Integration"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "scientific-wonder-exploration-2-4",
+    "age_band": "toddler_2_4",
+    "subject": "Scientific Discovery",
+    "title": "Little Scientists Explore the World",
+    "summary": "Develop curiosity and observation skills through sensory exploration, nature investigations, and simple experiments inspired by global environments.",
+    "activities": [
+      {
+        "slug": "sensory-exploration-global-materials",
+        "kind": "hands_on",
+        "duration_min": 20,
+        "title": "Touch and Feel Around the World",
+        "description": "Explore different textures, smells, and materials from various global environments through safe sensory activities.",
+        "learning_objectives": [
+          "Use senses to explore and describe materials",
+          "Make observations about similarities and differences",
+          "Develop vocabulary for sensory experiences"
+        ],
+        "content": {
+          "sensory_materials": ["sand_from_beaches", "smooth_river_rocks", "soft_fabrics", "aromatic_spices", "musical_instruments"],
+          "global_environments": ["desert", "ocean", "forest", "mountain", "grassland"],
+          "exploration_activities": ["texture_boxes", "smell_jars", "sound_matching", "temperature_comparison"]
+        }
+      },
+      {
+        "slug": "nature-observation-local-global",
+        "kind": "outdoor",
+        "duration_min": 25,
+        "title": "Nature Detectives",
+        "description": "Observe local nature while learning about plants and animals from different climates and continents.",
+        "learning_objectives": [
+          "Make careful observations of natural objects",
+          "Ask questions about the natural world",
+          "Learn about animals and plants from different environments"
+        ],
+        "content": {
+          "observation_focus": ["local_plants", "weather_patterns", "animal_behaviors", "seasonal_changes"],
+          "global_connections": ["rainforest_animals", "desert_plants", "arctic_animals", "ocean_creatures"],
+          "investigation_tools": ["magnifying_glasses", "collection_containers", "drawing_materials", "simple_measurement_tools"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Science", "UK:EYFS_World", "US:Head_Start_Science"],
+    "cultural_tags": ["Global Environments", "Nature Connection", "Scientific Inquiry"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "creative-arts-cultural-expression-2-4",
+    "age_band": "toddler_2_4",
+    "subject": "Creative Arts",
+    "title": "Little Artists Explore World Cultures",
+    "summary": "Express creativity through art, music, and movement activities inspired by different cultural traditions while developing fine motor skills and aesthetic appreciation.",
+    "activities": [
+      {
+        "slug": "multicultural-art-creation",
+        "kind": "creative",
+        "duration_min": 25,
+        "title": "Art from Many Lands",
+        "description": "Create simple art projects inspired by different cultural traditions using age-appropriate materials and techniques.",
+        "learning_objectives": [
+          "Experiment with different art materials and techniques",
+          "Express creativity through visual arts",
+          "Learn about art traditions from different cultures"
+        ],
+        "content": {
+          "art_traditions": ["Aboriginal_dot_painting", "Mexican_papel_picado", "African_mask_making", "Chinese_paper_cutting", "Indian_rangoli"],
+          "art_materials": ["finger_paints", "natural_materials", "colored_paper", "clay", "fabric_scraps"],
+          "skill_development": ["fine_motor_control", "color_recognition", "pattern_making", "creative_expression"]
+        }
+      },
+      {
+        "slug": "global-music-movement",
+        "kind": "hands_on",
+        "duration_min": 20,
+        "title": "Music and Dance Around the World",
+        "description": "Move and dance to music from different cultures while exploring rhythm, melody, and cultural expression.",
+        "learning_objectives": [
+          "Respond to music through movement",
+          "Develop rhythm and coordination",
+          "Experience music from different cultures"
+        ],
+        "content": {
+          "musical_styles": ["African_drumming", "Celtic_fiddle", "Latin_rhythms", "Asian_traditional", "Middle_Eastern_melodies"],
+          "movement_activities": ["cultural_dances", "rhythm_instruments", "creative_movement", "singing_games"],
+          "cultural_elements": ["traditional_costumes", "cultural_instruments", "celebration_contexts", "storytelling_through_music"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Arts", "UK:EYFS_Arts", "US:Head_Start_Creative"],
+    "cultural_tags": ["World Arts", "Cultural Expression", "Creative Development"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "social-emotional-cultural-identity-2-4",
+    "age_band": "toddler_2_4", 
+    "subject": "Social-Emotional Development",
+    "title": "My Family, My World",
+    "summary": "Develop social skills, emotional awareness, and cultural identity through family-centered activities and gentle exposure to global diversity.",
+    "activities": [
+      {
+        "slug": "family-traditions-celebration",
+        "kind": "hands_on",
+        "duration_min": 30,
+        "title": "Our Special Family Traditions",
+        "description": "Share and celebrate family traditions while learning about traditions from other families around the world.",
+        "learning_objectives": [
+          "Develop pride in family identity and traditions",
+          "Learn about diversity in family structures and traditions",
+          "Practice sharing and taking turns"
+        ],
+        "content": {
+          "family_elements": ["family_photos", "cultural_foods", "traditional_clothing", "family_celebrations", "languages_spoken"],
+          "sharing_activities": ["show_and_tell", "family_story_time", "cultural_food_tasting", "traditional_game_playing"],
+          "diversity_learning": ["different_family_structures", "various_cultural_backgrounds", "multiple_languages", "diverse_celebrations"]
+        }
+      },
+      {
+        "slug": "emotion-recognition-cultures",
+        "kind": "hands_on",
+        "duration_min": 15,
+        "title": "Feelings Around the World",
+        "description": "Learn to identify and express emotions while understanding that all children around the world have similar feelings.",
+        "learning_objectives": [
+          "Recognize basic emotions in self and others",
+          "Develop empathy and understanding",
+          "Learn that emotions are universal across cultures"
+        ],
+        "content": {
+          "emotion_focus": ["happy", "sad", "angry", "surprised", "scared", "excited"],
+          "cultural_expressions": ["facial_expressions", "body_language", "cultural_comfort_practices", "emotional_support_traditions"],
+          "activities": ["emotion_cards", "feeling_stories", "comfort_object_sharing", "cultural_lullabies"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Identity", "UK:EYFS_Personal", "US:Head_Start_Social"],
+    "cultural_tags": ["Family Identity", "Cultural Diversity", "Emotional Development"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "physical-development-global-movement-2-4",
+    "age_band": "toddler_2_4",
+    "subject": "Physical Development", 
+    "title": "Moving Like Children Around the World",
+    "summary": "Develop gross and fine motor skills through movement activities, games, and physical challenges inspired by children's activities from different cultures.",
+    "activities": [
+      {
+        "slug": "animal-movements-global",
+        "kind": "outdoor",
+        "duration_min": 20,
+        "title": "Animal Friends from Every Continent",
+        "description": "Practice gross motor skills by moving like animals from different continents and environments around the world.",
+        "learning_objectives": [
+          "Develop gross motor skills through movement",
+          "Learn about animals from different environments", 
+          "Follow directions and imitate movements"
+        ],
+        "content": {
+          "animal_movements": ["penguin_waddle", "elephant_walk", "monkey_swing", "kangaroo_hop", "snake_slither", "bird_fly"],
+          "global_environments": ["African_safari", "Antarctic_ice", "Amazon_rainforest", "Australian_outback", "Asian_forests"],
+          "movement_skills": ["balance", "coordination", "strength", "flexibility", "spatial_awareness"]
+        }
+      },
+      {
+        "slug": "fine-motor-cultural-crafts",
+        "kind": "hands_on",
+        "duration_min": 15,
+        "title": "Little Hands, Big World Crafts",
+        "description": "Develop fine motor skills through simple crafts and activities inspired by different cultural traditions.",
+        "learning_objectives": [
+          "Develop fine motor control and hand-eye coordination",
+          "Practice using tools appropriately",
+          "Complete simple tasks with persistence"
+        ],
+        "content": {
+          "craft_activities": ["bead_stringing", "simple_weaving", "playdough_shaping", "tearing_paper_art", "large_button_sewing"],
+          "cultural_inspirations": ["Native_American_beadwork", "Asian_origami", "African_basket_weaving", "European_folk_crafts"],
+          "skill_development": ["pincer_grasp", "bilateral_coordination", "tool_use", "task_persistence"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:EYLF_Physical", "UK:EYFS_Physical", "US:Head_Start_Physical"],
+    "cultural_tags": ["Global Movement", "Cultural Games", "Motor Development"],
+    "difficulty": 1,
+    "offline_pack": true,
+    "version": 1
+  }
+]
