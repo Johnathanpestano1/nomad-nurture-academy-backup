@@ -7,28 +7,28 @@ export default function QuickStats() {
       title: "Weekly Progress",
       value: "92%",
       icon: TrendingUp,
-      gradient: "from-coral-pink to-warm-orange",
+      gradient: "from-pink-500 to-orange-500",
       testId: "stat-progress"
     },
     {
       title: "Badges Earned",
       value: "24",
       icon: Trophy,
-      gradient: "from-ocean-teal to-forest-green",
+      gradient: "from-teal-500 to-green-600",
       testId: "stat-badges"
     },
     {
       title: "Countries Explored",
       value: "7",
       icon: Globe,
-      gradient: "from-ocean-blue to-primary-purple",
+      gradient: "from-blue-500 to-purple-600",
       testId: "stat-countries"
     },
     {
       title: "Learning Streak",
       value: "15 days",
       icon: Flame,
-      gradient: "from-mint-fresh to-ocean-teal",
+      gradient: "from-emerald-400 to-teal-500",
       testId: "stat-streak"
     }
   ];
