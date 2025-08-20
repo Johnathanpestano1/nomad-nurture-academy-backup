@@ -34,7 +34,7 @@ interface OnboardingData {
   parentName: string;
   familyType: 'single_parent' | 'two_parent' | 'extended_family' | 'other';
   location: string;
-  travelStyle: 'full_time' | 'part_time' | 'seasonal' | 'planning';
+  travelStyle: 'full_time' | 'part_time' | 'seasonal' | 'planning' | 'homeschooling';
   
   // Step 2: Child profile
   childName: string;
@@ -365,12 +365,13 @@ const FamilyProfileStep: React.FC<{
 
         <div className="space-y-2">
           <Label>Travel Style</Label>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {[
               { value: 'full_time', label: 'Full-time Nomads', emoji: '🌍' },
               { value: 'part_time', label: 'Part-time Travel', emoji: '✈️' },
               { value: 'seasonal', label: 'Seasonal Travel', emoji: '🏖️' },
-              { value: 'planning', label: 'Planning to Start', emoji: '📅' }
+              { value: 'planning', label: 'Planning to Start', emoji: '📅' },
+              { value: 'homeschooling', label: 'Homeschooling', emoji: '📚' }
             ].map((option) => (
               <Button
                 key={option.value}
