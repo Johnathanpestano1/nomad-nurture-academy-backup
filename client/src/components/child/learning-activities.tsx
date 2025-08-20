@@ -111,7 +111,7 @@ export default function LearningActivities() {
   return (
     <div>
       {/* Learning Path Progress */}
-      <Card className="mb-8 bg-gradient-to-br from-sunshine-yellow to-warm-orange text-white">
+      <Card className="mb-8 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-nunito font-bold text-xl text-white drop-shadow-lg" data-testid="text-journey-title">
@@ -176,7 +176,7 @@ export default function LearningActivities() {
                   )}
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl flex items-center justify-center shadow-lg">
+                      <div className="w-12 h-12 bg-gradient-to-br from-primary-purple to-coral-pink rounded-xl flex items-center justify-center shadow-lg">
                         <SubjectIcon className="text-white w-6 h-6" />
                       </div>
                       <div className="flex flex-col items-end space-y-1">
@@ -223,7 +223,7 @@ export default function LearningActivities() {
               <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl flex items-center justify-center shadow-lg">
+                    <div className="w-12 h-12 bg-gradient-to-br from-ocean-teal to-forest-green rounded-xl flex items-center justify-center shadow-lg">
                       <SubjectIcon className="text-white w-6 h-6" />
                     </div>
                     <div>

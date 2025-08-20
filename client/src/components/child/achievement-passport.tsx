@@ -168,15 +168,15 @@ export default function AchievementPassport() {
                 Your Amazing Achievements!
               </h3>
               <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-4 bg-gradient-to-br from-sunshine-yellow to-warm-orange rounded-xl">
+                <div className="text-center p-4 bg-gradient-to-br from-primary-purple to-coral-pink rounded-xl">
                   <Trophy className="w-8 h-8 text-white mb-2 mx-auto" />
                   <p className="text-white font-bold text-sm" data-testid="text-achievement-math">Math Wizard</p>
                 </div>
-                <div className="text-center p-4 bg-gradient-to-br from-mint to-green-500 rounded-xl">
+                <div className="text-center p-4 bg-gradient-to-br from-mint-fresh to-ocean-teal rounded-xl">
                   <BookOpen className="w-8 h-8 text-white mb-2 mx-auto" />
                   <p className="text-white font-bold text-sm" data-testid="text-achievement-story">Story Master</p>
                 </div>
-                <div className="text-center p-4 bg-gradient-to-br from-sky to-blue-500 rounded-xl">
+                <div className="text-center p-4 bg-gradient-to-br from-ocean-blue to-primary-purple rounded-xl">
                   <Globe className="w-8 h-8 text-white mb-2 mx-auto" />
                   <p className="text-white font-bold text-sm" data-testid="text-achievement-world">World Explorer</p>
                 </div>
