@@ -23,7 +23,9 @@ import {
   BookOpen,
   Award,
   Heart,
-  Sparkles
+  Sparkles,
+  Compass,
+  GraduationCap
 } from "lucide-react";
 
 interface PricingPlan {
@@ -177,30 +179,108 @@ export default function Pricing() {
     <div className="min-h-screen bg-background">
       <Header activeView={activeView} onViewChange={setActiveView} />
       {/* Hero Section */}
-      <section className="py-16 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex justify-center mb-6">
+      <section className="py-20 bg-gradient-to-br from-primary-purple via-coral to-coral-pink text-white relative overflow-hidden">
+        {/* Background decoration */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full animate-pulse"></div>
+          <div className="absolute top-32 right-20 w-24 h-24 bg-sunshine-yellow rounded-full animate-bounce"></div>
+          <div className="absolute bottom-20 left-32 w-20 h-20 bg-coral rounded-full animate-ping"></div>
+          <div className="absolute bottom-32 right-10 w-28 h-28 bg-white rounded-full animate-pulse"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          {/* Visual Hero Elements */}
+          <div className="flex justify-center items-center mb-8">
             <div className="relative">
-              {/* Animated background rings */}
-              <div className="absolute inset-0 w-20 h-20 bg-gradient-to-r from-sunshine-yellow via-coral to-primary-purple rounded-full animate-spin opacity-20"></div>
-              <div className="absolute inset-1 w-18 h-18 bg-gradient-to-r from-primary-purple via-coral to-sunshine-yellow rounded-full animate-pulse opacity-30"></div>
-              
-              {/* Main icon container */}
-              <div className="relative w-20 h-20 bg-gradient-to-br from-white via-gray-50 to-white rounded-full shadow-2xl flex items-center justify-center border-2 border-white/50 backdrop-blur-sm">
-                <div className="absolute inset-2 bg-gradient-to-br from-coral/10 via-primary-purple/10 to-sunshine-yellow/10 rounded-full"></div>
-                <Sparkles className="relative w-10 h-10 text-coral drop-shadow-lg animate-pulse" />
+              {/* Central learning hub */}
+              <div className="relative bg-white/20 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-white/30">
                 
-                {/* Floating sparkle effects */}
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-sunshine-yellow rounded-full animate-bounce opacity-80"></div>
-                <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-primary-purple rounded-full animate-ping opacity-60"></div>
-                <div className="absolute top-2 -left-2 w-1.5 h-1.5 bg-coral rounded-full animate-pulse opacity-70"></div>
+                {/* Main educational icon cluster */}
+                <div className="flex justify-center items-center space-x-6 mb-6">
+                  {/* Globe for worldschooling */}
+                  <div className="relative group">
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-xl animate-bounce hover:scale-110 transition-all duration-300">
+                      <Globe className="w-8 h-8 text-white" />
+                    </div>
+                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-sunshine-yellow rounded-full flex items-center justify-center animate-pulse">
+                      <Sparkles className="w-3 h-3 text-primary-purple" />
+                    </div>
+                  </div>
+                  
+                  {/* Book for learning */}
+                  <div className="relative group">
+                    <div className="w-20 h-20 bg-gradient-to-br from-coral via-coral-pink to-coral rounded-full flex items-center justify-center shadow-2xl transform scale-110 animate-pulse hover:scale-125 transition-all duration-300">
+                      <BookOpen className="w-10 h-10 text-white" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full flex items-center justify-center animate-ping">
+                      <Check className="w-3 h-3 text-white" />
+                    </div>
+                  </div>
+                  
+                  {/* Compass for adventure */}
+                  <div className="relative group">
+                    <div className="w-16 h-16 bg-gradient-to-br from-sunshine-yellow to-orange-400 rounded-full flex items-center justify-center shadow-xl animate-bounce hover:scale-110 transition-all duration-300" style={{animationDelay: '1s'}}>
+                      <Compass className="w-8 h-8 text-white" />
+                    </div>
+                    <div className="absolute -top-1 -left-2 w-4 h-4 bg-primary-purple rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
+                  </div>
+                </div>
+
+                {/* Connecting lines */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-32 h-0.5 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
+                </div>
+                
+                {/* Family icons below */}
+                <div className="flex justify-center space-x-3 mt-4">
+                  <div className="w-8 h-8 bg-white/30 rounded-full flex items-center justify-center hover:bg-white/50 transition-colors">
+                    <Users className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="w-6 h-6 bg-sunshine-yellow/80 rounded-full animate-bounce hover:bg-sunshine-yellow transition-colors" style={{animationDelay: '0.2s'}}></div>
+                  <div className="w-6 h-6 bg-coral/80 rounded-full animate-bounce hover:bg-coral transition-colors" style={{animationDelay: '0.4s'}}></div>
+                  <div className="w-6 h-6 bg-blue-400/80 rounded-full animate-bounce hover:bg-blue-400 transition-colors" style={{animationDelay: '0.6s'}}></div>
+                </div>
+              </div>
+              
+              {/* Floating elements around the main hub */}
+              <div className="absolute -top-6 -left-8 w-12 h-12 bg-white/20 rounded-full flex items-center justify-center animate-bounce hover:bg-white/30 transition-colors" style={{animationDelay: '2s'}}>
+                <GraduationCap className="w-6 h-6 text-white" />
+              </div>
+              <div className="absolute -bottom-4 -right-6 w-10 h-10 bg-sunshine-yellow/30 rounded-full flex items-center justify-center animate-bounce hover:bg-sunshine-yellow/50 transition-colors" style={{animationDelay: '1.5s'}}>
+                <Award className="w-5 h-5 text-white" />
+              </div>
+              <div className="absolute top-8 -right-10 w-8 h-8 bg-coral/30 rounded-full flex items-center justify-center animate-bounce hover:bg-coral/50 transition-colors" style={{animationDelay: '0.8s'}}>
+                <Heart className="w-4 h-4 text-white" />
               </div>
             </div>
           </div>
-          <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6" data-testid="text-pricing-title">
+          
+          <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6 bg-gradient-to-r from-white via-sunshine-yellow to-white bg-clip-text text-transparent drop-shadow-lg" data-testid="text-pricing-title">
             Choose Your Learning Adventure
           </h1>
-          <p className="text-xl mb-8 max-w-3xl mx-auto" data-testid="text-pricing-subtitle">Flexible plans designed for worldschooling families. Try our free-forever plan or get started with a 14-day free trial on any paid plan.</p>
+          <p className="text-xl mb-8 max-w-3xl mx-auto text-white/90 leading-relaxed" data-testid="text-pricing-subtitle">
+            🌍 Flexible plans designed for worldschooling families who learn while they explore. 
+            Try our free-forever plan or start with a 14-day free trial on any paid plan.
+          </p>
+          
+          {/* Key benefits highlight */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 max-w-4xl mx-auto">
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+              <Globe className="w-8 h-8 text-sunshine-yellow mx-auto mb-2" />
+              <h3 className="font-semibold text-lg mb-1">Multi-Curriculum</h3>
+              <p className="text-sm text-white/80">AU, UK & US standards</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+              <Users className="w-8 h-8 text-coral mx-auto mb-2" />
+              <h3 className="font-semibold text-lg mb-1">Family Focused</h3>
+              <p className="text-sm text-white/80">Multiple children discounts</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+              <Zap className="w-8 h-8 text-green-400 mx-auto mb-2" />
+              <h3 className="font-semibold text-lg mb-1">Offline Ready</h3>
+              <p className="text-sm text-white/80">Learn anywhere, anytime</p>
+            </div>
+          </div>
         </div>
       </section>
       {/* Pricing Calculator */}
