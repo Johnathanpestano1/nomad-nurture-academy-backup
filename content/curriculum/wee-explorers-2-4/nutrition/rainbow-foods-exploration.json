@@ -1,0 +1,234 @@
+{
+  "id": "rainbow-foods-wee-1",
+  "ageBand": "wee_2_4",
+  "subject": "nutrition",
+  "title": "Rainbow Foods Adventure",
+  "summary": "Explore colorful fruits and vegetables from around the world while learning about nutrition, colors, and cultural food traditions.",
+  "standardsTags": [
+    "early-nutrition-awareness",
+    "color-recognition", 
+    "cultural-awareness",
+    "fine-motor-skills"
+  ],
+  "culturalTags": [
+    "global-foods",
+    "family-traditions",
+    "seasonal-eating"
+  ],
+  "difficulty": 1,
+  "offlinePack": true,
+  "version": "1.0.0",
+  "learningObjectives": [
+    "Identify colors in fruits and vegetables",
+    "Explore foods from different cultures", 
+    "Develop positive associations with nutritious foods",
+    "Practice sorting and categorizing skills"
+  ],
+  "activities": [
+    {
+      "id": "rainbow-sorting",
+      "slug": "rainbow-sorting",
+      "kind": "hands_on",
+      "durationMin": 15,
+      "title": "Color Rainbow Sorting",
+      "description": "Sort real or toy fruits and vegetables by color to create a rainbow.",
+      "content": {
+        "instructions": [
+          "Gather colorful fruits and vegetables (real or toys)",
+          "Help child sort them by color: red, orange, yellow, green, blue, purple",
+          "Create a rainbow pattern together",
+          "Name each food and its color",
+          "Talk about which foods they like or want to try"
+        ],
+        "materials": [
+          "Colorful fruits/vegetables or toys",
+          "6 colored bowls or plates (optional)",
+          "Rainbow color chart"
+        ],
+        "adaptations": {
+          "age2": "Focus on 2-3 colors, use larger items",
+          "age3": "Add counting each color group",
+          "age4": "Introduce nutrition facts about each color group"
+        }
+      },
+      "media": {
+        "images": ["rainbow-sorting-setup.jpg", "color-groups.jpg"],
+        "audio": ["color-song.mp3"]
+      },
+      "learningObjectives": [
+        "Color recognition and sorting",
+        "Food familiarization",
+        "Fine motor skills development"
+      ],
+      "nutritionFocus": true,
+      "culturalContext": "universal-rainbow-foods",
+      "evidenceRefs": [
+        "birch-2007-repeated-exposure",
+        "coulthard-2009-sensory-play",
+        "nekitsing-2018-vegetable-exposure"
+      ]
+    },
+    {
+      "id": "global-food-tasting",
+      "slug": "global-food-tasting",
+      "kind": "outdoor",
+      "durationMin": 20,
+      "title": "World Food Tasting Adventure",
+      "description": "Taste small portions of fruits and vegetables common in different countries.",
+      "content": {
+        "instructions": [
+          "Prepare small portions of 3-4 different cultural foods",
+          "Show the country on a simple world map",
+          "Talk about how children in that country might eat this food",
+          "Let child taste, smell, and touch (if appropriate)",
+          "Create a 'passport stamp' for each country tried"
+        ],
+        "materials": [
+          "Small food samples (mango-India, avocado-Mexico, etc.)",
+          "Simple world map or globe",
+          "Passport journal or stickers",
+          "Wet wipes for cleanup"
+        ],
+        "culturalFoods": {
+          "India": {
+            "food": "mango",
+            "description": "Sweet, golden fruit that children love in India",
+            "preparation": "fresh slices"
+          },
+          "Mexico": {
+            "food": "avocado",
+            "description": "Creamy green fruit used in many Mexican dishes",
+            "preparation": "plain or with lime"
+          },
+          "Japan": {
+            "food": "edamame",
+            "description": "Green beans that children enjoy as snacks",
+            "preparation": "steamed with light salt"
+          }
+        }
+      },
+      "media": {
+        "images": ["world-map-foods.jpg", "tasting-plate.jpg"],
+        "audio": ["hello-different-languages.mp3"]
+      },
+      "learningObjectives": [
+        "Cultural food awareness",
+        "Trying new foods",
+        "Geography basics",
+        "Respectful food exploration"
+      ],
+      "nutritionFocus": true,
+      "culturalContext": "global-foods-exploration",
+      "evidenceRefs": [
+        "nekitsing-2018-vegetable-exposure",
+        "williams-2008-cultural-foods"
+      ]
+    },
+    {
+      "id": "garden-to-plate",
+      "slug": "garden-to-plate",
+      "kind": "hands_on",
+      "durationMin": 25,
+      "title": "From Garden to Plate",
+      "description": "Learn where foods come from by 'growing' and 'harvesting' fruits and vegetables.",
+      "content": {
+        "instructions": [
+          "Set up 'garden' area with toy or real plants",
+          "Have child 'harvest' fruits and vegetables",
+          "Wash foods together",
+          "Prepare a simple snack (cutting, arranging)",
+          "Eat together and talk about the journey from garden to plate"
+        ],
+        "materials": [
+          "Toy garden set or real plants/vegetables",
+          "Child-safe knife or cutting tools",
+          "Plates and napkins",
+          "Water for washing"
+        ],
+        "adaptations": {
+          "small-space": "Use potted herbs or sprouts",
+          "no-garden": "Visit local market or grocery store",
+          "winter": "Focus on preserved/stored foods"
+        }
+      },
+      "media": {
+        "images": ["garden-setup.jpg", "harvesting.jpg", "plate-arrangement.jpg"],
+        "audio": ["growing-song.mp3"]
+      },
+      "learningObjectives": [
+        "Understanding food origins",
+        "Appreciation for growing process",
+        "Simple food preparation skills",
+        "Connecting nature to nutrition"
+      ],
+      "nutritionFocus": true,
+      "culturalContext": "farm-to-table-awareness"
+    },
+    {
+      "id": "food-art-creation",
+      "slug": "food-art-creation", 
+      "kind": "creative",
+      "durationMin": 20,
+      "title": "Edible Art Masterpiece",
+      "description": "Create beautiful art using colorful fruits and vegetables before eating.",
+      "content": {
+        "instructions": [
+          "Provide variety of colorful, safe fruits and vegetables",
+          "Let child arrange them into patterns, faces, or pictures",
+          "Take photos of their creations",
+          "Talk about colors, shapes, and textures",
+          "Eat the artwork together!"
+        ],
+        "materials": [
+          "Colorful fruits/vegetables (berries, carrots, peppers, etc.)",
+          "Large plate or tray",
+          "Camera or phone for photos",
+          "Wet wipes"
+        ],
+        "safetyNotes": [
+          "Supervise closely with small items",
+          "Ensure all foods are age-appropriate",
+          "Wash all foods thoroughly"
+        ]
+      },
+      "media": {
+        "images": ["food-art-examples.jpg", "child-creating.jpg"],
+        "audio": ["creative-play-music.mp3"]
+      },
+      "learningObjectives": [
+        "Creative expression",
+        "Food exploration through play",
+        "Fine motor skill development",
+        "Positive food associations"
+      ],
+      "nutritionFocus": true,
+      "culturalContext": "food-as-art"
+    }
+  ],
+  "assessmentCriteria": {
+    "colorRecognition": "Can identify 3+ colors in foods",
+    "culturalAwareness": "Shows interest in foods from other countries", 
+    "foodExploration": "Willingly touches/smells new foods",
+    "communication": "Uses food and color vocabulary",
+    "fineMoto": "Can sort objects by color with minimal help"
+  },
+  "nutritionResearch": {
+    "keyPrinciples": [
+      "Repeated exposure increases acceptance (Birch & Marlin, 1982)",
+      "Sensory play reduces food neophobia (Coulthard et al., 2009)",
+      "Cultural food exposure builds openness (Nekitsing et al., 2018)"
+    ],
+    "evidenceBase": [
+      {
+        "citation": "Birch, L. L., & Marlin, D. W. (1982). I don't like it; I never tried it: Effects of repeated exposure on two-year-old children's food preferences.",
+        "finding": "Children require 8-15 exposures to new foods before acceptance",
+        "application": "Multiple tasting opportunities without pressure"
+      },
+      {
+        "citation": "Coulthard, H., & Sealy, A. (2017). Play with your food! Sensory play is associated with tasting of fruits and vegetables in preschool children.",
+        "finding": "Sensory play with foods increases willingness to taste",
+        "application": "Hands-on exploration before eating expectations"
+      }
+    ]
+  }
+}

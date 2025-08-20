@@ -1,0 +1,163 @@
+# Replit Agent Prompt — Implement Nomad Nurture Academy Curriculum (Ages 2–12)
+
+Goal
+- Implement the research-based, adaptive, gamified worldschooling curriculum across the marketing website (Stage 1) and the app (Stage 2).
+- Start with Ages 2–4 (Wee Explorers) and scaffold for Ages 5–7 and 8–12 using the same patterns.
+- Ensure content is customizable to AU/UK/US standards, plant-forward nutrition modules are evidence-based, and all features work offline-first.
+
+High-level milestones
+- M1 Website content live: curriculum pages, nutrition stance page, and visual identity assets connected.
+- M2 Adaptive assessment (Ages 2–4) end-to-end flow with personalized learning plan.
+- M3 Core learning modules playable with progress tracking and gamification.
+- M4 Parent dashboard + standards alignment toggles (AU/UK/US) with exportable reports.
+- M5 Offline-first content packs + sync.
+
+Repository structure
+- /apps/website: marketing site + curriculum pages and SEO.
+- /apps/app: learner/parent app.
+- /server: Express API + Drizzle ORM models.
+- /packages/ui, /packages/types, /packages/config: shared systems.
+- /content-packages: JSON/MDX content for modules, activities, assessments, standards maps.
+- /docs: ADRs, roadmap, progress logs.
+
+Environment
+- Keep existing stack: Vite + React + TS + Tailwind + shadcn/ui, Wouter, TanStack Query, Express + Drizzle + Neon, Replit Auth OIDC, Workbox, IndexedDB, Resend for email, Plausible analytics.
+
+Data models to create/update (Postgres via Drizzle)
+- curriculum_modules(id, age_band enum: wee_2_4|junior_5_7|tween_8_12, subject, title, summary, standards_tags text[], cultural_tags text[], difficulty int, offline_pack bool, version)
+- activities(id, module_id fk, slug, kind enum: reading|hands_on|outdoor|creative|quiz|recipe, duration_min int, content jsonb, media jsonb, learning_objectives text[], nutrition_focus bool default false)
+- assessments(id, child_id fk, domain, age_band, items jsonb, scoring jsonb, result jsonb, recommended_path jsonb, taken_at)
+- curriculum_progress(id, child_id fk, module_id, activity_id, status enum: not_started|in_progress|completed, mastery int, time_spent_min int, engagement_score numeric, cultural_context text, completed_at)
+- achievements(id, child_id fk, type enum: passport_stamp|badge|streak, category enum: explorer|chef|language|scientist|artist|helper, title, meta jsonb, earned_at)
+- nutrition_activities(id, child_id fk, activity_type, foods text[], nutrient_focus text[], evidence_refs text[], cultural_context text, completed_at)
+- cultural_experiences(id, child_id fk, country, city, type, objectives text[], artifacts jsonb, reflection text, date)
+- standards_maps(id, region enum: AU|UK|US, subject, grade_band, standard_code, descriptor, mapped_module_ids text[])
+
+Content to import (JSON/MDX under /content-packages)
+- assessments/ages-2-4/*.json: domain-specific items for language, math, science, social-emotional, culture.
+- curriculum/ages-2-4/*.json: modules and activities outlined in “nna-curriculum-ages-2-4.md”.
+- nutrition/evidence/*.mdx: research snippets citing IDs  etc. (store citation IDs as metadata; we do not display URLs).[1][2][3]
+- standards/*.json: AU/UK/US subject-standard to module/activity mapping.
+
+Frontend: app components to implement
+- assessment/AdaptiveAssessment.tsx: loads age-band JSON, runs play-based assessment, records results.
+- curriculum/ModuleSelector.tsx: shows recommended modules by age-band and interests.
+- curriculum/ActivityPlayer.tsx: renders activity types (reading, quiz, recipe, hands_on, outdoor) from content JSON.
+- nutrition/FoodExplorer.tsx: Rainbow Food, Garden-to-Plate, Cultural Food Detective games (Ages 2–4).
+- gamification/PassportStamps.tsx + LevelProgress.tsx: issue badges/stamps on completion.
+- shared/WorldMap.tsx: shows cultural progress and experiences.
+- parent/ParentDashboard.tsx: child profiles, progress, standards toggle (AU/UK/US), report export CSV.
+
+Frontend: website pages to add
+- /curriculum: overview with age bands and philosophy.
+- /curriculum/ages-2-4: details from nna-curriculum-ages-2-4.md (render MDX).
+- /nutrition: plant-forward evidence summary with family-choice messaging and critical nutrient guidance (B12, D, iron, DHA).
+- /standards: selector explaining AU/UK/US mapping and how parents can toggle alignment in the app.
+
+API endpoints (Express)
+- GET /api/content/modules?age_band=&subject= — list modules
+- GET /api/content/activities?module_id= — list activities
+- POST /api/assessments/start — returns assessment items
+- POST /api/assessments/submit — scores, stores results, returns recommended_path
+- POST /api/progress/complete — records activity completion, updates achievements
+- GET /api/standards/maps?region=AU|UK|US — mapping for parent toggle
+- GET /api/reports/progress.csv?child_id= — standards-aligned report export
+
+Adaptive recommendation logic
+- Input: latest assessment results, prior progress, engagement score, family preferences (languages, travel plans), standards region.
+- Output: 6–10 recommended activities across 2–3 modules with difficulty laddering, including at least one nutrition activity weekly.
+- Rule of thumb: 70% “zone of proximal challenge”, 20% review, 10% stretch.
+
+Gamification rules
+- Award “My First Passport” discovery badges (ages 2–4): First Taste, Color Collector, Shape Detective, Animal Friend, Hello World.
+- Streaks: 3-day, 7-day, 14-day learning streaks; award “Curiosity Streak” badges.
+- Chef/Cultural badges for nutrition activities; Explorer stamps for cultural experiences (country-coded).
+
+Offline-first
+- Package activities and media into /content-packages with manifest.json (versioned).
+- Workbox: cache-first for content; background sync queue for POST /api/progress, /api/assessments/submit.
+- IndexedDB stores: contentCache, progressQueue, achievementsPending.
+
+Standards alignment toggle (Parent Dashboard)
+- Region selector AU/UK/US stored per child.
+- Mapping layer annotates each module/activity with standards tags from /api/standards/maps.
+- Reports include standards codes alongside completed work.
+
+Accessibility & UX for ages 2–4
+- Tap targets ≥60px, minimal text, narration for all UI strings, motion-reduction preference respected.
+- High-contrast palette; WCAG AA.
+- Session timer gentle prompts and parent lock for navigation.
+
+Security & privacy
+- COPPA/GDPR: collect minimal PII, parent-managed child profiles.
+- Rate-limit write endpoints; Zod validation; helmet headers.
+- No external links within child experience; all research pages are parent-facing.
+
+Testing
+- Unit: scoring logic, recommendation engine, standards mapper.
+- E2E (Playwright):
+  - Assessment → recommendations flow (ages 2–4).
+  - Complete Rainbow Food activity → badge earned → progress visible in parent dashboard.
+  - Toggle standards region and export CSV shows mapped codes.
+- Lighthouse: website pages ≥90; axe-core no critical violations.
+
+Docs & seeds
+- Import curriculum seeds from:
+  - /docs/nna-curriculum-ages-2-4.md for copy blocks and objectives.
+  - Convert to JSON/MDX content under /content-packages.
+- ADR-0004: Curriculum data model & content pipeline.
+- Daily progress logs in /docs/progress/YYYY-MM-DD.md.
+
+Tasks (execute sequentially)
+1) Content pipeline
+- Build content loader that reads /content-packages JSON/MDX into the app with versioning.
+- Seed “Ages 2–4” modules: Nutrition (Rainbow Food, Garden-to-Plate, Food Detective), Math (Counting, Pattern Safari, Shape Explorers), Science (Little Lab, Earth Explorers, Plant & Animal Friends), Language (Hello World, Global Story Circle, Creative Expression), SEL (Feelings Friends, Families Everywhere, Global Friendship).
+
+2) DB & API
+- Create Drizzle schemas above; run migrations.
+- Implement content endpoints, assessment start/submit, progress complete, standards mapping.
+- Wire achievements awarding service.
+
+3) App UI
+- Build assessment runner for ages 2–4 using JSON items with narration.
+- Implement ActivityPlayer renderers for activity kinds; ensure offline play.
+- Add parent dashboard with standards toggle + CSV export.
+
+4) Website
+- Build curriculum pages; render MDX content for Ages 2–4.
+- Add nutrition evidence page (parent-facing) summarizing research highlights; no external links; cite IDs in metadata.
+
+5) Offline
+- Add Workbox service worker, cache manifests, background sync for progress queue.
+
+6) QA
+- Write unit and e2e tests described; set CI gates.
+- Add accessibility audit and performance budget checks.
+
+Env (.env.example)
+- DATABASE_URL=
+- SESSION_SECRET=
+- REPLIT_AUTH_CLIENT_ID=
+- REPLIT_AUTH_CLIENT_SECRET=
+- REPLIT_AUTH_ISSUER=
+- RESEND_API_KEY=
+- EMAIL_PROVIDER=resend
+- EMAIL_FROM="Nomad Nurture Academy <hello@nomadnurture.edu>"
+- PLAUSIBLE_DOMAIN=
+- NODE_ENV=development
+
+Acceptance criteria for this sprint
+- Website curriculum and nutrition pages live with brand assets.
+- Adaptive assessment (ages 2–4) returns personalized plan.
+- At least 12 activities playable offline with progress and badges.
+- Parent dashboard shows progress and standards mapping with CSV export.
+- Tests pass; Lighthouse ≥90 mobile; no critical axe-core issues.
+
+When done
+- Post changelog to /docs/progress/YYYY-MM-DD.md with: implemented features, test coverage summary, known issues, and next recommended tasks (extend to ages 5–7 with the same pipeline).
+
+[1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10934552/)
+[2](https://pmc.ncbi.nlm.nih.gov/articles/PMC11593778/)
+[3](https://www.alprofoundation.org/scientific-updates/intake-of-micronutrients-and-fatty-acids-of-vegetarian-vegan-and-omnivorous-children/)
+[4](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/59421331/dc0b05c7-80ca-43fd-81e6-d207efb63449/image.jpg)
+[5](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/59421331/600a8447-941c-4652-bb23-aab6a018afaa/image.jpg)

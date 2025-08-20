@@ -111,8 +111,119 @@ export const childAchievements = pgTable("child_achievements", {
   location: varchar("location"),
 });
 
-// Note: Community features (forums, events, locations) removed from MVP
-// These will be added in later stages after core learning functionality is proven
+// Enhanced curriculum modules with age bands and standards alignment
+export const curriculumModules = pgTable("curriculum_modules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ageBand: varchar("age_band", { enum: ['wee_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  subject: varchar("subject").notNull(), // nutrition, math, science, language, social_emotional
+  title: varchar("title").notNull(),
+  summary: text("summary"),
+  standardsTags: jsonb("standards_tags").default('[]'),
+  culturalTags: jsonb("cultural_tags").default('[]'),
+  difficulty: integer("difficulty").default(1),
+  offlinePack: boolean("offline_pack").default(true),
+  version: varchar("version").default('1.0.0'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Individual activities within curriculum modules
+export const activities = pgTable("activities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull().references(() => curriculumModules.id),
+  slug: varchar("slug").notNull(),
+  kind: varchar("kind", { 
+    enum: ['reading', 'hands_on', 'outdoor', 'creative', 'quiz', 'recipe', 'game'] 
+  }).notNull(),
+  durationMin: integer("duration_min").default(15),
+  content: jsonb("content").notNull().default('{}'),
+  media: jsonb("media").default('{}'),
+  learningObjectives: jsonb("learning_objectives").default('[]'),
+  nutritionFocus: boolean("nutrition_focus").default(false),
+  culturalContext: varchar("cultural_context"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Adaptive assessment system
+export const assessments = pgTable("assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => childProfiles.id),
+  domain: varchar("domain").notNull(), // language, math, science, cultural, social_emotional
+  ageBand: varchar("age_band", { enum: ['wee_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  items: jsonb("items").notNull().default('[]'),
+  scoring: jsonb("scoring").default('{}'),
+  result: jsonb("result").default('{}'),
+  recommendedPath: jsonb("recommended_path").default('{}'),
+  takenAt: timestamp("taken_at").defaultNow(),
+});
+
+// Enhanced progress tracking for curriculum activities
+export const curriculumProgress = pgTable("curriculum_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => childProfiles.id),
+  moduleId: varchar("module_id").notNull().references(() => curriculumModules.id),
+  activityId: varchar("activity_id").references(() => activities.id),
+  status: varchar("status", { 
+    enum: ['not_started', 'in_progress', 'completed'] 
+  }).default('not_started'),
+  mastery: integer("mastery").default(0), // 0-100 scale
+  timeSpentMin: integer("time_spent_min").default(0),
+  engagementScore: real("engagement_score").default(0), // 0-1 scale
+  culturalContext: varchar("cultural_context"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Enhanced achievements with passport stamps and badges
+export const curriculumAchievements = pgTable("curriculum_achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => childProfiles.id),
+  type: varchar("type", { enum: ['passport_stamp', 'badge', 'streak'] }).notNull(),
+  category: varchar("category", { 
+    enum: ['explorer', 'chef', 'language', 'scientist', 'artist', 'helper'] 
+  }).notNull(),
+  title: varchar("title").notNull(),
+  meta: jsonb("meta").default('{}'), // country, level, streak count, etc.
+  earnedAt: timestamp("earned_at").defaultNow(),
+});
+
+// Nutrition-specific activity tracking
+export const nutritionActivities = pgTable("nutrition_activities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => childProfiles.id),
+  activityType: varchar("activity_type").notNull(), // rainbow_food, garden_to_plate, food_detective
+  foods: jsonb("foods").default('[]'),
+  nutrientFocus: jsonb("nutrient_focus").default('[]'), // b12, iron, calcium, etc.
+  evidenceRefs: jsonb("evidence_refs").default('[]'), // research citation IDs
+  culturalContext: varchar("cultural_context"),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
+// Cultural experiences and travel tracking
+export const culturalExperiences = pgTable("cultural_experiences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").notNull().references(() => childProfiles.id),
+  country: varchar("country").notNull(),
+  city: varchar("city"),
+  type: varchar("type").notNull(), // food, festival, landmark, nature, community
+  objectives: jsonb("objectives").default('[]'),
+  artifacts: jsonb("artifacts").default('{}'), // photos, recordings, notes
+  reflection: text("reflection"),
+  date: timestamp("date").defaultNow(),
+});
+
+// Standards mapping for AU/UK/US alignment
+export const standardsMaps = pgTable("standards_maps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  region: varchar("region", { enum: ['AU', 'UK', 'US'] }).notNull(),
+  subject: varchar("subject").notNull(),
+  gradeBand: varchar("grade_band").notNull(),
+  standardCode: varchar("standard_code").notNull(),
+  descriptor: text("descriptor"),
+  mappedModuleIds: jsonb("mapped_module_ids").default('[]'),
+});
 
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
@@ -137,6 +248,11 @@ export const childProfilesRelations = relations(childProfiles, ({ one, many }) =
   }),
   progress: many(childProgress),
   achievements: many(childAchievements),
+  curriculumProgress: many(curriculumProgress),
+  curriculumAchievements: many(curriculumAchievements),
+  nutritionActivities: many(nutritionActivities),
+  culturalExperiences: many(culturalExperiences),
+  assessments: many(assessments),
 }));
 
 export const learningModulesRelations = relations(learningModules, ({ many }) => ({
@@ -169,6 +285,63 @@ export const childAchievementsRelations = relations(childAchievements, ({ one })
   }),
 }));
 
+// New curriculum relations
+export const curriculumModulesRelations = relations(curriculumModules, ({ many }) => ({
+  activities: many(activities),
+  progress: many(curriculumProgress),
+}));
+
+export const activitiesRelations = relations(activities, ({ one, many }) => ({
+  module: one(curriculumModules, {
+    fields: [activities.moduleId],
+    references: [curriculumModules.id],
+  }),
+  progress: many(curriculumProgress),
+}));
+
+export const assessmentsRelations = relations(assessments, ({ one }) => ({
+  child: one(childProfiles, {
+    fields: [assessments.childId],
+    references: [childProfiles.id],
+  }),
+}));
+
+export const curriculumProgressRelations = relations(curriculumProgress, ({ one }) => ({
+  child: one(childProfiles, {
+    fields: [curriculumProgress.childId],
+    references: [childProfiles.id],
+  }),
+  module: one(curriculumModules, {
+    fields: [curriculumProgress.moduleId],
+    references: [curriculumModules.id],
+  }),
+  activity: one(activities, {
+    fields: [curriculumProgress.activityId],
+    references: [activities.id],
+  }),
+}));
+
+export const curriculumAchievementsRelations = relations(curriculumAchievements, ({ one }) => ({
+  child: one(childProfiles, {
+    fields: [curriculumAchievements.childId],
+    references: [childProfiles.id],
+  }),
+}));
+
+export const nutritionActivitiesRelations = relations(nutritionActivities, ({ one }) => ({
+  child: one(childProfiles, {
+    fields: [nutritionActivities.childId],
+    references: [childProfiles.id],
+  }),
+}));
+
+export const culturalExperiencesRelations = relations(culturalExperiences, ({ one }) => ({
+  child: one(childProfiles, {
+    fields: [culturalExperiences.childId],
+    references: [childProfiles.id],
+  }),
+}));
+
 // Insert schemas
 export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
   name: true,
@@ -189,7 +362,40 @@ export const insertLearningModuleSchema = createInsertSchema(learningModules).pi
   thumbnailUrl: true,
 });
 
-// Community and location schemas removed for MVP focus
+// Insert schemas for new tables
+export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules).pick({
+  ageBand: true,
+  subject: true,
+  title: true,
+  summary: true,
+  standardsTags: true,
+  culturalTags: true,
+  difficulty: true,
+  offlinePack: true,
+  version: true,
+});
+
+export const insertActivitySchema = createInsertSchema(activities).pick({
+  moduleId: true,
+  slug: true,
+  kind: true,
+  durationMin: true,
+  content: true,
+  media: true,
+  learningObjectives: true,
+  nutritionFocus: true,
+  culturalContext: true,
+});
+
+export const insertAssessmentSchema = createInsertSchema(assessments).pick({
+  childId: true,
+  domain: true,
+  ageBand: true,
+  items: true,
+  scoring: true,
+  result: true,
+  recommendedPath: true,
+});
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;
@@ -202,4 +408,15 @@ export type ChildProgress = typeof childProgress.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
 export type ChildAchievement = typeof childAchievements.$inferSelect;
 
-// Community and location types removed for MVP focus
+// New curriculum types
+export type CurriculumModule = typeof curriculumModules.$inferSelect;
+export type InsertCurriculumModule = z.infer<typeof insertCurriculumModuleSchema>;
+export type Activity = typeof activities.$inferSelect;
+export type InsertActivity = z.infer<typeof insertActivitySchema>;
+export type Assessment = typeof assessments.$inferSelect;
+export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
+export type CurriculumProgress = typeof curriculumProgress.$inferSelect;
+export type CurriculumAchievement = typeof curriculumAchievements.$inferSelect;
+export type NutritionActivity = typeof nutritionActivities.$inferSelect;
+export type CulturalExperience = typeof culturalExperiences.$inferSelect;
+export type StandardsMap = typeof standardsMaps.$inferSelect;
