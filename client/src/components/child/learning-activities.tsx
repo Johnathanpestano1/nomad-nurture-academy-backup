@@ -180,7 +180,7 @@ export default function LearningActivities() {
                         <SubjectIcon className="text-white w-6 h-6" />
                       </div>
                       <div className="flex flex-col items-end space-y-1">
-                        <Badge className="bg-mint hover:bg-mint text-white" data-testid={`${module.subject}-difficulty`}>
+                        <Badge className="bg-primary-purple hover:bg-primary-purple text-white font-semibold" data-testid={`${module.subject}-difficulty`}>
                           Level {module.difficulty}
                         </Badge>
                         {module.offlinePack && (
@@ -191,10 +191,10 @@ export default function LearningActivities() {
                       </div>
                     </div>
                     
-                    <h3 className="font-nunito font-bold text-lg mb-2" data-testid={`${module.subject}-title`}>
+                    <h3 className="font-nunito font-bold text-lg mb-2 text-gray-900" data-testid={`${module.subject}-title`}>
                       {module.title}
                     </h3>
-                    <p className="text-gray-600 mb-4 text-sm line-clamp-2" data-testid={`${module.subject}-description`}>
+                    <p className="text-gray-800 mb-4 text-sm line-clamp-2 font-medium" data-testid={`${module.subject}-description`}>
                       {module.summary}
                     </p>
                     
@@ -202,7 +202,7 @@ export default function LearningActivities() {
                       <div className="flex items-center space-x-2">
                         <div className="flex space-x-1">
                           {module.culturalTags.slice(0, 2).map((tag, index) => (
-                            <span key={index} className="text-xs px-2 py-1 bg-gray-100 rounded-full">
+                            <span key={index} className="text-xs px-2 py-1 bg-gray-200 text-gray-800 rounded-full font-medium">
                               {tag.replace('-', ' ')}
                             </span>
                           ))}
