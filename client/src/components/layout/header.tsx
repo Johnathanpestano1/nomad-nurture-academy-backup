@@ -23,7 +23,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-12 w-auto"
+                className="h-16 w-auto"
                 data-testid="img-logo"
               />
               <div>

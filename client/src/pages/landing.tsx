@@ -29,7 +29,7 @@ export default function Landing() {
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-10 w-auto"
+                className="h-16 w-auto"
               />
               <div>
                 <h1 className="font-nunito font-bold text-xl text-gray-900">Nomad Nurture</h1>
