@@ -181,8 +181,21 @@ export default function Pricing() {
       <section className="py-16 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-6">
-            <div className="w-20 h-20 bg-white rounded-full shadow-lg flex items-center justify-center">
-              <Sparkles className="w-10 h-10 text-coral" />
+            <div className="relative">
+              {/* Animated background rings */}
+              <div className="absolute inset-0 w-20 h-20 bg-gradient-to-r from-sunshine-yellow via-coral to-primary-purple rounded-full animate-spin opacity-20"></div>
+              <div className="absolute inset-1 w-18 h-18 bg-gradient-to-r from-primary-purple via-coral to-sunshine-yellow rounded-full animate-pulse opacity-30"></div>
+              
+              {/* Main icon container */}
+              <div className="relative w-20 h-20 bg-gradient-to-br from-white via-gray-50 to-white rounded-full shadow-2xl flex items-center justify-center border-2 border-white/50 backdrop-blur-sm">
+                <div className="absolute inset-2 bg-gradient-to-br from-coral/10 via-primary-purple/10 to-sunshine-yellow/10 rounded-full"></div>
+                <Sparkles className="relative w-10 h-10 text-coral drop-shadow-lg animate-pulse" />
+                
+                {/* Floating sparkle effects */}
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-sunshine-yellow rounded-full animate-bounce opacity-80"></div>
+                <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-primary-purple rounded-full animate-ping opacity-60"></div>
+                <div className="absolute top-2 -left-2 w-1.5 h-1.5 bg-coral rounded-full animate-pulse opacity-70"></div>
+              </div>
             </div>
           </div>
           <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6" data-testid="text-pricing-title">
@@ -199,9 +212,11 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Calculator Controls */}
-          <Card className="mb-12">
-            <CardHeader>
-              <CardTitle className="text-center text-2xl">Customize Your Plan</CardTitle>
+          <Card className="mb-12 border-0 shadow-2xl bg-gradient-to-br from-white via-gray-50/50 to-white backdrop-blur-sm">
+            <CardHeader className="bg-gradient-to-r from-primary-purple/5 via-coral/5 to-sunshine-yellow/5 rounded-t-lg">
+              <CardTitle className="text-center text-2xl bg-gradient-to-r from-primary-purple via-coral to-primary-purple bg-clip-text text-transparent">
+                ✨ Customize Your Plan
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
               <div className="grid md:grid-cols-2 gap-8">
@@ -298,9 +313,9 @@ export default function Pricing() {
           <div className="grid lg:grid-cols-3 gap-8">
             
             {/* Free Plan */}
-            <Card className="relative">
+            <Card className="relative hover:shadow-xl transition-all duration-300 border-2 border-gray-100 hover:border-gray-200">
               <CardHeader className="text-center pb-8">
-                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <Heart className="w-6 h-6 text-gray-600" />
                 </div>
                 <CardTitle className="text-2xl">Free Tier</CardTitle>
@@ -331,12 +346,14 @@ export default function Pricing() {
             </Card>
 
             {/* Pro Family Plan */}
-            <Card className="relative border-2 border-primary-purple">
+            <Card className="relative border-2 border-primary-purple shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:-translate-y-2 bg-gradient-to-br from-white via-primary-purple/5 to-white">
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-primary-purple text-white px-4 py-1">Most Popular</Badge>
+                <Badge className="bg-gradient-to-r from-primary-purple to-coral text-white px-4 py-1 shadow-lg animate-pulse">
+                  ⭐ Most Popular
+                </Badge>
               </div>
               <CardHeader className="text-center pb-8 pt-8">
-                <div className="w-12 h-12 bg-primary-purple/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary-purple/10 via-primary-purple/20 to-primary-purple/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-primary-purple/20">
                   <Users className="w-6 h-6 text-primary-purple" />
                 </div>
                 <CardTitle className="text-2xl">Pro Family</CardTitle>
@@ -377,9 +394,9 @@ export default function Pricing() {
             </Card>
 
             {/* Pro Plus Plan */}
-            <Card className="relative">
+            <Card className="relative hover:shadow-xl transition-all duration-300 border-2 border-coral/30 hover:border-coral/50 bg-gradient-to-br from-white via-coral/5 to-white">
               <CardHeader className="text-center pb-8">
-                <div className="w-12 h-12 bg-coral/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-coral/10 via-coral/20 to-coral/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-coral/20">
                   <Star className="w-6 h-6 text-coral" />
                 </div>
                 <CardTitle className="text-2xl">Pro Plus</CardTitle>
