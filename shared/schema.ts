@@ -40,7 +40,7 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Child profiles linked to parent accounts
+// Child profiles simplified for MVP
 export const childProfiles = pgTable("child_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -57,17 +57,20 @@ export const childProfiles = pgTable("child_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Learning modules and curriculum
+// Learning modules simplified for MVP
 export const learningModules = pgTable("learning_modules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title").notNull(),
   description: text("description"),
   subject: varchar("subject").notNull(), // Math, Literacy, Science, Social Studies
   gradeLevel: varchar("grade_level").notNull(),
-  difficulty: integer("difficulty").default(1),
-  estimatedMinutes: integer("estimated_minutes"),
-  content: jsonb("content"),
-  isOfflineAvailable: boolean("is_offline_available").default(false),
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  contentType: varchar("content_type", { 
+    enum: ['video', 'interactive', 'reading', 'quiz', 'game'] 
+  }),
+  contentUrl: varchar("content_url"),
+  thumbnailUrl: varchar("thumbnail_url"),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -108,72 +111,8 @@ export const childAchievements = pgTable("child_achievements", {
   location: varchar("location"),
 });
 
-// Community forums and discussions
-export const forumCategories = pgTable("forum_categories", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: varchar("name").notNull(),
-  description: text("description"),
-  emoji: varchar("emoji"),
-  memberCount: integer("member_count").default(0),
-  postCount: integer("post_count").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const forumPosts = pgTable("forum_posts", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  categoryId: varchar("category_id").notNull().references(() => forumCategories.id),
-  authorId: varchar("author_id").notNull().references(() => users.id),
-  title: varchar("title").notNull(),
-  content: text("content").notNull(),
-  isSticky: boolean("is_sticky").default(false),
-  replyCount: integer("reply_count").default(0),
-  lastReplyAt: timestamp("last_reply_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Local events and meetups
-export const localEvents = pgTable("local_events", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizerId: varchar("organizer_id").notNull().references(() => users.id),
-  title: varchar("title").notNull(),
-  description: text("description"),
-  location: varchar("location").notNull(),
-  eventDate: timestamp("event_date").notNull(),
-  maxAttendees: integer("max_attendees"),
-  currentAttendees: integer("current_attendees").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Travel destinations and cultural content
-export const destinations = pgTable("destinations", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: varchar("name").notNull(),
-  country: varchar("country").notNull(),
-  description: text("description"),
-  culturalContent: jsonb("cultural_content"),
-  learningModuleCount: integer("learning_module_count").default(0),
-  imageUrl: varchar("image_url"),
-  isPopular: boolean("is_popular").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// User current locations for community features
-export const userLocations = pgTable("user_locations", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  destinationId: varchar("destination_id").references(() => destinations.id),
-  city: varchar("city"),
-  country: varchar("country"),
-  arrivalDate: timestamp("arrival_date"),
-  departureDate: timestamp("departure_date"),
-  isCurrentLocation: boolean("is_current_location").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+// Note: Community features (forums, events, locations) removed from MVP
+// These will be added in later stages after core learning functionality is proven
 
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
@@ -233,43 +172,6 @@ export const childAchievementsRelations = relations(childAchievements, ({ one })
   }),
 }));
 
-export const forumCategoriesRelations = relations(forumCategories, ({ many }) => ({
-  posts: many(forumPosts),
-}));
-
-export const forumPostsRelations = relations(forumPosts, ({ one }) => ({
-  category: one(forumCategories, {
-    fields: [forumPosts.categoryId],
-    references: [forumCategories.id],
-  }),
-  author: one(users, {
-    fields: [forumPosts.authorId],
-    references: [users.id],
-  }),
-}));
-
-export const localEventsRelations = relations(localEvents, ({ one }) => ({
-  organizer: one(users, {
-    fields: [localEvents.organizerId],
-    references: [users.id],
-  }),
-}));
-
-export const destinationsRelations = relations(destinations, ({ many }) => ({
-  userLocations: many(userLocations),
-}));
-
-export const userLocationsRelations = relations(userLocations, ({ one }) => ({
-  user: one(users, {
-    fields: [userLocations.userId],
-    references: [users.id],
-  }),
-  destination: one(destinations, {
-    fields: [userLocations.destinationId],
-    references: [destinations.id],
-  }),
-}));
-
 // Insert schemas
 export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
   name: true,
@@ -284,33 +186,13 @@ export const insertLearningModuleSchema = createInsertSchema(learningModules).pi
   description: true,
   subject: true,
   gradeLevel: true,
-  difficulty: true,
-  estimatedMinutes: true,
-  content: true,
-  isOfflineAvailable: true,
+  estimatedDuration: true,
+  contentType: true,
+  contentUrl: true,
+  thumbnailUrl: true,
 });
 
-export const insertForumPostSchema = createInsertSchema(forumPosts).pick({
-  categoryId: true,
-  title: true,
-  content: true,
-});
-
-export const insertLocalEventSchema = createInsertSchema(localEvents).pick({
-  title: true,
-  description: true,
-  location: true,
-  eventDate: true,
-  maxAttendees: true,
-});
-
-export const insertUserLocationSchema = createInsertSchema(userLocations).pick({
-  city: true,
-  country: true,
-  arrivalDate: true,
-  departureDate: true,
-  isCurrentLocation: true,
-});
+// Community and location schemas removed for MVP focus
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;
@@ -322,11 +204,5 @@ export type InsertLearningModule = z.infer<typeof insertLearningModuleSchema>;
 export type ChildProgress = typeof childProgress.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
 export type ChildAchievement = typeof childAchievements.$inferSelect;
-export type ForumCategory = typeof forumCategories.$inferSelect;
-export type ForumPost = typeof forumPosts.$inferSelect;
-export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
-export type LocalEvent = typeof localEvents.$inferSelect;
-export type InsertLocalEvent = z.infer<typeof insertLocalEventSchema>;
-export type Destination = typeof destinations.$inferSelect;
-export type UserLocation = typeof userLocations.$inferSelect;
-export type InsertUserLocation = z.infer<typeof insertUserLocationSchema>;
+
+// Community and location types removed for MVP focus

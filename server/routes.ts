@@ -4,10 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertChildProfileSchema,
-  insertLearningModuleSchema,
-  insertForumPostSchema,
-  insertLocalEventSchema,
-  insertUserLocationSchema 
+  insertLearningModuleSchema
 } from "@shared/schema";
 import { z } from "zod";
 

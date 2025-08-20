@@ -5,11 +5,6 @@ import {
   childProgress,
   achievements,
   childAchievements,
-  forumCategories,
-  forumPosts,
-  localEvents,
-  destinations,
-  userLocations,
   type User,
   type UpsertUser,
   type ChildProfile,
@@ -19,14 +14,6 @@ import {
   type ChildProgress,
   type Achievement,
   type ChildAchievement,
-  type ForumCategory,
-  type ForumPost,
-  type InsertForumPost,
-  type LocalEvent,
-  type InsertLocalEvent,
-  type Destination,
-  type UserLocation,
-  type InsertUserLocation,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -57,22 +44,8 @@ export interface IStorage {
   getChildAchievements(childId: string): Promise<ChildAchievement[]>;
   awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement>;
 
-  // Forum operations
-  getForumCategories(): Promise<ForumCategory[]>;
-  getForumPosts(categoryId: string): Promise<ForumPost[]>;
-  createForumPost(authorId: string, post: InsertForumPost): Promise<ForumPost>;
-
-  // Event operations
-  getLocalEvents(location?: string): Promise<LocalEvent[]>;
-  createLocalEvent(organizerId: string, event: InsertLocalEvent): Promise<LocalEvent>;
-
-  // Destination operations
-  getDestinations(): Promise<Destination[]>;
-  getPopularDestinations(): Promise<Destination[]>;
-
-  // Location operations
-  getUserLocation(userId: string): Promise<UserLocation | undefined>;
-  updateUserLocation(userId: string, location: InsertUserLocation): Promise<UserLocation>;
+  // Note: Community and location features removed from MVP interface
+  // These will be added in later development stages
 }
 
 export class DatabaseStorage implements IStorage {
