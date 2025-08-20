@@ -1,0 +1,182 @@
+[
+  {
+    "achievement_id": "junior_explorer_badge",
+    "age_band": "junior_5_7",
+    "category": "explorer",
+    "title": "Junior Cultural Explorer",
+    "description": "Completed 5 activities exploring different cultures and their traditions",
+    "requirements": {
+      "activities_completed": 5,
+      "cultural_diversity": ["must_include_3_different_continents"],
+      "learning_areas": ["any"]
+    },
+    "badge_design": {
+      "primary_color": "#0D9488",
+      "icon": "compass_with_world_map",
+      "cultural_elements": ["diverse_flags", "traditional_patterns"]
+    },
+    "celebration_message": "Amazing work, Cultural Explorer! You've discovered fascinating traditions from around the world!",
+    "next_steps": ["Try the Food Detective 2.0 challenge", "Explore advanced cultural comparison activities"],
+    "parent_insight": "Your child is developing strong cultural awareness and global perspective through hands-on exploration."
+  },
+  {
+    "achievement_id": "nutrition_scientist_badge",
+    "age_band": "junior_5_7",
+    "category": "chef",
+    "title": "Nutrition Scientist",
+    "description": "Successfully completed nutrition experiments and recipe analysis projects",
+    "requirements": {
+      "activities_completed": 3,
+      "activity_types": ["hands_on", "quiz"],
+      "learning_areas": ["nutrition_science"],
+      "mastery_level": "80_percent_or_higher"
+    },
+    "badge_design": {
+      "primary_color": "#059669",
+      "icon": "microscope_with_plants",
+      "nutritional_elements": ["colorful_vegetables", "scientific_symbols"]
+    },
+    "celebration_message": "Fantastic scientific thinking! You're becoming a real nutrition expert!",
+    "evidence_integration": {
+      "citations": ["45", "55", "58"],
+      "key_learning": "Plant-based nutrition supports healthy growth with proper planning"
+    },
+    "next_steps": ["Try advanced label reading challenges", "Design your own nutrition experiment"],
+    "parent_insight": "Your child is developing evidence-based thinking about nutrition and making connections between food and health."
+  },
+  {
+    "achievement_id": "team_leader_medal",
+    "age_band": "junior_5_7",
+    "category": "helper",
+    "title": "Collaborative Team Leader",
+    "description": "Demonstrated exceptional teamwork and leadership in group projects",
+    "requirements": {
+      "activities_completed": 2,
+      "activity_types": ["hands_on"],
+      "collaboration_score": "excellent",
+      "peer_feedback": "positive"
+    },
+    "badge_design": {
+      "primary_color": "#FB7185",
+      "icon": "interconnected_hands",
+      "social_elements": ["diverse_children", "collaboration_symbols"]
+    },
+    "celebration_message": "Outstanding leadership! You helped your team succeed while including everyone!",
+    "leadership_skills_demonstrated": [
+      "inclusive_communication",
+      "fair_task_distribution",
+      "conflict_resolution",
+      "encouragement_of_others"
+    ],
+    "next_steps": ["Try mentoring younger learners", "Lead a community project"],
+    "parent_insight": "Your child is developing strong collaborative and leadership skills that will serve them well in any educational environment."
+  },
+  {
+    "achievement_id": "math_problem_solver",
+    "age_band": "junior_5_7",
+    "category": "scientist",
+    "title": "Global Math Problem Solver",
+    "description": "Solved complex math problems using real-world scenarios from different cultures",
+    "requirements": {
+      "activities_completed": 4,
+      "learning_areas": ["mathematics"],
+      "problem_solving_accuracy": "75_percent_or_higher",
+      "cultural_context_integration": true
+    },
+    "badge_design": {
+      "primary_color": "#6B46C1",
+      "icon": "calculator_with_world_symbols",
+      "mathematical_elements": ["numbers", "geometric_patterns", "currency_symbols"]
+    },
+    "celebration_message": "Brilliant problem solving! You're using math like a real global citizen!",
+    "skills_demonstrated": [
+      "multi_step_problem_solving",
+      "real_world_application",
+      "cultural_context_understanding",
+      "collaborative_calculation"
+    ],
+    "next_steps": ["Try advanced currency conversion challenges", "Design math problems for younger learners"],
+    "parent_insight": "Your child is connecting mathematical concepts to real-world applications and developing strong analytical thinking skills."
+  },
+  {
+    "achievement_id": "storytelling_ambassador",
+    "age_band": "junior_5_7",
+    "category": "language",
+    "title": "Global Storytelling Ambassador",
+    "description": "Created and shared stories that bridge cultures and promote understanding",
+    "requirements": {
+      "activities_completed": 3,
+      "learning_areas": ["language_arts"],
+      "creative_projects": 2,
+      "cultural_sensitivity_score": "high",
+      "peer_sharing": true
+    },
+    "badge_design": {
+      "primary_color": "#FCD34D",
+      "icon": "open_book_with_world_stories",
+      "storytelling_elements": ["diverse_characters", "speech_bubbles", "cultural_symbols"]
+    },
+    "celebration_message": "What a wonderful storyteller! Your stories help us understand and appreciate different cultures!",
+    "communication_skills": [
+      "narrative_structure",
+      "cultural_sensitivity",
+      "creative_expression",
+      "audience_awareness"
+    ],
+    "next_steps": ["Start a digital pen pal project", "Create stories for younger children"],
+    "parent_insight": "Your child is developing strong communication skills and cultural empathy through creative expression."
+  },
+  {
+    "achievement_id": "eco_sustainability_champion",
+    "age_band": "junior_5_7",
+    "category": "scientist",
+    "title": "Eco-Sustainability Champion",
+    "description": "Demonstrated understanding of environmental sustainability through hands-on projects",
+    "requirements": {
+      "activities_completed": 3,
+      "learning_areas": ["scientific_discovery"],
+      "sustainability_focus": true,
+      "practical_application": true
+    },
+    "badge_design": {
+      "primary_color": "#059669",
+      "icon": "earth_with_growing_plants",
+      "environmental_elements": ["recycling_symbols", "renewable_energy", "growing_plants"]
+    },
+    "celebration_message": "Amazing environmental thinking! You're helping protect our planet for future generations!",
+    "sustainability_concepts": [
+      "water_conservation",
+      "sustainable_agriculture",
+      "waste_reduction",
+      "renewable_resources"
+    ],
+    "next_steps": ["Lead a community garden project", "Research renewable energy solutions"],
+    "parent_insight": "Your child is developing environmental consciousness and understanding their role in sustainability."
+  },
+  {
+    "achievement_id": "streak_maintainer",
+    "age_band": "junior_5_7",
+    "category": "consistency",
+    "title": "Learning Consistency Champion",
+    "description": "Maintained regular learning engagement for multiple weeks",
+    "requirements": {
+      "consecutive_days": 14,
+      "daily_activity_completion": true,
+      "engagement_quality": "good_or_excellent"
+    },
+    "streak_levels": [
+      {"days": 7, "title": "Week Warrior", "reward": "special_activity_unlock"},
+      {"days": 14, "title": "Fortnight Champion", "reward": "custom_avatar_item"},
+      {"days": 21, "title": "Habit Hero", "reward": "family_celebration_suggestion"},
+      {"days": 30, "title": "Month Master", "reward": "mentor_role_opportunity"}
+    ],
+    "badge_design": {
+      "primary_color": "#F59E0B",
+      "icon": "calendar_with_checkmarks",
+      "consistency_elements": ["progress_bars", "star_patterns", "achievement_symbols"]
+    },
+    "celebration_message": "Incredible dedication! Your consistent learning is building strong habits for lifelong success!",
+    "habit_building_insights": "Regular learning creates neural pathways that make future learning easier and more enjoyable.",
+    "parent_insight": "Your child is developing excellent learning habits and self-discipline that will benefit them throughout their educational journey."
+  }
+]

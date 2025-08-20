@@ -1,0 +1,342 @@
+[
+  {
+    "id": "advanced-nutrition-detective-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Nutrition Science",
+    "title": "Food Detective 2.0: Global Investigation",
+    "summary": "Investigate traditional recipes and modern foods from different countries. Learn about nutrients, upgrade recipes for better health, and discover the science behind cultural food wisdom.",
+    "learning_objectives": [
+      "Identify macro and micronutrients in traditional foods worldwide",
+      "Evaluate nutritional quality using evidence-based criteria",
+      "Understand cultural food practices through nutritional science lens",
+      "Apply plant-based nutrition principles to recipe modification"
+    ],
+    "activities": [
+      {
+        "slug": "recipe-detective-mediterranean",
+        "kind": "hands_on",
+        "duration_min": 25,
+        "title": "Mediterranean Recipe Upgrade Challenge",
+        "description": "Analyze a traditional Mediterranean recipe, identify nutritional strengths, and suggest plant-based improvements while respecting cultural authenticity.",
+        "learning_objectives": [
+          "Identify fiber, healthy fats, and antioxidants in Mediterranean foods",
+          "Suggest plant-based protein additions that complement traditional flavors",
+          "Understand the nutritional science behind the Mediterranean diet's health benefits"
+        ],
+        "content": {
+          "recipe_base": "Traditional Greek salad with feta",
+          "nutrition_focus": ["fiber", "healthy_fats", "protein", "vitamins"],
+          "upgrade_options": ["hemp_seeds", "chickpeas", "tahini_dressing", "nuts"],
+          "cultural_respect_guidelines": "Maintain authentic flavors while adding nutritional value",
+          "evidence_citations": ["45", "55", "58"]
+        },
+        "assessment_criteria": {
+          "nutrition_knowledge": "Correctly identifies 3+ key nutrients",
+          "cultural_sensitivity": "Respects traditional preparation methods",
+          "practical_application": "Suggests realistic, accessible modifications"
+        }
+      },
+      {
+        "slug": "label-comparison-global-snacks",
+        "kind": "quiz",
+        "duration_min": 15,
+        "title": "Global Snack Label Comparison",
+        "description": "Compare nutrition labels from snacks around the world, identifying healthier options and understanding marketing tactics.",
+        "learning_objectives": [
+          "Read and interpret nutrition labels from different countries",
+          "Identify added sugars, sodium, and artificial ingredients",
+          "Compare nutritional density across similar products"
+        ],
+        "content": {
+          "snack_comparisons": [
+            {"country": "Japan", "product": "Seaweed snacks vs. rice crackers"},
+            {"country": "Mexico", "product": "Roasted chickpeas vs. regular chips"},
+            {"country": "Australia", "product": "Nut bars vs. chocolate bars"}
+          ],
+          "label_reading_skills": ["serving_size", "sugar_content", "fiber", "protein", "sodium"],
+          "marketing_awareness": ["health_claims", "packaging_design", "ingredient_order"]
+        }
+      },
+      {
+        "slug": "nutrient-absorption-experiment",
+        "kind": "outdoor",
+        "duration_min": 30,
+        "title": "Iron Absorption Science Experiment",
+        "description": "Conduct a simple experiment showing how vitamin C enhances iron absorption from plant foods, using foods available locally.",
+        "learning_objectives": [
+          "Understand nutrient interactions and bioavailability",
+          "Apply scientific method to nutrition concepts",
+          "Learn about plant-based iron sources and optimization"
+        ],
+        "content": {
+          "experiment_design": "Compare iron-rich foods with and without vitamin C sources",
+          "materials": ["spinach", "lentils", "citrus", "tomatoes", "pH_strips", "simple_testing_kit"],
+          "hypothesis_formation": "Students predict which combinations will show better absorption markers",
+          "data_collection": "Visual and measurable changes in simple absorption indicators",
+          "evidence_base": "Research showing vitamin C enhances non-heme iron absorption by 300-400%"
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACPPS036", "UK:Sc4/1.1", "US:NGSS.2-LS1-1"],
+    "cultural_tags": ["Mediterranean", "Global", "Evidence-Based"],
+    "difficulty": 3,
+    "nutrition_focus": true,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "collaborative-math-marketplace-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Mathematics",
+    "title": "Global Market Math Masters",
+    "summary": "Work in teams to solve real-world math problems in markets around the world. Calculate costs, convert currencies, and optimize nutrition per dollar spent.",
+    "learning_objectives": [
+      "Apply multiplication and division to real-world shopping scenarios",
+      "Understand currency conversion and relative value",
+      "Calculate nutrition per unit cost across different foods",
+      "Develop teamwork and communication skills through mathematical problem-solving"
+    ],
+    "activities": [
+      {
+        "slug": "thailand-floating-market-challenge",
+        "kind": "hands_on",
+        "duration_min": 35,
+        "title": "Floating Market Budget Challenge",
+        "description": "Your family has 500 Thai Baht to buy ingredients for meals. Work with teammates to get the most nutritious food within budget while trying local specialties.",
+        "learning_objectives": [
+          "Multiply and divide with decimals using currency conversion",
+          "Calculate nutritional value per baht spent",
+          "Practice collaborative decision-making with mathematical reasoning"
+        ],
+        "content": {
+          "currency_rate": "1 USD = 35 THB (simplified for learning)",
+          "market_items": [
+            {"item": "Thai brown rice", "price_thb": 45, "nutrition_density": "high_carb_fiber"},
+            {"item": "Local vegetables", "price_thb": 25, "nutrition_density": "high_vitamin_mineral"},
+            {"item": "Tofu", "price_thb": 35, "nutrition_density": "high_protein"},
+            {"item": "Tropical fruits", "price_thb": 30, "nutrition_density": "high_vitamin_c"},
+            {"item": "Coconut milk", "price_thb": 40, "nutrition_density": "healthy_fats"}
+          ],
+          "team_roles": ["budget_manager", "nutrition_calculator", "cultural_researcher", "presenter"],
+          "optimization_goal": "Maximum nutrition + cultural authenticity within budget"
+        },
+        "assessment_criteria": {
+          "mathematical_accuracy": "Correct calculations and budget management",
+          "collaboration_quality": "Equal participation and respectful teamwork",
+          "cultural_learning": "Integration of local food knowledge"
+        }
+      },
+      {
+        "slug": "pattern-textiles-economics",
+        "kind": "creative",
+        "duration_min": 20,
+        "title": "Textile Pattern Economics",
+        "description": "Create patterns for traditional textiles while calculating material costs and time investment across different cultures.",
+        "learning_objectives": [
+          "Understand geometric patterns and mathematical relationships",
+          "Calculate area, perimeter, and resource requirements",
+          "Compare economic factors in traditional craft production"
+        ],
+        "content": {
+          "textile_traditions": [
+            {"culture": "Peruvian", "pattern": "Geometric Inca designs", "complexity": "medium"},
+            {"culture": "Indian", "pattern": "Block print motifs", "complexity": "high"},
+            {"culture": "West African", "pattern": "Kente cloth", "complexity": "high"}
+          ],
+          "mathematical_concepts": ["symmetry", "area_calculation", "pattern_repetition", "cost_per_unit"],
+          "economic_learning": ["time_investment", "material_costs", "cultural_value", "fair_trade"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACMNA075", "UK:Ma3/2.1", "US:CCSS.MATH.CONTENT.3.OA.A.3"],
+    "cultural_tags": ["Thailand", "Peru", "India", "West Africa"],
+    "difficulty": 3,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "global-science-inquiry-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Scientific Discovery",
+    "title": "Climate & Agriculture Science Lab",
+    "summary": "Investigate how different climates affect plant growth and food production. Design experiments and analyze data from agricultural systems worldwide.",
+    "learning_objectives": [
+      "Understand scientific method through hands-on experimentation",
+      "Analyze relationships between climate, soil, and plant growth",
+      "Compare agricultural adaptations across different environments",
+      "Develop data collection and analysis skills"
+    ],
+    "activities": [
+      {
+        "slug": "desert-farming-experiment",
+        "kind": "outdoor",
+        "duration_min": 45,
+        "title": "Desert Agriculture Innovation Lab",
+        "description": "Design experiments to test water-saving techniques used in desert farming, comparing traditional and modern methods.",
+        "learning_objectives": [
+          "Form hypotheses about water efficiency in plant growth",
+          "Control variables in agricultural experiments",
+          "Collect and analyze quantitative data",
+          "Connect scientific findings to global food security"
+        ],
+        "content": {
+          "experiment_variables": ["water_amount", "soil_type", "shade_protection", "mulching"],
+          "control_groups": "Standard watering vs. traditional desert techniques",
+          "measurement_tools": ["measuring_cups", "rulers", "thermometers", "pH_strips"],
+          "data_collection": "Daily growth measurements, water usage, plant health observations",
+          "cultural_context": "Traditional farming methods from Arizona Sonoran Desert and Middle Eastern oases"
+        },
+        "assessment_criteria": {
+          "scientific_method": "Proper hypothesis formation and variable control",
+          "data_quality": "Accurate measurements and consistent observation",
+          "analysis_skills": "Drawing conclusions supported by evidence"
+        }
+      },
+      {
+        "slug": "permaculture-design-challenge",
+        "kind": "hands_on",
+        "duration_min": 30,
+        "title": "Permaculture Garden Designer",
+        "description": "Design a sustainable food garden using permaculture principles, considering climate, water, and cultural food preferences.",
+        "learning_objectives": [
+          "Understand ecosystem relationships and biodiversity",
+          "Apply engineering design process to agricultural challenges",
+          "Consider sustainability and environmental impact"
+        ],
+        "content": {
+          "design_principles": ["water_conservation", "companion_planting", "soil_health", "biodiversity"],
+          "climate_zones": ["temperate", "tropical", "arid", "cold"],
+          "cultural_food_integration": "Include traditional foods from local indigenous cultures",
+          "sustainability_metrics": ["water_usage", "soil_improvement", "carbon_sequestration", "food_production"]
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACSSU074", "UK:Sc1/1.1", "US:NGSS.3-LS4-3"],
+    "cultural_tags": ["Global Agriculture", "Sustainability", "Indigenous Knowledge"],
+    "difficulty": 3,
+    "offline_pack": true,
+    "version": 1
+  },
+  {
+    "id": "cultural-storytelling-exchange-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Language Arts",
+    "title": "Global Story Weavers",
+    "summary": "Create and share stories with other worldschooling families, incorporating cultural elements, food traditions, and family adventures from around the world.",
+    "learning_objectives": [
+      "Develop creative writing skills through cultural storytelling",
+      "Practice reading comprehension with diverse global literature",
+      "Build cross-cultural communication and empathy",
+      "Integrate family travel experiences with academic learning"
+    ],
+    "activities": [
+      {
+        "slug": "family-recipe-story-creation",
+        "kind": "creative",
+        "duration_min": 40,
+        "title": "The Story Behind Our Family Recipe",
+        "description": "Write and illustrate the story of a special family recipe, including cultural history, nutritional benefits, and personal memories.",
+        "learning_objectives": [
+          "Practice narrative writing with beginning, middle, and end",
+          "Research and integrate cultural and historical information",
+          "Combine creative expression with factual learning"
+        ],
+        "content": {
+          "story_elements": ["cultural_origin", "family_connection", "nutritional_wisdom", "preparation_ritual"],
+          "research_components": ["historical_context", "nutritional_analysis", "cultural_significance"],
+          "creative_elements": ["illustrations", "family_photos", "recipe_adaptation"],
+          "sharing_platform": "Digital story exchange with other families"
+        },
+        "assessment_criteria": {
+          "writing_quality": "Clear narrative structure and engaging storytelling",
+          "cultural_accuracy": "Respectful and accurate cultural representation",
+          "research_integration": "Effective combination of research and personal narrative"
+        }
+      },
+      {
+        "slug": "cross-cultural-pen-pal-project",
+        "kind": "reading",
+        "duration_min": 25,
+        "title": "Digital Cultural Exchange Letters",
+        "description": "Exchange letters, photos, and stories with children from different countries, sharing food traditions and learning experiences.",
+        "learning_objectives": [
+          "Practice formal and informal writing for different audiences",
+          "Develop cultural curiosity and global awareness",
+          "Build reading comprehension through authentic cultural texts"
+        ],
+        "content": {
+          "exchange_topics": ["daily_life", "food_traditions", "learning_adventures", "family_stories"],
+          "writing_formats": ["friendly_letters", "cultural_descriptions", "photo_journals", "question_responses"],
+          "cultural_learning": ["respectful_curiosity", "finding_commonalities", "celebrating_differences"],
+          "safety_protocols": "Family-moderated exchanges with vetted worldschooling community"
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACELT1596", "UK:En2/2.2", "US:CCSS.ELA-LITERACY.W.3.3"],
+    "cultural_tags": ["Global Communication", "Family Heritage", "Cross-Cultural Learning"],
+    "difficulty": 2,
+    "offline_pack": false,
+    "version": 1
+  },
+  {
+    "id": "leadership-community-nutrition-5-7",
+    "age_band": "junior_5_7",
+    "subject": "Global Citizenship",
+    "title": "Junior Nutrition Ambassadors",
+    "summary": "Take leadership roles in teaching younger children and community members about healthy eating, cultural food appreciation, and sustainable choices.",
+    "learning_objectives": [
+      "Develop leadership skills through teaching and mentoring",
+      "Practice public speaking and presentation abilities",
+      "Build community connections and social responsibility",
+      "Apply nutrition knowledge in educational contexts"
+    ],
+    "activities": [
+      {
+        "slug": "teach-younger-learners-nutrition",
+        "kind": "hands_on",
+        "duration_min": 45,
+        "title": "Little Learner Nutrition Teachers",
+        "description": "Design and lead nutrition education activities for children ages 2-4, adapting content for their developmental level.",
+        "learning_objectives": [
+          "Adapt complex information for younger audiences",
+          "Practice patience and encouraging communication",
+          "Develop empathy and responsibility for community learning"
+        ],
+        "content": {
+          "teaching_topics": ["rainbow_foods", "where_food_grows", "healthy_snack_choices", "trying_new_foods"],
+          "age_appropriate_methods": ["songs", "games", "simple_experiments", "hands_on_activities"],
+          "leadership_skills": ["clear_communication", "positive_reinforcement", "activity_management", "safety_awareness"],
+          "reflection_component": "What did you learn about teaching? What was challenging? What felt good?"
+        },
+        "assessment_criteria": {
+          "teaching_effectiveness": "Younger children engaged and learning",
+          "leadership_qualities": "Patience, encouragement, and responsibility demonstrated",
+          "content_accuracy": "Correct nutrition information shared appropriately"
+        }
+      },
+      {
+        "slug": "community-garden-project-leader",
+        "kind": "outdoor",
+        "duration_min": 60,
+        "title": "Community Garden Educator",
+        "description": "Lead a community garden project, teaching others about sustainable growing practices and plant-based nutrition.",
+        "learning_objectives": [
+          "Apply agricultural science knowledge in community settings",
+          "Practice project management and team coordination",
+          "Connect environmental sustainability with nutrition education"
+        ],
+        "content": {
+          "project_components": ["garden_design", "plant_selection", "maintenance_schedule", "harvest_planning"],
+          "educational_elements": ["teaching_planting_techniques", "explaining_plant_nutrition", "demonstrating_sustainable_practices"],
+          "community_engagement": ["recruiting_participants", "coordinating_schedules", "celebrating_successes"],
+          "documentation": "Photo journal and reflection log of leadership experience"
+        }
+      }
+    ],
+    "standards_tags": ["AU:ACPPS036", "UK:PSHE.3.g", "US:CCSS.ELA-LITERACY.SL.3.4"],
+    "cultural_tags": ["Community Leadership", "Sustainability Education", "Peer Teaching"],
+    "difficulty": 4,
+    "offline_pack": true,
+    "version": 1
+  }
+]
