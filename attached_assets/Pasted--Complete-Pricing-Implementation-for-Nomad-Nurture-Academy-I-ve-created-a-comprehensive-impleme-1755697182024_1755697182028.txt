@@ -1,0 +1,63 @@
+## Complete Pricing Implementation for Nomad Nurture Academy
+
+I've created a comprehensive implementation guide that includes everything needed to build the pricing system for your Replit agent. Here's what's included:
+
+### **Key Components:**
+
+**1. Database Schema**
+- `pricing_plans` table for Free, Pro Family, and Pro Plus tiers
+- `subscription_discounts` table for upfront and sibling discounts
+- `user_subscriptions` table for tracking customer subscriptions
+- `billing_transactions` table for payment history
+
+**2. Pricing Logic**
+- PricingCalculator class with sophisticated discount stacking
+- Sibling discount (5% per additional child, max 25%) applied first
+- Upfront payment discounts (5%/10%/20%) applied after sibling discount
+- Real-time pricing calculation API endpoint
+
+**3. Frontend Components**
+- Interactive PricingCalculator with children count and billing period controls
+- Real-time price updates and discount visualization
+- CheckoutFlow component with Stripe integration
+- Responsive pricing cards with feature comparisons
+
+**4. API Endpoints**
+- `/api/pricing/calculate` for real-time price calculations
+- `/api/subscriptions/create` for subscription creation with Stripe
+- Webhook handlers for Stripe payment events
+
+**5. Pricing Structure (USD)**
+- **Free Tier**: $0 (1 child, limited features)
+- **Pro Family**: $16/month base (2 children included, $3 per additional)
+- **Pro Plus**: $22/month base (3 children included, $3 per additional)
+
+**6. Discount System**
+- **Upfront discounts**: 5% (3mo), 10% (6mo), 20% (12mo)
+- **Sibling discounts**: 5% per additional child (max 5 siblings = 25% off)
+- **14-day free trial** for all paid plans
+
+### **Example Pricing:**
+Pro Family with 4 children, annual billing:
+- Base: $16 + $6 (2 extra children) = $22/month
+- Annual subtotal: $264
+- Sibling discount (10%): -$26.40 = $237.60
+- Annual upfront discount (20%): -$47.52 = **$190.08/year**
+- **Effective rate: $15.84/month**
+
+### **Implementation Benefits:**
+- Competitive with market leaders (IXL, DreamBox, Prodigy)
+- Family-first pricing that encourages multiple children
+- Strong incentives for annual commitments
+- Transparent discount stacking that builds trust
+- Stripe integration for reliable payment processing
+
+The implementation is production-ready and includes error handling, validation, webhook processing, and comprehensive testing structure. All pricing calculations are server-side to prevent manipulation, and the frontend provides real-time feedback for an excellent user experience.
+
+[1](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/516058d3-ad78-4c1b-81eb-9759c786fe33/achievements-ages-5-7.json)
+[2](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/0ad04381-a388-4a1b-bdb3-2ab2da946f99/assessment-ages-5-7.json)
+[3](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/ce34b2b9-65ed-4142-b0bc-8cf91d8d7b47/curriculum-ages-5-7.json)
+[4](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/d520dcf9-a740-4ecd-9073-7a64848d74f4/curriculum-modules-ages-5-7.json)
+[5](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/ee6eb9de-7ed2-46f3-88a8-8e34368c6aa1/nna-curriculum-ages-8-12.md)
+[6](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/59421331/c399b33e-81c5-47d1-a566-2ea4986b1dc0/standards-mapping-ages-5-7.json)
+[7](https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/c6c44011fca5e0e41bf5e79a239996d3/d27fb69f-5262-4a3a-af0d-85ae772b7ed9/a55e7604.md)
