@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,8 @@ import {
   FlaskConical,
   Heart,
   Users,
-  Gamepad2
+  Gamepad2,
+  CheckCircle
 } from "lucide-react";
 
 interface Child {
@@ -108,6 +110,7 @@ export default function ChildDashboard() {
   const [selectedChild, setSelectedChild] = useState<Child | null>(null);
   const [activeView, setActiveView] = useState<'parent' | 'child'>('child');
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   // Fetch child profiles
   const { data: children, isLoading: childrenLoading } = useQuery({
@@ -117,7 +120,7 @@ export default function ChildDashboard() {
 
   // Auto-select first child or user preference
   useEffect(() => {
-    if (children && children.length > 0 && !selectedChild) {
+    if (children && Array.isArray(children) && children.length > 0 && !selectedChild) {
       setSelectedChild(children[0]);
     }
   }, [children, selectedChild]);
@@ -168,7 +171,7 @@ export default function ChildDashboard() {
     );
   }
 
-  if (!children || children.length === 0) {
+  if (!children || !Array.isArray(children) || children.length === 0) {
     return (
       <div className="min-h-screen bg-background">
         <Header activeView={activeView} onViewChange={setActiveView} />
@@ -177,7 +180,12 @@ export default function ChildDashboard() {
             <CardContent className="p-8 text-center">
               <h2 className="text-2xl font-bold mb-4">No Children Found</h2>
               <p className="text-gray-600 mb-6">Create a child profile to start learning!</p>
-              <Button>Add Child Profile</Button>
+              <Button 
+                onClick={() => setLocation('/onboarding')}
+                data-testid="button-add-child-profile"
+              >
+                Add Child Profile
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -187,15 +195,15 @@ export default function ChildDashboard() {
   }
 
   const getActivityProgress = (activityId: string) => {
-    return activityProgress?.find((p: ActivityProgress) => p.activityId === activityId);
+    return Array.isArray(activityProgress) ? activityProgress.find((p: ActivityProgress) => p.activityId === activityId) : undefined;
   };
 
   const getCompletedActivitiesCount = () => {
-    return activityProgress?.filter((p: ActivityProgress) => p.status === 'completed').length || 0;
+    return Array.isArray(activityProgress) ? activityProgress.filter((p: ActivityProgress) => p.status === 'completed').length : 0;
   };
 
   const getTotalActivitiesCount = () => {
-    return activities?.length || 0;
+    return Array.isArray(activities) ? activities.length : 0;
   };
 
   const getProgressPercentage = () => {
@@ -334,9 +342,9 @@ export default function ChildDashboard() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {curriculumModules?.map((module: CurriculumModule) => {
+              {Array.isArray(curriculumModules) && curriculumModules.map((module: CurriculumModule) => {
                 const IconComponent = getSubjectIcon(module.subject);
-                const moduleActivities = activities?.filter((a: Activity) => a.subject === module.subject) || [];
+                const moduleActivities = Array.isArray(activities) ? activities.filter((a: Activity) => a.subject === module.subject) : [];
                 const completedActivities = moduleActivities.filter((a: Activity) => {
                   const progress = getActivityProgress(a.id);
                   return progress?.status === 'completed';
@@ -424,7 +432,7 @@ export default function ChildDashboard() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {activities?.slice(0, 8).map((activity: Activity) => {
+              {Array.isArray(activities) && activities.slice(0, 8).map((activity: Activity) => {
                 const progress = getActivityProgress(activity.id);
                 const colorClass = kindColors[activity.kind] || 'bg-gray-500';
                 

@@ -24,30 +24,30 @@ export default function Footer() {
           <div>
             <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-platform">Platform</h4>
             <ul className="space-y-2">
-              <li><Link href="/curriculum" data-testid="link-curriculum"><a className="text-gray-400 hover:text-white transition-colors">Curriculum</a></Link></li>
-              <li><Link href="/learning-paths" data-testid="link-learning-paths"><a className="text-gray-400 hover:text-white transition-colors">Learning Paths</a></Link></li>
-              <li><Link href="/assessment" data-testid="link-assessment"><a className="text-gray-400 hover:text-white transition-colors">Assessment</a></Link></li>
-              <li><Link href="/reports" data-testid="link-reports"><a className="text-gray-400 hover:text-white transition-colors">Reports</a></Link></li>
+              <li><Link href="/curriculum" className="text-gray-400 hover:text-white transition-colors" data-testid="link-curriculum">Curriculum</Link></li>
+              <li><Link href="/learning-paths" className="text-gray-400 hover:text-white transition-colors" data-testid="link-learning-paths">Learning Paths</Link></li>
+              <li><Link href="/assessment" className="text-gray-400 hover:text-white transition-colors" data-testid="link-assessment">Assessment</Link></li>
+              <li><Link href="/reports" className="text-gray-400 hover:text-white transition-colors" data-testid="link-reports">Reports</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-community">Community</h4>
             <ul className="space-y-2">
-              <li><Link href="/community" data-testid="link-forums"><a className="text-gray-400 hover:text-white transition-colors">Forums</a></Link></li>
-              <li><Link href="/events" data-testid="link-events"><a className="text-gray-400 hover:text-white transition-colors">Local Events</a></Link></li>
-              <li><Link href="/resources" data-testid="link-resources"><a className="text-gray-400 hover:text-white transition-colors">Resource Library</a></Link></li>
-              <li><Link href="/stories" data-testid="link-stories"><a className="text-gray-400 hover:text-white transition-colors">Success Stories</a></Link></li>
+              <li><Link href="/community" className="text-gray-400 hover:text-white transition-colors" data-testid="link-forums">Forums</Link></li>
+              <li><Link href="/events" className="text-gray-400 hover:text-white transition-colors" data-testid="link-events">Local Events</Link></li>
+              <li><Link href="/resources" className="text-gray-400 hover:text-white transition-colors" data-testid="link-resources">Resource Library</Link></li>
+              <li><Link href="/stories" className="text-gray-400 hover:text-white transition-colors" data-testid="link-stories">Success Stories</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-support">Support</h4>
             <ul className="space-y-2">
-              <li><Link href="/help" data-testid="link-help"><a className="text-gray-400 hover:text-white transition-colors">Help Center</a></Link></li>
-              <li><Link href="/getting-started" data-testid="link-getting-started"><a className="text-gray-400 hover:text-white transition-colors">Getting Started</a></Link></li>
-              <li><Link href="/contact" data-testid="link-contact"><a className="text-gray-400 hover:text-white transition-colors">Contact Us</a></Link></li>
-              <li><Link href="/privacy" data-testid="link-privacy"><a className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></Link></li>
+              <li><Link href="/help" className="text-gray-400 hover:text-white transition-colors" data-testid="link-help">Help Center</Link></li>
+              <li><Link href="/getting-started" className="text-gray-400 hover:text-white transition-colors" data-testid="link-getting-started">Getting Started</Link></li>
+              <li><Link href="/contact" className="text-gray-400 hover:text-white transition-colors" data-testid="link-contact">Contact Us</Link></li>
+              <li><Link href="/privacy" className="text-gray-400 hover:text-white transition-colors" data-testid="link-privacy">Privacy Policy</Link></li>
             </ul>
           </div>
         </div>
