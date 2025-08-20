@@ -176,7 +176,6 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <Header activeView={activeView} onViewChange={setActiveView} />
-
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -201,12 +200,9 @@ export default function Pricing() {
           <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6" data-testid="text-pricing-title">
             Choose Your Learning Adventure
           </h1>
-          <p className="text-xl mb-8 max-w-3xl mx-auto" data-testid="text-pricing-subtitle">
-            Flexible plans designed for worldschooling families. Start with a 14-day free trial on any paid plan.
-          </p>
+          <p className="text-xl mb-8 max-w-3xl mx-auto" data-testid="text-pricing-subtitle">Flexible plans designed for worldschooling families. Try our free-forever plan or get started with a 14-day free trial on any paid plan.</p>
         </div>
       </section>
-
       {/* Pricing Calculator */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -465,7 +461,6 @@ export default function Pricing() {
           </div>
         </div>
       </section>
-
       <Footer />
     </div>
   );
