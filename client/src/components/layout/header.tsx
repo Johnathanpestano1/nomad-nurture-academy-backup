@@ -15,68 +15,91 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-50">
+    <header className="bg-gradient-to-r from-white via-blue-50/30 to-purple-50/30 backdrop-blur-sm shadow-xl sticky top-0 z-50 border-b border-primary-purple/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-4">
+        <div className="flex justify-between items-center py-3">
+          {/* Logo Section */}
           <Link href="/">
-            <div className="flex items-center cursor-pointer">
+            <div className="flex items-center cursor-pointer group">
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-28 w-auto"
+                className="h-16 w-auto group-hover:scale-105 transition-transform duration-300"
                 data-testid="img-logo"
               />
             </div>
           </Link>
           
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link href="/dashboard" data-testid="link-dashboard" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
-              Dashboard
+          {/* Navigation Links */}
+          <nav className="hidden lg:flex items-center space-x-8">
+            <Link 
+              href="/dashboard" 
+              data-testid="link-dashboard" 
+              className="relative text-gray-700 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+            >
+              <span className="group-hover:drop-shadow-sm">📊 Dashboard</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
-            <Link href="/pricing" data-testid="link-pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
-              Pricing
+            <Link 
+              href="/pricing" 
+              data-testid="link-pricing" 
+              className="relative text-gray-700 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+            >
+              <span className="group-hover:drop-shadow-sm">💰 Pricing</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
-            <Link href="/community" data-testid="link-community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
-              Community
+            <Link 
+              href="/community" 
+              data-testid="link-community" 
+              className="relative text-gray-700 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+            >
+              <span className="group-hover:drop-shadow-sm">👥 Community</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
-            <Link href="/travel" data-testid="link-travel" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">
-              Travel
+            <Link 
+              href="/travel" 
+              data-testid="link-travel" 
+              className="relative text-gray-700 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+            >
+              <span className="group-hover:drop-shadow-sm">🌍 Travel</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
           </nav>
 
+          {/* Right Side Actions */}
           <div className="flex items-center space-x-4">
             {/* User Switch Toggle */}
             {user && (
-              <div className="bg-gray-100 rounded-xl p-1 flex">
+              <div className="bg-gradient-to-r from-primary-purple/10 via-coral/10 to-primary-purple/10 rounded-2xl p-1.5 flex shadow-inner">
                 <button 
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
                     activeView === 'parent' 
-                      ? 'bg-white shadow-sm text-primary-purple' 
-                      : 'text-gray-600 hover:text-primary-purple'
+                      ? 'bg-white shadow-lg text-primary-purple transform scale-105' 
+                      : 'text-gray-600 hover:text-primary-purple hover:bg-white/50'
                   }`}
                   onClick={() => onViewChange('parent')}
                   data-testid="button-parent-view"
                 >
-                  Parent
+                  👨‍👩‍👧‍👦 Parent
                 </button>
                 <button 
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
                     activeView === 'child' 
-                      ? 'bg-white shadow-sm text-primary-purple' 
-                      : 'text-gray-600 hover:text-primary-purple'
+                      ? 'bg-white shadow-lg text-primary-purple transform scale-105' 
+                      : 'text-gray-600 hover:text-primary-purple hover:bg-white/50'
                   }`}
                   onClick={() => onViewChange('child')}
                   data-testid="button-child-view"
                 >
-                  Child
+                  🧒 Child
                 </button>
               </div>
             )}
             
-            {user && (
-              <div className="flex items-center space-x-2">
+            {user ? (
+              <div className="flex items-center space-x-3">
                 {/* Profile Avatar */}
-                <div className="w-8 h-8 bg-primary-purple rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-primary-purple to-coral rounded-full flex items-center justify-center shadow-lg ring-2 ring-white hover:scale-110 transition-transform duration-300">
                   <span className="text-white text-sm font-bold" data-testid="text-user-initial">
                     U
                   </span>
@@ -84,10 +107,34 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <Button 
                   variant="ghost" 
                   size="sm"
+                  className="text-gray-600 hover:text-red-500 transition-colors"
                   onClick={() => window.location.href = "/api/logout"}
                   data-testid="button-logout"
                 >
                   Logout
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-3">
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  className="text-gray-600 hover:text-primary-purple font-medium"
+                  onClick={() => window.location.href = "/api/login"}
+                  data-testid="button-login"
+                >
+                  Sign In
+                </Button>
+                {/* Start for Free CTA Button */}
+                <Button 
+                  className="bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white px-6 py-2.5 rounded-full font-semibold text-sm shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 hover:from-coral hover:via-primary-purple hover:to-coral-pink relative overflow-hidden group"
+                  onClick={() => window.location.href = "/pricing"}
+                  data-testid="button-start-free"
+                >
+                  <span className="relative z-10 flex items-center space-x-2">
+                    <span>✨ Start for Free</span>
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/20 via-transparent to-sunshine-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </Button>
               </div>
             )}
@@ -96,31 +143,72 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Button 
               variant="ghost" 
               size="sm"
-              className="md:hidden"
+              className="lg:hidden p-2 rounded-xl hover:bg-primary-purple/10"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-testid="button-mobile-menu"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-6 h-6 text-gray-700" />
             </Button>
           </div>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4">
-            <nav className="flex flex-col space-y-2">
-              <Link href="/dashboard" data-testid="link-mobile-dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
-                Dashboard
+          <div className="lg:hidden border-t border-primary-purple/10 py-6 bg-gradient-to-b from-white/50 to-purple-50/30">
+            <nav className="flex flex-col space-y-3">
+              <Link 
+                href="/dashboard" 
+                data-testid="link-mobile-dashboard" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+              >
+                <span>📊</span>
+                <span>Dashboard</span>
               </Link>
-              <Link href="/pricing" data-testid="link-mobile-pricing" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
-                Pricing
+              <Link 
+                href="/pricing" 
+                data-testid="link-mobile-pricing" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+              >
+                <span>💰</span>
+                <span>Pricing</span>
               </Link>
-              <Link href="/community" data-testid="link-mobile-community" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
-                Community
+              <Link 
+                href="/community" 
+                data-testid="link-mobile-community" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+              >
+                <span>👥</span>
+                <span>Community</span>
               </Link>
-              <Link href="/travel" data-testid="link-mobile-travel" className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded">
-                Travel
+              <Link 
+                href="/travel" 
+                data-testid="link-mobile-travel" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+              >
+                <span>🌍</span>
+                <span>Travel</span>
               </Link>
+              
+              {/* Mobile CTA Button */}
+              {!user && (
+                <div className="px-2 pt-4 space-y-2">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-gray-600 hover:text-primary-purple font-medium"
+                    onClick={() => window.location.href = "/api/login"}
+                    data-testid="button-mobile-login"
+                  >
+                    Sign In
+                  </Button>
+                  <Button 
+                    className="w-full bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                    onClick={() => window.location.href = "/pricing"}
+                    data-testid="button-mobile-start-free"
+                  >
+                    ✨ Start for Free
+                  </Button>
+                </div>
+              )}
             </nav>
           </div>
         )}
