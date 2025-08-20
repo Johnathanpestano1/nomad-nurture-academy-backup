@@ -19,17 +19,13 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           <Link href="/">
-            <div className="flex items-center space-x-3 cursor-pointer">
+            <div className="flex items-center cursor-pointer">
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-16 w-auto"
+                className="h-20 w-auto"
                 data-testid="img-logo"
               />
-              <div>
-                <h1 className="font-nunito font-bold text-xl text-gray-900" data-testid="text-logo">Nomad Nurture</h1>
-                <p className="text-sm text-primary-purple font-medium" data-testid="text-tagline">Academy</p>
-              </div>
             </div>
           </Link>
           
