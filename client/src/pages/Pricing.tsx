@@ -149,18 +149,6 @@ export default function Pricing() {
       { text: "Live group tutoring sessions", included: true },
       { text: "14-day free trial", included: true }
     ],
-    pro_plus: [
-      { text: "Per child subscription ($22/month)", included: true },
-      { text: "Everything in Pro Plan", included: true },
-      { text: "Advanced adaptive assessments", included: true },
-      { text: "Priority support", included: true },
-      { text: "Live workshops access", included: true },
-      { text: "Early access to new features", included: true },
-      { text: "Advanced analytics & insights", included: true },
-      { text: "Personal learning coach", included: true },
-      { text: "1-on-1 tutoring sessions", included: true },
-      { text: "14-day free trial", included: true }
-    ]
   };
 
   if (plansLoading) {
@@ -173,7 +161,6 @@ export default function Pricing() {
 
   const freePlan = plans?.find((p: PricingPlan) => p.name === 'free');
   const proPlan = plans?.find((p: PricingPlan) => p.name === 'pro');
-  const proPlusPlan = plans?.find((p: PricingPlan) => p.name === 'pro_plus');
 
   return (
     <div className="min-h-screen bg-background">
@@ -345,7 +332,7 @@ export default function Pricing() {
                   <h3 className="font-semibold text-lg mb-4 text-center">💰 Your Custom Pricing</h3>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-gray-700">{childrenCount} × {selectedPlan === 'pro_plus' ? 'Pro Plus' : 'Pro'} subscription{childrenCount > 1 ? 's' : ''}</span>
+                      <span className="text-gray-700">{childrenCount} × Pro subscription{childrenCount > 1 ? 's' : ''}</span>
                       <span className="font-semibold">${formatPrice(pricing.baseCost)}/month</span>
                     </div>
                     
@@ -385,7 +372,7 @@ export default function Pricing() {
           </Card>
 
           {/* Pricing Plans */}
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
             
             {/* Free Plan */}
             <Card className="relative hover:shadow-xl transition-all duration-300 border-2 border-gray-100 hover:border-gray-200">
@@ -468,50 +455,6 @@ export default function Pricing() {
               </CardContent>
             </Card>
 
-            {/* Pro Plus Plan */}
-            <Card className="relative hover:shadow-xl transition-all duration-300 border-2 border-coral/30 hover:border-coral/50 bg-gradient-to-br from-white via-coral/5 to-white">
-              <CardHeader className="text-center pb-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-coral/10 via-coral/20 to-coral/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-coral/20">
-                  <Star className="w-6 h-6 text-coral" />
-                </div>
-                <CardTitle className="text-2xl">Pro Plus</CardTitle>
-                <p className="text-gray-600">Premium per-child subscription</p>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">
-                    ${formatPrice(proPlusPlan?.basePriceUsd || 2200)}
-                  </span>
-                  <span className="text-gray-600">/month per child</span>
-                  {childrenCount > 1 && pricing && selectedPlan === 'pro_plus' && (
-                    <div className="text-sm text-coral font-medium mt-2">
-                      {childrenCount} children = ${formatPrice(pricing.monthlyEquivalent)}/month total
-                    </div>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <ul className="space-y-3">
-                  {planFeatures.pro_plus.map((feature, index) => (
-                    <li key={index} className="flex items-center space-x-3">
-                      <Check className="w-5 h-5 text-green-500" />
-                      <span className="text-gray-900">{feature.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="pt-2">
-                  <Button 
-                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium" 
-                    onClick={() => {
-                      setSelectedPlan('pro_plus');
-                      handleStartTrial('pro_plus');
-                    }}
-                    disabled={createSubscriptionMutation.isPending}
-                    data-testid="button-plan-pro-plus"
-                  >
-                    {createSubscriptionMutation.isPending ? 'Processing...' : 'Start 14-Day Free Trial'}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           {/* Trust Indicators */}
