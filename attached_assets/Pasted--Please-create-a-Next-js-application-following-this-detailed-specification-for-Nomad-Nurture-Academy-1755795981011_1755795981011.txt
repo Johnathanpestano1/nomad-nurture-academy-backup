@@ -1,0 +1,76 @@
+"Please create a Next.js application following this detailed specification for Nomad Nurture Academy's user onboarding experience. Start with the landing page and progress through each step systematically."
+
+Key Features of This Implementation:
+🎯 Conversion-Optimized Flow
+
+Try-first approach: Users experience 2-3 sample activities before any signup
+
+Progressive disclosure: Information collected incrementally to reduce friction
+
+Value demonstration: Each step shows immediate benefits
+
+🏗️ Technical Architecture
+
+Next.js 15 App Router for modern React development
+
+PostgreSQL + Prisma for robust data management
+
+NextAuth.js v5 for authentication
+
+Tailwind + shadcn/ui for beautiful, accessible design
+
+📊 Sample Activities Included
+Based on your curriculum files, I've specified interactive demos like:
+
+Thai Market Math Adventure (ages 5-7)
+
+Global Pattern Explorer with African kente cloth
+
+Nutrition Detective label-reading game
+
+Research fact-checking challenges (ages 8-12)
+
+💰 Smart Pricing Integration
+
+Dynamic pricing calculator from previous implementation
+
+Family discount visualization
+
+Clear trial period emphasis
+
+Multiple payment options
+
+Implementation Strategy:
+Phase 1: Core onboarding flow (landing → age selection → activities)
+Phase 2: User registration and profile creation
+Phase 3: Pricing and trial signup
+Phase 4: Analytics and optimization
+
+Success Metrics Built-In:
+Landing to age selection: >80% target
+
+Activities to email capture: >25% target
+
+Email to trial signup: >60% target
+
+Comprehensive analytics tracking at each step
+
+Mobile-First Design:
+Touch-friendly activity interactions
+
+Responsive across all devices
+
+Fast loading for international users
+
+Accessible design (WCAG 2.1 compliant)
+
+How to Use with Replit Agent:
+Start a new Replit App and select "Create with Agent"
+
+Paste the complete prompt from the markdown file
+
+Let Agent build the initial structure
+
+Iterate as needed by asking Agent to refine specific components
+
+Test each phase before moving to the next

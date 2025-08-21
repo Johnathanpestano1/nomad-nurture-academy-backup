@@ -1,5 +1,6 @@
 import { Globe } from "lucide-react";
 import { Link } from "wouter";
+import logoMain from "@/assets/branding/logo-main-new.png";
 
 export default function Footer() {
   return (
@@ -8,13 +9,12 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center space-x-3 mb-6">
-              <div className="bg-coral p-2 rounded-xl">
-                <Globe className="text-white w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-nunito font-bold text-xl" data-testid="text-footer-brand">Nomad Nurture</h3>
-                <p className="text-sm text-gray-400" data-testid="text-footer-tagline">Academy</p>
-              </div>
+              <img 
+                src={logoMain} 
+                alt="Nomad Nurture Academy Logo" 
+                className="h-16 w-auto"
+                data-testid="img-footer-logo"
+              />
             </div>
             <p className="text-gray-400 mb-4" data-testid="text-footer-description">
               Empowering worldschooling families with comprehensive, global education solutions.

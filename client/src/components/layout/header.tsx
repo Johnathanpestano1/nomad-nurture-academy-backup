@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
-import logoMain from "@/assets/branding/logo-main.png";
+import logoMain from "@/assets/branding/logo-main-new.png";
 
 interface HeaderProps {
   activeView: 'parent' | 'child';
@@ -15,7 +15,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200" style={{backgroundColor: '#ffffff !important', color: '#000000 !important', minHeight: '80px', display: 'block !important'}}>
+    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200" style={{backgroundColor: '#ffffff', color: '#000000', minHeight: '80px'}}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-3">
           {/* Logo Section */}
@@ -37,9 +37,9 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/dashboard" 
                 data-testid="link-dashboard" 
                 className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-                style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
               >
-                <span className="group-hover:drop-shadow-sm" style={{color: '#000000 !important', fontWeight: '700 !important', display: 'inline !important', visibility: 'visible !important'}}>📊 Dashboard</span>
+                <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>📊 Dashboard</span>
                 <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
               </Link>
             )}
@@ -49,7 +49,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
               style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000 !important', fontWeight: '700 !important', display: 'inline !important', visibility: 'visible !important'}}>📖 About</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>📖 About</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
@@ -58,7 +58,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
               style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000 !important', fontWeight: '700 !important', display: 'inline !important', visibility: 'visible !important'}}>🔥 Pricing</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
@@ -67,7 +67,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
               style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000 !important', fontWeight: '700 !important', display: 'inline !important', visibility: 'visible !important'}}>👥 Community</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>👥 Community</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
@@ -76,7 +76,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
               style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000 !important', fontWeight: '700 !important', display: 'inline !important', visibility: 'visible !important'}}>🌍 Travel</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🌍 Travel</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
           </nav>
@@ -137,7 +137,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                   className="text-gray-800 hover:text-primary-purple font-semibold"
                   onClick={() => window.location.href = "/api/login"}
                   data-testid="button-login"
-                  style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                  style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
                 >
                   Sign In
                 </Button>
@@ -177,7 +177,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                   href="/dashboard" 
                   data-testid="link-mobile-dashboard" 
                   className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                  style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                  style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
                 >
                   <span>📊</span>
                   <span>Dashboard</span>
@@ -187,7 +187,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/about" 
                 data-testid="link-mobile-about" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
               >
                 <span>📖</span>
                 <span>About</span>
@@ -196,7 +196,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/pricing" 
                 data-testid="link-mobile-pricing" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
               >
                 <span>🔥</span>
                 <span>Pricing</span>
@@ -205,7 +205,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/community" 
                 data-testid="link-mobile-community" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
               >
                 <span>👥</span>
                 <span>Community</span>
@@ -214,7 +214,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/travel" 
                 data-testid="link-mobile-travel" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
               >
                 <span>🌍</span>
                 <span>Travel</span>
@@ -228,7 +228,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                     className="w-full text-gray-800 hover:text-primary-purple font-semibold"
                     onClick={() => window.location.href = "/api/login"}
                     data-testid="button-mobile-login"
-                    style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+                    style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
                   >
                     Sign In
                   </Button>
