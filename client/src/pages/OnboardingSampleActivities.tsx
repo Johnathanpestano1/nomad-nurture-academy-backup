@@ -294,6 +294,7 @@ export default function OnboardingSampleActivities() {
   };
 
   const renderActivity = (activity: Activity) => {
+    console.log('Rendering activity:', activity.type, activity);
     switch (activity.type) {
       case "counting_game":
         return (
@@ -737,28 +738,20 @@ export default function OnboardingSampleActivities() {
         );
 
       default:
+        // For any activity type that doesn't have a specific case
+        // This should not happen if activities are configured correctly
+        console.error('Unknown activity type:', activity.type);
         return (
           <div className="space-y-4">
-            <p className="text-lg">{activity.content.instruction}</p>
-            {activity.content.problem && (
-              <Card className="bg-gray-50">
-                <CardContent className="pt-4">
-                  <p className="font-semibold mb-2">Challenge:</p>
-                  <p>{activity.content.problem}</p>
-                  <div className="mt-4 space-y-2">
-                    {activity.content.considerations?.map((item: string, i: number) => (
-                      <p key={i} className="text-sm">{item}</p>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+            <p className="text-lg font-bold text-red-600">Activity not properly configured</p>
+            <p className="text-sm">Type: {activity.type}</p>
+            <p className="text-sm">ID: {activity.id}</p>
             <Button
-              onClick={() => handleActivityResponse("completed")}
+              onClick={() => handleActivityResponse("skipped")}
               className="w-full"
-              data-testid="button-complete"
+              data-testid="button-skip-broken"
             >
-              I've thought about it!
+              Skip This Activity
             </Button>
           </div>
         );

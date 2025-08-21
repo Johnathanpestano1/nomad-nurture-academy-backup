@@ -16,6 +16,7 @@ import Pricing from "@/pages/Pricing";
 import OnboardingLanding from "@/pages/OnboardingLanding";
 import OnboardingAgeSelection from "@/pages/OnboardingAgeSelection";
 import OnboardingSampleActivities from "@/pages/OnboardingSampleActivities";
+import OnboardingEmailCapture from "@/pages/OnboardingEmailCapture";
 import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 
 function Router() {
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/activities/:ageBand" component={OnboardingSampleActivities} />
+      <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
