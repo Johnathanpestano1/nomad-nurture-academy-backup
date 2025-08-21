@@ -43,9 +43,19 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               </Link>
             )}
             <Link 
+              href="/about" 
+              data-testid="link-about" 
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              style={{color: '#1f2937', fontWeight: '600'}}
+            >
+              <span className="group-hover:drop-shadow-sm">📖 About</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+            </Link>
+            <Link 
               href="/pricing" 
               data-testid="link-pricing" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              style={{color: '#1f2937', fontWeight: '600'}}
             >
               <span className="group-hover:drop-shadow-sm">🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -54,6 +64,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/community" 
               data-testid="link-community" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              style={{color: '#1f2937', fontWeight: '600'}}
             >
               <span className="group-hover:drop-shadow-sm">👥 Community</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -62,6 +73,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/travel" 
               data-testid="link-travel" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              style={{color: '#1f2937', fontWeight: '600'}}
             >
               <span className="group-hover:drop-shadow-sm">🌍 Travel</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -124,6 +136,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                   className="text-gray-800 hover:text-primary-purple font-semibold"
                   onClick={() => window.location.href = "/api/login"}
                   data-testid="button-login"
+                  style={{color: '#1f2937', fontWeight: '600'}}
                 >
                   Sign In
                 </Button>
@@ -163,15 +176,26 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                   href="/dashboard" 
                   data-testid="link-mobile-dashboard" 
                   className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                  style={{color: '#1f2937', fontWeight: '600'}}
                 >
                   <span>📊</span>
                   <span>Dashboard</span>
                 </Link>
               )}
               <Link 
+                href="/about" 
+                data-testid="link-mobile-about" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                style={{color: '#1f2937', fontWeight: '600'}}
+              >
+                <span>📖</span>
+                <span>About</span>
+              </Link>
+              <Link 
                 href="/pricing" 
                 data-testid="link-mobile-pricing" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                style={{color: '#1f2937', fontWeight: '600'}}
               >
                 <span>🔥</span>
                 <span>Pricing</span>
@@ -180,6 +204,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/community" 
                 data-testid="link-mobile-community" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                style={{color: '#1f2937', fontWeight: '600'}}
               >
                 <span>👥</span>
                 <span>Community</span>
@@ -188,6 +213,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 href="/travel" 
                 data-testid="link-mobile-travel" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                style={{color: '#1f2937', fontWeight: '600'}}
               >
                 <span>🌍</span>
                 <span>Travel</span>
@@ -201,6 +227,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                     className="w-full text-gray-800 hover:text-primary-purple font-semibold"
                     onClick={() => window.location.href = "/api/login"}
                     data-testid="button-mobile-login"
+                    style={{color: '#1f2937', fontWeight: '600'}}
                   >
                     Sign In
                   </Button>
