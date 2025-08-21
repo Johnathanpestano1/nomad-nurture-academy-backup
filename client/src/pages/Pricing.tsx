@@ -67,7 +67,7 @@ export default function Pricing() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'quarterly' | 'semi_annual' | 'annual'>('annual');
 
   // Fetch pricing plans
-  const { data: plans, isLoading: plansLoading } = useQuery({
+  const { data: plans, isLoading: plansLoading } = useQuery<PricingPlan[]>({
     queryKey: ["/api/pricing/plans"],
   });
 
@@ -357,7 +357,7 @@ export default function Pricing() {
                     {pricing.appliedDiscounts.length > 0 && (
                       <>
                         <Separator className="my-3" />
-                        {pricing.appliedDiscounts.map((discount, index) => (
+                        {pricing.appliedDiscounts.map((discount: any, index: number) => (
                           <div key={index} className="flex justify-between items-center text-green-600">
                             <span className="text-sm">🎉 {discount.description}</span>
                             <span className="font-semibold">-${formatPrice(discount.amount)}</span>
