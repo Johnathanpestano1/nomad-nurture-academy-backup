@@ -15,7 +15,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-gradient-to-r from-white via-blue-50/30 to-purple-50/30 backdrop-blur-sm shadow-xl sticky top-0 z-50 border-b border-primary-purple/10">
+    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-3">
           {/* Logo Section */}
@@ -35,7 +35,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Link 
               href="/dashboard" 
               data-testid="link-dashboard" 
-              className="relative text-gray-900 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
             >
               <span className="group-hover:drop-shadow-sm">📊 Dashboard</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -43,7 +43,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Link 
               href="/pricing" 
               data-testid="link-pricing" 
-              className="relative text-gray-900 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
             >
               <span className="group-hover:drop-shadow-sm">🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -51,7 +51,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Link 
               href="/community" 
               data-testid="link-community" 
-              className="relative text-gray-900 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
             >
               <span className="group-hover:drop-shadow-sm">👥 Community</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -59,7 +59,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
             <Link 
               href="/travel" 
               data-testid="link-travel" 
-              className="relative text-gray-900 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
             >
               <span className="group-hover:drop-shadow-sm">🌍 Travel</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -107,7 +107,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  className="text-gray-900 hover:text-red-500 transition-colors"
+                  className="text-gray-800 hover:text-red-500 transition-colors font-medium"
                   onClick={() => window.location.href = "/api/logout"}
                   data-testid="button-logout"
                 >
@@ -119,7 +119,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  className="text-gray-900 hover:text-primary-purple font-medium"
+                  className="text-gray-800 hover:text-primary-purple font-semibold"
                   onClick={() => window.location.href = "/api/login"}
                   data-testid="button-login"
                 >
@@ -147,19 +147,19 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-testid="button-mobile-menu"
             >
-              <Menu className="w-6 h-6 text-gray-900" />
+              <Menu className="w-6 h-6 text-gray-800" />
             </Button>
           </div>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-primary-purple/10 py-6 bg-gradient-to-b from-white/50 to-purple-50/30">
+          <div className="lg:hidden border-t border-gray-200 py-6 bg-white">
             <nav className="flex flex-col space-y-3">
               <Link 
                 href="/dashboard" 
                 data-testid="link-mobile-dashboard" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-900 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
               >
                 <span>📊</span>
                 <span>Dashboard</span>
@@ -167,7 +167,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <Link 
                 href="/pricing" 
                 data-testid="link-mobile-pricing" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-900 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
               >
                 <span>🔥</span>
                 <span>Pricing</span>
@@ -175,7 +175,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <Link 
                 href="/community" 
                 data-testid="link-mobile-community" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-900 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
               >
                 <span>👥</span>
                 <span>Community</span>
@@ -183,7 +183,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <Link 
                 href="/travel" 
                 data-testid="link-mobile-travel" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-900 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
               >
                 <span>🌍</span>
                 <span>Travel</span>
@@ -194,7 +194,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <div className="px-2 pt-4 space-y-2">
                   <Button 
                     variant="ghost" 
-                    className="w-full text-gray-900 hover:text-primary-purple font-medium"
+                    className="w-full text-gray-800 hover:text-primary-purple font-semibold"
                     onClick={() => window.location.href = "/api/login"}
                     data-testid="button-mobile-login"
                   >
