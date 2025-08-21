@@ -671,12 +671,12 @@ export default function OnboardingSampleActivities() {
               <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
               <Button
                 variant="outline"
-                onClick={() => speak(activity.content.claim)}
+                onClick={() => speak(`${activity.content.instruction} ${activity.content.claim}`)}
                 className="gap-2"
                 data-testid="button-listen-claim"
               >
                 <Volume2 className="w-4 h-4" />
-                Listen to Claim
+                Listen to Question
               </Button>
             </div>
             <Card className="bg-yellow-50">
@@ -720,12 +720,12 @@ export default function OnboardingSampleActivities() {
               <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
               <Button
                 variant="outline"
-                onClick={() => speak(`Look at this data about ${activity.content.visualData.title}`)}
+                onClick={() => speak(`${activity.content.instruction} Look at this data about ${activity.content.visualData.title}. ${activity.content.question}`)}
                 className="gap-2"
                 data-testid="button-listen-data"
               >
                 <Volume2 className="w-4 h-4" />
-                Listen to Instructions
+                Listen to Question
               </Button>
             </div>
             <Card className="bg-blue-50">
@@ -766,7 +766,7 @@ export default function OnboardingSampleActivities() {
               <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
               <Button
                 variant="outline"
-                onClick={() => speak(activity.content.problem)}
+                onClick={() => speak(`${activity.content.instruction} ${activity.content.problem}`)}
                 className="gap-2"
                 data-testid="button-listen-problem"
               >

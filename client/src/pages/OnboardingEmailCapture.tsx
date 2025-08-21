@@ -56,9 +56,9 @@ export default function OnboardingEmailCapture() {
         description: "Your account has been created successfully"
       });
 
-      // Navigate to signup/login
+      // Navigate to pricing page after successful onboarding
       setTimeout(() => {
-        setLocation("/api/login");
+        setLocation("/pricing");
       }, 1500);
     } catch (error) {
       console.error("Error capturing email:", error);
