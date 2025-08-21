@@ -397,7 +397,7 @@ export default function Pricing() {
                   ))}
                 </ul>
                 <Button 
-                  className="w-full" 
+                  className="w-full border-2 border-gray-200 hover:border-primary-purple hover:bg-primary-purple hover:text-white transition-all duration-300 font-medium" 
                   variant="outline"
                   onClick={() => handleStartTrial('free')}
                   data-testid="button-plan-free"
