@@ -308,7 +308,7 @@ export default function Pricing() {
                   </div>
                   <div className="text-center">
                     <span className="text-2xl font-bold text-primary-purple">{childrenCount}</span>
-                    <span className="text-gray-600 ml-2">children</span>
+                    <span className="text-gray-600 ml-2">{childrenCount === 1 ? 'child' : 'children'}</span>
                   </div>
                 </div>
 
