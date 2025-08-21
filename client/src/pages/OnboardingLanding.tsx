@@ -1,0 +1,358 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
+
+export default function OnboardingLanding() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [sessionId, setSessionId] = useState<string>("");
+
+  useEffect(() => {
+    // Generate unique session ID for tracking
+    const id = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    setSessionId(id);
+    localStorage.setItem("onboarding_session", id);
+
+    // Track landing page view
+    fetch("/api/onboarding/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: id,
+        event: "landing_page_view",
+        timestamp: new Date().toISOString()
+      })
+    }).catch(console.error);
+  }, []);
+
+  const handleStartJourney = () => {
+    // Track conversion to age selection
+    fetch("/api/onboarding/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId,
+        event: "start_journey_clicked",
+        timestamp: new Date().toISOString()
+      })
+    }).catch(console.error);
+
+    setLocation("/onboarding/age-selection");
+  };
+
+  const features = [
+    {
+      icon: <Globe className="w-5 h-5" />,
+      title: "Global Learning Adventures",
+      description: "Explore cultures through Thai market math, African patterns, and Nordic stories"
+    },
+    {
+      icon: <BookOpen className="w-5 h-5" />,
+      title: "Age-Tailored Activities",
+      description: "Perfect for ages 2-12 with content that grows with your child"
+    },
+    {
+      icon: <Users className="w-5 h-5" />,
+      title: "Family Learning",
+      description: "Connect through shared educational experiences while traveling"
+    },
+    {
+      icon: <Sparkles className="w-5 h-5" />,
+      title: "Try Before You Buy",
+      description: "Experience 3 free activities before signup - no credit card required"
+    }
+  ];
+
+  const testimonials = [
+    {
+      name: "Sarah M.",
+      role: "Digital Nomad Mom",
+      content: "My 7-year-old loves the Thai market math games! Learning feels like play.",
+      rating: 5
+    },
+    {
+      name: "Mike D.",
+      role: "Remote Working Dad",
+      content: "Finally, education that travels with us. The offline mode is a lifesaver!",
+      rating: 5
+    },
+    {
+      name: "Lisa K.",
+      role: "Homeschooling Parent",
+      content: "The cultural integration is brilliant. My kids are learning so much!",
+      rating: 5
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+      {/* Hero Section */}
+      <div className="container mx-auto px-4 pt-8 pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-4xl mx-auto"
+        >
+          <Badge className="mb-4 bg-green-100 text-green-800" data-testid="badge-try-free">
+            <PlayCircle className="w-4 h-4 mr-1" />
+            Try 3 Activities Free - No Signup Required
+          </Badge>
+
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            Turn Every Journey Into a Learning Adventure
+          </h1>
+
+          <p className="text-xl text-gray-600 mb-8">
+            Engaging education for nomad families. Watch your child explore Thai markets, 
+            African patterns, and global cultures through interactive learning that travels with you.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <Button 
+              onClick={handleStartJourney}
+              size="lg"
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-6 text-lg"
+              data-testid="button-start-journey"
+            >
+              Start Your Free Journey
+              <ChevronRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button 
+              variant="outline" 
+              size="lg"
+              onClick={() => setLocation("/about")}
+              className="px-8 py-6 text-lg"
+              data-testid="button-learn-more"
+            >
+              Learn More
+            </Button>
+          </div>
+
+          <p className="text-sm text-gray-500">
+            Join 10,000+ nomad families • No credit card required • 14-day free trial after signup
+          </p>
+        </motion.div>
+      </div>
+
+      {/* Features Grid */}
+      <div className="container mx-auto px-4 py-16 bg-white">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="text-3xl font-bold text-center mb-12">Why Nomad Families Choose Us</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <Card className="h-full hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                      {feature.icon}
+                    </div>
+                    <CardTitle className="text-lg">{feature.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600">{feature.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Sample Activities Preview */}
+      <div className="container mx-auto px-4 py-16">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-3xl font-bold mb-4">Try These Activities Right Now</h2>
+          <p className="text-xl text-gray-600">No signup needed - just click and play!</p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+            viewport={{ once: true }}
+          >
+            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-orange-400 to-red-500 rounded-t-lg flex items-center justify-center">
+                <div className="text-white text-center">
+                  <p className="text-4xl mb-2">🏪</p>
+                  <p className="font-bold">Thai Market Math</p>
+                </div>
+              </div>
+              <CardContent className="pt-4">
+                <Badge className="mb-2">Ages 5-7</Badge>
+                <p className="text-sm text-gray-600">
+                  Calculate prices in a bustling Thai market while learning about local culture
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            viewport={{ once: true }}
+          >
+            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-purple-400 to-pink-500 rounded-t-lg flex items-center justify-center">
+                <div className="text-white text-center">
+                  <p className="text-4xl mb-2">🎨</p>
+                  <p className="font-bold">African Pattern Explorer</p>
+                </div>
+              </div>
+              <CardContent className="pt-4">
+                <Badge className="mb-2">Ages 5-7</Badge>
+                <p className="text-sm text-gray-600">
+                  Create beautiful Kente cloth patterns while learning geometry and culture
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            viewport={{ once: true }}
+          >
+            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-green-400 to-blue-500 rounded-t-lg flex items-center justify-center">
+                <div className="text-white text-center">
+                  <p className="text-4xl mb-2">🔍</p>
+                  <p className="font-bold">Fact Detective</p>
+                </div>
+              </div>
+              <CardContent className="pt-4">
+                <Badge className="mb-2">Ages 8-12</Badge>
+                <p className="text-sm text-gray-600">
+                  Research and verify facts about different countries using critical thinking
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        <div className="text-center">
+          <Button 
+            onClick={handleStartJourney}
+            size="lg"
+            className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white"
+            data-testid="button-try-activities"
+          >
+            <PlayCircle className="mr-2 w-5 h-5" />
+            Try These Activities Free
+          </Button>
+        </div>
+      </div>
+
+      {/* Testimonials */}
+      <div className="container mx-auto px-4 py-16 bg-gray-50">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="text-3xl font-bold text-center mb-12">What Nomad Families Say</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex mb-4">
+                      {[...Array(testimonial.rating)].map((_, i) => (
+                        <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
+                    <p className="text-gray-600 mb-4 italic">"{testimonial.content}"</p>
+                    <div>
+                      <p className="font-semibold">{testimonial.name}</p>
+                      <p className="text-sm text-gray-500">{testimonial.role}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* CTA Section */}
+      <div className="container mx-auto px-4 py-16">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 md:p-12 text-white text-center"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Ready to Transform Your Child's Learning Journey?
+          </h2>
+          <p className="text-xl mb-8 opacity-90">
+            Try 3 activities free, then get 14 days free trial when you sign up
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+            <Button 
+              onClick={handleStartJourney}
+              size="lg"
+              className="bg-white text-blue-600 hover:bg-gray-100"
+              data-testid="button-start-free"
+            >
+              Start Free Now
+              <ChevronRight className="ml-2 w-5 h-5" />
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-6 text-sm">
+            <div className="flex items-center">
+              <CheckCircle2 className="w-5 h-5 mr-2" />
+              No credit card required
+            </div>
+            <div className="flex items-center">
+              <CheckCircle2 className="w-5 h-5 mr-2" />
+              Cancel anytime
+            </div>
+            <div className="flex items-center">
+              <CheckCircle2 className="w-5 h-5 mr-2" />
+              Works offline
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

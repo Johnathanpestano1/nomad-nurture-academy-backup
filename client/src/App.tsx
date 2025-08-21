@@ -13,6 +13,9 @@ import ChildDashboard from "@/pages/ChildDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
+import OnboardingLanding from "@/pages/OnboardingLanding";
+import OnboardingAgeSelection from "@/pages/OnboardingAgeSelection";
+import OnboardingSampleActivities from "@/pages/OnboardingSampleActivities";
 import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 
 function Router() {
@@ -20,12 +23,14 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={isLoading || !isAuthenticated ? Landing : Home} />
+      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={ParentDashboard} />
       <Route path="/child-learning" component={ChildLearning} />
       <Route path="/child-dashboard" component={ChildDashboard} />
-      <Route path="/onboarding" component={Onboarding} />
+      <Route path="/onboarding" component={OnboardingLanding} />
+      <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
+      <Route path="/onboarding/activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />

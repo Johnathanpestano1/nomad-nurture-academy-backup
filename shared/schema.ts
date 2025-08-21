@@ -509,6 +509,51 @@ export const insertChildProfileSchema = createInsertSchema(childProfiles).pick({
   learningPreferences: true,
 });
 
+// Onboarding and Trial tracking
+export const onboardingProgress = pgTable("onboarding_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(), // For anonymous users
+  userId: varchar("user_id"), // Once they sign up
+  currentStep: varchar("current_step", { 
+    enum: ['landing', 'age_selection', 'sample_activities', 'email_capture', 'registration', 'pricing', 'completed'] 
+  }).default('landing'),
+  selectedAgeBand: varchar("selected_age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }),
+  completedActivities: jsonb("completed_activities").default('[]'),
+  email: varchar("email"),
+  conversionMetrics: jsonb("conversion_metrics").default('{}'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Sample activities for try-first experience
+export const sampleActivities = pgTable("sample_activities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ageBand: varchar("age_band", { enum: ['toddler_2_4', 'junior_5_7', 'tween_8_12'] }).notNull(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  activityType: varchar("activity_type", { 
+    enum: ['math_game', 'pattern_explorer', 'nutrition_detective', 'fact_checker', 'creative_story', 'cultural_journey'] 
+  }).notNull(),
+  durationMin: integer("duration_min").default(5),
+  content: jsonb("content").notNull().default('{}'),
+  previewImage: varchar("preview_image"),
+  isActive: boolean("is_active").default(true),
+  order: integer("order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Trial activity attempts
+export const trialActivityAttempts = pgTable("trial_activity_attempts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  sampleActivityId: varchar("sample_activity_id").notNull().references(() => sampleActivities.id),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  engagementScore: real("engagement_score"),
+  responses: jsonb("responses").default('{}'),
+  timeSpentSec: integer("time_spent_sec").default(0),
+});
+
 // Types
 // Pricing Plans
 export const pricingPlans = pgTable("pricing_plans", {
