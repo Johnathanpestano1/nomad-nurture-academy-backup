@@ -12,7 +12,7 @@ export default function Footer() {
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-80 w-auto"
+                className="h-72 w-auto"
                 data-testid="img-footer-logo"
               />
             </div>
