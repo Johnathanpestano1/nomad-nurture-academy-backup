@@ -47,7 +47,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/about" 
               data-testid="link-about" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
             >
               <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>📖 About</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -56,7 +56,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/pricing" 
               data-testid="link-pricing" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
             >
               <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -65,7 +65,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/community" 
               data-testid="link-community" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
             >
               <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>👥 Community</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
@@ -74,7 +74,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/travel" 
               data-testid="link-travel" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000 !important', fontWeight: '700 !important', textDecoration: 'none !important', display: 'inline-block !important', visibility: 'visible !important'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
             >
               <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🌍 Travel</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
