@@ -12,7 +12,7 @@ import {
   sampleActivities,
   trialActivityAttempts
 } from "@shared/schema";
-import { db } from "./db";
+import { db, pool } from "./db";
 import { 
   curriculumModules, 
   activities, 
@@ -783,29 +783,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId, event, data, timestamp } = req.body;
       
-      // Save tracking event to database
-      await db.insert(onboardingProgress)
-        .values({
-          sessionId,
-          currentStep: data?.step || 'landing',
-          selectedAgeBand: data?.ageBand,
-          completedActivities: data?.activities || [],
-          conversionMetrics: {
-            event,
-            data,
-            timestamp
-          }
-        })
-        .onConflictDoUpdate({
-          target: onboardingProgress.sessionId,
-          set: {
-            currentStep: data?.step || 'landing',
-            selectedAgeBand: data?.ageBand,
-            completedActivities: data?.activities || [],
-            conversionMetrics: { event, data, timestamp },
-            updatedAt: new Date()
-          }
-        });
+      // Save tracking event to database using raw SQL
+      await pool.query(`
+        INSERT INTO onboarding_progress (session_id, current_step, selected_age_band, completed_activities, conversion_metrics, updated_at)
+        VALUES ($1, $2, $3, $4, $5, NOW())
+        ON CONFLICT (session_id) DO UPDATE SET
+          current_step = $2,
+          selected_age_band = $3,
+          completed_activities = $4,
+          conversion_metrics = onboarding_progress.conversion_metrics || $5,
+          updated_at = NOW()
+      `, [
+        sessionId,
+        data?.step || 'landing',
+        data?.ageBand || null,
+        data?.activities || [],
+        JSON.stringify({ event, data, timestamp })
+      ]);
       
       res.json({ success: true });
     } catch (error) {
@@ -818,25 +812,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId, currentStep, selectedAgeBand, completedActivities, responses, totalScore } = req.body;
       
-      // Update onboarding progress
-      await db.insert(onboardingProgress)
-        .values({
-          sessionId,
-          currentStep,
-          selectedAgeBand,
-          completedActivities: completedActivities || [],
-          conversionMetrics: { responses, totalScore }
-        })
-        .onConflictDoUpdate({
-          target: onboardingProgress.sessionId,
-          set: {
-            currentStep,
-            selectedAgeBand,
-            completedActivities: completedActivities || [],
-            conversionMetrics: { responses, totalScore },
-            updatedAt: new Date()
-          }
-        });
+      // Update onboarding progress using raw SQL
+      await pool.query(`
+        INSERT INTO onboarding_progress (session_id, current_step, selected_age_band, completed_activities, conversion_metrics, updated_at)
+        VALUES ($1, $2, $3, $4, $5, NOW())
+        ON CONFLICT (session_id) DO UPDATE SET
+          current_step = $2,
+          selected_age_band = $3,
+          completed_activities = $4,
+          conversion_metrics = onboarding_progress.conversion_metrics || $5,
+          updated_at = NOW()
+      `, [
+        sessionId,
+        currentStep,
+        selectedAgeBand,
+        completedActivities || [],
+        JSON.stringify({ responses, totalScore })
+      ]);
       
       res.json({ success: true });
     } catch (error) {
@@ -850,15 +842,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { ageBand } = req.params;
       
-      const activities = await db.select()
-        .from(sampleActivities)
-        .where(and(
-          eq(sampleActivities.ageBand, ageBand as any),
-          eq(sampleActivities.isActive, true)
-        ))
-        .orderBy(sampleActivities.order);
+      const result = await pool.query(`
+        SELECT * FROM sample_activities 
+        WHERE age_band = $1 AND is_active = true 
+        ORDER BY order_num
+      `, [ageBand]);
       
-      res.json(activities);
+      res.json(result.rows);
     } catch (error) {
       console.error('Error fetching sample activities:', error);
       res.status(500).json({ message: 'Failed to fetch sample activities' });
@@ -870,15 +860,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId, sampleActivityId, responses, timeSpentSec, engagementScore } = req.body;
       
-      await db.insert(trialActivityAttempts)
-        .values({
-          sessionId,
-          sampleActivityId,
-          responses,
-          timeSpentSec,
-          engagementScore,
-          completedAt: new Date()
-        });
+      await pool.query(`
+        INSERT INTO trial_activity_attempts 
+        (session_id, sample_activity_id, responses, time_spent_sec, engagement_score, completed_at)
+        VALUES ($1, $2, $3, $4, $5, NOW())
+      `, [
+        sessionId,
+        sampleActivityId,
+        JSON.stringify(responses),
+        timeSpentSec,
+        engagementScore
+      ]);
       
       res.json({ success: true });
     } catch (error) {

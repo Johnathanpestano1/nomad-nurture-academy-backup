@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, ArrowRight, CheckCircle2, Star, Trophy, 
-  PlayCircle, RefreshCw, Sparkles, Timer 
+  PlayCircle, RefreshCw, Sparkles, Timer, Volume2 
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -31,39 +31,51 @@ export default function OnboardingSampleActivities() {
   const [timeSpent, setTimeSpent] = useState(0);
   const sessionId = localStorage.getItem("onboarding_session");
 
-  // Sample activities data based on age band
+  // Helper function for text-to-speech
+  const speak = (text: string) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9;
+    utterance.pitch = 1.1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+  };
+
+  // Sample activities data based on age band - more visual, less reading
   const sampleActivitiesData = {
     toddler_2_4: [
       {
         id: "counting_safari",
-        title: "Animal Safari Count",
+        title: "Animal Safari Count 🦁",
         type: "counting_game",
         content: {
-          instruction: "Count the animals in the safari!",
+          instruction: "How many animals do you see?",
+          audioPrompt: "Let's count the animals together! Tap each animal as we count!",
           animals: ["🦁", "🐘", "🦒", "🦓", "🐆"],
-          question: "How many animals do you see?",
+          question: "Tap the right number!",
           correctAnswer: 5
         }
       },
       {
         id: "color_garden",
-        title: "Color Magic Garden",
+        title: "Rainbow Garden 🌈",
         type: "color_matching",
         content: {
           instruction: "Match the flowers to their colors!",
+          audioPrompt: "Can you find the red flower? The yellow flower? Let's match them!",
           items: [
-            { flower: "🌹", color: "Red" },
-            { flower: "🌻", color: "Yellow" },
-            { flower: "🌺", color: "Pink" }
+            { flower: "🌹", color: "Red", colorCode: "#ef4444" },
+            { flower: "🌻", color: "Yellow", colorCode: "#eab308" },
+            { flower: "🌺", color: "Pink", colorCode: "#ec4899" }
           ]
         }
       },
       {
         id: "shape_builder",
-        title: "Shape Builder",
+        title: "Shape Explorer 🔵",
         type: "shape_recognition",
         content: {
           instruction: "Find all the circles!",
+          audioPrompt: "Circles are round like balls! Can you find all the circles?",
           shapes: ["⭕", "⬜", "⭕", "🔺", "⭕"],
           targetShape: "circle"
         }
@@ -72,99 +84,107 @@ export default function OnboardingSampleActivities() {
     junior_5_7: [
       {
         id: "thai_market_math",
-        title: "Thai Market Math Adventure",
-        type: "math_game",
+        title: "Market Adventure 🥭",
+        type: "visual_math",
         content: {
-          instruction: "You're at a Thai market! Help calculate the total cost.",
-          scenario: "You want to buy 3 mangoes (20 baht each) and 2 coconuts (15 baht each).",
-          question: "How much money do you need?",
-          hint: "Remember: 3 × 20 = ? and 2 × 15 = ?",
+          instruction: "Help buy fruits at the market!",
+          audioPrompt: "We need 3 mangoes and 2 coconuts. How much money do we need?",
+          scenario: "🥭🥭🥭 = 60 baht\n🥥🥥 = 30 baht",
+          visual: {
+            mangoes: { emoji: "🥭", count: 3, price: 20 },
+            coconuts: { emoji: "🥥", count: 2, price: 15 }
+          },
+          question: "Total cost?",
           correctAnswer: 90,
-          culturalNote: "In Thailand, bargaining at markets is common and fun!"
+          culturalNote: "In Thailand, markets are colorful and fun!"
         }
       },
       {
         id: "african_patterns",
-        title: "African Kente Pattern Explorer",
+        title: "Pattern Adventure 🎨",
         type: "pattern_game",
         content: {
-          instruction: "Complete the Kente cloth pattern!",
-          pattern: ["🟦", "🟨", "🟥", "🟦", "🟨", "?"],
-          options: ["🟥", "🟦", "🟨", "🟩"],
-          correctAnswer: "🟥",
-          culturalNote: "Kente cloth from Ghana tells stories through patterns and colors!"
+          instruction: "Complete the pattern!",
+          audioPrompt: "Look at the pattern. What comes next?",
+          pattern: ["🔵", "🟡", "🔴", "🔵", "🟡", "❓"],
+          options: ["🔴", "🔵", "🟡", "🟢"],
+          correctAnswer: "🔴",
+          culturalNote: "Patterns tell stories in African art!"
         }
       },
       {
-        id: "nutrition_detective",
-        title: "Nutrition Label Detective",
-        type: "reading_comprehension",
+        id: "healthy_foods",
+        title: "Food Explorer 🍎",
+        type: "visual_sorting",
         content: {
-          instruction: "Read the nutrition label and answer the question!",
-          label: {
-            product: "Tropical Fruit Snack",
-            servingSize: "1 pack (50g)",
-            calories: 120,
-            sugar: "15g",
-            vitamins: ["Vitamin C: 60%", "Vitamin A: 20%"]
-          },
-          question: "Is this snack high in Vitamin C?",
-          options: ["Yes", "No"],
-          correctAnswer: "Yes"
+          instruction: "Which foods give you energy?",
+          audioPrompt: "Healthy foods help you grow strong! Can you find all the healthy foods?",
+          items: [
+            { emoji: "🍎", name: "Apple", healthy: true },
+            { emoji: "🍕", name: "Pizza", healthy: false },
+            { emoji: "🥕", name: "Carrot", healthy: true },
+            { emoji: "🍪", name: "Cookie", healthy: false },
+            { emoji: "🥦", name: "Broccoli", healthy: true },
+            { emoji: "🍭", name: "Candy", healthy: false }
+          ],
+          correctAnswer: 3
         }
       }
     ],
     tween_8_12: [
       {
         id: "fact_checker",
-        title: "Global Fact Detective",
+        title: "Fact Detective 🔍",
         type: "critical_thinking",
         content: {
-          instruction: "Research and verify this claim!",
+          instruction: "Is this fact true or false?",
           claim: "The Great Wall of China is visible from space with the naked eye.",
           hints: [
-            "Consider: How wide is the wall?",
-            "Think about: What else would be visible if this were true?",
-            "Research tip: Check NASA's official statements"
+            "Think: How wide is the wall?",
+            "What else would be visible if this were true?",
+            "NASA has answered this question!"
           ],
           correctAnswer: false,
-          explanation: "NASA confirms this is a myth. The wall is too narrow to see from space without aid."
+          explanation: "NASA confirms this is a myth!"
         }
       },
       {
-        id: "climate_researcher",
-        title: "Climate Change Researcher",
-        type: "research_project",
+        id: "climate_data",
+        title: "Climate Researcher 🌍",
+        type: "data_analysis",
         content: {
-          instruction: "Analyze this data about sea levels",
-          data: {
-            "1900": "0 mm",
-            "1950": "+50 mm",
-            "2000": "+150 mm",
-            "2020": "+210 mm"
+          instruction: "What does this graph show?",
+          visualData: {
+            title: "Sea Level Rise",
+            points: [
+              { year: "1900", level: 0, bar: "▪" },
+              { year: "1950", level: 50, bar: "▪▪▪" },
+              { year: "2000", level: 150, bar: "▪▪▪▪▪▪" },
+              { year: "2020", level: 210, bar: "▪▪▪▪▪▪▪▪" }
+            ]
           },
-          question: "What trend do you observe?",
+          question: "What trend do you see?",
           options: [
-            "Sea levels are rising faster over time",
-            "Sea levels are stable",
-            "Sea levels are falling"
+            "Rising faster over time",
+            "Staying the same",
+            "Going down"
           ],
-          correctAnswer: "Sea levels are rising faster over time"
+          correctAnswer: "Rising faster over time"
         }
       },
       {
-        id: "entrepreneur_challenge",
-        title: "Young Entrepreneur Challenge",
+        id: "entrepreneur",
+        title: "Young Innovator 💡",
         type: "problem_solving",
         content: {
-          instruction: "Design a solution for nomad families!",
-          problem: "Nomad families need a way to keep kids learning while traveling without internet.",
+          instruction: "Design a solution!",
+          problem: "Nomad kids need to learn without internet.",
           considerations: [
-            "Must work offline",
-            "Should be portable",
-            "Needs to be engaging"
+            "📱 Works offline",
+            "🎒 Easy to carry",
+            "🎮 Fun to use"
           ],
-          evaluate: "Think about feasibility, cost, and impact"
+          evaluate: "Think about: Is it practical? Affordable? Helpful?"
         }
       }
     ]
@@ -181,7 +201,17 @@ export default function OnboardingSampleActivities() {
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
 
-    return () => clearInterval(interval);
+    // Speak introduction based on age
+    if (ageBand === "toddler_2_4") {
+      speak("Let's play some fun games together!");
+    } else if (ageBand === "junior_5_7") {
+      speak("Ready for some exciting activities?");
+    }
+
+    return () => {
+      clearInterval(interval);
+      speechSynthesis.cancel();
+    };
   }, [ageBand]);
 
   const handleActivityResponse = (response: any) => {
@@ -197,7 +227,7 @@ export default function OnboardingSampleActivities() {
     const updatedActivities = [...activities];
     updatedActivities[currentActivityIndex].completed = true;
     
-    // Calculate score (simplified)
+    // Calculate score
     if (activity.content.correctAnswer !== undefined) {
       updatedActivities[currentActivityIndex].score = 
         response === activity.content.correctAnswer ? 100 : 50;
@@ -206,6 +236,13 @@ export default function OnboardingSampleActivities() {
     }
     
     setActivities(updatedActivities);
+
+    // Speak encouragement
+    if (response === activity.content.correctAnswer) {
+      speak("Great job! You got it right!");
+    } else if (activity.content.correctAnswer !== undefined) {
+      speak("Good try! Let's do the next one!");
+    }
 
     // Track activity completion
     fetch("/api/onboarding/track", {
@@ -235,6 +272,7 @@ export default function OnboardingSampleActivities() {
       });
     } else {
       setShowResults(true);
+      speak("Amazing work! You finished all the activities!");
     }
   };
 
@@ -260,27 +298,45 @@ export default function OnboardingSampleActivities() {
       case "counting_game":
         return (
           <div className="space-y-4">
-            <p className="text-lg">{activity.content.instruction}</p>
-            <div className="flex justify-center gap-4 text-4xl py-8">
+            <div className="text-center">
+              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen to Instructions
+              </Button>
+            </div>
+            
+            <div className="flex justify-center gap-4 text-5xl py-8">
               {activity.content.animals.map((animal: string, i: number) => (
-                <motion.span
+                <motion.button
                   key={i}
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: i * 0.1 }}
+                  whileTap={{ scale: 0.8 }}
+                  onClick={() => speak(`${i + 1}`)}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  data-testid={`button-animal-${i}`}
                 >
                   {animal}
-                </motion.span>
+                </motion.button>
               ))}
             </div>
-            <p className="font-semibold">{activity.content.question}</p>
-            <div className="flex justify-center gap-2">
+            
+            <p className="text-xl font-semibold text-center">{activity.content.question}</p>
+            <div className="flex justify-center gap-3">
               {[3, 4, 5, 6].map(num => (
                 <Button
                   key={num}
                   onClick={() => handleActivityResponse(num)}
                   variant="outline"
                   size="lg"
+                  className="text-2xl w-16 h-16"
                   data-testid={`button-answer-${num}`}
                 >
                   {num}
@@ -290,17 +346,174 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
-      case "math_game":
+      case "color_matching":
         return (
           <div className="space-y-4">
-            <p className="text-lg">{activity.content.instruction}</p>
+            <div className="text-center">
+              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen-colors"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-4 p-4">
+              {activity.content.items.map((item: any, i: number) => (
+                <motion.div
+                  key={i}
+                  className="text-center p-4 rounded-lg bg-white border-2 border-gray-200"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <span className="text-6xl block mb-3">{item.flower}</span>
+                  <div className="flex flex-col gap-2">
+                    {['Red', 'Yellow', 'Pink'].map(color => (
+                      <Button
+                        key={color}
+                        onClick={() => {
+                          if (color === item.color) {
+                            speak(`Yes! This is ${color}!`);
+                            toast({
+                              title: "Perfect! 🌟",
+                              description: `Yes, this is ${color}!`
+                            });
+                            const current = responses[activity.id] || [];
+                            current.push(item.flower);
+                            setResponses({ ...responses, [activity.id]: current });
+                            if (current.length === activity.content.items.length) {
+                              handleActivityResponse("completed");
+                            }
+                          } else {
+                            speak(`Try again! This flower is ${item.color}`);
+                            toast({
+                              title: "Try again!",
+                              description: `This flower is ${item.color}`,
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        variant="outline"
+                        className="w-full"
+                        style={{
+                          backgroundColor: color === 'Red' ? '#fef2f2' : 
+                                         color === 'Yellow' ? '#fefce8' : '#fce7f3',
+                          borderColor: color === 'Red' ? '#ef4444' : 
+                                      color === 'Yellow' ? '#eab308' : '#ec4899'
+                        }}
+                        data-testid={`button-color-${item.flower}-${color}`}
+                      >
+                        <span className="w-4 h-4 rounded-full inline-block mr-2"
+                          style={{
+                            backgroundColor: color === 'Red' ? '#ef4444' : 
+                                           color === 'Yellow' ? '#eab308' : '#ec4899'
+                          }}
+                        />
+                        {color}
+                      </Button>
+                    ))}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "shape_recognition":
+        return (
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen-shapes"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen
+              </Button>
+            </div>
+            
+            <div className="flex justify-center gap-4 py-8">
+              {activity.content.shapes.map((shape: string, i: number) => (
+                <motion.button
+                  key={i}
+                  whileHover={{ scale: 1.2 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    if (shape === "⭕") {
+                      speak("Yes! That's a circle!");
+                      toast({
+                        title: "Yes! That's a circle! 🎉",
+                        description: "Great job finding the circle!"
+                      });
+                      const current = responses[activity.id] || [];
+                      if (!current.includes(i)) {
+                        current.push(i);
+                        setResponses({ ...responses, [activity.id]: current });
+                        const circleCount = activity.content.shapes.filter((s: string) => s === "⭕").length;
+                        if (current.length === circleCount) {
+                          handleActivityResponse(circleCount);
+                        }
+                      }
+                    } else {
+                      const shapeNames: any = {
+                        "⬜": "square",
+                        "🔺": "triangle"
+                      };
+                      speak(`That's a ${shapeNames[shape] || 'shape'}, not a circle`);
+                      toast({
+                        title: "Not quite!",
+                        description: `That's a ${shapeNames[shape] || 'shape'}, not a circle`,
+                        variant: "destructive"
+                      });
+                    }
+                  }}
+                  className="text-6xl p-4 rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-all"
+                  data-testid={`button-shape-${i}`}
+                >
+                  {shape}
+                </motion.button>
+              ))}
+            </div>
+            <div className="text-center text-gray-500">
+              <p className="text-lg">Found: {(responses[activity.id] || []).length} / {activity.content.shapes.filter((s: string) => s === "⭕").length} circles</p>
+            </div>
+          </div>
+        );
+
+      case "visual_math":
+        return (
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen-math"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen
+              </Button>
+            </div>
+            
             <Card className="bg-orange-50">
               <CardContent className="pt-4">
-                <p className="text-lg">{activity.content.scenario}</p>
+                <div className="text-3xl text-center space-y-2">
+                  <div>{activity.content.visual.mangoes.emoji.repeat(activity.content.visual.mangoes.count)} = {activity.content.visual.mangoes.count * activity.content.visual.mangoes.price} baht</div>
+                  <div className="text-xl">+</div>
+                  <div>{activity.content.visual.coconuts.emoji.repeat(activity.content.visual.coconuts.count)} = {activity.content.visual.coconuts.count * activity.content.visual.coconuts.price} baht</div>
+                  <div className="border-t-2 border-orange-300 pt-2 mt-2">= ?</div>
+                </div>
               </CardContent>
             </Card>
-            <p className="text-sm text-gray-600 italic">{activity.content.hint}</p>
-            <p className="font-semibold">{activity.content.question}</p>
+            
+            <p className="text-lg font-semibold text-center">{activity.content.question}</p>
             <div className="flex justify-center gap-2">
               {[60, 75, 90, 100].map(num => (
                 <Button
@@ -308,9 +521,10 @@ export default function OnboardingSampleActivities() {
                   onClick={() => handleActivityResponse(num)}
                   variant="outline"
                   size="lg"
+                  className="text-xl"
                   data-testid={`button-answer-${num}`}
                 >
-                  {num} baht
+                  {num} 
                 </Button>
               ))}
             </div>
@@ -323,15 +537,34 @@ export default function OnboardingSampleActivities() {
       case "pattern_game":
         return (
           <div className="space-y-4">
-            <p className="text-lg">{activity.content.instruction}</p>
-            <div className="flex justify-center gap-2 text-3xl py-4 bg-gray-100 rounded-lg">
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen-pattern"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen
+              </Button>
+            </div>
+            
+            <div className="flex justify-center gap-2 text-4xl py-6 bg-gray-100 rounded-lg">
               {activity.content.pattern.map((item: string, i: number) => (
-                <span key={i} className={item === "?" ? "animate-pulse" : ""}>
+                <motion.span 
+                  key={i} 
+                  className={item === "❓" ? "animate-pulse" : ""}
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                >
                   {item}
-                </span>
+                </motion.span>
               ))}
             </div>
-            <p className="font-semibold">What comes next?</p>
+            
+            <p className="text-lg font-semibold text-center">What comes next?</p>
             <div className="flex justify-center gap-3">
               {activity.content.options.map((option: string) => (
                 <Button
@@ -339,7 +572,7 @@ export default function OnboardingSampleActivities() {
                   onClick={() => handleActivityResponse(option)}
                   variant="outline"
                   size="lg"
-                  className="text-2xl"
+                  className="text-3xl w-20 h-20"
                   data-testid={`button-pattern-${option}`}
                 >
                   {option}
@@ -352,10 +585,88 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
+      case "visual_sorting":
+        return (
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.audioPrompt)}
+                className="gap-2"
+                data-testid="button-listen-foods"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen to Hint
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 p-4">
+              {activity.content.items.map((item: any, i: number) => (
+                <motion.button
+                  key={i}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    const correctCount = activity.content.items.filter((it: any) => it.healthy).length;
+                    if (item.healthy) {
+                      speak(`Great choice! ${item.name} is healthy!`);
+                      toast({
+                        title: "Great choice! 🎉",
+                        description: `${item.name} is healthy!`,
+                      });
+                      const current = responses[activity.id] || [];
+                      if (!current.includes(item.emoji)) {
+                        current.push(item.emoji);
+                        setResponses({ ...responses, [activity.id]: current });
+                        if (current.length === correctCount) {
+                          handleActivityResponse(correctCount);
+                        }
+                      }
+                    } else {
+                      speak(`${item.name} is a treat, not everyday food!`);
+                      toast({
+                        title: "Try again! 🤔",
+                        description: `${item.name} is a treat, not everyday food!`,
+                        variant: "destructive"
+                      });
+                    }
+                  }}
+                  className={`
+                    relative p-6 rounded-lg border-2 transition-all
+                    ${item.healthy ? 'border-green-300 bg-green-50 shadow-lg shadow-green-300/50' : 'border-gray-200 bg-white'}
+                    hover:border-blue-400
+                  `}
+                  data-testid={`button-food-${item.emoji}`}
+                >
+                  <span className="text-5xl mb-2 block">{item.emoji}</span>
+                  <span className="text-sm font-medium">{item.name}</span>
+                  {item.healthy && (
+                    <motion.div
+                      className="absolute inset-0 rounded-lg border-4 border-green-400 opacity-30"
+                      animate={{ 
+                        scale: [1, 1.05, 1],
+                        opacity: [0.3, 0.5, 0.3]
+                      }}
+                      transition={{ 
+                        duration: 2,
+                        repeat: Infinity
+                      }}
+                    />
+                  )}
+                </motion.button>
+              ))}
+            </div>
+            <p className="text-center text-sm text-gray-500">
+              💡 Tap all the healthy foods!
+            </p>
+          </div>
+        );
+
       case "critical_thinking":
         return (
           <div className="space-y-4">
-            <p className="text-lg">{activity.content.instruction}</p>
+            <p className="text-lg font-bold">{activity.content.instruction}</p>
             <Card className="bg-yellow-50">
               <CardContent className="pt-4">
                 <p className="text-lg font-medium">{activity.content.claim}</p>
@@ -390,16 +701,64 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
+      case "data_analysis":
+        return (
+          <div className="space-y-4">
+            <p className="text-lg font-bold">{activity.content.instruction}</p>
+            <Card className="bg-blue-50">
+              <CardContent className="pt-4">
+                <p className="font-semibold mb-4">{activity.content.visualData.title}</p>
+                <div className="space-y-2">
+                  {activity.content.visualData.points.map((point: any, i: number) => (
+                    <div key={i} className="flex items-center gap-4">
+                      <span className="w-12 text-sm">{point.year}</span>
+                      <span className="text-blue-600">{point.bar}</span>
+                      <span className="text-xs text-gray-600">+{point.level}mm</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            <p className="font-semibold">{activity.content.question}</p>
+            <div className="flex flex-col gap-2">
+              {activity.content.options.map((option: string) => (
+                <Button
+                  key={option}
+                  onClick={() => handleActivityResponse(option)}
+                  variant="outline"
+                  className="text-left justify-start"
+                  data-testid={`button-option-${option}`}
+                >
+                  {option}
+                </Button>
+              ))}
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="space-y-4">
             <p className="text-lg">{activity.content.instruction}</p>
+            {activity.content.problem && (
+              <Card className="bg-gray-50">
+                <CardContent className="pt-4">
+                  <p className="font-semibold mb-2">Challenge:</p>
+                  <p>{activity.content.problem}</p>
+                  <div className="mt-4 space-y-2">
+                    {activity.content.considerations?.map((item: string, i: number) => (
+                      <p key={i} className="text-sm">{item}</p>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
             <Button
               onClick={() => handleActivityResponse("completed")}
               className="w-full"
               data-testid="button-complete"
             >
-              Complete Activity
+              I've thought about it!
             </Button>
           </div>
         );
@@ -427,7 +786,7 @@ export default function OnboardingSampleActivities() {
             <CardContent className="space-y-6">
               <div className="text-center">
                 <p className="text-6xl font-bold text-green-600 mb-2">{Math.round(totalScore)}%</p>
-                <p className="text-gray-600">Overall Score</p>
+                <p className="text-gray-600">Great Job!</p>
               </div>
 
               <div className="space-y-3">
