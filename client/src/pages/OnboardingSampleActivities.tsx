@@ -667,7 +667,18 @@ export default function OnboardingSampleActivities() {
       case "critical_thinking":
         return (
           <div className="space-y-4">
-            <p className="text-lg font-bold">{activity.content.instruction}</p>
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.claim)}
+                className="gap-2"
+                data-testid="button-listen-claim"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen to Claim
+              </Button>
+            </div>
             <Card className="bg-yellow-50">
               <CardContent className="pt-4">
                 <p className="text-lg font-medium">{activity.content.claim}</p>
@@ -705,7 +716,18 @@ export default function OnboardingSampleActivities() {
       case "data_analysis":
         return (
           <div className="space-y-4">
-            <p className="text-lg font-bold">{activity.content.instruction}</p>
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(`Look at this data about ${activity.content.visualData.title}`)}
+                className="gap-2"
+                data-testid="button-listen-data"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen to Instructions
+              </Button>
+            </div>
             <Card className="bg-blue-50">
               <CardContent className="pt-4">
                 <p className="font-semibold mb-4">{activity.content.visualData.title}</p>
@@ -737,9 +759,64 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
+      case "problem_solving":
+        return (
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
+              <Button
+                variant="outline"
+                onClick={() => speak(activity.content.problem)}
+                className="gap-2"
+                data-testid="button-listen-problem"
+              >
+                <Volume2 className="w-4 h-4" />
+                Listen to Challenge
+              </Button>
+            </div>
+            
+            {activity.content.problem && (
+              <Card className="bg-gray-50">
+                <CardContent className="pt-4">
+                  <p className="font-semibold mb-2">💡 Challenge:</p>
+                  <p className="text-lg mb-4">{activity.content.problem}</p>
+                  {activity.content.considerations && (
+                    <div className="space-y-2">
+                      <p className="font-semibold text-sm">Think about:</p>
+                      <div className="grid grid-cols-1 gap-2">
+                        {activity.content.considerations.map((item: string, i: number) => (
+                          <div key={i} className="flex items-center p-2 bg-white rounded border">
+                            <span className="text-sm">{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {activity.content.evaluate && (
+                    <p className="text-sm text-gray-600 mt-4 italic">{activity.content.evaluate}</p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+            
+            <div className="space-y-3">
+              <Button
+                onClick={() => handleActivityResponse("completed")}
+                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                size="lg"
+                data-testid="button-complete"
+              >
+                I've thought about it! 💭
+              </Button>
+              <p className="text-center text-sm text-gray-500">
+                🎯 Great ideas come from thinking creatively!
+              </p>
+            </div>
+          </div>
+        );
+
       default:
         // For any activity type that doesn't have a specific case
-        // This should not happen if activities are configured correctly
         console.error('Unknown activity type:', activity.type);
         return (
           <div className="space-y-4">
