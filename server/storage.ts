@@ -240,13 +240,11 @@ export class DatabaseStorage implements IStorage {
   
   // Progress operations
   async getActivityProgress(childId: string, activityId?: string): Promise<ActivityProgress[]> {
-    const query = db.select().from(activityProgress).where(eq(activityProgress.childId, childId));
-    
     if (activityId) {
-      return query.where(and(eq(activityProgress.childId, childId), eq(activityProgress.activityId, activityId)));
+      return db.select().from(activityProgress).where(and(eq(activityProgress.childId, childId), eq(activityProgress.activityId, activityId)));
     }
     
-    return query;
+    return db.select().from(activityProgress).where(eq(activityProgress.childId, childId));
   }
 
   async updateActivityProgress(childId: string, activityId: string, updates: Partial<ActivityProgress>): Promise<ActivityProgress> {
