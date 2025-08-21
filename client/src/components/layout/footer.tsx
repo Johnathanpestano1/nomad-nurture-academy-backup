@@ -8,15 +8,15 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center space-x-3 mb-6">
+            <div className="mb-6">
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-72 w-auto"
+                className="h-32 w-auto mb-4"
                 data-testid="img-footer-logo"
               />
             </div>
-            <p className="text-gray-400 mb-4" data-testid="text-footer-description">
+            <p className="text-gray-300 text-base leading-relaxed mb-4 max-w-sm" data-testid="text-footer-description">
               Empowering worldschooling families with comprehensive, global education solutions.
             </p>
           </div>
