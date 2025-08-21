@@ -31,15 +31,15 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
           </Link>
           
           {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-8">
+          <nav className="flex items-center space-x-6" style={{display: 'flex', visibility: 'visible', opacity: '1'}}>
             {user && (
               <Link 
                 href="/dashboard" 
                 data-testid="link-dashboard" 
                 className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
               >
-                <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>📊 Dashboard</span>
+                <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>📊 Dashboard</span>
                 <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
               </Link>
             )}
@@ -47,36 +47,36 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               href="/about" 
               data-testid="link-about" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>📖 About</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>📖 About</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
               href="/pricing" 
               data-testid="link-pricing" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🔥 Pricing</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
               href="/community" 
               data-testid="link-community" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>👥 Community</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>👥 Community</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
               href="/travel" 
               data-testid="link-travel" 
               className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
             >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700'}}>🌍 Travel</span>
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🌍 Travel</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
           </nav>
