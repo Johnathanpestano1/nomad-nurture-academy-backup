@@ -497,6 +497,7 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
+                {/* Pro Plus CTA Button */}
                 <Button 
                   className="w-full bg-coral hover:bg-coral/90" 
                   onClick={() => {
