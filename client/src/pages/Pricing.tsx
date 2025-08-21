@@ -499,7 +499,7 @@ export default function Pricing() {
                 </ul>
                 <div className="pt-2">
                   <Button 
-                    className="w-full bg-coral hover:bg-coral/90 font-medium" 
+                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium" 
                     onClick={() => {
                       setSelectedPlan('pro_plus');
                       handleStartTrial('pro_plus');
