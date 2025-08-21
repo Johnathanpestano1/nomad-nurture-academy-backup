@@ -63,7 +63,7 @@ export default function Pricing() {
   
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
   const [selectedPlan, setSelectedPlan] = useState<string>('pro');
-  const [childrenCount, setChildrenCount] = useState<number>(2);
+  const [childrenCount, setChildrenCount] = useState<number>(1);
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'quarterly' | 'semi_annual' | 'annual'>('annual');
 
   // Fetch pricing plans
