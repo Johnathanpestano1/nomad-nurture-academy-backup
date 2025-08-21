@@ -14,7 +14,7 @@ import {
   BarChart3
 } from "lucide-react";
 import logoMain from "@/assets/branding/logo-main.png";
-import mascotCharacter from "@assets/Nomad Nature Academy - logo transparent_1755745968957.png";
+import mascotCharacter from "@assets/Nomad Nature Academy Mascot - logo transparent_1755746100960.png";
 import worldMap from "@/assets/branding/world-map.png";
 import achievementBadges from "@/assets/branding/achievement-badges.png";
 
