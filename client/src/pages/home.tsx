@@ -10,6 +10,7 @@ import AchievementPassport from "@/components/child/achievement-passport";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Calendar,
   MapPin,
@@ -20,7 +21,44 @@ import {
 
 export default function Home() {
   const { user, isLoading } = useAuth();
+  const { toast } = useToast();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
+
+  const handleCustomizeCurriculum = () => {
+    toast({
+      title: "Curriculum Customization 🎯",
+      description: "Opening curriculum settings to personalize Lyla's learning path...",
+    });
+    // TODO: Navigate to curriculum customization page
+    // setLocation('/curriculum/customize');
+  };
+
+  const handlePlanDestination = () => {
+    toast({
+      title: "Travel Planning ✈️",
+      description: "Let's explore educational opportunities in your next destination!",
+    });
+    // TODO: Navigate to destination planning page
+    // setLocation('/travel/plan');
+  };
+
+  const handleFindFamilies = () => {
+    toast({
+      title: "Community Connect 👨‍👩‍👧‍👦",
+      description: "Connecting you with worldschooling families in Bangkok, Thailand...",
+    });
+    // TODO: Navigate to community/families page
+    // setLocation('/community/families');
+  };
+
+  const handleLocalOpportunities = () => {
+    toast({
+      title: "Local Learning 🌏",
+      description: "Discovering amazing educational experiences in Bangkok!",
+    });
+    // TODO: Navigate to local opportunities page
+    // setLocation('/travel/local-opportunities');
+  };
 
   if (isLoading) {
     return (
@@ -102,6 +140,7 @@ export default function Home() {
                       <h3 className="font-nunito font-bold text-lg mb-4" data-testid="text-quick-actions">Quick Actions</h3>
                       <div className="space-y-3">
                         <Button 
+                          onClick={handleCustomizeCurriculum}
                           className="w-full bg-primary-purple hover:bg-primary-blue text-white"
                           data-testid="button-customize-curriculum"
                         >
@@ -109,6 +148,7 @@ export default function Home() {
                           Customize Curriculum
                         </Button>
                         <Button 
+                          onClick={handlePlanDestination}
                           className="w-full bg-ocean-teal hover:bg-primary-blue text-white"
                           data-testid="button-plan-destination"
                         >
@@ -116,6 +156,7 @@ export default function Home() {
                           Plan Next Destination
                         </Button>
                         <Button 
+                          onClick={handleFindFamilies}
                           className="w-full bg-forest-green hover:bg-ocean-teal text-white"
                           data-testid="button-find-families"
                         >
@@ -138,6 +179,7 @@ export default function Home() {
                         </div>
                       </div>
                       <Button 
+                        onClick={handleLocalOpportunities}
                         className="bg-white text-ocean-teal hover:bg-gray-100"
                         data-testid="button-local-opportunities"
                       >
