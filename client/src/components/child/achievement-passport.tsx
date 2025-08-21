@@ -55,16 +55,16 @@ export default function AchievementPassport() {
               </div>
               
               {/* Passport Stamps Grid */}
-              <div className="grid grid-cols-3 md:grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
                 {/* Earned Stamps */}
                 {earnedStamps.map((stamp, index) => (
                   <div 
                     key={index} 
-                    className="bg-white/20 rounded-xl p-4 text-center backdrop-blur-sm"
+                    className="bg-white/20 rounded-xl p-6 text-center backdrop-blur-sm hover:bg-white/30 transition-colors"
                     data-testid={stamp.testId}
                   >
-                    <div className="text-2xl mb-2">{stamp.icon}</div>
-                    <p className="text-xs font-medium" data-testid={`${stamp.testId}-country`}>{stamp.country}</p>
+                    <div className="text-4xl mb-3">{stamp.icon}</div>
+                    <p className="text-sm font-bold mb-1" data-testid={`${stamp.testId}-country`}>{stamp.country}</p>
                     <p className="text-xs opacity-75" data-testid={`${stamp.testId}-subject`}>{stamp.subject}</p>
                   </div>
                 ))}
@@ -73,11 +73,11 @@ export default function AchievementPassport() {
                 {Array.from({ length: 2 }, (_, index) => (
                   <div 
                     key={`locked-${index}`} 
-                    className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border-2 border-dashed border-white/30"
+                    className="bg-white/10 rounded-xl p-6 text-center backdrop-blur-sm border-2 border-dashed border-white/30"
                     data-testid={`stamp-locked-${index}`}
                   >
-                    <Lock className="w-6 h-6 mb-2 opacity-50 mx-auto" />
-                    <p className="text-xs opacity-50" data-testid={`stamp-locked-${index}-text`}>???</p>
+                    <Lock className="w-8 h-8 mb-3 opacity-50 mx-auto" />
+                    <p className="text-sm opacity-50 font-bold" data-testid={`stamp-locked-${index}-text`}>???</p>
                   </div>
                 ))}
               </div>
