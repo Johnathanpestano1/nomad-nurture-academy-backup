@@ -497,18 +497,19 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                {/* Pro Plus CTA Button */}
-                <Button 
-                  className="w-full bg-coral hover:bg-coral/90" 
-                  onClick={() => {
-                    setSelectedPlan('pro_plus');
-                    handleStartTrial('pro_plus');
-                  }}
-                  disabled={createSubscriptionMutation.isPending}
-                  data-testid="button-plan-pro-plus"
-                >
-                  {createSubscriptionMutation.isPending ? 'Processing...' : 'Start 14-Day Free Trial'}
-                </Button>
+                <div className="pt-2">
+                  <Button 
+                    className="w-full bg-coral hover:bg-coral/90 font-medium" 
+                    onClick={() => {
+                      setSelectedPlan('pro_plus');
+                      handleStartTrial('pro_plus');
+                    }}
+                    disabled={createSubscriptionMutation.isPending}
+                    data-testid="button-plan-pro-plus"
+                  >
+                    {createSubscriptionMutation.isPending ? 'Processing...' : 'Start 14-Day Free Trial'}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
