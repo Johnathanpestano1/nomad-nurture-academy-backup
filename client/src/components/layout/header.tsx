@@ -15,7 +15,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
+    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200" style={{backgroundColor: 'white', color: 'black'}}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-3">
           {/* Logo Section */}
@@ -32,14 +32,16 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
           
           {/* Navigation Links */}
           <nav className="hidden lg:flex items-center space-x-8">
-            <Link 
-              href="/dashboard" 
-              data-testid="link-dashboard" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-            >
-              <span className="group-hover:drop-shadow-sm">📊 Dashboard</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
-            </Link>
+            {user && (
+              <Link 
+                href="/dashboard" 
+                data-testid="link-dashboard" 
+                className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              >
+                <span className="group-hover:drop-shadow-sm">📊 Dashboard</span>
+                <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+              </Link>
+            )}
             <Link 
               href="/pricing" 
               data-testid="link-pricing" 
@@ -156,14 +158,16 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-gray-200 py-6 bg-white">
             <nav className="flex flex-col space-y-3">
-              <Link 
-                href="/dashboard" 
-                data-testid="link-mobile-dashboard" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-              >
-                <span>📊</span>
-                <span>Dashboard</span>
-              </Link>
+              {user && (
+                <Link 
+                  href="/dashboard" 
+                  data-testid="link-mobile-dashboard" 
+                  className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                >
+                  <span>📊</span>
+                  <span>Dashboard</span>
+                </Link>
+              )}
               <Link 
                 href="/pricing" 
                 data-testid="link-mobile-pricing" 
