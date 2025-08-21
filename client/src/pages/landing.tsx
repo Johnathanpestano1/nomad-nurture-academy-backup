@@ -13,53 +13,19 @@ import {
   Brain,
   BarChart3
 } from "lucide-react";
-import logoMain from "@/assets/branding/logo-main.png";
 import mascotCharacter from "@assets/Nomad Nature Academy Mascot - logo transparent_1755746100960.png";
 import worldMap from "@/assets/branding/world-map.png";
 import achievementBadges from "@/assets/branding/achievement-badges.png";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
+import { useState } from "react";
 
 export default function Landing() {
+  const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20">
-      {/* Header */}
-      <header className="bg-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
-              <img 
-                src={logoMain} 
-                alt="Nomad Nurture Academy Logo" 
-                className="h-28 w-auto"
-              />
-            </div>
-            
-            <nav className="hidden md:flex items-center space-x-6">
-              <a href="/about" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">About</a>
-              <a href="#features" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Features</a>
-              <a href="#community" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Community</a>
-              <a href="/pricing" className="text-gray-700 hover:text-primary-purple transition-colors font-medium">Pricing</a>
-            </nav>
-
-            <div className="flex items-center space-x-4">
-              <Button 
-                variant="outline" 
-                className="border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white"
-                onClick={() => window.location.href = "/api/login"}
-                data-testid="button-login"
-              >
-                Sign In
-              </Button>
-              <Button 
-                className="bg-primary-purple hover:bg-primary-blue text-white"
-                onClick={() => window.location.href = "/api/login"}
-                data-testid="button-get-started"
-              >
-                Get Started
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header activeView={activeView} onViewChange={setActiveView} />
 
       {/* Hero Section */}
       <section className="py-16 lg:py-24">
@@ -409,65 +375,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center space-x-3 mb-6">
-                <img 
-                  src={logoMain} 
-                  alt="Nomad Nurture Academy Logo" 
-                  className="h-20 w-auto"
-                />
-                <div>
-                  <h3 className="font-nunito font-bold text-xl" data-testid="text-footer-brand">Nomad Nurture</h3>
-                  <p className="text-sm text-gray-400" data-testid="text-footer-tagline">Academy</p>
-                </div>
-              </div>
-              <p className="text-gray-400 mb-4" data-testid="text-footer-description">
-                Empowering worldschooling families with comprehensive, global education solutions.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-platform">Platform</h4>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-curriculum">Curriculum</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-learning-paths">Learning Paths</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-assessment">Assessment</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-reports">Reports</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-community">Community</h4>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-forums">Forums</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-events">Local Events</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-resources">Resource Library</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-stories">Success Stories</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-nunito font-bold text-lg mb-4" data-testid="text-footer-support">Support</h4>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-help">Help Center</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-getting-started">Getting Started</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-contact">Contact Us</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors" data-testid="link-privacy">Privacy Policy</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center">
-            <p className="text-gray-400" data-testid="text-copyright">
-              &copy; 2024 Nomad Nurture Academy. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

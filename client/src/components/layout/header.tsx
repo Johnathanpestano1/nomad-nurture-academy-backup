@@ -45,7 +45,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               data-testid="link-pricing" 
               className="relative text-gray-700 hover:text-primary-purple transition-all duration-300 font-medium text-lg group"
             >
-              <span className="group-hover:drop-shadow-sm">💰 Pricing</span>
+              <span className="group-hover:drop-shadow-sm">🔥 Pricing</span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
             </Link>
             <Link 
@@ -169,7 +169,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 data-testid="link-mobile-pricing" 
                 className="flex items-center space-x-2 px-4 py-3 text-gray-700 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
               >
-                <span>💰</span>
+                <span>🔥</span>
                 <span>Pricing</span>
               </Link>
               <Link 
