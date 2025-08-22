@@ -32,6 +32,15 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
           
           {/* Navigation Links */}
           <nav className="flex items-center space-x-6" style={{display: 'flex', visibility: 'visible', opacity: '1'}}>
+            <Link 
+              href="/" 
+              data-testid="link-home" 
+              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
+              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
+            >
+              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🏠 Home</span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+            </Link>
             {user && (
               <Link 
                 href="/dashboard" 
@@ -172,6 +181,15 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-gray-200 py-6 bg-white">
             <nav className="flex flex-col space-y-3">
+              <Link 
+                href="/" 
+                data-testid="link-mobile-home" 
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
+                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+              >
+                <span>🏠</span>
+                <span>Home</span>
+              </Link>
               {user && (
                 <Link 
                   href="/dashboard" 
