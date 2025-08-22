@@ -138,7 +138,7 @@ export default function OnboardingLanding() {
           </div>
 
           <p className="text-sm text-gray-500">
-            Join 10,000+ nomad families • No credit card required • 14-day free trial after signup
+            Join our growing community • No credit card required • 14-day free trial after signup
           </p>
         </motion.div>
       </div>

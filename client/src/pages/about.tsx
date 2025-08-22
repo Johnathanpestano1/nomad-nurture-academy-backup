@@ -269,7 +269,7 @@ export default function About() {
                 </div>
                 <div className="flex items-center">
                   <Users className="w-5 h-5 mr-2" />
-                  Join 10,000+ families
+                  Join our growing community
                 </div>
                 <div className="flex items-center">
                   <Globe2 className="w-5 h-5 mr-2" />
