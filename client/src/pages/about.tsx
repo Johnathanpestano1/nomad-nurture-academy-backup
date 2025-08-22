@@ -231,6 +231,63 @@ export default function About() {
           </div>
         </section>
 
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-br from-primary-purple via-primary-blue to-coral relative overflow-hidden">
+          {/* Background decorative elements */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-10 left-10 w-32 h-32 bg-white/10 rounded-full blur-xl animate-pulse"></div>
+            <div className="absolute bottom-20 right-20 w-24 h-24 bg-sunshine-yellow/20 rounded-lg rotate-45 blur-lg animate-bounce delay-300"></div>
+            <div className="absolute top-1/2 left-1/3 w-20 h-20 bg-coral-pink/15 rounded-full blur-lg animate-pulse delay-500"></div>
+          </div>
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="text-center text-white">
+              <h2 className="font-nunito font-bold text-4xl lg:text-5xl mb-6" data-testid="text-cta-title">
+                Ready to Transform Your Child's Learning Journey?
+              </h2>
+              <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8" data-testid="text-cta-subtitle">
+                Try 3 activities free, then get 14 days free trial when you sign up
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <button
+                  onClick={() => window.location.href = "/onboarding/age-selection"}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-gray-100 text-primary-purple px-8 py-6 rounded-full font-bold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden group"
+                  data-testid="button-start-free-cta"
+                >
+                  <span className="relative z-10 flex items-center space-x-2">
+                    <span>✨ Start Free Now</span>
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/20 via-transparent to-sunshine-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </button>
+                
+                <button
+                  onClick={() => window.location.href = "/pricing"}
+                  className="inline-flex items-center justify-center px-8 py-6 rounded-full font-semibold text-lg border-2 border-white text-white hover:bg-white hover:text-primary-purple transition-all duration-300"
+                  data-testid="button-view-pricing"
+                >
+                  View Pricing
+                </button>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-6 text-sm opacity-90">
+                <div className="flex items-center">
+                  <Star className="w-5 h-5 mr-2" />
+                  No credit card required
+                </div>
+                <div className="flex items-center">
+                  <Users className="w-5 h-5 mr-2" />
+                  Join 10,000+ families
+                </div>
+                <div className="flex items-center">
+                  <Globe2 className="w-5 h-5 mr-2" />
+                  Works offline
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <Footer />
       </div>
     </div>
