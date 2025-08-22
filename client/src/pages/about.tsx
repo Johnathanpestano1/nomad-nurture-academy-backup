@@ -249,7 +249,7 @@ export default function About() {
                 Try 3 activities free, then get 14 days free trial when you sign up
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+              <div className="flex justify-center mb-8">
                 <button
                   onClick={() => window.location.href = "/onboarding/age-selection"}
                   className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white hover:bg-gray-100 text-primary-purple px-8 py-6 rounded-full font-bold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden group"
@@ -259,14 +259,6 @@ export default function About() {
                     <span>✨ Start Free Now</span>
                   </span>
                   <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/20 via-transparent to-sunshine-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </button>
-                
-                <button
-                  onClick={() => window.location.href = "/pricing"}
-                  className="inline-flex items-center justify-center px-8 py-6 rounded-full font-semibold text-lg border-2 border-white text-white hover:bg-white hover:text-primary-purple transition-all duration-300"
-                  data-testid="button-view-pricing"
-                >
-                  View Pricing
                 </button>
               </div>
 
