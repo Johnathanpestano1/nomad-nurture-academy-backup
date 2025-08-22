@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
 
 export default function OnboardingLanding() {
   const [, setLocation] = useLocation();
@@ -91,6 +93,7 @@ export default function OnboardingLanding() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+      <Header activeView="parent" onViewChange={() => {}} />
       {/* Hero Section */}
       <div className="container mx-auto px-4 pt-8 pb-16">
         <motion.div
@@ -353,6 +356,7 @@ export default function OnboardingLanding() {
           </div>
         </motion.div>
       </div>
+      <Footer />
     </div>
   );
 }
