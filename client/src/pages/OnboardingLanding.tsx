@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle } from "lucide-react";
+import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle, Heart, MapPin, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/header";
@@ -95,52 +95,109 @@ export default function OnboardingLanding() {
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <Header activeView="parent" onViewChange={() => {}} />
       {/* Hero Section */}
-      <div className="container mx-auto px-4 pt-8 pb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-4xl mx-auto"
-        >
-          <Badge className="mb-4 bg-green-100 text-green-800" data-testid="badge-try-free">
-            <PlayCircle className="w-4 h-4 mr-1" />
-            Try 3 Activities Free - No Signup Required
-          </Badge>
-
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Turn Every Journey Into a Learning Adventure
-          </h1>
-
-          <p className="text-xl text-gray-600 mb-8">
-            Engaging education for nomad families. Watch your child explore Thai markets, 
-            African patterns, and global cultures through interactive learning that travels with you.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-            <Button 
-              onClick={handleStartJourney}
-              size="lg"
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-6 text-lg"
-              data-testid="button-start-journey"
+      <div className="relative overflow-hidden">
+        {/* Subtle background pattern */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-white to-purple-50/60">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,119,198,0.05)_0%,_transparent_50%)]"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(255,184,0,0.05)_0%,_transparent_50%)]"></div>
+        </div>
+        
+        <div className="relative container mx-auto px-4 pt-12 pb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center max-w-5xl mx-auto"
+          >
+            {/* Trust badge */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-green-200 rounded-full px-4 py-2 mb-8 shadow-sm"
+              data-testid="badge-trust-indicator"
             >
-              Start Your Free Journey
-              <ChevronRight className="ml-2 w-5 h-5" />
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg"
-              onClick={() => setLocation("/about")}
-              className="px-8 py-6 text-lg"
-              data-testid="button-learn-more"
-            >
-              Learn More
-            </Button>
-          </div>
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-sm font-medium text-green-700">Try 3 Activities Free - No Signup Required</span>
+            </motion.div>
 
-          <p className="text-sm text-gray-500">
-            Join our growing community • No credit card required • 14-day free trial after signup
-          </p>
-        </motion.div>
+            {/* Main headline */}
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
+            >
+              <span className="bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent">
+                Join Our Growing Community of
+              </span>
+              <br />
+              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Explorer Families
+              </span>
+            </motion.h1>
+
+            {/* Value propositions in clean 3-column layout */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto"
+            >
+              <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-4">
+                  <Heart className="w-7 h-7 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Trusted Community</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">Connect with like-minded families exploring the world together</p>
+              </div>
+
+              <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
+                <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full flex items-center justify-center mb-4">
+                  <MapPin className="w-7 h-7 text-purple-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Learning Journeys</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">Interactive adventures that bring cultures and subjects to life</p>
+              </div>
+
+              <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
+                <div className="w-14 h-14 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mb-4">
+                  <Zap className="w-7 h-7 text-green-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Global Access</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">Works everywhere you go - online and offline capabilities</p>
+              </div>
+            </motion.div>
+
+            {/* Primary CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="mb-6"
+            >
+              <Button 
+                onClick={handleStartJourney}
+                size="lg"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-6 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+                data-testid="button-start-free"
+              >
+                <Sparkles className="mr-2 w-5 h-5" />
+                Start for Free
+              </Button>
+            </motion.div>
+
+            {/* Subtext */}
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.7 }}
+              className="text-sm text-gray-500 font-medium"
+            >
+              No credit card required. Experience three inspiring classes!
+            </motion.p>
+          </motion.div>
+        </div>
       </div>
 
       {/* Features Grid */}
