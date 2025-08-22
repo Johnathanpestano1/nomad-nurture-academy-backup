@@ -258,7 +258,7 @@ export default function About() {
                   <span className="relative z-10 flex items-center space-x-2">
                     <span>✨ Start Free Now</span>
                   </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/20 via-transparent to-sunshine-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/10 to-primary-purple/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"></div>
                 </button>
               </div>
 
