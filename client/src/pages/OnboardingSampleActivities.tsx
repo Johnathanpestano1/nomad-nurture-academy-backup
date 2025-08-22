@@ -31,11 +31,29 @@ export default function OnboardingSampleActivities() {
   const [timeSpent, setTimeSpent] = useState(0);
   const sessionId = localStorage.getItem("onboarding_session");
 
-  // Helper function for text-to-speech
+  // Helper function for text-to-speech with female voice
   const speak = (text: string) => {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.9;
-    utterance.pitch = 1.1;
+    utterance.rate = 1.0; // Slightly faster for more energy
+    utterance.pitch = 1.3; // Higher pitch for more upbeat feel
+    utterance.volume = 0.9;
+    
+    // Try to use a female voice
+    const voices = speechSynthesis.getVoices();
+    const femaleVoice = voices.find(voice => 
+      voice.name.toLowerCase().includes('female') ||
+      voice.name.toLowerCase().includes('woman') ||
+      voice.name.toLowerCase().includes('zira') ||
+      voice.name.toLowerCase().includes('susan') ||
+      voice.name.toLowerCase().includes('samantha') ||
+      voice.name.toLowerCase().includes('helena') ||
+      voice.name.toLowerCase().includes('catherine')
+    ) || voices.find(voice => voice.lang.startsWith('en') && voice.localService);
+    
+    if (femaleVoice) {
+      utterance.voice = femaleVoice;
+    }
+    
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
   };
@@ -138,6 +156,7 @@ export default function OnboardingSampleActivities() {
         type: "critical_thinking",
         content: {
           instruction: "Is this fact true or false?",
+          audioPrompt: "Time to be a detective! Listen carefully to this claim and think about whether it's really true or false. Use the hints to help you!",
           claim: "The Great Wall of China is visible from space with the naked eye.",
           hints: [
             "Think: How wide is the wall?",
@@ -206,6 +225,8 @@ export default function OnboardingSampleActivities() {
       speak("Let's play some fun games together!");
     } else if (ageBand === "junior_5_7") {
       speak("Ready for some exciting activities?");
+    } else if (ageBand === "tween_8_12") {
+      speak("Welcome, young scholar! Get ready for some amazing challenges that will test your thinking skills!");
     }
 
     return () => {
@@ -671,7 +692,7 @@ export default function OnboardingSampleActivities() {
               <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
               <Button
                 variant="outline"
-                onClick={() => speak(`${activity.content.instruction} ${activity.content.claim}`)}
+                onClick={() => speak(activity.content.audioPrompt || `${activity.content.instruction} ${activity.content.claim}`)}
                 className="gap-2"
                 data-testid="button-listen-claim"
               >
