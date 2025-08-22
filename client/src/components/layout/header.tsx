@@ -153,7 +153,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 {/* Start for Free CTA Button */}
                 <Button 
                   className="bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white px-6 py-2.5 rounded-full font-semibold text-sm shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 hover:from-coral hover:via-primary-purple hover:to-coral-pink relative overflow-hidden group"
-                  onClick={() => window.location.href = "/pricing"}
+                  onClick={() => window.location.href = "/onboarding/age-selection"}
                   data-testid="button-start-free"
                 >
                   <span className="relative z-10 flex items-center space-x-2">
@@ -252,7 +252,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                   </Button>
                   <Button 
                     className="w-full bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-                    onClick={() => window.location.href = "/pricing"}
+                    onClick={() => window.location.href = "/onboarding/age-selection"}
                     data-testid="button-mobile-start-free"
                   >
                     ✨ Start for Free
