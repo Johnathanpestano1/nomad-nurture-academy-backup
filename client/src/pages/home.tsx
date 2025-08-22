@@ -93,7 +93,7 @@ export default function Home() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div>
               <h1 className="font-nunito font-bold text-3xl lg:text-4xl mb-2" data-testid="text-welcome">
-                Welcome back, {activeView === 'child' ? 'Lyla' : (user?.firstName || 'Explorer')}! 
+                Welcome back, {activeView === 'child' ? 'Lyla' : ((user as any)?.firstName || 'Explorer')}! 
               </h1>
               <p className="text-xl opacity-90" data-testid="text-welcome-subtitle">
                 {activeView === 'parent' 
