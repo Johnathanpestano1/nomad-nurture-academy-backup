@@ -24,7 +24,7 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <img 
                 src={logoMain} 
                 alt="Nomad Nurture Academy Logo" 
-                className="h-20 w-auto group-hover:scale-105 transition-transform duration-300"
+                className="h-24 w-auto group-hover:scale-105 transition-transform duration-300"
                 data-testid="img-logo"
               />
             </div>
