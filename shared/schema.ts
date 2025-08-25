@@ -1,0 +1,361 @@
+import { pgTable, serial, varchar, text, boolean, timestamp, integer, numeric, json, unique } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Users table
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey(),
+  email: varchar("email").unique().notNull(),
+  name: varchar("name").notNull(),
+  role: varchar("role").notNull().default("parent"), // parent, child, admin
+  stripeCustomerId: varchar("stripe_customer_id"),
+  familyType: varchar("family_type"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Children table
+export const children = pgTable("children", {
+  id: varchar("id").primaryKey(),
+  parentId: varchar("parent_id").references(() => users.id).notNull(),
+  name: varchar("name").notNull(),
+  age: integer("age").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Child profiles table
+export const childProfiles = pgTable("child_profiles", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  parentId: varchar("parent_id").references(() => users.id).notNull(),
+  name: varchar("name").notNull(),
+  age: integer("age").notNull(),
+  grade: varchar("grade"),
+  interests: json("interests").$type<string[]>().default([]),
+  learningStyle: varchar("learning_style"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Curriculum modules table
+export const curriculumModules = pgTable("curriculum_modules", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title").notNull(),
+  summary: text("summary"),
+  ageBand: varchar("age_band").notNull(),
+  subject: varchar("subject").notNull(),
+  difficulty: integer("difficulty").notNull(),
+  learningObjectives: json("learning_objectives").$type<string[]>().default([]),
+  standardsTags: json("standards_tags").$type<string[]>().default([]),
+  culturalTags: json("cultural_tags").$type<string[]>().default([]),
+  offlinePack: boolean("offline_pack").default(false),
+  version: varchar("version"),
+  content: json("content"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Activities table
+export const activities = pgTable("activities", {
+  id: varchar("id").primaryKey(),
+  moduleId: varchar("module_id").references(() => curriculumModules.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  slug: varchar("slug").notNull(),
+  kind: varchar("kind").notNull(), // hands_on, creative, reading, quiz, etc.
+  type: varchar("type"), // game, video, quiz, etc.
+  content: json("content"),
+  ageBand: varchar("age_band").notNull(),
+  subject: varchar("subject").notNull(),
+  difficulty: integer("difficulty").notNull(),
+  duration: integer("duration"), // in minutes
+  durationMin: integer("duration_min"), // in minutes
+  learningObjectives: json("learning_objectives").$type<string[]>().default([]),
+  standardsTags: json("standards_tags").$type<string[]>().default([]),
+  culturalTags: json("cultural_tags").$type<string[]>().default([]),
+  offlinePack: boolean("offline_pack").default(false),
+  version: varchar("version"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Activity progress table
+export const activityProgress = pgTable("activity_progress", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  activityId: varchar("activity_id").references(() => activities.id).notNull(),
+  completed: boolean("completed").default(false),
+  status: varchar("status").default("in_progress"),
+  score: numeric("score"),
+  timeSpent: integer("time_spent"), // in minutes
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Achievements table
+export const achievements = pgTable("achievements", {
+  id: varchar("id").primaryKey(),
+  name: varchar("name"),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  ageBand: varchar("age_band").notNull(),
+  category: varchar("category").notNull(),
+  requirements: json("requirements"),
+  badgeDesign: json("badge_design"),
+  celebrationMessage: text("celebration_message"),
+  metadata: json("metadata"),
+  iconUrl: varchar("icon_url"),
+  rewardStars: integer("reward_stars").default(0),
+  badgeUrl: varchar("badge_url"),
+  criteria: json("criteria"),
+  xpReward: integer("xp_reward").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Child achievements table
+export const childAchievements = pgTable("child_achievements", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  achievementId: varchar("achievement_id").references(() => achievements.id).notNull(),
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+}, (table) => ({
+  unique: unique().on(table.childId, table.achievementId),
+}));
+
+// Assessments table
+export const assessments = pgTable("assessments", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull(), // diagnostic, formative, summative
+  ageBand: varchar("age_band").notNull(),
+  domain: varchar("domain").notNull(),
+  subject: varchar("subject"),
+  questions: json("questions"),
+  items: json("items"),
+  adaptiveBranching: json("adaptive_branching"),
+  scoringRubric: json("scoring_rubric"),
+  result: json("result"),
+  recommendedPath: json("recommended_path"),
+  maxScore: integer("max_score"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Assessment attempts table
+export const assessmentAttempts = pgTable("assessment_attempts", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  assessmentId: varchar("assessment_id").references(() => assessments.id).notNull(),
+  responses: json("responses"),
+  score: numeric("score"),
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Portfolios table
+export const portfolios = pgTable("portfolios", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  items: json("items"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Recommendations table
+export const recommendations = pgTable("recommendations", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  activityId: varchar("activity_id").references(() => activities.id).notNull(),
+  reason: text("reason"),
+  priority: integer("priority").default(1),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Standards maps table
+export const standardsMaps = pgTable("standards_maps", {
+  id: varchar("id").primaryKey(),
+  countryCode: varchar("country_code").notNull(),
+  ageBand: varchar("age_band").notNull(),
+  subject: varchar("subject").notNull(),
+  payload: json("payload"),
+  standard: varchar("standard"),
+  description: text("description"),
+  grade: varchar("grade"),
+  activities: json("activities").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Pricing plans table
+export const pricingPlans = pgTable("pricing_plans", {
+  id: varchar("id").primaryKey(),
+  name: varchar("name").notNull(),
+  displayName: varchar("display_name"),
+  description: text("description"),
+  price: numeric("price").notNull(),
+  basePriceUsd: numeric("base_price_usd"),
+  additionalChildPriceUsd: numeric("additional_child_price_usd"),
+  includedChildren: integer("included_children").default(0),
+  currency: varchar("currency").default("USD"),
+  interval: varchar("interval").notNull(), // month, year
+  features: json("features").$type<string[]>().default([]),
+  stripeProductId: varchar("stripe_product_id"),
+  stripePriceId: varchar("stripe_price_id"),
+  active: boolean("active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Subscription discounts table
+export const subscriptionDiscounts = pgTable("subscription_discounts", {
+  id: varchar("id").primaryKey(),
+  code: varchar("code").unique().notNull(),
+  description: text("description"),
+  discountType: varchar("discount_type").notNull(), // percentage, fixed
+  discountValue: numeric("discount_value").notNull(),
+  maxUses: integer("max_uses"),
+  usedCount: integer("used_count").default(0),
+  validFrom: timestamp("valid_from").notNull(),
+  validTo: timestamp("valid_to").notNull(),
+  active: boolean("active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User subscriptions table
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
+  pricingPlanId: varchar("pricing_plan_id").references(() => pricingPlans.id),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
+  status: varchar("status").notNull(), // active, cancelled, past_due
+  trialEndsAt: timestamp("trial_ends_at"),
+  billingPeriod: varchar("billing_period"),
+  childrenCount: integer("children_count").default(0),
+  finalAmountUsd: numeric("final_amount_usd"),
+  currentPeriodStart: timestamp("current_period_start").notNull(),
+  currentPeriodEnd: timestamp("current_period_end").notNull(),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Billing transactions table
+export const billingTransactions = pgTable("billing_transactions", {
+  id: varchar("id").primaryKey(),
+  subscriptionId: varchar("subscription_id").references(() => userSubscriptions.id).notNull(),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id"),
+  amount: numeric("amount").notNull(),
+  currency: varchar("currency").default("USD"),
+  status: varchar("status").notNull(), // succeeded, failed, pending
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Onboarding progress table
+export const onboardingProgress = pgTable("onboarding_progress", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  step: varchar("step").notNull(),
+  completed: boolean("completed").default(false),
+  data: json("data"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Sample activities table
+export const sampleActivities = pgTable("sample_activities", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  ageRange: varchar("age_range").notNull(),
+  type: varchar("type").notNull(),
+  content: json("content"),
+  difficulty: integer("difficulty").notNull(),
+  duration: integer("duration"),
+  featured: boolean("featured").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Trial activity attempts table
+export const trialActivityAttempts = pgTable("trial_activity_attempts", {
+  id: varchar("id").primaryKey(),
+  sessionId: varchar("session_id").notNull(),
+  activityId: varchar("activity_id").references(() => sampleActivities.id).notNull(),
+  completed: boolean("completed").default(false),
+  score: numeric("score"),
+  timeSpent: integer("time_spent"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Parental policies table
+export const parentalPolicies = pgTable("parental_policies", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  sessionLimitMin: integer("session_limit_min").default(30),
+  dailyLimitMin: integer("daily_limit_min").default(120),
+  ageBand: varchar("age_band").notNull(),
+  sensitivity: varchar("sensitivity").default("medium"), // low, medium, high
+  sharing: varchar("sharing").default("private"), // private, family, public
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type UpsertUser = typeof users.$inferInsert;
+export type Child = typeof children.$inferSelect;
+export type InsertChild = typeof children.$inferInsert;
+export type ChildProfile = typeof childProfiles.$inferSelect;
+export type InsertChildProfile = typeof childProfiles.$inferInsert;
+export type Activity = typeof activities.$inferSelect;
+export type InsertActivity = typeof activities.$inferInsert;
+export type ActivityProgress = typeof activityProgress.$inferSelect;
+export type InsertActivityProgress = typeof activityProgress.$inferInsert;
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertAchievement = typeof achievements.$inferInsert;
+export type ChildAchievement = typeof childAchievements.$inferSelect;
+export type InsertChildAchievement = typeof childAchievements.$inferInsert;
+export type CurriculumModule = typeof curriculumModules.$inferSelect;
+export type InsertCurriculumModule = typeof curriculumModules.$inferInsert;
+export type Assessment = typeof assessments.$inferSelect;
+export type InsertAssessment = typeof assessments.$inferInsert;
+export type AssessmentAttempt = typeof assessmentAttempts.$inferSelect;
+export type InsertAssessmentAttempt = typeof assessmentAttempts.$inferInsert;
+export type Portfolio = typeof portfolios.$inferSelect;
+export type InsertPortfolio = typeof portfolios.$inferInsert;
+export type Recommendation = typeof recommendations.$inferSelect;
+export type InsertRecommendation = typeof recommendations.$inferInsert;
+export type StandardsMap = typeof standardsMaps.$inferSelect;
+export type InsertStandardsMap = typeof standardsMaps.$inferInsert;
+export type PricingPlan = typeof pricingPlans.$inferSelect;
+export type InsertPricingPlan = typeof pricingPlans.$inferInsert;
+export type SubscriptionDiscount = typeof subscriptionDiscounts.$inferSelect;
+export type InsertSubscriptionDiscount = typeof subscriptionDiscounts.$inferInsert;
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;
+export type BillingTransaction = typeof billingTransactions.$inferSelect;
+export type InsertBillingTransaction = typeof billingTransactions.$inferInsert;
+
+// Insert schemas using drizzle-zod
+export const insertChildProfileSchema = createInsertSchema(childProfiles).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertActivitySchema = createInsertSchema(activities).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertChildSchema = createInsertSchema(children).omit({ id: true, createdAt: true, updatedAt: true });
+
+// Insert types
+export type InsertChildProfileType = z.infer<typeof insertChildProfileSchema>;
+export type InsertCurriculumModuleType = z.infer<typeof insertCurriculumModuleSchema>;
+export type InsertActivityType = z.infer<typeof insertActivitySchema>;
+export type InsertAssessmentType = z.infer<typeof insertAssessmentSchema>;
+export type InsertUserType = z.infer<typeof insertUserSchema>;
+export type InsertChildType = z.infer<typeof insertChildSchema>;
+
+// Additional types
+export type ParentalPolicy = typeof parentalPolicies.$inferSelect;
+export type InsertParentalPolicy = typeof parentalPolicies.$inferInsert;

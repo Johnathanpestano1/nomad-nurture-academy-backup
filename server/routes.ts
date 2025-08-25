@@ -29,7 +29,7 @@ import { z } from "zod";
 import Stripe from "stripe";
 import { PricingCalculator, type PricingInput } from "./pricing/calculator";
 import { Router } from 'express';
-import { contentImporter } from './contentImporter';
+import { CurriculumImporter } from './contentImporter';
 import { assessmentEngine } from './assessmentEngine';
 import { voiceRoutes } from './routes/voice';
 import { nluRoutes } from './routes/nlu';
@@ -42,7 +42,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-01-27.acacia",
+  apiVersion: "2025-07-30.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -965,9 +965,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   router.use('/nlu', nluRoutes);
   router.use('/parental-policies', parentalPoliciesRoutes);
   router.use('/analytics', analyticsRoutes);
-
-  // Export the router
-  export default router;
 
   const httpServer = createServer(app);
   return httpServer;

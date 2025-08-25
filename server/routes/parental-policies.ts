@@ -3,7 +3,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ParentalPolicySchema } from '../../shared/schemas';
 import { db } from '../db';
-import { parentalPolicies } from '../storage';
+import { parentalPolicies } from '@shared/schema';
+import { eq } from 'drizzle-orm';
 
 const router = Router();
 
