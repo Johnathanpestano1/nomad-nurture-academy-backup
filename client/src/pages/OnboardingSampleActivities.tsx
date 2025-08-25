@@ -681,6 +681,7 @@ export default function OnboardingSampleActivities() {
                 {clueIndex < mystery.clues.length - 1 ? (
                   <Button
                     onClick={() => {
+                      speak(`Here's clue number ${clueIndex + 2}. Use all the clues to solve the mystery!`);
                       setResponses({
                         ...responses,
                         [activity.id]: { 
@@ -705,10 +706,17 @@ export default function OnboardingSampleActivities() {
                           onClick={() => {
                             const isCorrect = option === mystery.answer;
                             if (isCorrect) {
-                              speak(`Brilliant! You found ${option}!`);
+                              speak(`Brilliant detective work! You found ${option}! Great job solving the mystery!`);
                               toast({
                                 title: "🎉 Mystery Solved!",
                                 description: `+${mystery.points} XP earned!`
+                              });
+                            } else {
+                              speak(`Not quite. Look at all the clues again and think about which country they describe.`);
+                              toast({
+                                title: "Keep investigating!",
+                                description: "Review the clues and try again.",
+                                variant: "destructive"
                               });
                             }
                             
@@ -737,6 +745,19 @@ export default function OnboardingSampleActivities() {
                 )}
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => {
+                const cluesText = mystery.clues.slice(0, clueIndex + 1).join('. ');
+                speak(`Detective clues: ${cluesText}. Can you solve the mystery?`);
+              }}
+              className="gap-2"
+              data-testid="button-hear-clues"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear All Clues Again
+            </Button>
           </div>
         );
 
@@ -783,7 +804,7 @@ export default function OnboardingSampleActivities() {
                 </div>
                 <Button
                   onClick={() => {
-                    speak("Great job matching the colors!");
+                    speak(`Perfect! You found all the colors in the ${colorItem.country} flag! Great job!`);
                     toast({
                       title: "🌈 Colors Matched!",
                       description: "Moving to next flag!"
@@ -809,7 +830,7 @@ export default function OnboardingSampleActivities() {
             </Card>
             <Button
               variant="outline"
-              onClick={() => speak(`Look for ${colorItem.colors.join(', ')} in the flag!`)}
+              onClick={() => speak(`Find these colors in the ${colorItem.country} flag: ${colorItem.colors.join(', ')}. Look carefully at the flag colors!`)}
               className="gap-2"
               data-testid="button-hear-colors"
             >
@@ -844,7 +865,7 @@ export default function OnboardingSampleActivities() {
                       key={habitat}
                       onClick={() => {
                         if (habitat === animal.home) {
-                          speak(`Yes! That's where the animal lives!`);
+                          speak(`Excellent! That's exactly where this animal lives! You're a nature expert!`);
                           toast({
                             title: "🎆 Correct!",
                             description: `The animal lives in ${habitat}!`
@@ -859,7 +880,7 @@ export default function OnboardingSampleActivities() {
                             });
                           }
                         } else {
-                          speak("Try again! Where might this animal live?");
+                          speak("Hmm, not quite! Think about what environment this animal needs to survive. Try again!");
                           toast({
                             title: "Not quite!",
                             description: "Think about where this animal might live!",
@@ -877,6 +898,16 @@ export default function OnboardingSampleActivities() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`Where does this animal live? Think about what environment it needs!`)}
+              className="gap-2"
+              data-testid="button-hear-animal"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear Question Again
+            </Button>
           </div>
         );
         
@@ -918,7 +949,7 @@ export default function OnboardingSampleActivities() {
                       onClick={() => {
                         const isCorrect = num === market.answer;
                         if (isCorrect) {
-                          speak("Perfect calculation! You're a math wizard!");
+                          speak(`Perfect calculation! You added ${market.prices} and got ${num} ${market.currency}! You're a math wizard!`);
                           toast({
                             title: "✅ Correct!",
                             description: `${num} ${market.currency} is right!`
@@ -933,7 +964,7 @@ export default function OnboardingSampleActivities() {
                             });
                           }
                         } else {
-                          speak("Try adding the numbers again!");
+                          speak(`Not quite! Try adding ${market.prices} step by step. What do you get?`);
                           toast({
                             title: "Not quite!",
                             description: "Add up all the prices!",
@@ -951,6 +982,16 @@ export default function OnboardingSampleActivities() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total?`)}
+              className="gap-2"
+              data-testid="button-hear-math"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear Problem Again
+            </Button>
           </div>
         );
         
@@ -997,7 +1038,7 @@ export default function OnboardingSampleActivities() {
                       onClick={() => {
                         const isCorrect = symbol === pattern.answer;
                         if (isCorrect) {
-                          speak("Perfect pattern matching!");
+                          speak(`Perfect pattern matching! You found that ${symbol} comes next in the pattern! Great logical thinking!`);
                           toast({
                             title: "🎯 Correct!",
                             description: "You found the pattern!"
@@ -1012,7 +1053,7 @@ export default function OnboardingSampleActivities() {
                             });
                           }
                         } else {
-                          speak("Look at the pattern again!");
+                          speak(`Look at the pattern again! ${pattern.hint}. What symbol comes next?`);
                           toast({
                             title: "Try again!",
                             description: pattern.hint,
@@ -1030,6 +1071,16 @@ export default function OnboardingSampleActivities() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`Look at this pattern: ${pattern.sequence.slice(0, -1).join(', ')}. What comes next? ${pattern.hint}`)}
+              className="gap-2"
+              data-testid="button-hear-pattern"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear Pattern Again
+            </Button>
           </div>
         );
         
@@ -1068,7 +1119,7 @@ export default function OnboardingSampleActivities() {
                       onClick={() => {
                         const isCorrect = answer === scenario.answer;
                         if (isCorrect) {
-                          speak(`Correct! ${scenario.tip}`);
+                          speak(`Excellent budgeting! You're right that they ${answer.toLowerCase()} afford it. ${scenario.tip}`);
                           toast({
                             title: "💰 Budget Master!",
                             description: scenario.tip
@@ -1083,7 +1134,7 @@ export default function OnboardingSampleActivities() {
                             });
                           }
                         } else {
-                          speak("Calculate the remaining budget!");
+                          speak(`Think about it: they have ${scenario.budget} and spend on ${scenario.costs}. How much is left for extras?`);
                           toast({
                             title: "Try again!",
                             description: "Check the math carefully!",
@@ -1102,6 +1153,16 @@ export default function OnboardingSampleActivities() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`Family budget challenge! They have ${scenario.budget} in ${scenario.country}. Their costs are: ${scenario.costs}. ${scenario.question}`)}
+              className="gap-2"
+              data-testid="button-hear-budget"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear Budget Challenge
+            </Button>
           </div>
         );
         
