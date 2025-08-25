@@ -183,7 +183,7 @@ export default function OnboardingLanding() {
                 data-testid="button-start-free"
               >
                 <Sparkles className="mr-2 w-5 h-5" />
-                Start for Free
+                Try for free
               </Button>
             </motion.div>
 

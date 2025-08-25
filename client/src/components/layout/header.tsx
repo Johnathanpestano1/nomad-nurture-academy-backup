@@ -87,7 +87,7 @@ export default function Header({ activeView, onViewChange }: {
                   data-testid="button-start-free"
                   className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
                 >
-                  <Link href="/onboarding">Start for Free</Link>
+                  <Link href="/onboarding">Try for free</Link>
                 </Button>
               </>
             )}
@@ -186,7 +186,7 @@ export default function Header({ activeView, onViewChange }: {
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                     >
-                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Start for Free</Link>
+                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Try for free</Link>
                     </Button>
                   </div>
                 )}
