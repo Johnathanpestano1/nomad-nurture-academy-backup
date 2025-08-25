@@ -503,17 +503,51 @@ export default function OnboardingSampleActivities() {
                     💡 {country.funFact}
                   </Badge>
                 )}
+                
+                {/* Button to continue for junior version without counting */}
+                {!country.items && (
+                  <div className="mt-6">
+                    <Button
+                      onClick={() => {
+                        speak(`Great job saying ${country.greeting}!`);
+                        toast({
+                          title: "🎉 Stamp Collected!",
+                          description: `${country.name} stamp earned!`
+                        });
+                        
+                        const newIndex = currentCountryIndex + 1;
+                        if (newIndex >= activityData.countries.length) {
+                          handleActivityResponse({ 
+                            correct: true,
+                            allStampsCollected: true 
+                          });
+                        } else {
+                          setResponses({
+                            ...responses,
+                            [activity.id]: { countryIndex: newIndex }
+                          });
+                        }
+                      }}
+                      size="lg"
+                      className="w-full bg-green-500 hover:bg-green-600 text-white"
+                      data-testid="button-practiced"
+                    >
+                      <CheckCircle2 className="w-5 h-5 mr-2" />
+                      I Practiced It! Get Stamp
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
             <Button
               variant="outline"
-              onClick={() => speak(activityData.audioPrompt)}
+              onClick={() => speak(`Say ${country.greeting}!`)}
               className="gap-2"
               data-testid="button-listen"
             >
               <Volume2 className="w-4 h-4" />
-              Listen Again
+              Hear It Again
             </Button>
           </div>
         );
@@ -706,6 +740,356 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
+      case "color_match":
+        const colorIndex = responses[activity.id]?.colorIndex || 0;
+        const colorItem = activityData.items[colorIndex];
+        
+        if (!colorItem) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">All colors matched!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <Card className="bg-gradient-to-br from-yellow-50 to-orange-50">
+              <CardContent className="pt-6 text-center">
+                <h3 className="text-2xl font-bold mb-4">{colorItem.country}</h3>
+                <p className="text-lg mb-4">Do you see these colors in the flag?</p>
+                <div className="flex justify-center gap-2 mb-6">
+                  {colorItem.colors.map((color: string) => (
+                    <Badge key={color} className="bg-white border-2 border-gray-300 text-lg px-4 py-2">
+                      {color}
+                    </Badge>
+                  ))}
+                </div>
+                <Button
+                  onClick={() => {
+                    speak("Great job matching the colors!");
+                    toast({
+                      title: "🌈 Colors Matched!",
+                      description: "Moving to next flag!"
+                    });
+                    const newIndex = colorIndex + 1;
+                    if (newIndex >= activityData.items.length) {
+                      handleActivityResponse({ correct: true });
+                    } else {
+                      setResponses({
+                        ...responses,
+                        [activity.id]: { colorIndex: newIndex }
+                      });
+                    }
+                  }}
+                  size="lg"
+                  className="w-full bg-gradient-to-r from-red-500 via-yellow-500 to-blue-500 text-white hover:opacity-90"
+                  data-testid="button-match-colors"
+                >
+                  <CheckCircle2 className="w-5 h-5 mr-2" />
+                  Yes, I See These Colors!
+                </Button>
+              </CardContent>
+            </Card>
+            <Button
+              variant="outline"
+              onClick={() => speak(`Look for ${colorItem.colors.join(', ')} in the flag!`)}
+              className="gap-2"
+              data-testid="button-hear-colors"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear Colors Again
+            </Button>
+          </div>
+        );
+        
+      case "habitat_match":
+        const animalIndex = responses[activity.id]?.animalIndex || 0;
+        const animal = activityData.animals[animalIndex];
+        
+        if (!animal) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">All animals found homes!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <Card className="bg-gradient-to-br from-green-50 to-blue-50">
+              <CardContent className="pt-6 text-center">
+                <span className="text-6xl">{animal.emoji}</span>
+                <p className="text-xl font-bold mt-4 mb-6">Where does this animal live?</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {["Ocean 🌊", "Desert 🏜️", "Antarctica ❄️", "Forest 🌲"].map(habitat => (
+                    <Button
+                      key={habitat}
+                      onClick={() => {
+                        if (habitat === animal.home) {
+                          speak(`Yes! That's where the animal lives!`);
+                          toast({
+                            title: "🎆 Correct!",
+                            description: `The animal lives in ${habitat}!`
+                          });
+                          const newIndex = animalIndex + 1;
+                          if (newIndex >= activityData.animals.length) {
+                            handleActivityResponse({ correct: true });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { animalIndex: newIndex }
+                            });
+                          }
+                        } else {
+                          speak("Try again! Where might this animal live?");
+                          toast({
+                            title: "Not quite!",
+                            description: "Think about where this animal might live!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      variant="outline"
+                      className="p-4 text-lg hover:bg-blue-50"
+                      data-testid={`button-habitat-${habitat}`}
+                    >
+                      {habitat}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+        
+      case "market_math":
+        const marketIndex = responses[activity.id]?.marketIndex || 0;
+        const market = activityData.markets[marketIndex];
+        
+        if (!market) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Market Math Master!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+              <Badge className="bg-orange-100 text-orange-800">
+                Market {marketIndex + 1} / {activityData.markets.length}
+              </Badge>
+            </div>
+            
+            <Card className="bg-gradient-to-br from-orange-50 to-red-50">
+              <CardContent className="pt-6">
+                <h3 className="text-xl font-bold mb-2">Shopping in {market.country}</h3>
+                <p className="text-3xl text-center my-4">{market.items}</p>
+                <p className="text-lg text-center mb-2">{market.prices} {market.currency}</p>
+                <p className="text-xl font-bold text-center mb-4">Total = ?</p>
+                <div className="flex justify-center gap-3">
+                  {[market.answer - 10, market.answer, market.answer + 15].map(num => (
+                    <Button
+                      key={num}
+                      onClick={() => {
+                        const isCorrect = num === market.answer;
+                        if (isCorrect) {
+                          speak("Perfect calculation! You're a math wizard!");
+                          toast({
+                            title: "✅ Correct!",
+                            description: `${num} ${market.currency} is right!`
+                          });
+                          const newIndex = marketIndex + 1;
+                          if (newIndex >= activityData.markets.length) {
+                            handleActivityResponse({ correct: true });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { marketIndex: newIndex }
+                            });
+                          }
+                        } else {
+                          speak("Try adding the numbers again!");
+                          toast({
+                            title: "Not quite!",
+                            description: "Add up all the prices!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      size="lg"
+                      className="text-xl px-6"
+                      data-testid={`button-total-${num}`}
+                    >
+                      {num}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+        
+      case "pattern_flags":
+        const patternIndex = responses[activity.id]?.patternIndex || 0;
+        const pattern = activityData.patterns[patternIndex];
+        
+        if (!pattern) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Pattern Master!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+              <Badge className="bg-purple-100 text-purple-800">
+                Pattern {patternIndex + 1} / {activityData.patterns.length}
+              </Badge>
+            </div>
+            
+            <Card className="bg-gradient-to-br from-purple-50 to-pink-50">
+              <CardContent className="pt-6">
+                <p className="text-lg font-bold mb-4 text-center">Complete the flag pattern:</p>
+                <div className="flex justify-center gap-2 mb-4">
+                  {pattern.sequence.map((item: string, i: number) => (
+                    <div key={i} className="w-12 h-12 flex items-center justify-center bg-white rounded border-2 border-gray-300 text-2xl">
+                      {item}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-sm text-gray-500 text-center mb-4">Hint: {pattern.hint}</p>
+                <div className="flex justify-center gap-3">
+                  {["⚪", "🔴", "🍁", "⭐"].map(symbol => (
+                    <Button
+                      key={symbol}
+                      onClick={() => {
+                        const isCorrect = symbol === pattern.answer;
+                        if (isCorrect) {
+                          speak("Perfect pattern matching!");
+                          toast({
+                            title: "🎯 Correct!",
+                            description: "You found the pattern!"
+                          });
+                          const newIndex = patternIndex + 1;
+                          if (newIndex >= activityData.patterns.length) {
+                            handleActivityResponse({ correct: true });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { patternIndex: newIndex }
+                            });
+                          }
+                        } else {
+                          speak("Look at the pattern again!");
+                          toast({
+                            title: "Try again!",
+                            description: pattern.hint,
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      variant="outline"
+                      className="text-2xl w-16 h-16 hover:bg-purple-50"
+                      data-testid={`button-pattern-${symbol}`}
+                    >
+                      {symbol}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+        
+      case "budget_planning":
+        const scenarioIndex = responses[activity.id]?.scenarioIndex || 0;
+        const scenario = activityData.scenarios[scenarioIndex];
+        
+        if (!scenario) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Budget Boss!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+            </div>
+            
+            <Card className="bg-gradient-to-br from-green-50 to-emerald-50">
+              <CardContent className="pt-6">
+                <h3 className="text-xl font-bold mb-2">{scenario.country} Budget</h3>
+                <p className="text-lg mb-2">Monthly: {scenario.budget}</p>
+                <p className="text-md mb-4">{scenario.costs}</p>
+                <p className="text-xl font-bold text-center mb-6">{scenario.question}</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {["Yes", "No"].map(answer => (
+                    <Button
+                      key={answer}
+                      onClick={() => {
+                        const isCorrect = answer === scenario.answer;
+                        if (isCorrect) {
+                          speak(`Correct! ${scenario.tip}`);
+                          toast({
+                            title: "💰 Budget Master!",
+                            description: scenario.tip
+                          });
+                          const newIndex = scenarioIndex + 1;
+                          if (newIndex >= activityData.scenarios.length) {
+                            handleActivityResponse({ correct: true });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { scenarioIndex: newIndex }
+                            });
+                          }
+                        } else {
+                          speak("Calculate the remaining budget!");
+                          toast({
+                            title: "Try again!",
+                            description: "Check the math carefully!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      size="lg"
+                      variant={answer === "Yes" ? "default" : "outline"}
+                      className={answer === "Yes" ? "bg-green-500 hover:bg-green-600" : ""}
+                      data-testid={`button-budget-${answer}`}
+                    >
+                      {answer}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+        
       default:
         return (
           <div className="text-center py-8">
