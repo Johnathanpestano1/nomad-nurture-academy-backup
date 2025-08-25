@@ -7,7 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, ArrowRight, CheckCircle2, Star, Trophy, 
-  PlayCircle, RefreshCw, Sparkles, Timer, Volume2 
+  PlayCircle, RefreshCw, Sparkles, Timer, Volume2,
+  Zap, Globe, Clock, MapPin, Award, TrendingUp, Heart
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,25 +30,24 @@ export default function OnboardingSampleActivities() {
   const [responses, setResponses] = useState<any>({});
   const [showResults, setShowResults] = useState(false);
   const [timeSpent, setTimeSpent] = useState(0);
+  const [totalXP, setTotalXP] = useState(0);
+  const [streak, setStreak] = useState(0);
   const sessionId = localStorage.getItem("onboarding_session");
 
   // Helper function for text-to-speech with female voice
   const speak = (text: string) => {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0; // Slightly faster for more energy
-    utterance.pitch = 1.3; // Higher pitch for more upbeat feel
+    utterance.rate = 1.0;
+    utterance.pitch = 1.3;
     utterance.volume = 0.9;
     
-    // Try to use a female voice
     const voices = speechSynthesis.getVoices();
     const femaleVoice = voices.find(voice => 
       voice.name.toLowerCase().includes('female') ||
       voice.name.toLowerCase().includes('woman') ||
       voice.name.toLowerCase().includes('zira') ||
       voice.name.toLowerCase().includes('susan') ||
-      voice.name.toLowerCase().includes('samantha') ||
-      voice.name.toLowerCase().includes('helena') ||
-      voice.name.toLowerCase().includes('catherine')
+      voice.name.toLowerCase().includes('samantha')
     ) || voices.find(voice => voice.lang.startsWith('en') && voice.localService);
     
     if (femaleVoice) {
@@ -58,175 +58,274 @@ export default function OnboardingSampleActivities() {
     speechSynthesis.speak(utterance);
   };
 
-  // Sample activities data based on age band - more visual, less reading
+  // Gamified activities data
   const sampleActivitiesData = {
     toddler_2_4: [
       {
-        id: "counting_safari",
-        title: "Animal Safari Count 🦁",
-        type: "counting_game",
+        id: "passport_stamps_easy",
+        title: "🛂 Passport Adventure",
+        type: "passport_easy",
         content: {
-          instruction: "How many animals do you see?",
-          audioPrompt: "Let's count the animals together! Tap each animal as we count!",
-          animals: ["🦁", "🐘", "🦒", "🦓", "🐆"],
-          question: "Tap the right number!",
-          correctAnswer: 5
-        }
-      },
-      {
-        id: "color_garden",
-        title: "Rainbow Garden 🌈",
-        type: "color_matching",
-        content: {
-          instruction: "Match the flowers to their colors!",
-          audioPrompt: "Can you find the red flower? The yellow flower? Let's match them!",
-          items: [
-            { flower: "🌹", color: "Red", colorCode: "#ef4444" },
-            { flower: "🌻", color: "Yellow", colorCode: "#eab308" },
-            { flower: "🌺", color: "Pink", colorCode: "#ec4899" }
+          instruction: "Collect stamps from 3 countries!",
+          audioPrompt: "Let's travel the world! Visit each country and count the animals!",
+          xpReward: 50,
+          countries: [
+            { 
+              name: "Japan", 
+              flag: "🇯🇵", 
+              greeting: "Konnichiwa!",
+              items: "🍣🍣🍣",
+              question: "How many sushi?",
+              answer: 3
+            },
+            { 
+              name: "Brazil", 
+              flag: "🇧🇷", 
+              greeting: "Olá!",
+              items: "⚽⚽",
+              question: "How many balls?",
+              answer: 2
+            },
+            { 
+              name: "Kenya", 
+              flag: "🇰🇪", 
+              greeting: "Jambo!",
+              items: "🦁🦁🦁🦁",
+              question: "How many lions?",
+              answer: 4
+            }
           ]
         }
       },
       {
-        id: "shape_builder",
-        title: "Shape Explorer 🔵",
-        type: "shape_recognition",
+        id: "world_colors",
+        title: "🌈 World of Colors",
+        type: "color_match",
         content: {
-          instruction: "Find all the circles!",
-          audioPrompt: "Circles are round like balls! Can you find all the circles?",
-          shapes: ["⭕", "⬜", "⭕", "🔺", "⭕"],
-          targetShape: "circle"
+          instruction: "Match flag colors!",
+          audioPrompt: "Different countries have beautiful flag colors. Can you match them?",
+          xpReward: 40,
+          items: [
+            { country: "Italy 🇮🇹", colors: ["Green", "White", "Red"] },
+            { country: "Sweden 🇸🇪", colors: ["Blue", "Yellow"] },
+            { country: "Japan 🇯🇵", colors: ["White", "Red"] }
+          ]
+        }
+      },
+      {
+        id: "animal_homes",
+        title: "🏠 Animal World Tour",
+        type: "habitat_match",
+        content: {
+          instruction: "Where do animals live?",
+          audioPrompt: "Help animals find their homes around the world!",
+          xpReward: 35,
+          animals: [
+            { emoji: "🐧", home: "Antarctica ❄️", correct: true },
+            { emoji: "🐪", home: "Desert 🏜️", correct: true },
+            { emoji: "🐠", home: "Ocean 🌊", correct: true }
+          ]
         }
       }
     ],
     junior_5_7: [
       {
-        id: "thai_market_math",
-        title: "Market Adventure 🥭",
-        type: "visual_math",
+        id: "passport_stamps",
+        title: "🛂✈️ Passport Challenge",
+        type: "passport_game",
         content: {
-          instruction: "Help buy fruits at the market!",
-          audioPrompt: "We need 3 mangoes and 2 coconuts. How much money do we need?",
-          scenario: "🥭🥭🥭 = 60 baht\n🥥🥥 = 30 baht",
-          visual: {
-            mangoes: { emoji: "🥭", count: 3, price: 20 },
-            coconuts: { emoji: "🥥", count: 2, price: 15 }
-          },
-          question: "Total cost?",
-          correctAnswer: 90,
-          culturalNote: "In Thailand, markets are colorful and fun!"
+          instruction: "Collect 5 passport stamps!",
+          audioPrompt: "Welcome aboard! Learn greetings from 5 countries to earn stamps!",
+          xpReward: 50,
+          countries: [
+            { 
+              name: "Thailand", 
+              flag: "🇹🇭", 
+              greeting: "Sawadee",
+              pronunciation: "sah-wah-dee",
+              funFact: "Thailand is called the 'Land of Smiles'!"
+            },
+            { 
+              name: "France", 
+              flag: "🇫🇷", 
+              greeting: "Bonjour",
+              pronunciation: "bon-zhoor",
+              funFact: "The Eiffel Tower grows 6 inches in summer!"
+            },
+            { 
+              name: "Mexico", 
+              flag: "🇲🇽", 
+              greeting: "Hola",
+              pronunciation: "oh-lah",
+              funFact: "Mexico has over 60 languages!"
+            },
+            { 
+              name: "China", 
+              flag: "🇨🇳", 
+              greeting: "Ni hao",
+              pronunciation: "nee-how",
+              funFact: "China has the world's largest population!"
+            },
+            { 
+              name: "Egypt", 
+              flag: "🇪🇬", 
+              greeting: "Marhaba",
+              pronunciation: "mar-ha-ba",
+              funFact: "The pyramids were built 4,500 years ago!"
+            }
+          ]
         }
       },
       {
-        id: "african_patterns",
-        title: "Pattern Adventure 🎨",
-        type: "pattern_game",
+        id: "market_math",
+        title: "🏪💰 Market Math Race",
+        type: "market_math",
         content: {
-          instruction: "Complete the pattern!",
-          audioPrompt: "Look at the pattern. What comes next?",
-          pattern: ["🔵", "🟡", "🔴", "🔵", "🟡", "❓"],
-          options: ["🔴", "🔵", "🟡", "🟢"],
-          correctAnswer: "🔴",
-          culturalNote: "Patterns tell stories in African art!"
+          instruction: "Shop in different currencies!",
+          audioPrompt: "Calculate prices quickly to earn bonus points!",
+          xpReward: 60,
+          markets: [
+            {
+              country: "Thailand",
+              currency: "baht",
+              items: "🥭🥭 + 🥥 = ?",
+              prices: "30 + 30 + 25",
+              answer: 85
+            },
+            {
+              country: "Japan",
+              currency: "yen",
+              items: "🍱 + 🍜 = ?",
+              prices: "500 + 800",
+              answer: 1300
+            }
+          ]
         }
       },
       {
-        id: "healthy_foods",
-        title: "Food Explorer 🍎",
-        type: "visual_sorting",
+        id: "flag_patterns",
+        title: "🎨🏁 Flag Patterns",
+        type: "pattern_flags",
         content: {
-          instruction: "Which foods give you energy?",
-          audioPrompt: "Healthy foods help you grow strong! Can you find all the healthy foods?",
-          items: [
-            { emoji: "🍎", name: "Apple", healthy: true },
-            { emoji: "🍕", name: "Pizza", healthy: false },
-            { emoji: "🥕", name: "Carrot", healthy: true },
-            { emoji: "🍪", name: "Cookie", healthy: false },
-            { emoji: "🥦", name: "Broccoli", healthy: true },
-            { emoji: "🍭", name: "Candy", healthy: false }
-          ],
-          correctAnswer: 3
+          instruction: "Complete the flag patterns!",
+          audioPrompt: "Flags have amazing patterns! What comes next?",
+          xpReward: 45,
+          patterns: [
+            {
+              sequence: ["⭐", "🔴", "⚪", "⭐", "🔴", "?"],
+              answer: "⚪",
+              hint: "Stars and stripes!"
+            },
+            {
+              sequence: ["🔴", "⚪", "🍁", "🔴", "⚪", "?"],
+              answer: "🍁",
+              hint: "Canada's maple leaf!"
+            }
+          ]
         }
       }
     ],
     tween_8_12: [
       {
-        id: "fact_checker",
-        title: "Fact Detective 🔍",
-        type: "critical_thinking",
+        id: "timezone_race",
+        title: "⏰🌍 Time Zone Race",
+        type: "timezone_challenge",
         content: {
-          instruction: "Is this fact true or false?",
-          audioPrompt: "Time to be a detective! Listen carefully to this claim and think about whether it's really true or false. Use the hints to help you!",
-          claim: "The Great Wall of China is visible from space with the naked eye.",
-          hints: [
-            "Think: How wide is the wall?",
-            "What else would be visible if this were true?",
-            "NASA has answered this question!"
-          ],
-          correctAnswer: false,
-          explanation: "NASA confirms this is a myth!"
+          instruction: "Help families coordinate across time zones!",
+          audioPrompt: "Calculate time differences quickly to earn multipliers!",
+          xpReward: 75,
+          challenges: [
+            {
+              scenario: "Bali (UTC+8) family calls New York (UTC-5) at 9 AM Bali time.",
+              question: "What time in New York?",
+              options: ["8 PM previous day", "10 PM", "6 AM", "4 PM"],
+              answer: "8 PM previous day",
+              bonus: 25
+            },
+            {
+              scenario: "London (UTC+0) meeting at 3 PM with Tokyo (UTC+9).",
+              question: "What time in Tokyo?",
+              options: ["6 AM next day", "12 AM midnight", "9 PM", "6 PM"],
+              answer: "12 AM midnight",
+              bonus: 30
+            }
+          ]
         }
       },
       {
-        id: "climate_data",
-        title: "Climate Researcher 🌍",
-        type: "data_analysis",
+        id: "culture_detective",
+        title: "🕵️🌎 Culture Detective",
+        type: "culture_mystery",
         content: {
-          instruction: "What does this graph show?",
-          visualData: {
-            title: "Sea Level Rise",
-            points: [
-              { year: "1900", level: 0, bar: "▪" },
-              { year: "1950", level: 50, bar: "▪▪▪" },
-              { year: "2000", level: 150, bar: "▪▪▪▪▪▪" },
-              { year: "2020", level: 210, bar: "▪▪▪▪▪▪▪▪" }
-            ]
-          },
-          question: "What trend do you see?",
-          options: [
-            "Rising faster over time",
-            "Staying the same",
-            "Going down"
-          ],
-          correctAnswer: "Rising faster over time"
+          instruction: "Solve cultural mysteries!",
+          audioPrompt: "Use clues to identify mystery countries and earn badges!",
+          xpReward: 100,
+          mysteries: [
+            {
+              clues: [
+                "🗻 World's tallest mountain",
+                "🏮 Prayer flags everywhere",
+                "🐼 Borders panda country",
+                "☸️ Buddhist nation"
+              ],
+              answer: "Nepal",
+              options: ["Nepal", "Tibet", "Bhutan", "India"],
+              badge: "Mountain Detective",
+              points: 35
+            },
+            {
+              clues: [
+                "🌊 Island continent",
+                "🦘 Unique animals",
+                "🏄 Surfing paradise",
+                "☀️ Christmas in summer"
+              ],
+              answer: "Australia",
+              options: ["Australia", "New Zealand", "Indonesia", "Philippines"],
+              badge: "Island Detective",
+              points: 40
+            }
+          ]
         }
       },
       {
-        id: "entrepreneur",
-        title: "Young Innovator 💡",
-        type: "problem_solving",
+        id: "budget_boss",
+        title: "💰📊 Budget Boss",
+        type: "budget_planning",
         content: {
-          instruction: "Design a solution!",
-          problem: "Nomad kids need to learn without internet.",
-          considerations: [
-            "📱 Works offline",
-            "🎒 Easy to carry",
-            "🎮 Fun to use"
-          ],
-          evaluate: "Think about: Is it practical? Affordable? Helpful?"
+          instruction: "Plan nomad family budgets!",
+          audioPrompt: "Help families budget wisely in different countries!",
+          xpReward: 80,
+          scenarios: [
+            {
+              country: "Portugal",
+              budget: "€3000/month",
+              costs: "Housing: €1200, Food: €600, Transport: €200",
+              question: "Can they afford €200 surf lessons?",
+              answer: "Yes",
+              tip: "Portugal offers great value!"
+            }
+          ]
         }
       }
     ]
   };
 
   useEffect(() => {
-    // Load activities based on age band
     const activitySet = sampleActivitiesData[ageBand as keyof typeof sampleActivitiesData] || [];
     setActivities(activitySet.map(a => ({ ...a, completed: false })));
 
-    // Start timer
     const startTime = Date.now();
     const interval = setInterval(() => {
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
 
-    // Speak introduction based on age
     if (ageBand === "toddler_2_4") {
-      speak("Let's play some fun games together!");
+      speak("Let's explore the world together!");
     } else if (ageBand === "junior_5_7") {
-      speak("Ready for some exciting activities?");
+      speak("Ready for amazing adventures around the world?");
     } else if (ageBand === "tween_8_12") {
-      speak("Welcome, young scholar! Get ready for some amazing challenges that will test your thinking skills!");
+      speak("Welcome explorer! Time for challenging missions!");
     }
 
     return () => {
@@ -238,32 +337,28 @@ export default function OnboardingSampleActivities() {
   const handleActivityResponse = (response: any) => {
     const activity = activities[currentActivityIndex];
     
-    // Save response
     setResponses({
       ...responses,
       [activity.id]: response
     });
 
-    // Mark as completed
     const updatedActivities = [...activities];
     updatedActivities[currentActivityIndex].completed = true;
     
-    // Calculate score
-    if (activity.content.correctAnswer !== undefined) {
-      updatedActivities[currentActivityIndex].score = 
-        response === activity.content.correctAnswer ? 100 : 50;
+    // Calculate XP based on activity
+    const xpEarned = activity.content.xpReward || 50;
+    updatedActivities[currentActivityIndex].score = xpEarned;
+    setTotalXP(totalXP + xpEarned);
+    
+    // Update streak
+    if (response.correct) {
+      setStreak(streak + 1);
+      speak("Fantastic! You're on fire!");
     } else {
-      updatedActivities[currentActivityIndex].score = 100;
+      speak("Great effort! Let's try the next one!");
     }
     
     setActivities(updatedActivities);
-
-    // Speak encouragement
-    if (response === activity.content.correctAnswer) {
-      speak("Great job! You got it right!");
-    } else if (activity.content.correctAnswer !== undefined) {
-      speak("Good try! Let's do the next one!");
-    }
 
     // Track activity completion
     fetch("/api/onboarding/track", {
@@ -275,30 +370,28 @@ export default function OnboardingSampleActivities() {
         data: {
           activityId: activity.id,
           response,
-          timeSpent: timeSpent,
-          score: updatedActivities[currentActivityIndex].score
+          timeSpent,
+          xpEarned
         }
       })
     }).catch(console.error);
 
-    // Move to next activity or show results
     if (currentActivityIndex < activities.length - 1) {
       setTimeout(() => {
         setCurrentActivityIndex(currentActivityIndex + 1);
       }, 1500);
       
       toast({
-        title: "Great job! 🎉",
-        description: "Moving to the next activity...",
+        title: `⚡ +${xpEarned} XP!`,
+        description: "Moving to next adventure...",
       });
     } else {
       setShowResults(true);
-      speak("Amazing work! You finished all the activities!");
+      speak("Amazing explorer! You completed all challenges!");
     }
   };
 
   const handleContinue = () => {
-    // Save completed activities to session
     fetch("/api/onboarding/progress", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -307,7 +400,7 @@ export default function OnboardingSampleActivities() {
         currentStep: "email_capture",
         completedActivities: activities.map(a => a.id),
         responses,
-        totalScore: activities.reduce((sum, a) => sum + (a.score || 0), 0) / activities.length
+        totalXP
       })
     }).catch(console.error);
 
@@ -315,656 +408,397 @@ export default function OnboardingSampleActivities() {
   };
 
   const renderActivity = (activity: Activity) => {
-    console.log('Rendering activity:', activity.type, activity);
+    const activityData = activity.content;
+    
     switch (activity.type) {
-      case "counting_game":
+      case "passport_easy":
+      case "passport_game":
+        const currentCountryIndex = responses[activity.id]?.countryIndex || 0;
+        const country = activityData.countries[currentCountryIndex];
+        
+        if (!country) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">All stamps collected!</h3>
+            </div>
+          );
+        }
+        
         return (
           <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen to Instructions
-              </Button>
-            </div>
-            
-            <div className="flex justify-center gap-4 text-5xl py-8">
-              {activity.content.animals.map((animal: string, i: number) => (
-                <motion.button
-                  key={i}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: i * 0.1 }}
-                  whileTap={{ scale: 0.8 }}
-                  onClick={() => speak(`${i + 1}`)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                  data-testid={`button-animal-${i}`}
-                >
-                  {animal}
-                </motion.button>
-              ))}
-            </div>
-            
-            <p className="text-xl font-semibold text-center">{activity.content.question}</p>
-            <div className="flex justify-center gap-3">
-              {[3, 4, 5, 6].map(num => (
-                <Button
-                  key={num}
-                  onClick={() => handleActivityResponse(num)}
-                  variant="outline"
-                  size="lg"
-                  className="text-2xl w-16 h-16"
-                  data-testid={`button-answer-${num}`}
-                >
-                  {num}
-                </Button>
-              ))}
-            </div>
-          </div>
-        );
-
-      case "color_matching":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen-colors"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen
-              </Button>
-            </div>
-            
-            <div className="grid grid-cols-3 gap-4 p-4">
-              {activity.content.items.map((item: any, i: number) => (
-                <motion.div
-                  key={i}
-                  className="text-center p-4 rounded-lg bg-white border-2 border-gray-200"
-                  whileHover={{ scale: 1.05 }}
-                >
-                  <span className="text-6xl block mb-3">{item.flower}</span>
-                  <div className="flex flex-col gap-2">
-                    {['Red', 'Yellow', 'Pink'].map(color => (
-                      <Button
-                        key={color}
-                        onClick={() => {
-                          if (color === item.color) {
-                            speak(`Yes! This is ${color}!`);
-                            toast({
-                              title: "Perfect! 🌟",
-                              description: `Yes, this is ${color}!`
-                            });
-                            const current = responses[activity.id] || [];
-                            current.push(item.flower);
-                            setResponses({ ...responses, [activity.id]: current });
-                            if (current.length === activity.content.items.length) {
-                              handleActivityResponse("completed");
-                            }
-                          } else {
-                            speak(`Try again! This flower is ${item.color}`);
-                            toast({
-                              title: "Try again!",
-                              description: `This flower is ${item.color}`,
-                              variant: "destructive"
-                            });
-                          }
-                        }}
-                        variant="outline"
-                        className="w-full"
-                        style={{
-                          backgroundColor: color === 'Red' ? '#fef2f2' : 
-                                         color === 'Yellow' ? '#fefce8' : '#fce7f3',
-                          borderColor: color === 'Red' ? '#ef4444' : 
-                                      color === 'Yellow' ? '#eab308' : '#ec4899'
-                        }}
-                        data-testid={`button-color-${item.flower}-${color}`}
-                      >
-                        <span className="w-4 h-4 rounded-full inline-block mr-2"
-                          style={{
-                            backgroundColor: color === 'Red' ? '#ef4444' : 
-                                           color === 'Yellow' ? '#eab308' : '#ec4899'
-                          }}
-                        />
-                        {color}
-                      </Button>
-                    ))}
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+              <div className="flex gap-1">
+                {activityData.countries.map((_: any, i: number) => (
+                  <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${
+                    i < currentCountryIndex ? 'bg-green-500 text-white' : 'bg-gray-200'
+                  }`}>
+                    {i < currentCountryIndex ? '✓' : i + 1}
                   </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        );
-
-      case "shape_recognition":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-2xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen-shapes"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen
-              </Button>
-            </div>
-            
-            <div className="flex justify-center gap-4 py-8">
-              {activity.content.shapes.map((shape: string, i: number) => (
-                <motion.button
-                  key={i}
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => {
-                    if (shape === "⭕") {
-                      speak("Yes! That's a circle!");
-                      toast({
-                        title: "Yes! That's a circle! 🎉",
-                        description: "Great job finding the circle!"
-                      });
-                      const current = responses[activity.id] || [];
-                      if (!current.includes(i)) {
-                        current.push(i);
-                        setResponses({ ...responses, [activity.id]: current });
-                        const circleCount = activity.content.shapes.filter((s: string) => s === "⭕").length;
-                        if (current.length === circleCount) {
-                          handleActivityResponse(circleCount);
-                        }
-                      }
-                    } else {
-                      const shapeNames: any = {
-                        "⬜": "square",
-                        "🔺": "triangle"
-                      };
-                      speak(`That's a ${shapeNames[shape] || 'shape'}, not a circle`);
-                      toast({
-                        title: "Not quite!",
-                        description: `That's a ${shapeNames[shape] || 'shape'}, not a circle`,
-                        variant: "destructive"
-                      });
-                    }
-                  }}
-                  className="text-6xl p-4 rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-all"
-                  data-testid={`button-shape-${i}`}
-                >
-                  {shape}
-                </motion.button>
-              ))}
-            </div>
-            <div className="text-center text-gray-500">
-              <p className="text-lg">Found: {(responses[activity.id] || []).length} / {activity.content.shapes.filter((s: string) => s === "⭕").length} circles</p>
-            </div>
-          </div>
-        );
-
-      case "visual_math":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen-math"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen
-              </Button>
-            </div>
-            
-            <Card className="bg-orange-50">
-              <CardContent className="pt-4">
-                <div className="text-3xl text-center space-y-2">
-                  <div>{activity.content.visual.mangoes.emoji.repeat(activity.content.visual.mangoes.count)} = {activity.content.visual.mangoes.count * activity.content.visual.mangoes.price} baht</div>
-                  <div className="text-xl">+</div>
-                  <div>{activity.content.visual.coconuts.emoji.repeat(activity.content.visual.coconuts.count)} = {activity.content.visual.coconuts.count * activity.content.visual.coconuts.price} baht</div>
-                  <div className="border-t-2 border-orange-300 pt-2 mt-2">= ?</div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <p className="text-lg font-semibold text-center">{activity.content.question}</p>
-            <div className="flex justify-center gap-2">
-              {[60, 75, 90, 100].map(num => (
-                <Button
-                  key={num}
-                  onClick={() => handleActivityResponse(num)}
-                  variant="outline"
-                  size="lg"
-                  className="text-xl"
-                  data-testid={`button-answer-${num}`}
-                >
-                  {num} 
-                </Button>
-              ))}
-            </div>
-            <Badge className="bg-blue-100 text-blue-800">
-              💡 {activity.content.culturalNote}
-            </Badge>
-          </div>
-        );
-
-      case "pattern_game":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen-pattern"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen
-              </Button>
-            </div>
-            
-            <div className="flex justify-center gap-2 text-4xl py-6 bg-gray-100 rounded-lg">
-              {activity.content.pattern.map((item: string, i: number) => (
-                <motion.span 
-                  key={i} 
-                  className={item === "❓" ? "animate-pulse" : ""}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  {item}
-                </motion.span>
-              ))}
-            </div>
-            
-            <p className="text-lg font-semibold text-center">What comes next?</p>
-            <div className="flex justify-center gap-3">
-              {activity.content.options.map((option: string) => (
-                <Button
-                  key={option}
-                  onClick={() => handleActivityResponse(option)}
-                  variant="outline"
-                  size="lg"
-                  className="text-3xl w-20 h-20"
-                  data-testid={`button-pattern-${option}`}
-                >
-                  {option}
-                </Button>
-              ))}
-            </div>
-            <Badge className="bg-purple-100 text-purple-800">
-              💡 {activity.content.culturalNote}
-            </Badge>
-          </div>
-        );
-
-      case "visual_sorting":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt)}
-                className="gap-2"
-                data-testid="button-listen-foods"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen to Hint
-              </Button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 p-4">
-              {activity.content.items.map((item: any, i: number) => (
-                <motion.button
-                  key={i}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => {
-                    const correctCount = activity.content.items.filter((it: any) => it.healthy).length;
-                    if (item.healthy) {
-                      speak(`Great choice! ${item.name} is healthy!`);
-                      toast({
-                        title: "Great choice! 🎉",
-                        description: `${item.name} is healthy!`,
-                      });
-                      const current = responses[activity.id] || [];
-                      if (!current.includes(item.emoji)) {
-                        current.push(item.emoji);
-                        setResponses({ ...responses, [activity.id]: current });
-                        if (current.length === correctCount) {
-                          handleActivityResponse(correctCount);
-                        }
-                      }
-                    } else {
-                      speak(`${item.name} is a treat, not everyday food!`);
-                      toast({
-                        title: "Try again! 🤔",
-                        description: `${item.name} is a treat, not everyday food!`,
-                        variant: "destructive"
-                      });
-                    }
-                  }}
-                  className={`
-                    relative p-6 rounded-lg border-2 transition-all
-                    ${item.healthy ? 'border-green-300 bg-green-50 shadow-lg shadow-green-300/50' : 'border-gray-200 bg-white'}
-                    hover:border-blue-400
-                  `}
-                  data-testid={`button-food-${item.emoji}`}
-                >
-                  <span className="text-5xl mb-2 block">{item.emoji}</span>
-                  <span className="text-sm font-medium">{item.name}</span>
-                  {item.healthy && (
-                    <motion.div
-                      className="absolute inset-0 rounded-lg border-4 border-green-400 opacity-30"
-                      animate={{ 
-                        scale: [1, 1.05, 1],
-                        opacity: [0.3, 0.5, 0.3]
-                      }}
-                      transition={{ 
-                        duration: 2,
-                        repeat: Infinity
-                      }}
-                    />
+            <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <span className="text-4xl">{country.flag}</span>
+                  <h3 className="text-2xl font-bold mt-2">{country.name}</h3>
+                  <p className="text-lg mt-2">
+                    Say: <span className="font-bold text-blue-600">{country.greeting}</span>
+                  </p>
+                  {country.pronunciation && (
+                    <p className="text-sm text-gray-500">({country.pronunciation})</p>
                   )}
-                </motion.button>
-              ))}
-            </div>
-            <p className="text-center text-sm text-gray-500">
-              💡 Tap all the healthy foods!
-            </p>
-          </div>
-        );
+                </div>
 
-      case "critical_thinking":
-        return (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(activity.content.audioPrompt || `${activity.content.instruction} ${activity.content.claim}`)}
-                className="gap-2"
-                data-testid="button-listen-claim"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen to Question
-              </Button>
-            </div>
-            <Card className="bg-yellow-50">
-              <CardContent className="pt-4">
-                <p className="text-lg font-medium">{activity.content.claim}</p>
+                {country.items && (
+                  <div className="mt-6 bg-white rounded-lg p-4">
+                    <p className="text-3xl text-center mb-4">{country.items}</p>
+                    <p className="text-lg font-semibold text-center">{country.question}</p>
+                    <div className="flex justify-center gap-3 mt-4">
+                      {[country.answer - 1, country.answer, country.answer + 1].map(num => (
+                        <Button
+                          key={num}
+                          onClick={() => {
+                            const isCorrect = num === country.answer;
+                            if (isCorrect) {
+                              speak(`Excellent! Welcome to ${country.name}!`);
+                              toast({
+                                title: "🎉 Stamp Collected!",
+                                description: `${country.name} stamp earned!`
+                              });
+                            }
+                            
+                            const newIndex = currentCountryIndex + 1;
+                            if (newIndex >= activityData.countries.length) {
+                              handleActivityResponse({ 
+                                correct: isCorrect,
+                                allStampsCollected: true 
+                              });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { countryIndex: newIndex }
+                              });
+                            }
+                          }}
+                          size="lg"
+                          className="text-2xl w-20 h-20"
+                          data-testid={`button-answer-${num}`}
+                        >
+                          {num}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {country.funFact && (
+                  <Badge className="bg-purple-100 text-purple-800 mt-4">
+                    💡 {country.funFact}
+                  </Badge>
+                )}
               </CardContent>
             </Card>
-            <div className="space-y-2">
-              {activity.content.hints.map((hint: string, i: number) => (
-                <p key={i} className="text-sm text-gray-600">• {hint}</p>
-              ))}
-            </div>
-            <p className="font-semibold">Is this claim true or false?</p>
-            <div className="flex justify-center gap-4">
-              <Button
-                onClick={() => handleActivityResponse(true)}
-                variant="outline"
-                size="lg"
-                className="px-8"
-                data-testid="button-true"
-              >
-                True
-              </Button>
-              <Button
-                onClick={() => handleActivityResponse(false)}
-                variant="outline"
-                size="lg"
-                className="px-8"
-                data-testid="button-false"
-              >
-                False
-              </Button>
-            </div>
+
+            <Button
+              variant="outline"
+              onClick={() => speak(activityData.audioPrompt)}
+              className="gap-2"
+              data-testid="button-listen"
+            >
+              <Volume2 className="w-4 h-4" />
+              Listen Again
+            </Button>
           </div>
         );
 
-      case "data_analysis":
+      case "timezone_challenge":
+        const challengeIndex = responses[activity.id]?.challengeIndex || 0;
+        const challenge = activityData.challenges[challengeIndex];
+        
+        if (!challenge) {
+          return (
+            <div className="text-center py-8">
+              <Award className="w-16 h-16 text-purple-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Time Zone Master!</h3>
+              <p className="text-lg">Total XP: {totalXP}</p>
+            </div>
+          );
+        }
+        
         return (
           <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(`${activity.content.instruction} Look at this data about ${activity.content.visualData.title}. ${activity.content.question}`)}
-                className="gap-2"
-                data-testid="button-listen-data"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen to Question
-              </Button>
+            <div className="flex justify-between items-center bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg p-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1">
+                  <Zap className="w-4 h-4 text-yellow-500" />
+                  <span className="font-bold">{totalXP} XP</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <TrendingUp className="w-4 h-4 text-green-500" />
+                  <span className="font-bold">{streak}x Streak</span>
+                </div>
+              </div>
+              <Badge className="bg-purple-100 text-purple-800">
+                Challenge {challengeIndex + 1} / {activityData.challenges.length}
+              </Badge>
             </div>
-            <Card className="bg-blue-50">
-              <CardContent className="pt-4">
-                <p className="font-semibold mb-4">{activity.content.visualData.title}</p>
-                <div className="space-y-2">
-                  {activity.content.visualData.points.map((point: any, i: number) => (
-                    <div key={i} className="flex items-center gap-4">
-                      <span className="w-12 text-sm">{point.year}</span>
-                      <span className="text-blue-600">{point.bar}</span>
-                      <span className="text-xs text-gray-600">+{point.level}mm</span>
-                    </div>
+
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-lg mb-3">{challenge.scenario}</p>
+                <p className="text-xl font-bold text-purple-600 mb-6">{challenge.question}</p>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  {challenge.options.map((option: string, i: number) => (
+                    <Button
+                      key={i}
+                      onClick={() => {
+                        const isCorrect = option === challenge.answer;
+                        if (isCorrect) {
+                          const points = challenge.bonus * (streak + 1);
+                          setTotalXP(totalXP + points);
+                          setStreak(streak + 1);
+                          speak("Perfect! You're a time zone expert!");
+                          toast({
+                            title: `⚡ +${points} XP!`,
+                            description: `Streak bonus: ${streak + 1}x`
+                          });
+                        } else {
+                          setStreak(0);
+                          speak("Think about the time difference.");
+                        }
+                        
+                        const newIndex = challengeIndex + 1;
+                        if (newIndex >= activityData.challenges.length) {
+                          handleActivityResponse({ correct: isCorrect });
+                        } else {
+                          setResponses({
+                            ...responses,
+                            [activity.id]: { challengeIndex: newIndex }
+                          });
+                        }
+                      }}
+                      variant="outline"
+                      className="p-4 hover:bg-purple-50"
+                      data-testid={`button-option-${i}`}
+                    >
+                      {option}
+                    </Button>
                   ))}
                 </div>
               </CardContent>
             </Card>
-            <p className="font-semibold">{activity.content.question}</p>
-            <div className="flex flex-col gap-2">
-              {activity.content.options.map((option: string) => (
-                <Button
-                  key={option}
-                  onClick={() => handleActivityResponse(option)}
-                  variant="outline"
-                  className="text-left justify-start"
-                  data-testid={`button-option-${option}`}
-                >
-                  {option}
-                </Button>
-              ))}
-            </div>
           </div>
         );
 
-      case "problem_solving":
+      case "culture_mystery":
+        const mysteryIndex = responses[activity.id]?.mysteryIndex || 0;
+        const clueIndex = responses[activity.id]?.clueIndex || 0;
+        const mystery = activityData.mysteries[mysteryIndex];
+        
+        if (!mystery) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Master Detective!</h3>
+              <p className="text-lg">All mysteries solved!</p>
+            </div>
+          );
+        }
+        
         return (
           <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-xl font-bold mb-2">{activity.content.instruction}</p>
-              <Button
-                variant="outline"
-                onClick={() => speak(`${activity.content.instruction} ${activity.content.problem}`)}
-                className="gap-2"
-                data-testid="button-listen-problem"
-              >
-                <Volume2 className="w-4 h-4" />
-                Listen to Challenge
-              </Button>
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Globe className="w-5 h-5 text-blue-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+              <Badge className="bg-green-100 text-green-800">
+                Mystery #{mysteryIndex + 1}
+              </Badge>
             </div>
-            
-            {activity.content.problem && (
-              <Card className="bg-gray-50">
-                <CardContent className="pt-4">
-                  <p className="font-semibold mb-2">💡 Challenge:</p>
-                  <p className="text-lg mb-4">{activity.content.problem}</p>
-                  {activity.content.considerations && (
-                    <div className="space-y-2">
-                      <p className="font-semibold text-sm">Think about:</p>
-                      <div className="grid grid-cols-1 gap-2">
-                        {activity.content.considerations.map((item: string, i: number) => (
-                          <div key={i} className="flex items-center p-2 bg-white rounded border">
-                            <span className="text-sm">{item}</span>
-                          </div>
-                        ))}
-                      </div>
+
+            <Card className="bg-gradient-to-br from-green-50 to-blue-50">
+              <CardContent className="pt-6">
+                <h3 className="text-xl font-bold mb-4 text-center">🕵️ Mystery Country</h3>
+                
+                <div className="space-y-3 mb-6">
+                  {mystery.clues.slice(0, clueIndex + 1).map((clue: string, i: number) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.3 }}
+                      className="bg-white rounded-lg p-3 flex items-start gap-2"
+                    >
+                      <span className="text-lg font-bold text-green-600">#{i + 1}</span>
+                      <span className="text-gray-700">{clue}</span>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {clueIndex < mystery.clues.length - 1 ? (
+                  <Button
+                    onClick={() => {
+                      setResponses({
+                        ...responses,
+                        [activity.id]: { 
+                          mysteryIndex,
+                          clueIndex: clueIndex + 1 
+                        }
+                      });
+                    }}
+                    className="w-full bg-blue-500 hover:bg-blue-600"
+                    data-testid="button-next-clue"
+                  >
+                    <MapPin className="w-4 h-4 mr-2" />
+                    Reveal Next Clue
+                  </Button>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-center font-bold text-lg">Which country is it?</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {mystery.options.map((option: string) => (
+                        <Button
+                          key={option}
+                          onClick={() => {
+                            const isCorrect = option === mystery.answer;
+                            if (isCorrect) {
+                              speak(`Brilliant! You found ${option}!`);
+                              toast({
+                                title: "🎉 Mystery Solved!",
+                                description: `+${mystery.points} XP earned!`
+                              });
+                            }
+                            
+                            const newIndex = mysteryIndex + 1;
+                            if (newIndex >= activityData.mysteries.length) {
+                              handleActivityResponse({ correct: isCorrect });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { 
+                                  mysteryIndex: newIndex,
+                                  clueIndex: 0
+                                }
+                              });
+                            }
+                          }}
+                          variant="outline"
+                          className="hover:bg-green-50"
+                          data-testid={`button-country-${option}`}
+                        >
+                          {option}
+                        </Button>
+                      ))}
                     </div>
-                  )}
-                  {activity.content.evaluate && (
-                    <p className="text-sm text-gray-600 mt-4 italic">{activity.content.evaluate}</p>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-            
-            <div className="space-y-3">
-              <Button
-                onClick={() => handleActivityResponse("completed")}
-                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-                size="lg"
-                data-testid="button-complete"
-              >
-                I've thought about it! 💭
-              </Button>
-              <p className="text-center text-sm text-gray-500">
-                🎯 Great ideas come from thinking creatively!
-              </p>
-            </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
 
       default:
-        // For any activity type that doesn't have a specific case
-        console.error('Unknown activity type:', activity.type);
         return (
-          <div className="space-y-4">
-            <p className="text-lg font-bold text-red-600">Activity not properly configured</p>
-            <p className="text-sm">Type: {activity.type}</p>
-            <p className="text-sm">ID: {activity.id}</p>
-            <Button
-              onClick={() => handleActivityResponse("skipped")}
-              className="w-full"
-              data-testid="button-skip-broken"
-            >
-              Skip This Activity
-            </Button>
+          <div className="text-center py-8">
+            <p className="text-gray-500">Activity type not implemented: {activity.type}</p>
           </div>
         );
     }
   };
 
   if (showResults) {
-    const totalScore = activities.reduce((sum, a) => sum + (a.score || 0), 0) / activities.length;
-    
     return (
-      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white flex items-center justify-center px-4">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl w-full"
-        >
-          <Card className="shadow-xl">
-            <CardHeader className="text-center">
-              <div className="mx-auto w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mb-4">
-                <Trophy className="w-10 h-10 text-white" />
-              </div>
-              <CardTitle className="text-3xl">Amazing Work! 🎉</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="text-center">
-                <p className="text-6xl font-bold text-green-600 mb-2">{Math.round(totalScore)}%</p>
-                <p className="text-gray-600">Great Job!</p>
-              </div>
-
-              <div className="space-y-3">
-                {activities.map((activity, i) => (
-                  <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center">
-                      <CheckCircle2 className="w-5 h-5 text-green-500 mr-3" />
-                      <span>{activity.title}</span>
-                    </div>
-                    <div className="flex items-center">
-                      {[...Array(5)].map((_, j) => (
-                        <Star
-                          key={j}
-                          className={`w-4 h-4 ${
-                            j < Math.floor((activity.score || 0) / 20)
-                              ? 'fill-yellow-400 text-yellow-400'
-                              : 'text-gray-300'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-purple-50 p-4">
+        <div className="container mx-auto max-w-2xl">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl shadow-xl p-8 text-center"
+          >
+            <Trophy className="w-24 h-24 text-yellow-500 mx-auto mb-6" />
+            <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              Amazing Explorer!
+            </h1>
+            
+            <div className="grid grid-cols-3 gap-4 mb-8">
               <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-sm text-gray-700">
-                  <span className="font-semibold">Time spent:</span> {Math.floor(timeSpent / 60)}m {timeSpent % 60}s
-                </p>
+                <Zap className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+                <p className="text-2xl font-bold">{totalXP}</p>
+                <p className="text-sm text-gray-600">Total XP</p>
               </div>
+              <div className="bg-purple-50 rounded-lg p-4">
+                <CheckCircle2 className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                <p className="text-2xl font-bold">{activities.length}</p>
+                <p className="text-sm text-gray-600">Completed</p>
+              </div>
+              <div className="bg-green-50 rounded-lg p-4">
+                <Timer className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+                <p className="text-2xl font-bold">{Math.floor(timeSpent / 60)}:{(timeSpent % 60).toString().padStart(2, '0')}</p>
+                <p className="text-sm text-gray-600">Time</p>
+              </div>
+            </div>
 
-              <div className="space-y-3">
-                <Button
-                  onClick={handleContinue}
-                  className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white"
-                  size="lg"
-                  data-testid="button-continue"
-                >
-                  Continue Your Journey
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-                <p className="text-center text-sm text-gray-500">
-                  Next: Create your free account to save progress
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            <p className="text-lg text-gray-600 mb-8">
+              You've unlocked amazing adventures! Ready to continue your learning journey?
+            </p>
+
+            <div className="space-y-4">
+              <Button 
+                onClick={handleContinue}
+                size="lg"
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                data-testid="button-continue"
+              >
+                Continue to Get Your Rewards
+                <Sparkles className="ml-2 w-5 h-5" />
+              </Button>
+              
+              <Button 
+                onClick={() => setLocation("/onboarding/age-selection")}
+                variant="outline"
+                size="lg"
+                className="w-full"
+                data-testid="button-try-different"
+              >
+                Try Different Activities
+                <RefreshCw className="ml-2 w-5 h-5" />
+              </Button>
+            </div>
+          </motion.div>
+        </div>
       </div>
     );
   }
 
   const currentActivity = activities[currentActivityIndex];
-  if (!currentActivity) return <div>Loading...</div>;
+  if (!currentActivity) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => setLocation(`/onboarding/age-selection`)}
-            className="mb-4"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
-          </Button>
-
-          <div className="max-w-3xl mx-auto">
-            <div className="flex items-center justify-between mb-4">
-              <Badge className="bg-blue-100 text-blue-800">
-                <PlayCircle className="w-4 h-4 mr-1" />
-                Activity {currentActivityIndex + 1} of {activities.length}
-              </Badge>
-              <div className="flex items-center text-sm text-gray-600">
-                <Timer className="w-4 h-4 mr-1" />
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-purple-50 p-4">
+      <div className="container mx-auto max-w-2xl">
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm font-medium text-gray-600">
+              Activity {currentActivityIndex + 1} of {activities.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <Timer className="w-4 h-4 text-gray-500" />
+              <span className="text-sm font-medium text-gray-600">
                 {Math.floor(timeSpent / 60)}:{(timeSpent % 60).toString().padStart(2, '0')}
-              </div>
+              </span>
             </div>
-            
-            <Progress 
-              value={(currentActivityIndex + 1) / activities.length * 100} 
-              className="h-2 mb-6"
-            />
           </div>
+          <Progress value={(currentActivityIndex / activities.length) * 100} className="h-3" />
         </div>
 
         {/* Activity Card */}
@@ -974,34 +808,38 @@ export default function OnboardingSampleActivities() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.3 }}
-          className="max-w-3xl mx-auto"
         >
           <Card className="shadow-xl">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-2xl">{currentActivity.title}</CardTitle>
-                {currentActivity.completed && (
-                  <CheckCircle2 className="w-6 h-6 text-green-500" />
-                )}
-              </div>
+            <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+              <CardTitle className="text-2xl flex items-center justify-between">
+                <span>{currentActivity.title}</span>
+                <Badge className="bg-white/20 text-white border-white/30">
+                  {currentActivity.content.xpReward} XP
+                </Badge>
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <AnimatePresence mode="wait">
-                {renderActivity(currentActivity)}
-              </AnimatePresence>
+            <CardContent className="pt-6">
+              {renderActivity(currentActivity)}
             </CardContent>
           </Card>
         </motion.div>
 
-        {/* Skip Option */}
-        <div className="text-center mt-6">
+        {/* Skip Button */}
+        <div className="mt-6 text-center">
           <Button
             variant="ghost"
-            onClick={() => handleActivityResponse("skipped")}
+            onClick={() => {
+              if (currentActivityIndex < activities.length - 1) {
+                setCurrentActivityIndex(currentActivityIndex + 1);
+              } else {
+                setShowResults(true);
+              }
+            }}
             className="text-gray-500"
             data-testid="button-skip"
           >
             Skip this activity
+            <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </div>
       </div>

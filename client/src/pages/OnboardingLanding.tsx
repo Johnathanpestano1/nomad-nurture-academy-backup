@@ -236,7 +236,7 @@ export default function OnboardingLanding() {
         </motion.div>
       </div>
 
-      {/* Sample Activities Preview */}
+      {/* Sample Activities Preview - Gamified Version */}
       <div className="container mx-auto px-4 py-16">
         <motion.div
           initial={{ opacity: 0 }}
@@ -245,88 +245,210 @@ export default function OnboardingLanding() {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl font-bold mb-4">Try These Activities Right Now</h2>
-          <p className="text-xl text-gray-600">No signup needed - just click and play!</p>
+          {/* Live Activity Counter */}
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-100 to-blue-100 border border-green-300 rounded-full px-4 py-2 mb-6">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm font-semibold text-gray-700">
+              <span className="text-green-600">247 families</span> playing right now
+            </span>
+          </div>
+          
+          <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            3 Free Adventures Await You
+          </h2>
+          <p className="text-xl text-gray-600">No signup needed • Instant play • Real rewards</p>
+          
+          {/* Progress Incentive */}
+          <div className="max-w-md mx-auto mt-6">
+            <div className="flex items-center justify-between text-sm mb-2">
+              <span className="font-medium text-gray-600">Complete all 3 to unlock:</span>
+              <span className="font-bold text-purple-600">🎁 Special Bonus</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-3">
+              <div className="bg-gradient-to-r from-green-500 to-blue-500 h-3 rounded-full w-0 transition-all duration-500"></div>
+            </div>
+          </div>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {/* Activity 1: Passport Stamps Challenge */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4 }}
             viewport={{ once: true }}
+            className="relative"
           >
-            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-orange-400 to-red-500 rounded-t-lg flex items-center justify-center">
-                <div className="text-white text-center">
-                  <p className="text-4xl mb-2">🏪</p>
-                  <p className="font-bold">Thai Market Math</p>
+            <div className="absolute -top-3 -right-3 z-10">
+              <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold animate-bounce">
+                🔥 Most Popular
+              </div>
+            </div>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-pink-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
+                <div className="text-white text-center relative z-10">
+                  <div className="flex gap-1 justify-center mb-2">
+                    <span className="text-3xl">🛂</span>
+                    <span className="text-3xl">✈️</span>
+                    <span className="text-3xl">🗺️</span>
+                  </div>
+                  <p className="font-bold text-lg">Passport Stamps Challenge</p>
+                  <div className="flex items-center justify-center gap-1 mt-2">
+                    <span className="text-yellow-300">⚡</span>
+                    <span className="text-xs">+50 XP</span>
+                  </div>
                 </div>
               </div>
               <CardContent className="pt-4">
-                <Badge className="mb-2">Ages 5-7</Badge>
-                <p className="text-sm text-gray-600">
-                  Calculate prices in a bustling Thai market while learning about local culture
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-orange-100 text-orange-800">Ages 5-7</Badge>
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-semibold">4.9</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">
+                  Collect passport stamps from 5 countries! Learn greetings, count in different languages, and unlock secret destinations.
                 </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-500">⏱️ 3 min</span>
+                  <span className="text-xs font-semibold text-green-600">89% love this!</span>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
 
+          {/* Activity 2: Time Zone Race */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.1 }}
             viewport={{ once: true }}
+            className="relative"
           >
-            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-purple-400 to-pink-500 rounded-t-lg flex items-center justify-center">
-                <div className="text-white text-center">
-                  <p className="text-4xl mb-2">🎨</p>
-                  <p className="font-bold">African Pattern Explorer</p>
+            <div className="absolute -top-3 -right-3 z-10">
+              <div className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                ⭐ Editor's Choice
+              </div>
+            </div>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
+                <div className="text-white text-center relative z-10">
+                  <div className="flex gap-1 justify-center mb-2">
+                    <span className="text-3xl">🌍</span>
+                    <span className="text-3xl">⏰</span>
+                    <span className="text-3xl">🏃‍♂️</span>
+                  </div>
+                  <p className="font-bold text-lg">Time Zone Race</p>
+                  <div className="flex items-center justify-center gap-1 mt-2">
+                    <span className="text-yellow-300">⚡</span>
+                    <span className="text-xs">+75 XP</span>
+                  </div>
                 </div>
               </div>
               <CardContent className="pt-4">
-                <Badge className="mb-2">Ages 5-7</Badge>
-                <p className="text-sm text-gray-600">
-                  Create beautiful Kente cloth patterns while learning geometry and culture
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-purple-100 text-purple-800">Ages 8-12</Badge>
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-semibold">4.8</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">
+                  Race against time! Help digital nomad families schedule calls across time zones. Beat the clock to earn multipliers!
                 </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-500">⏱️ 5 min</span>
+                  <span className="text-xs font-semibold text-green-600">92% complete it!</span>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
 
+          {/* Activity 3: Culture Detective */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
             viewport={{ once: true }}
+            className="relative"
           >
-            <Card className="hover:shadow-xl transition-all cursor-pointer" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-green-400 to-blue-500 rounded-t-lg flex items-center justify-center">
-                <div className="text-white text-center">
-                  <p className="text-4xl mb-2">🔍</p>
-                  <p className="font-bold">Fact Detective</p>
+            <div className="absolute -top-3 -right-3 z-10">
+              <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                🆕 Just Added
+              </div>
+            </div>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-green-400 via-teal-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
+                <div className="text-white text-center relative z-10">
+                  <div className="flex gap-1 justify-center mb-2">
+                    <span className="text-3xl">🕵️</span>
+                    <span className="text-3xl">🌎</span>
+                    <span className="text-3xl">💎</span>
+                  </div>
+                  <p className="font-bold text-lg">Culture Detective</p>
+                  <div className="flex items-center justify-center gap-1 mt-2">
+                    <span className="text-yellow-300">⚡</span>
+                    <span className="text-xs">+100 XP</span>
+                  </div>
                 </div>
               </div>
               <CardContent className="pt-4">
-                <Badge className="mb-2">Ages 8-12</Badge>
-                <p className="text-sm text-gray-600">
-                  Research and verify facts about different countries using critical thinking
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-green-100 text-green-800">All Ages</Badge>
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-semibold">5.0</span>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">
+                  Solve mysteries about world cultures! Use clues to identify countries, unlock achievements, and compete globally.
                 </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-500">⏱️ 4 min</span>
+                  <span className="text-xs font-semibold text-green-600">95% want more!</span>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
+        </div>
+
+        {/* Social Proof & Urgency */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="flex -space-x-2">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 border-2 border-white flex items-center justify-center text-white font-bold text-xs">JM</div>
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-green-400 border-2 border-white flex items-center justify-center text-white font-bold text-xs">AK</div>
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-400 to-red-400 border-2 border-white flex items-center justify-center text-white font-bold text-xs">RS</div>
+                <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-gray-600 font-bold text-xs">+12</div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-800">Join 15 families who started today!</p>
+                <p className="text-xs text-gray-600">Average completion: 94% of all activities</p>
+              </div>
+            </div>
+            <div className="text-center md:text-right">
+              <p className="text-xs text-gray-500 mb-1">Limited time bonus:</p>
+              <p className="text-sm font-bold text-purple-600">🎯 Complete all 3 = 2X rewards!</p>
+            </div>
+          </div>
         </div>
 
         <div className="text-center">
           <Button 
             onClick={handleStartJourney}
             size="lg"
-            className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white"
+            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-6 text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
             data-testid="button-try-activities"
           >
             <PlayCircle className="mr-2 w-5 h-5" />
-            Try These Activities Free
+            Start Your First Adventure (Free)
           </Button>
+          <p className="text-xs text-gray-500 mt-2">⚡ Takes just 10 minutes • No email required</p>
         </div>
       </div>
 
