@@ -3,18 +3,18 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, X, User, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import type { User as UserType } from "@shared/schema";
 
 export default function Header({ activeView, onViewChange }: { 
   activeView: 'parent' | 'child';
   onViewChange: (view: 'parent' | 'child') => void;
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [location] = useLocation();
 
-  const handleLogout = async () => {
-    await logout();
-    setMobileMenuOpen(false);
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
   };
 
   return (
@@ -58,7 +58,7 @@ export default function Header({ activeView, onViewChange }: {
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                   <User className="w-4 h-4 text-gray-600" />
-                  <span className="text-sm text-gray-700 max-w-[150px] truncate" data-testid="text-user-email">{user.email}</span>
+                  <span className="text-sm text-gray-700 max-w-[150px] truncate" data-testid="text-user-email">{user?.email || 'User'}</span>
                 </div>
                 <Button 
                   variant="outline" 
@@ -147,7 +147,7 @@ export default function Header({ activeView, onViewChange }: {
                   <div className="space-y-3">
                     <div className="flex items-center space-x-2 text-sm text-gray-600">
                       <User className="w-4 h-4" />
-                      <span className="truncate" data-testid="text-mobile-user-email">{user.email}</span>
+                      <span className="truncate" data-testid="text-mobile-user-email">{user?.email || 'User'}</span>
                     </div>
                     <Button 
                       variant="outline" 
