@@ -11,10 +11,15 @@ export default function Header({ activeView, onViewChange }: {
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
 
   const handleLogout = () => {
     window.location.href = '/api/logout';
+  };
+
+  const handleStartFree = () => {
+    setMobileMenuOpen(false);
+    setLocation("/onboarding");
   };
 
   return (
@@ -182,11 +187,11 @@ export default function Header({ activeView, onViewChange }: {
                       <Link href="/api/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
                     </Button>
                     <Button 
-                      asChild 
+                      onClick={handleStartFree}
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                     >
-                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Try for free</Link>
+                      Try for free
                     </Button>
                   </div>
                 )}
