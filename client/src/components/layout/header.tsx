@@ -72,13 +72,24 @@ export default function Header({ activeView, onViewChange }: {
                 </Button>
               </div>
             ) : (
-              <Button 
-                asChild 
-                data-testid="button-login"
-                className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
-              >
-                <Link href="/api/login">Login</Link>
-              </Button>
+              <>
+                <Button 
+                  asChild 
+                  variant="outline"
+                  size="sm"
+                  data-testid="button-login"
+                  className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
+                >
+                  <Link href="/api/login">Login</Link>
+                </Button>
+                <Button 
+                  asChild 
+                  data-testid="button-start-free"
+                  className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
+                >
+                  <Link href="/onboarding">Start for Free</Link>
+                </Button>
+              </>
             )}
           </div>
 
@@ -161,13 +172,23 @@ export default function Header({ activeView, onViewChange }: {
                     </Button>
                   </div>
                 ) : (
-                  <Button 
-                    asChild 
-                    data-testid="button-mobile-login"
-                    className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
-                  >
-                    <Link href="/api/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
-                  </Button>
+                  <div className="space-y-3">
+                    <Button 
+                      asChild 
+                      variant="outline"
+                      data-testid="button-mobile-login"
+                      className="w-full border-gray-300 text-gray-600 hover:bg-gray-50 font-medium py-2 rounded-xl"
+                    >
+                      <Link href="/api/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
+                    </Button>
+                    <Button 
+                      asChild 
+                      data-testid="button-mobile-start-free"
+                      className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
+                    >
+                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Start for Free</Link>
+                    </Button>
+                  </div>
                 )}
               </div>
             </nav>
