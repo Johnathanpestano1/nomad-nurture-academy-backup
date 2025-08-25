@@ -1,0 +1,165 @@
+You are Replit Assistant working in a monorepo with /client (React+Vite+TS), /server (Express), and /shared. Implement the following Phase 6 structural adjustments and scaffolding using the data provided in build_plan_phase6.json. Keep code idiomatic to the repo: Tailwind + shadcn/ui, Wouter routing, TanStack Query, Drizzle ORM, Replit Auth. Maintain strict TypeScript where present.
+
+Tasks:
+
+Create shared packages
+
+In /shared/constants.ts export INTENTS, ROLES, PATCHES, POLICIES from the JSON “shared_packages.constants”.
+
+In /shared/types.ts export the interfaces listed in “shared_packages.types”.
+
+In /shared/schemas.ts create zod schemas listed in “shared_packages.zod_schemas”.
+
+In /shared/characters.ts export characterVariants array and a helper getCharacterForAge(age:number, locale:string).
+
+Voice module (client)
+
+Scaffold /client/src/voice:
+
+adapters/VoiceAdapter.ts (common interface).
+
+adapters/LocalSpeechAdapter.ts (Web Speech STT/TTS with feature detection and events).
+
+adapters/CloudSpeechAdapter.ts (WS/HTTP to server endpoints from env: VITE_SPEECH_WS_URL, VITE_TTS_URL).
+
+IntentRouter.ts (local parsing for simple NAV intents; cloud NLU proxy for tutoring).
+
+VoiceManager.ts (selects adapter, capability detection, setLang, event emitters).
+
+components/VoiceNavigation.tsx (push-to-talk UI, mic levels, adapter toggle, language selector).
+
+Expose a VoiceProvider and useVoice() hook.
+
+Offline/PWA (client)
+
+Create /client/src/offline/serviceWorker.ts with Workbox based on “workbox_config”.
+
+Create /client/src/offline/syncQueue.ts to queue “voice-intents” and “activity-progress” in IndexedDB and replay on reconnect.
+
+Create simple hooks: useOfflineDownload(activityId) to prefetch assets; useUpdateToast() to show “Update available”.
+
+Parental controls (client)
+
+Create /client/src/settings/ParentalControls.tsx implementing:
+
+Session/daily time limits with animated felt timer.
+
+Age/sensitivity filters toggling content and character phrases.
+
+Sharing controls (private by default). Use TanStack Query to persist via /server routes.
+
+Add a lightweight guardian PIN dialog component using shadcn/ui.
+
+Felt design tokens and hero (client)
+
+Create /client/src/styles/felt.css.ts or Tailwind plugin extension:
+
+Felt colors, layered shadows, stitch borders, patch badges, depth utilities.
+
+Update /client/src/components/hero/HeroSection.tsx:
+
+Felt parallax world, social proof counter, single high-contrast CTA “Try 3 Activities Free”.
+
+Defer heavy 3D/voice imports until idle. Emit analytics “hero_cta_click”.
+
+Routing/pages (client)
+
+Ensure /client/src/pages has Homepage, About, Pricing, Activities, Dashboard.
+
+Wire character variants by age band; surface VoiceNavigation on key pages.
+
+Analytics util (client)
+
+Create /client/src/lib/analytics.ts:
+
+track(eventName:string, payload?:object) with offline queue and replay.
+
+Export constants for the events listed in “analytics_events”.
+
+Fire standard events from hero CTA, adapter switches, mic errors, trial starts/completions, patch earned.
+
+Server voice module and routes (server)
+
+Create /server/src/modules/voice:
+
+nluClient.ts (stub for Dialogflow/LLM proxy; reads API keys from server env only).
+
+sttProxy.ts and ttsProxy.ts (optional) or direct passthrough endpoints.
+
+Create /server/src/routes/voice.ts and /server/src/routes/nlu.ts to expose:
+
+POST /voice/stt (optional), POST /voice/tts (optional), POST /nlu/intent
+
+Ensure keys never leak to client. Add RBAC middleware: parent vs child constraints.
+
+Server domain routes (server)
+
+Confirm /server/src/routes: activities, progress, achievements, parental-policies.
+
+Add PATCH/POST endpoints for parental policies and progress sync to support offline replay.
+
+Shared DTOs and enums usage
+
+Replace ad-hoc types with /shared imports for intents, policies, DTOs across client and server. Ensure tsconfig path aliases.
+
+Build, SW, and deployment
+
+Vite config: integrate Workbox build step; generate precache and versioned cache.
+
+Add npm scripts:
+
+"sw:generate", "analyze", "lighthouse:ci"
+
+Replit Secrets to add:
+
+VITE_API_BASE, VITE_NLU_URL, VITE_SPEECH_WS_URL, VITE_TTS_URL, VITE_FEATURE_FLAGS (voice_local,voice_cloud,offline_downloads)
+
+SERVER_NLU_KEY and any provider-specific keys
+
+Configure Replit Deployment for the full-stack app; ensure health checks and static asset caching.
+
+Tests
+
+Unit: mock Local/Cloud adapters; test IntentRouter branching; parental policy enforcement; offline queue enqueue/replay.
+
+Integration: flows
+
+Hero → Try 3 Activities Free → first activity under 60s.
+
+Voice “Show math activities” navigates correctly.
+
+Offline capture and sync on reconnect.
+
+Language switch updates STT/TTS.
+
+Performance: add Lighthouse CI config with budgets (LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms).
+
+Accessibility: axe-core script, keyboard-only parity for voice features, ARIA live regions.
+
+Risk mitigations
+
+Implement adapter toggle UI and text fallback for mobile speech variability.
+
+Gate heavy 3D behind requestIdleCallback; ship SD assets for mobile; code-split bundles.
+
+Version caches, provide “Update available” toast, and use network-first for critical API reads.
+
+Acceptance criteria:
+
+Dual AI voice works with automatic capability detection and user-toggle between local and cloud adapters.
+
+Offline-first flows: activities run offline, progress queues and syncs, and voice local intents work without network.
+
+Parental controls enforce session/daily limits, filters, and sharing settings across routes and reloads.
+
+Above-the-fold hero achieves sub-2.5s LCP on mobile and logs hero_cta_click and time_to_first_activity.
+
+Lighthouse mobile scores ≥ 90 for Performance/Accessibility/Best Practices/SEO on main flows.
+
+When finished:
+
+Output a summary of created/modified files, added scripts, new env variables, where to set secrets, and how to run:
+
+npm run dev (local), npm run build, npm run preview, npm run sw:generate, npm run lighthouse:ci.
+
+Provide a short QA checklist for manual verification of hero CTA, speech adapters, offline sync, parental controls, and deployment.
