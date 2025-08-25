@@ -102,7 +102,7 @@ export default function OnboardingLanding() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(255,184,0,0.05)_0%,_transparent_50%)]"></div>
         </div>
         
-        <div className="relative container mx-auto px-4 pt-12 pb-20">
+        <div className="relative container mx-auto px-4 pt-8 sm:pt-12 pb-16 sm:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}

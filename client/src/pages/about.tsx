@@ -32,10 +32,10 @@ export default function About() {
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center">
-              <h1 className="font-nunito font-bold text-4xl lg:text-5xl mb-6" data-testid="text-about-title">
+              <h1 className="font-nunito font-bold text-3xl sm:text-4xl lg:text-5xl mb-6" data-testid="text-about-title">
                 About Nomad Nurture Academy
               </h1>
-              <p className="text-xl opacity-90 max-w-3xl mx-auto" data-testid="text-about-subtitle">
+              <p className="text-lg sm:text-xl opacity-90 max-w-3xl mx-auto" data-testid="text-about-subtitle">
                 The world's first school designed for families on the move—where learning happens everywhere, 
                 curiosity leads the way, and the world is our greatest classroom.
               </p>
@@ -47,10 +47,10 @@ export default function About() {
         <section className="py-16 relative">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="font-nunito font-bold text-3xl lg:text-4xl text-gray-900 mb-4" data-testid="text-manifesto-title">
+              <h2 className="font-nunito font-bold text-2xl sm:text-3xl lg:text-4xl text-gray-900 mb-4" data-testid="text-manifesto-title">
                 Our Manifesto
               </h2>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto" data-testid="text-manifesto-intro">
+              <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto" data-testid="text-manifesto-intro">
                 These beliefs guide everything we do at Nomad Nurture Academy
               </p>
             </div>

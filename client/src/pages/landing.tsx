@@ -19,10 +19,11 @@ import achievementBadges from "@/assets/branding/achievement-badges.png";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function Landing() {
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
-  
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20">
       <Header activeView={activeView} onViewChange={setActiveView} />
@@ -52,34 +53,29 @@ export default function Landing() {
                   Wonder-fueled
                 </Badge>
               </div>
-              <p className="text-xl lg:text-2xl mb-6 text-gray-600" data-testid="text-hero-description">
-                Wherever you go, our world-class, playfully adaptive curriculum travels with you. 
-                Discover an education that grows with your journey.
+              <p className="text-lg sm:text-xl lg:text-2xl mb-6 text-gray-600" data-testid="text-hero-description">
+                Transform any location into a world-class learning environment. 
+                Our comprehensive platform provides curriculum, community, and confidence for families who choose adventure over attendance.
               </p>
-              <p className="text-lg text-gray-500 mb-8 italic" data-testid="text-hero-tagline">
-                "A school that fits your life, not the other way around."
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 items-center">
                 <Button 
                   size="lg" 
-                  className="bg-primary-purple hover:bg-primary-blue text-white text-lg px-8"
-                  onClick={() => window.location.href = "/pricing"}
-                  data-testid="button-start-trial"
+                  className="w-full sm:w-auto bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 sm:px-8 py-4 text-base sm:text-lg rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl"
+                  data-testid="button-get-started"
                 >
-                  Start Your Journey
+                  <Link href="/onboarding">Start Your Adventure Today</Link>
                 </Button>
                 <Button 
-                  size="lg" 
                   variant="outline" 
-                  className="border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white text-lg px-8"
-                  data-testid="button-watch-demo"
+                  size="lg" 
+                  className="w-full sm:w-auto border-2 border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white font-semibold px-6 sm:px-8 py-4 text-base sm:text-lg rounded-xl transition-all duration-300"
+                  data-testid="button-learn-more"
                 >
-                  <BookOpen className="mr-2 w-5 h-5" />
-                  Watch Demo
+                  Learn More
                 </Button>
               </div>
             </div>
-            
+
             <div className="flex justify-center lg:justify-end relative">
               <img 
                 src={mascotCharacter} 
@@ -87,7 +83,7 @@ export default function Landing() {
                 className="w-96 h-auto max-w-full drop-shadow-2xl"
                 data-testid="img-mascot-hero"
               />
-              
+
               {/* Floating achievement elements */}
               <div className="absolute top-8 right-8 bg-sunshine-yellow p-3 rounded-full shadow-lg animate-bounce">
                 <Star className="w-6 h-6 text-white" />
@@ -175,11 +171,11 @@ export default function Landing() {
               Every destination becomes a classroom. Track your family's learning journey across the globe.
             </p>
           </div>
-          
+
           <div className="bg-white rounded-2xl shadow-2xl p-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-sunshine-yellow/20 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-ocean-teal/20 rounded-full blur-2xl"></div>
-            
+
             <div className="relative z-10">
               <img 
                 src={worldMap} 
@@ -187,7 +183,7 @@ export default function Landing() {
                 className="w-full h-auto rounded-xl"
                 data-testid="img-world-map-preview"
               />
-              
+
               <div className="text-center mt-8">
                 <p className="text-lg text-gray-600 font-medium mb-4">
                   Connect with families, discover local learning opportunities, and track cultural milestones
@@ -212,7 +208,7 @@ export default function Landing() {
           <div className="absolute top-20 left-10 w-20 h-20 bg-coral-pink/10 rounded-full blur-xl animate-pulse"></div>
           <div className="absolute bottom-20 right-20 w-32 h-32 bg-forest-green/10 rounded-full blur-2xl animate-pulse delay-300"></div>
         </div>
-        
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
             <h2 className="font-nunito font-bold text-3xl lg:text-4xl text-gray-900 mb-4" data-testid="text-achievements-title">
@@ -222,7 +218,7 @@ export default function Landing() {
               Our gamified learning system rewards curiosity, progress, and cultural discoveries with passport stamps and achievement badges
             </p>
           </div>
-          
+
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <img 
@@ -242,7 +238,7 @@ export default function Landing() {
                   <p className="text-gray-600 text-lg" data-testid="text-feature-passport-desc">Collect unique stamps for each country and culture explored, building a digital passport of your family's adventures</p>
                 </div>
               </div>
-              
+
               <div className="flex items-start space-x-4">
                 <div className="bg-ocean-teal p-4 rounded-xl flex-shrink-0">
                   <Trophy className="w-8 h-8 text-white" />
@@ -252,7 +248,7 @@ export default function Landing() {
                   <p className="text-gray-600 text-lg" data-testid="text-feature-badges-desc">Earn special badges like 'Young Explorer', 'Super Curious', and 'Resilient Reader' for mastering subjects and developing skills</p>
                 </div>
               </div>
-              
+
               <div className="flex items-start space-x-4">
                 <div className="bg-coral-pink p-4 rounded-xl flex-shrink-0">
                   <Brain className="w-8 h-8 text-white" />
@@ -262,7 +258,7 @@ export default function Landing() {
                   <p className="text-gray-600 text-lg" data-testid="text-feature-discoveries-desc">Unlock achievements for experiencing local traditions, trying new foods, and connecting with communities worldwide</p>
                 </div>
               </div>
-              
+
               <div className="mt-8">
                 <Button 
                   size="lg" 

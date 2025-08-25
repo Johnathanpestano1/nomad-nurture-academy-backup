@@ -1,191 +1,112 @@
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
-import { Menu } from "lucide-react";
 import { useState } from "react";
-import { Link } from "wouter";
-import logoMain from "@/assets/branding/logo-main-new.png";
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Menu, X, User, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
-interface HeaderProps {
+export default function Header({ activeView, onViewChange }: { 
   activeView: 'parent' | 'child';
   onViewChange: (view: 'parent' | 'child') => void;
-}
-
-export default function Header({ activeView, onViewChange }: HeaderProps) {
-  const { user } = useAuth();
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const [location] = useLocation();
+
+  const handleLogout = async () => {
+    await logout();
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200" style={{backgroundColor: '#ffffff', color: '#000000', minHeight: '80px'}}>
+    <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-3">
-          {/* Logo Section */}
-          <Link href="/">
-            <div className="flex items-center cursor-pointer group">
-              <img 
-                src={logoMain} 
-                alt="Nomad Nurture Academy Logo" 
-                className="h-24 w-auto group-hover:scale-105 transition-transform duration-300"
-                data-testid="img-logo"
-              />
-            </div>
-          </Link>
-          
-          {/* Navigation Links */}
-          <nav className="flex items-center space-x-6" style={{display: 'flex', visibility: 'visible', opacity: '1'}}>
-            <Link 
-              href="/" 
-              data-testid="link-home" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-            >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🏠 Home</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center space-x-2" data-testid="link-logo">
+              <span className="text-2xl sm:text-3xl">🌍</span>
+              <span className="font-nunito font-bold text-lg sm:text-xl text-primary-purple hidden sm:block" data-testid="text-logo">
+                Nomad Nurture Academy
+              </span>
+              <span className="font-nunito font-bold text-lg text-primary-purple sm:hidden" data-testid="text-logo-mobile">
+                NNA
+              </span>
+            </Link>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center space-x-8">
+            <Link href="/" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-home">
+              Home
             </Link>
             {user && (
-              <Link 
-                href="/dashboard" 
-                data-testid="link-dashboard" 
-                className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-              >
-                <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>📊 Dashboard</span>
-                <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+              <Link href="/dashboard" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-dashboard">
+                Dashboard
               </Link>
             )}
-            <Link 
-              href="/about" 
-              data-testid="link-about" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-            >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>📖 About</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+            <Link href="/about" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-about">
+              About
             </Link>
-            <Link 
-              href="/pricing" 
-              data-testid="link-pricing" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-            >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🔥 Pricing</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
-            </Link>
-            <Link 
-              href="/community" 
-              data-testid="link-community" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-            >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>👥 Community</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
-            </Link>
-            <Link 
-              href="/travel" 
-              data-testid="link-travel" 
-              className="relative text-gray-800 hover:text-primary-purple transition-all duration-300 font-semibold text-lg group"
-              style={{color: '#000000', fontWeight: '700', textDecoration: 'none', display: 'block', visibility: 'visible', opacity: '1'}}
-            >
-              <span className="group-hover:drop-shadow-sm" style={{color: '#000000', fontWeight: '700', display: 'inline-block', visibility: 'visible'}}>🌍 Travel</span>
-              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary-purple to-coral group-hover:w-full transition-all duration-300"></div>
+            <Link href="/pricing" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-pricing">
+              Pricing
             </Link>
           </nav>
 
-          {/* Right Side Actions */}
-          <div className="flex items-center space-x-4">
-            {/* User Switch Toggle */}
-            {user && (
-              <div className="bg-gradient-to-r from-primary-purple/10 via-coral/10 to-primary-purple/10 rounded-2xl p-1.5 flex shadow-inner">
-                <button 
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
-                    activeView === 'parent' 
-                      ? 'bg-white shadow-lg text-primary-purple transform scale-105' 
-                      : 'text-gray-600 hover:text-primary-purple hover:bg-white/50'
-                  }`}
-                  onClick={() => onViewChange('parent')}
-                  data-testid="button-parent-view"
-                >
-                  👨‍👩‍👧‍👦 Parent
-                </button>
-                <button 
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
-                    activeView === 'child' 
-                      ? 'bg-white shadow-lg text-primary-purple transform scale-105' 
-                      : 'text-gray-600 hover:text-primary-purple hover:bg-white/50'
-                  }`}
-                  onClick={() => onViewChange('child')}
-                  data-testid="button-child-view"
-                >
-                  🧒 Child
-                </button>
-              </div>
-            )}
-            
+          {/* Desktop Auth Section */}
+          <div className="hidden lg:flex items-center space-x-4">
             {user ? (
-              <div className="flex items-center space-x-3">
-                {/* Profile Avatar */}
-                <div className="w-10 h-10 bg-gradient-to-br from-primary-purple to-coral rounded-full flex items-center justify-center shadow-lg ring-2 ring-white hover:scale-110 transition-transform duration-300">
-                  <span className="text-white text-sm font-bold" data-testid="text-user-initial">
-                    U
-                  </span>
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2">
+                  <User className="w-4 h-4 text-gray-600" />
+                  <span className="text-sm text-gray-700 max-w-[150px] truncate" data-testid="text-user-email">{user.email}</span>
                 </div>
                 <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="text-gray-800 hover:text-red-500 transition-colors font-medium"
-                  onClick={() => window.location.href = "/api/logout"}
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleLogout}
                   data-testid="button-logout"
+                  className="border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white"
                 >
+                  <LogOut className="w-4 h-4 mr-2" />
                   Logout
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center space-x-3">
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="text-gray-800 hover:text-primary-purple font-semibold"
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid="button-login"
-                  style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
-                >
-                  Sign In
-                </Button>
-                {/* Start for Free CTA Button */}
-                <Button 
-                  className="bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white px-6 py-2.5 rounded-full font-semibold text-sm shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 hover:from-coral hover:via-primary-purple hover:to-coral-pink relative overflow-hidden group"
-                  onClick={() => window.location.href = "/onboarding/age-selection"}
-                  data-testid="button-start-free"
-                >
-                  <span className="relative z-10 flex items-center space-x-2">
-                    <span>✨ Start for Free</span>
-                  </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-sunshine-yellow/20 via-transparent to-sunshine-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </Button>
-              </div>
+              <Button 
+                asChild 
+                data-testid="button-login"
+                className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
+              >
+                <Link href="/api/login">Login</Link>
+              </Button>
             )}
-
-            {/* Mobile Menu Button */}
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="lg:hidden p-2 rounded-xl hover:bg-primary-purple/10"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              data-testid="button-mobile-menu"
-            >
-              <Menu className="w-6 h-6 text-gray-800" />
-            </Button>
           </div>
+
+          {/* Mobile Menu Button */}
+          <Button 
+            variant="ghost" 
+            size="sm"
+            className="lg:hidden p-2 rounded-xl hover:bg-primary-purple/10"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            data-testid="button-mobile-menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5 text-gray-800" />
+            ) : (
+              <Menu className="w-5 h-5 text-gray-800" />
+            )}
+          </Button>
         </div>
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-gray-200 py-6 bg-white">
-            <nav className="flex flex-col space-y-3">
+          <div className="lg:hidden border-t border-gray-200 py-4 bg-white">
+            <nav className="flex flex-col space-y-2">
               <Link 
                 href="/" 
                 data-testid="link-mobile-home" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
               >
                 <span>🏠</span>
                 <span>Home</span>
@@ -194,8 +115,8 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
                 <Link 
                   href="/dashboard" 
                   data-testid="link-mobile-dashboard" 
-                  className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                  style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                  className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                  onClick={() => setMobileMenuOpen(false)}
                 >
                   <span>📊</span>
                   <span>Dashboard</span>
@@ -204,8 +125,8 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <Link 
                 href="/about" 
                 data-testid="link-mobile-about" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
               >
                 <span>📖</span>
                 <span>About</span>
@@ -213,52 +134,42 @@ export default function Header({ activeView, onViewChange }: HeaderProps) {
               <Link 
                 href="/pricing" 
                 data-testid="link-mobile-pricing" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
               >
                 <span>🔥</span>
                 <span>Pricing</span>
               </Link>
-              <Link 
-                href="/community" 
-                data-testid="link-mobile-community" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
-              >
-                <span>👥</span>
-                <span>Community</span>
-              </Link>
-              <Link 
-                href="/travel" 
-                data-testid="link-mobile-travel" 
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-semibold"
-                style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
-              >
-                <span>🌍</span>
-                <span>Travel</span>
-              </Link>
-              
-              {/* Mobile CTA Button */}
-              {!user && (
-                <div className="px-2 pt-4 space-y-2">
+
+              {/* Mobile Auth Section */}
+              <div className="px-4 py-2 border-t border-gray-200 mt-4 pt-4">
+                {user ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2 text-sm text-gray-600">
+                      <User className="w-4 h-4" />
+                      <span className="truncate" data-testid="text-mobile-user-email">{user.email}</span>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleLogout}
+                      data-testid="button-mobile-logout"
+                      className="w-full border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white"
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Logout
+                    </Button>
+                  </div>
+                ) : (
                   <Button 
-                    variant="ghost" 
-                    className="w-full text-gray-800 hover:text-primary-purple font-semibold"
-                    onClick={() => window.location.href = "/api/login"}
+                    asChild 
                     data-testid="button-mobile-login"
-                    style={{color: '#000000', fontWeight: '700', textDecoration: 'none'}}
+                    className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                   >
-                    Sign In
+                    <Link href="/api/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
                   </Button>
-                  <Button 
-                    className="w-full bg-gradient-to-r from-primary-purple via-coral to-coral-pink text-white py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-                    onClick={() => window.location.href = "/onboarding/age-selection"}
-                    data-testid="button-mobile-start-free"
-                  >
-                    ✨ Start for Free
-                  </Button>
-                </div>
-              )}
+                )}
+              </div>
             </nav>
           </div>
         )}

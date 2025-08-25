@@ -130,6 +130,25 @@
     font-family: var(--font-fredoka);
   }
   
+  /* Mobile responsive text scaling */
+  @media (max-width: 640px) {
+    html {
+      font-size: 14px;
+    }
+  }
+  
+  /* Ensure proper touch targets on mobile */
+  @media (max-width: 768px) {
+    button, a, input, textarea {
+      min-height: 44px;
+    }
+  }
+  
+  /* Improve mobile scrolling */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+  
   /* Playful color utilities */
   .bg-primary-purple { background-color: var(--primary-purple); }
   .text-primary-purple { color: var(--primary-purple); }
