@@ -28,6 +28,15 @@ import { eq, and, sql } from "drizzle-orm";
 import { z } from "zod";
 import Stripe from "stripe";
 import { PricingCalculator, type PricingInput } from "./pricing/calculator";
+import { Router } from 'express';
+import { contentImporter } from './contentImporter';
+import { assessmentEngine } from './assessmentEngine';
+import { voiceRoutes } from './routes/voice';
+import { nluRoutes } from './routes/nlu';
+import { parentalPoliciesRoutes } from './routes/parental-policies';
+import { analyticsRoutes } from './routes/analytics';
+
+const router = Router();
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -50,7 +59,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      
+
       // Get child profiles for parents
       let childProfiles: any[] = [];
       if (user.role === 'parent') {
@@ -93,11 +102,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const updates = insertChildProfileSchema.partial().parse(req.body);
       const profile = await storage.updateChildProfile(id, updates);
-      
+
       if (!profile) {
         return res.status(404).json({ message: "Child profile not found" });
       }
-      
+
       res.json(profile);
     } catch (error) {
       console.error("Error updating child profile:", error);
@@ -124,11 +133,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const module = await storage.getLearningModule(id);
-      
+
       if (!module) {
         return res.status(404).json({ message: "Learning module not found" });
       }
-      
+
       res.json(module);
     } catch (error) {
       console.error("Error fetching learning module:", error);
@@ -198,13 +207,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/curriculum/modules', async (req, res) => {
     try {
       const { ageBand, subject } = req.query;
-      
+
       let query = db.select().from(curriculumModules).$dynamic();
-      
+
       if (ageBand) {
         query = query.where(eq(curriculumModules.ageBand, ageBand as any));
       }
-      
+
       const modules = await query;
       res.json(modules);
     } catch (error) {
@@ -216,20 +225,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/curriculum/modules/:id', async (req, res) => {
     try {
       const { id } = req.params;
-      
+
       const [module] = await db.select()
         .from(curriculumModules)
         .where(eq(curriculumModules.id, id));
-        
+
       if (!module) {
         return res.status(404).json({ message: 'Module not found' });
       }
-      
+
       // Get activities for this module
       const moduleActivities = await db.select()
         .from(activities)
         .where(eq(activities.moduleId, id));
-      
+
       res.json({ ...module, activities: moduleActivities });
     } catch (error) {
       console.error('Error fetching curriculum module:', error);
@@ -240,15 +249,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/curriculum/activities/:id', async (req, res) => {
     try {
       const { id } = req.params;
-      
+
       const [activity] = await db.select()
         .from(activities)
         .where(eq(activities.id, id));
-        
+
       if (!activity) {
         return res.status(404).json({ message: 'Activity not found' });
       }
-      
+
       res.json(activity);
     } catch (error) {
       console.error('Error fetching activity:', error);
@@ -260,11 +269,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/children/:childId/progress', isAuthenticated, async (req: any, res) => {
     try {
       const { childId } = req.params;
-      
+
       const progress = await db.select()
         .from(activityProgress)
         .where(eq(activityProgress.childId, childId));
-      
+
       res.json(progress);
     } catch (error) {
       console.error('Error fetching child progress:', error);
@@ -276,7 +285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { childId } = req.params;
       const { activityId, status, mastery, timeSpentMin, engagementScore } = req.body;
-      
+
       // Check if progress already exists
       const existingProgress = await db.select()
         .from(activityProgress)
@@ -284,9 +293,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eq(activityProgress.childId, childId),
           eq(activityProgress.activityId, activityId)
         ));
-        
+
       let result;
-      
+
       if (existingProgress.length > 0) {
         // Update existing progress
         [result] = await db.update(activityProgress)
@@ -314,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .returning();
       }
-      
+
       res.json(result);
     } catch (error) {
       console.error('Error updating child progress:', error);
@@ -323,7 +332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Child Dashboard specific API routes
-  
+
   // Alias for child-profiles (dashboard expects /api/children)
   app.get("/api/children", isAuthenticated, async (req: any, res) => {
     try {
@@ -340,13 +349,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/curriculum-modules', async (req, res) => {
     try {
       const { ageBand, subject } = req.query;
-      
+
       let query = db.select().from(curriculumModules).$dynamic();
-      
+
       if (ageBand) {
         query = query.where(eq(curriculumModules.ageBand, ageBand as any));
       }
-      
+
       const modules = await query;
       res.json(modules);
     } catch (error) {
@@ -359,13 +368,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/activities', async (req, res) => {
     try {
       const { ageBand, subject, kind } = req.query;
-      
+
       let query = db.select().from(activities).$dynamic();
-      
+
       if (ageBand) {
         query = query.where(eq(activities.ageBand, ageBand as any));
       }
-      
+
       const activityList = await query;
       res.json(activityList);
     } catch (error) {
@@ -378,11 +387,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/activity-progress/:childId', isAuthenticated, async (req: any, res) => {
     try {
       const { childId } = req.params;
-      
+
       const progress = await db.select()
         .from(activityProgress)
         .where(eq(activityProgress.childId, childId));
-      
+
       res.json(progress);
     } catch (error) {
       console.error('Error fetching activity progress:', error);
@@ -395,7 +404,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { childId, activityId } = req.params;
       const { status, mastery = 0, timeSpentMin = 0 } = req.body;
-      
+
       // Check if progress already exists
       const existingProgress = await db.select()
         .from(activityProgress)
@@ -403,9 +412,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eq(activityProgress.childId, childId),
           eq(activityProgress.activityId, activityId)
         ));
-        
+
       let result;
-      
+
       if (existingProgress.length > 0) {
         // Update existing progress
         [result] = await db.update(activityProgress)
@@ -429,7 +438,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .returning();
       }
-      
+
       res.json(result);
     } catch (error) {
       console.error('Error updating activity progress:', error);
@@ -500,7 +509,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get or create Stripe customer
       const user = await storage.getUser(userId);
       let customerId = user?.stripeCustomerId;
-      
+
       if (!customerId) {
         const customer = await stripe.customers.create({
           email: user?.email || undefined,
@@ -573,7 +582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      
+
       const [subscription] = await db.select()
         .from(userSubscriptions)
         .where(eq(userSubscriptions.userId, userId))
@@ -612,7 +621,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Content ingestion failed', error: error?.message || 'Unknown error' });
     }
   });
-  
+
   // Assessment routes
   app.get('/api/assessments/:childId', isAuthenticated, async (req, res) => {
     try {
@@ -624,7 +633,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to fetch assessments' });
     }
   });
-  
+
   app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
     try {
       const assessmentData = insertAssessmentSchema.parse(req.body);
@@ -635,12 +644,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to create assessment' });
     }
   });
-  
+
   app.put('/api/assessments/:id/result', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const { result, recommendedPath } = req.body;
-      
+
       // Update assessment directly
       const [assessment] = await db.update(assessments)
         .set({ 
@@ -650,18 +659,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
         .where(eq(assessments.id, id))
         .returning();
-      
+
       if (!assessment) {
         return res.status(404).json({ message: 'Assessment not found' });
       }
-      
+
       res.json(assessment);
     } catch (error) {
       console.error('Error updating assessment result:', error);
       res.status(500).json({ message: 'Failed to update assessment result' });
     }
   });
-  
+
   // Enhanced curriculum achievement routes
   app.get('/api/children/:childId/curriculum-achievements', isAuthenticated, async (req, res) => {
     try {
@@ -673,28 +682,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to fetch curriculum achievements' });
     }
   });
-  
+
   app.post('/api/children/:childId/curriculum-achievements', isAuthenticated, async (req, res) => {
     try {
       const { childId } = req.params;
       const { type, category, title, meta } = req.body;
-      
+
       // Create an achievement if it doesn't exist and award it
       const achievement = await storage.awardAchievement(childId, type, meta?.location);
-      
+
       res.json(achievement);
     } catch (error) {
       console.error('Error awarding curriculum achievement:', error);
       res.status(500).json({ message: 'Failed to award curriculum achievement' });
     }
   });
-  
+
   // Standards mapping routes
   app.get('/api/standards/:region', async (req, res) => {
     try {
       const { region } = req.params;
       const { subject } = req.query;
-      
+
       const mapping = await storage.getStandardsMapping(region.toUpperCase(), subject as string);
       res.json(mapping);
     } catch (error) {
@@ -708,7 +717,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const onboardingData = req.body;
-      
+
       // Create child profile from onboarding data
       const childProfile = {
         name: onboardingData.childName,
@@ -725,9 +734,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         additionalLanguages: onboardingData.additionalLanguages,
         learningGoals: onboardingData.learningGoals
       };
-      
+
       const profile = await storage.createChildProfile(userId, childProfile);
-      
+
       // Update user profile with family information
       await storage.updateUser(userId, {
         familyType: onboardingData.familyType,
@@ -735,11 +744,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location: onboardingData.location,
         onboardingCompleted: true
       });
-      
+
       // Create initial assessment for personalized path
       const ageBand = onboardingData.childAge >= 8 && onboardingData.childAge <= 12 ? 'tween_8_12' :
                       onboardingData.childAge >= 5 && onboardingData.childAge <= 7 ? 'junior_5_7' : 'toddler_2_4';
-      
+
       const initialAssessment = {
         ageBand,
         domain: 'onboarding',
@@ -763,9 +772,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       };
-      
+
       await storage.createAssessment(initialAssessment);
-      
+
       res.json({ 
         success: true, 
         message: 'Onboarding completed successfully',
@@ -782,7 +791,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/onboarding/track', async (req, res) => {
     try {
       const { sessionId, event, data, timestamp } = req.body;
-      
+
       // Save tracking event to database using raw SQL
       await pool.query(`
         INSERT INTO onboarding_progress (session_id, current_step, selected_age_band, completed_activities, conversion_metrics, updated_at)
@@ -800,7 +809,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         data?.activities || [],
         JSON.stringify({ event, data, timestamp })
       ]);
-      
+
       res.json({ success: true });
     } catch (error) {
       console.error('Error tracking onboarding:', error);
@@ -811,7 +820,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/onboarding/progress', async (req, res) => {
     try {
       const { sessionId, currentStep, selectedAgeBand, completedActivities, responses, totalScore } = req.body;
-      
+
       // Update onboarding progress using raw SQL
       await pool.query(`
         INSERT INTO onboarding_progress (session_id, current_step, selected_age_band, completed_activities, conversion_metrics, updated_at)
@@ -829,7 +838,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         completedActivities || [],
         JSON.stringify({ responses, totalScore })
       ]);
-      
+
       res.json({ success: true });
     } catch (error) {
       console.error('Error updating onboarding progress:', error);
@@ -841,13 +850,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/onboarding/sample-activities/:ageBand', async (req, res) => {
     try {
       const { ageBand } = req.params;
-      
+
       const result = await pool.query(`
         SELECT * FROM sample_activities 
         WHERE age_band = $1 AND is_active = true 
         ORDER BY order_num
       `, [ageBand]);
-      
+
       res.json(result.rows);
     } catch (error) {
       console.error('Error fetching sample activities:', error);
@@ -859,7 +868,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/onboarding/trial-activity', async (req, res) => {
     try {
       const { sessionId, sampleActivityId, responses, timeSpentSec, engagementScore } = req.body;
-      
+
       await pool.query(`
         INSERT INTO trial_activity_attempts 
         (session_id, sample_activity_id, responses, time_spent_sec, engagement_score, completed_at)
@@ -871,7 +880,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeSpentSec,
         engagementScore
       ]);
-      
+
       res.json({ success: true });
     } catch (error) {
       console.error('Error recording trial activity:', error);
@@ -883,7 +892,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      
+
       // Mock subscription info - in real implementation this would check actual subscription
       const subscription = {
         tier: 'free', // free, premium, family
@@ -897,7 +906,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           features: ['basic_activities', 'progress_tracking']
         }
       };
-      
+
       res.json(subscription);
     } catch (error) {
       console.error('Error fetching subscription info:', error);
@@ -908,18 +917,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/freemium/usage', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      
+
       // Calculate usage from the current date
       const today = new Date();
       const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       const startOfWeek = new Date(startOfDay);
       startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
       const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-      
+
       // Get child profiles for this user
       const childProfiles = await storage.getChildProfiles(userId);
       const childIds = childProfiles.map(c => c.id);
-      
+
       // Mock activity counts - in real implementation, count from activity_usage table
       const usage = {
         activitiesToday: Math.floor(Math.random() * 3), // Random for demo
@@ -927,7 +936,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activitiesThisMonth: Math.floor(Math.random() * 50),
         childrenCount: childProfiles.length
       };
-      
+
       res.json(usage);
     } catch (error) {
       console.error('Error fetching usage info:', error);
@@ -939,17 +948,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const { childId, activityId, activityType } = req.body;
-      
+
       // In real implementation, record this in activity_usage table
       // For now, just return success
       console.log(`Recording activity for child ${childId}: ${activityType} (${activityId})`);
-      
+
       res.json({ success: true });
     } catch (error) {
       console.error('Error recording activity:', error);
       res.status(500).json({ message: 'Failed to record activity' });
     }
   });
+
+  // Mount route handlers
+  router.use('/voice', voiceRoutes);
+  router.use('/nlu', nluRoutes);
+  router.use('/parental-policies', parentalPoliciesRoutes);
+  router.use('/analytics', analyticsRoutes);
+
+  // Export the router
+  export default router;
 
   const httpServer = createServer(app);
   return httpServer;
