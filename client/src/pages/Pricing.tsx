@@ -146,7 +146,6 @@ export default function Pricing() {
       { text: "Detailed progress analytics", included: true },
       { text: "Email support", included: true },
       { text: "Portfolio exports", included: true },
-      { text: "Live group tutoring sessions", included: true },
       { text: "14-day free trial", included: true }
     ],
   };
