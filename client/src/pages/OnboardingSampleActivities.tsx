@@ -759,12 +759,27 @@ export default function OnboardingSampleActivities() {
               <CardContent className="pt-6 text-center">
                 <h3 className="text-2xl font-bold mb-4">{colorItem.country}</h3>
                 <p className="text-lg mb-4">Do you see these colors in the flag?</p>
-                <div className="flex justify-center gap-2 mb-6">
-                  {colorItem.colors.map((color: string) => (
-                    <Badge key={color} className="bg-white border-2 border-gray-300 text-lg px-4 py-2">
-                      {color}
-                    </Badge>
-                  ))}
+                <div className="flex justify-center gap-3 mb-6">
+                  {colorItem.colors.map((color: string) => {
+                    const colorClasses = {
+                      'Green': 'bg-green-500 text-white',
+                      'White': 'bg-gray-100 text-black border-2 border-gray-400',
+                      'Red': 'bg-red-500 text-white',
+                      'Blue': 'bg-blue-500 text-white',
+                      'Yellow': 'bg-yellow-400 text-black',
+                      'Orange': 'bg-orange-500 text-white',
+                      'Purple': 'bg-purple-500 text-white',
+                      'Black': 'bg-black text-white'
+                    };
+                    return (
+                      <div key={color} className="flex flex-col items-center gap-1">
+                        <div className={`w-16 h-16 rounded-lg border-2 border-gray-300 ${colorClasses[color as keyof typeof colorClasses] || 'bg-gray-300'}`}></div>
+                        <Badge className="bg-gray-800 text-white text-sm px-2 py-1">
+                          {color}
+                        </Badge>
+                      </div>
+                    );
+                  })}
                 </div>
                 <Button
                   onClick={() => {
