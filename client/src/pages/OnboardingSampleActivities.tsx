@@ -547,7 +547,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-listen"
             >
               <Volume2 className="w-4 h-4" />
-              Hear It Again
+              Hear the question
             </Button>
           </div>
         );
@@ -756,7 +756,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-clues"
             >
               <Volume2 className="w-4 h-4" />
-              Hear All Clues Again
+              Hear the question
             </Button>
           </div>
         );
@@ -835,7 +835,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-colors"
             >
               <Volume2 className="w-4 h-4" />
-              Hear Colors Again
+              Hear the question
             </Button>
           </div>
         );
@@ -906,7 +906,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-animal"
             >
               <Volume2 className="w-4 h-4" />
-              Hear Question Again
+              Hear the question
             </Button>
           </div>
         );
@@ -990,7 +990,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-math"
             >
               <Volume2 className="w-4 h-4" />
-              Hear Problem Again
+              Hear the question
             </Button>
           </div>
         );
@@ -1079,7 +1079,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-pattern"
             >
               <Volume2 className="w-4 h-4" />
-              Hear Pattern Again
+              Hear the question
             </Button>
           </div>
         );
@@ -1161,7 +1161,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-budget"
             >
               <Volume2 className="w-4 h-4" />
-              Hear Budget Challenge
+              Hear the question
             </Button>
           </div>
         );
@@ -1239,7 +1239,7 @@ export default function OnboardingSampleActivities() {
               data-testid="button-hear-again"
             >
               <Volume2 className="w-4 h-4" />
-              Hear It Again
+              Hear the question
             </Button>
           </div>
         );
