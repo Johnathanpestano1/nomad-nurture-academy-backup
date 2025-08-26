@@ -124,6 +124,12 @@ const curriculumStructure = {
           "Learn about renewable energy and conservation",
           "Develop problem-solving skills for environmental challenges",
           "Practice community action and leadership"
+        ],
+        keySkills: [
+          "Basic climate science understanding",
+          "Renewable energy awareness",
+          "Problem-solving for environment",
+          "Community leadership skills"
         ]
       }
     }
@@ -178,6 +184,12 @@ const curriculumStructure = {
           "Analyze climate policies and their effectiveness",
           "Develop research and advocacy skills",
           "Lead community climate action projects"
+        ],
+        keySkills: [
+          "Advanced climate modeling",
+          "Policy analysis and evaluation",
+          "Research and advocacy skills",
+          "Climate action project leadership"
         ]
       }
     }
