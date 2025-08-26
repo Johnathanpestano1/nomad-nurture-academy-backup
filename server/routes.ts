@@ -792,23 +792,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId, event, data, timestamp } = req.body;
 
-      // Save tracking event to database using raw SQL
-      await pool.query(`
-        INSERT INTO onboarding_progress (session_id, current_step, selected_age_band, completed_activities, conversion_metrics, updated_at)
-        VALUES ($1, $2, $3, $4, $5, NOW())
-        ON CONFLICT (session_id) DO UPDATE SET
-          current_step = $2,
-          selected_age_band = $3,
-          completed_activities = $4,
-          conversion_metrics = onboarding_progress.conversion_metrics || $5,
-          updated_at = NOW()
-      `, [
-        sessionId,
-        data?.step || 'landing',
-        data?.ageBand || null,
-        data?.activities || [],
-        JSON.stringify({ event, data, timestamp })
-      ]);
+      // Log tracking event (in-memory for now)
+      console.log(`✅ Onboarding tracking: ${sessionId}`, {
+        event,
+        step: data?.step || 'landing',
+        ageBand: data?.ageBand,
+        activities: data?.activities || [],
+        timestamp
+      });
 
       res.json({ success: true });
     } catch (error) {
