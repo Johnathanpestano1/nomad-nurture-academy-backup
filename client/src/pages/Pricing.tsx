@@ -420,14 +420,35 @@ export default function Pricing() {
                 <CardTitle className="text-2xl">Pro Plan</CardTitle>
                 <p className="text-gray-600">Complete per-child subscription</p>
                 <div className="mt-4">
-                  <span className="text-4xl font-bold">
-                    ${formatPrice(proPlan?.basePriceUsd || 1600)}
-                  </span>
-                  <span className="text-gray-600">/month per child</span>
-                  {childrenCount > 1 && pricing && selectedPlan === 'pro' && (
-                    <div className="text-sm text-primary-purple font-medium mt-2">
-                      {childrenCount} children = ${formatPrice(pricing.monthlyEquivalent)}/month total
-                    </div>
+                  {pricing && selectedPlan === 'pro' ? (
+                    <>
+                      <span className="text-4xl font-bold">
+                        ${formatPrice(pricing.monthlyEquivalent / childrenCount)}
+                      </span>
+                      <span className="text-gray-600">/{billingPeriod === 'monthly' ? 'month' : billingPeriod === 'quarterly' ? '3 months' : billingPeriod === 'semi_annual' ? '6 months' : 'year'} per child</span>
+                      {billingPeriod !== 'monthly' && (
+                        <div className="text-sm text-gray-500 mt-1">
+                          ${formatPrice(1600)}/month normally
+                        </div>
+                      )}
+                      {childrenCount > 0 && (
+                        <div className="text-sm text-primary-purple font-medium mt-2">
+                          {childrenCount} child{childrenCount > 1 ? 'ren' : ''} = ${formatPrice(pricing.monthlyEquivalent)}/month total
+                          {pricing.totalDiscount > 0 && (
+                            <span className="text-green-600 ml-2">
+                              (Save ${formatPrice(pricing.totalDiscount)})
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-4xl font-bold">
+                        ${formatPrice(1600)}
+                      </span>
+                      <span className="text-gray-600">/month per child</span>
+                    </>
                   )}
                 </div>
               </CardHeader>

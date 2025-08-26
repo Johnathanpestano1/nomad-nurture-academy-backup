@@ -449,7 +449,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Pricing API routes
   app.get('/api/pricing/plans', async (req, res) => {
     try {
-      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
+      // Use in-memory pricing plans
+      const plans = [
+        {
+          id: 'free',
+          name: 'free',
+          displayName: 'Free Tier',
+          description: 'Perfect for getting started',
+          basePriceUsd: 0,
+          includedChildren: 1,
+          additionalChildPriceUsd: 0,
+          isActive: true
+        },
+        {
+          id: 'pro',
+          name: 'pro',
+          displayName: 'Pro Plan',
+          description: 'Complete per-child subscription',
+          basePriceUsd: 1600, // $16.00 per month per child
+          includedChildren: 1,
+          additionalChildPriceUsd: 0,
+          isActive: true
+        }
+      ];
       res.json(plans);
     } catch (error) {
       console.error('Error fetching pricing plans:', error);
@@ -465,14 +487,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required parameters' });
       }
 
-      // Fetch plans and discounts
-      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
-      const discounts = await db.select().from(subscriptionDiscounts).where(eq(subscriptionDiscounts.isActive, true));
+      // Use in-memory plans and discounts
+      const plans = [
+        {
+          name: 'free',
+          basePriceUsd: 0,
+          additionalChildPriceUsd: 0
+        },
+        {
+          name: 'pro', 
+          basePriceUsd: 1600, // $16.00 per month per child
+          additionalChildPriceUsd: 0
+        }
+      ];
+
+      const discounts = [
+        {
+          discountType: 'sibling',
+          discountValue: 5, // 5% off for families with 2+ children
+          isActive: true
+        },
+        {
+          discountType: 'upfront',
+          billingPeriod: 'quarterly',
+          discountValue: 10, // 10% off 3 months
+          isActive: true
+        },
+        {
+          discountType: 'upfront',
+          billingPeriod: 'semi_annual', 
+          discountValue: 15, // 15% off 6 months
+          isActive: true
+        },
+        {
+          discountType: 'upfront',
+          billingPeriod: 'annual',
+          discountValue: 20, // 20% off annual
+          isActive: true
+        }
+      ];
 
       // Create calculator
       const plansMap = new Map(plans.map(p => [p.name, {
-        ...p,
-        additionalChildPriceUsd: p.additionalChildPriceUsd || 0
+        id: p.name,
+        name: p.name,
+        displayName: p.name,
+        description: '',
+        basePriceUsd: p.basePriceUsd,
+        includedChildren: 1,
+        additionalChildPriceUsd: p.additionalChildPriceUsd,
+        features: {}
       }]));
       const calculator = new PricingCalculator(plansMap, discounts);
 
@@ -496,12 +560,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { planName, childrenCount, billingPeriod } = req.body;
 
-      // Calculate pricing
-      const plans = await db.select().from(pricingPlans).where(eq(pricingPlans.isActive, true));
-      const discounts = await db.select().from(subscriptionDiscounts).where(eq(subscriptionDiscounts.isActive, true));
+      // Calculate pricing using in-memory data
+      const plans = [
+        { name: 'free', basePriceUsd: 0, additionalChildPriceUsd: 0 },
+        { name: 'pro', basePriceUsd: 1600, additionalChildPriceUsd: 0 }
+      ];
+      const discounts = [
+        { discountType: 'sibling', discountValue: 5, isActive: true },
+        { discountType: 'upfront', billingPeriod: 'quarterly', discountValue: 10, isActive: true },
+        { discountType: 'upfront', billingPeriod: 'semi_annual', discountValue: 15, isActive: true },
+        { discountType: 'upfront', billingPeriod: 'annual', discountValue: 20, isActive: true }
+      ];
       const plansMap = new Map(plans.map(p => [p.name, {
-        ...p,
-        additionalChildPriceUsd: p.additionalChildPriceUsd || 0
+        id: p.name,
+        name: p.name,
+        displayName: p.name,
+        description: '',
+        basePriceUsd: p.basePriceUsd,
+        includedChildren: 1,
+        additionalChildPriceUsd: p.additionalChildPriceUsd,
+        features: {}
       }]));
       const calculator = new PricingCalculator(plansMap, discounts);
       const pricing = calculator.calculate({ planName, childrenCount, billingPeriod });
