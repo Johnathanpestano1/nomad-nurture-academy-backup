@@ -1,0 +1,299 @@
+{
+  "Age_2": {
+    "theme": "Food is Fun and Helps Me Grow",
+    "core_concepts": [
+      "Food and water are essential for life",
+      "Different foods have different tastes, smells, textures",
+      "We wash hands before eating to stay healthy",
+      "Some foods help us grow big and strong"
+    ],
+    "daily_activities": {
+      "sensory_exploration": "Touch, smell, taste different fruits and vegetables",
+      "hand_washing_ritual": "Sing ABC song while washing hands before meals",
+      "family_style_eating": "Sit together and share simple, healthy meals",
+      "garden_connection": "Water plants, pick herbs, touch soil"
+    },
+    "voice_ai_conversations": [
+      "Let's wash our hands! Can you sing the ABC song with me?",
+      "This apple is red and crunchy. What do you hear when you bite it?",
+      "Water helps our body work! Let's drink some together.",
+      "We're feeding the plants. They grow big and strong, just like you!"
+    ],
+    "food_skills": [
+      "Hold and explore foods with hands",
+      "Drink from an open cup with help",
+      "Use utensils with assistance",
+      "Recognize familiar foods by sight"
+    ]
+  },
+  "Age_3": {
+    "theme": "I Can Choose Healthy Foods",
+    "core_concepts": [
+      "Fruits and vegetables help our bodies grow",
+      "Every day foods vs. sometimes foods",
+      "Our body needs different kinds of food",
+      "Food comes from plants and animals"
+    ],
+    "daily_activities": {
+      "food_sorting": "Sort foods into 'every day' and 'sometimes' categories",
+      "kitchen_helpers": "Help wash vegetables, tear lettuce, stir ingredients",
+      "taste_adventures": "Try one new food each week with enthusiasm",
+      "farm_to_table": "Learn where common foods come from (farm, tree, ground)"
+    },
+    "voice_ai_conversations": [
+      "Carrots help your eyes see better! Let's crunch on some carrots together.",
+      "This is an 'every day' food because it helps your body grow. Can you name another?",
+      "Where do you think this apple grew? Yes, on a tree!",
+      "You're being such a good helper in the kitchen! What should we add next?"
+    ],
+    "food_skills": [
+      "Use child-safe knife with supervision",
+      "Pour from small pitchers",
+      "Mix ingredients in bowls",
+      "Set table with plates and utensils"
+    ]
+  },
+  "Age_4": {
+    "theme": "Smart Food Choices Make Me Strong",
+    "core_concepts": [
+      "Different foods give our body different things it needs",
+      "Colors on our plate mean variety and health",
+      "Food travels from farms to our plates",
+      "Reading food packages helps us make good choices"
+    ],
+    "daily_activities": {
+      "rainbow_plates": "Create colorful meals with different colored foods",
+      "simple_cooking": "Make healthy snacks like fruit kabobs or veggie wraps",
+      "food_detective": "Look at simple food labels and pictures",
+      "cultural_foods": "Explore healthy foods from different cultures"
+    },
+    "voice_ai_conversations": [
+      "Let's make a rainbow on your plate! What red food should we add?",
+      "This food traveled a long way to get here. How do you think it got to our store?",
+      "You chose the yogurt without added sugar! That's a smart choice for your body.",
+      "In Japan, children eat seaweed for strong bodies. Should we try some?"
+    ],
+    "food_skills": [
+      "Measure ingredients with measuring cups",
+      "Follow simple picture recipes",
+      "Safely use kitchen tools like peelers",
+      "Pack own healthy snacks"
+    ]
+  },
+  "Age_5": {
+    "theme": "Nutrition Detective: Understanding My Body's Needs",
+    "core_concepts": [
+      "Proteins help build muscles, carbs give energy",
+      "Vitamins and minerals keep different body parts healthy",
+      "Balance means eating different types of food",
+      "Local and seasonal foods are fresher and better"
+    ],
+    "daily_activities": {
+      "body_systems": "Learn how different foods help heart, brain, muscles",
+      "meal_planning": "Help plan balanced meals for the week",
+      "seasonal_eating": "Identify which foods grow in different seasons",
+      "food_journal": "Draw pictures of foods eaten and how body feels"
+    },
+    "voice_ai_conversations": [
+      "Your muscles worked hard today! What protein foods can help them grow stronger?",
+      "It's winter now. What foods grow in cold weather that we can eat?",
+      "You ate carrots for your eyes, milk for your bones. What did the whole grain bread do?",
+      "Let's plan tomorrow's meals! What should we have for breakfast to start strong?"
+    ],
+    "food_skills": [
+      "Read simple nutrition labels",
+      "Prepare complete snacks independently",
+      "Use basic kitchen appliances safely",
+      "Grow herbs in containers"
+    ]
+  },
+  "Age_6": {
+    "theme": "Food Scientist: How Nutrition Works",
+    "core_concepts": [
+      "Macronutrients (carbs, proteins, fats) have specific jobs",
+      "Micronutrients (vitamins, minerals) support body functions",
+      "Food combinations can be more nutritious together",
+      "Processing changes nutritional value of foods"
+    ],
+    "daily_activities": {
+      "nutrition_experiments": "Test how different foods affect energy levels",
+      "food_combining": "Learn which foods work well together nutritionally",
+      "processing_comparison": "Compare whole apple vs. apple juice vs. apple candy",
+      "recipe_modification": "Make recipes healthier by substituting ingredients"
+    },
+    "voice_ai_conversations": [
+      "You ran faster after eating that banana! The potassium helped your muscles work better.",
+      "Let's compare: which has more vitamin C, this orange or this orange juice? Why?",
+      "Iron from spinach works better with vitamin C from tomatoes. Let's make a salad!",
+      "How can we make this cookie recipe healthier? What could we substitute?"
+    ],
+    "food_skills": [
+      "Read and understand nutrition facts panels",
+      "Calculate simple nutritional needs",
+      "Modify recipes for health improvements",
+      "Plan and prepare simple balanced meals"
+    ]
+  },
+  "Age_7": {
+    "theme": "Global Food Systems and Sustainability",
+    "core_concepts": [
+      "Food systems connect farming, processing, distribution, consumption",
+      "Environmental impact of different food choices",
+      "Food security and access issues globally",
+      "Traditional food wisdom from different cultures"
+    ],
+    "daily_activities": {
+      "food_miles": "Calculate how far different foods traveled to reach us",
+      "sustainability_choices": "Compare environmental impact of different proteins",
+      "cultural_nutrition": "Study traditional diets and their health benefits",
+      "food_waste_audit": "Track and reduce food waste at home"
+    },
+    "voice_ai_conversations": [
+      "This avocado traveled 2,000 miles! What foods could we eat that grew closer to home?",
+      "In the Mediterranean, people eat lots of olive oil and fish. How does this help their health?",
+      "We threw away 3 apples this week. How could we prevent food waste next time?",
+      "Growing your own herbs saves packaging and transportation. What herbs should we plant?"
+    ],
+    "food_skills": [
+      "Calculate food miles and carbon footprint",
+      "Preserve foods through drying, freezing, canning",
+      "Plan meals to minimize waste",
+      "Research and prepare traditional cultural dishes"
+    ]
+  },
+  "Age_8": {
+    "theme": "Nutrition Science and Research",
+    "core_concepts": [
+      "Scientific studies help us understand nutrition",
+      "Individual nutritional needs vary by age, activity, genetics",
+      "Media and marketing influence food choices",
+      "Evidence-based vs. fad diet approaches"
+    ],
+    "daily_activities": {
+      "research_analysis": "Evaluate nutrition claims and study quality",
+      "personal_nutrition": "Calculate individual caloric and nutrient needs",
+      "media_literacy": "Analyze food advertisements and marketing tactics",
+      "experiment_design": "Design nutrition experiments with controls"
+    },
+    "voice_ai_conversations": [
+      "This ad says 'superfood'! What evidence would we need to know if that's true?",
+      "Athletes need more protein than office workers. Why do you think that is?",
+      "You found a study about blueberries and memory. How many people were in the study?",
+      "This influencer promotes a special diet. How can we check if their claims are accurate?"
+    ],
+    "food_skills": [
+      "Evaluate nutrition research and claims",
+      "Calculate personalized nutrition requirements",
+      "Design and conduct nutrition experiments",
+      "Critically analyze food marketing"
+    ]
+  },
+  "Age_9": {
+    "theme": "Therapeutic Nutrition and Special Needs",
+    "core_concepts": [
+      "Nutrition can help prevent and manage diseases",
+      "Special dietary needs for allergies, intolerances, conditions",
+      "Sports nutrition for optimal performance",
+      "Nutrition throughout the lifecycle"
+    ],
+    "daily_activities": {
+      "condition_research": "Study how nutrition affects diabetes, heart disease, etc.",
+      "adaptation_cooking": "Modify recipes for allergies and dietary restrictions",
+      "performance_nutrition": "Plan nutrition for athletic training and recovery",
+      "lifecycle_needs": "Compare nutritional needs from infancy to elderly"
+    },
+    "voice_ai_conversations": [
+      "Your friend has celiac disease. How can we make sure our snacks are safe for them?",
+      "Before your soccer game, what foods will give you steady energy without stomach upset?",
+      "Grandma needs more calcium now. What foods could we prepare together?",
+      "People with diabetes need to balance carbs. How could we modify this recipe?"
+    ],
+    "food_skills": [
+      "Adapt recipes for dietary restrictions",
+      "Plan nutrition for athletic performance",
+      "Understand therapeutic diets",
+      "Modify nutrition for different life stages"
+    ]
+  },
+  "Age_10": {
+    "theme": "Food Policy and Community Nutrition",
+    "core_concepts": [
+      "Government policies affect food access and nutrition",
+      "Social determinants impact nutritional health",
+      "Community programs can improve nutrition access",
+      "Global nutrition challenges and solutions"
+    ],
+    "daily_activities": {
+      "policy_analysis": "Study school nutrition policies and their effects",
+      "community_assessment": "Map local food access and nutrition resources",
+      "program_design": "Design community nutrition intervention programs",
+      "advocacy_skills": "Write letters about nutrition policy to local officials"
+    },
+    "voice_ai_conversations": [
+      "Food deserts mean some communities can't access fresh fruits and vegetables. How could we help?",
+      "School lunch programs feed millions of children. What policies make these meals healthier?",
+      "You designed a mobile farmers market. How would this improve community nutrition?",
+      "Malnutrition affects millions globally. What are the most effective intervention strategies?"
+    ],
+    "food_skills": [
+      "Analyze nutrition policies and their impacts",
+      "Assess community nutrition needs",
+      "Design nutrition intervention programs",
+      "Advocate for nutrition policy changes"
+    ]
+  },
+  "Age_11": {
+    "theme": "Advanced Nutrition Science and Innovation",
+    "core_concepts": [
+      "Nutrigenomics: how genes affect nutrition needs",
+      "Microbiome's role in nutrition and health",
+      "Food technology and nutrition innovations",
+      "Precision nutrition and personalized approaches"
+    ],
+    "daily_activities": {
+      "genetic_research": "Study how genetic variations affect nutrient metabolism",
+      "microbiome_study": "Learn about gut bacteria and their nutritional roles",
+      "innovation_analysis": "Evaluate new food technologies and their benefits",
+      "personalization_tools": "Use technology to personalize nutrition recommendations"
+    },
+    "voice_ai_conversations": [
+      "Some people can't process lactose because of their genes. How does this affect their nutrition?",
+      "Your gut bacteria help digest fiber and make vitamins. How can we feed them well?",
+      "Scientists created meat in a lab. What are the nutritional and environmental implications?",
+      "This app analyzes your DNA for nutrition advice. What are the benefits and limitations?"
+    ],
+    "food_skills": [
+      "Understand genetic influences on nutrition",
+      "Apply microbiome knowledge to food choices",
+      "Evaluate food technology innovations",
+      "Use precision nutrition tools"
+    ]
+  },
+  "Age_12": {
+    "theme": "Nutrition Leadership and Future Innovation",
+    "core_concepts": [
+      "Leading nutrition change in communities",
+      "Integrating traditional wisdom with modern science",
+      "Future challenges in global nutrition",
+      "Career pathways in nutrition and food science"
+    ],
+    "daily_activities": {
+      "leadership_projects": "Lead nutrition education programs for younger children",
+      "innovation_proposals": "Develop solutions for future nutrition challenges",
+      "wisdom_integration": "Combine traditional food practices with modern nutrition science",
+      "career_exploration": "Explore careers in nutrition, food science, and policy"
+    },
+    "voice_ai_conversations": [
+      "You're teaching 5-year-olds about nutrition. How will you make it fun and memorable?",
+      "Climate change affects food production. What innovations could help future nutrition security?",
+      "Traditional fermented foods support gut health. How can we integrate this ancient wisdom?",
+      "You could become a nutritionist, food scientist, or policy maker. What interests you most?"
+    ],
+    "food_skills": [
+      "Teach nutrition concepts to others",
+      "Develop innovative nutrition solutions",
+      "Integrate traditional and modern approaches",
+      "Plan nutrition career pathways"
+    ]
+  }
+}

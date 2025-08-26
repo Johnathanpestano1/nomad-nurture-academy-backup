@@ -15,7 +15,7 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Children table
+// Children table with AI preferences
 export const children = pgTable("children", {
   id: varchar("id").primaryKey(),
   parentId: varchar("parent_id").references(() => users.id).notNull(),
@@ -25,6 +25,28 @@ export const children = pgTable("children", {
   grade: varchar("grade"),
   interests: json("interests").$type<string[]>().default([]),
   learningStyle: varchar("learning_style"),
+  // AI Preferences
+  aiPreferences: json("ai_preferences").$type<{
+    preferredModel?: "deepseek" | "openai" | "auto";
+    conversationStyle?: "friendly" | "formal" | "playful" | "encouraging";
+    voiceSettings?: {
+      speed?: number; // 0.5 - 2.0
+      pitch?: number; // 0.5 - 2.0
+      voice?: string; // voice ID
+      enabled?: boolean;
+    };
+    learningPreferences?: {
+      explanationDepth?: "simple" | "detailed" | "comprehensive";
+      encouragementLevel?: "minimal" | "moderate" | "high";
+      challengeLevel?: "easy" | "medium" | "hard";
+      interactionFrequency?: "low" | "medium" | "high";
+    };
+    contentFilters?: {
+      maxComplexity?: number; // 1-10
+      avoidTopics?: string[];
+      culturalConsiderations?: string[];
+    };
+  }>().default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -360,7 +382,8 @@ export type InsertAssessmentType = z.infer<typeof insertAssessmentSchema>;
 export type InsertUserType = z.infer<typeof insertUserSchema>;
 export type InsertChildType = z.infer<typeof insertChildSchema>;
 
-// AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
+
+// Enhanced AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
 export const aiUsage = pgTable("ai_usage", {
   id: varchar("id").primaryKey(),
   childId: varchar("child_id").references(() => children.id).notNull(),
@@ -375,6 +398,25 @@ export const aiUsage = pgTable("ai_usage", {
   requestDurationMs: integer("request_duration_ms"),
   success: boolean("success").default(true),
   errorMessage: text("error_message"),
+  // Enhanced context and tracking
+  sessionId: varchar("session_id"), // Groups related interactions
+  lessonId: varchar("lesson_id"), // Links to specific lesson
+  activityId: varchar("activity_id"), // Links to specific activity
+  subjectArea: varchar("subject_area"), // Math, Science, Language Arts, etc.
+  learningObjective: text("learning_objective"), // Specific goal for this interaction
+  childProgress: json("child_progress").$type<{
+    currentLevel?: number;
+    masteryScore?: number;
+    strugglingAreas?: string[];
+    strengths?: string[];
+    sessionGoals?: string[];
+  }>(),
+  aiContext: json("ai_context").$type<{
+    conversationHistory?: any[];
+    personalizations?: any;
+    adaptations?: any;
+    feedbackGiven?: string[];
+  }>(),
   metadata: json("metadata"), // Additional context like activity_id, lesson_id, etc.
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -391,9 +433,16 @@ export const lessons = pgTable("lessons", {
   difficulty: integer("difficulty").default(1), // 1-5 scale
   estimatedDurationMin: integer("estimated_duration_min"),
   learningObjectives: json("learning_objectives").$type<string[]>().default([]),
+  // AI generation context
   aiProvider: varchar("ai_provider"), // Which AI generated this content
   aiModel: varchar("ai_model"), // Which model version
   generationPrompt: text("generation_prompt"), // Original prompt for regeneration
+  personalizations: json("personalizations").$type<{
+    childPreferences?: any;
+    learningStyle?: string;
+    difficulty?: string;
+    interests?: string[];
+  }>(),
   status: varchar("status").default("draft"), // draft, active, archived
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -402,19 +451,46 @@ export const lessons = pgTable("lessons", {
 // Enhanced progress tracking for AI-powered lessons
 export const lessonProgress = pgTable("lesson_progress", {
   id: varchar("id").primaryKey(),
-  childId: varchar("child_id").references(() => children.id).notNull(),
   lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
-  status: varchar("status").default("not_started"), // not_started, in_progress, completed, needs_help
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  status: varchar("status").default("not_started"), // not_started, in_progress, completed, paused
   progress: integer("progress").default(0), // 0-100 percentage
-  timeSpentMin: integer("time_spent_min").default(0),
-  score: numeric("score"),
-  completedSections: json("completed_sections").$type<string[]>().default([]),
+  timeSpent: integer("time_spent").default(0), // in minutes
+  completionScore: numeric("completion_score"), // 0-100
   strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
-  aiRecommendations: json("ai_recommendations"), // AI-generated next steps
-  lastInteractionAt: timestamp("last_interaction_at"),
+  masterededConcepts: json("mastered_concepts").$type<string[]>().default([]),
+  aiInteractions: integer("ai_interactions").default(0), // Number of AI help requests
+  notes: text("notes"), // Teacher/parent notes
   completedAt: timestamp("completed_at"),
+  lastAccessedAt: timestamp("last_accessed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Learning sessions for tracking AI-powered learning experiences
+export const learningSessions = pgTable("learning_sessions", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  sessionType: varchar("session_type").notNull(), // lesson, practice, assessment, free_play
+  title: varchar("title"),
+  description: text("description"),
+  totalDuration: integer("total_duration").default(0), // in minutes
+  activitiesCompleted: integer("activities_completed").default(0),
+  aiInteractionsCount: integer("ai_interactions_count").default(0),
+  aiTokensUsed: integer("ai_tokens_used").default(0),
+  aiCostIncurred: numeric("ai_cost_incurred", { precision: 10, scale: 6 }).default("0.000000"),
+  subjectsExplored: json("subjects_explored").$type<string[]>().default([]),
+  conceptsLearned: json("concepts_learned").$type<string[]>().default([]),
+  achievements: json("achievements").$type<string[]>().default([]),
+  sessionData: json("session_data").$type<{
+    startTime?: string;
+    endTime?: string;
+    activities?: any[];
+    aiConversations?: any[];
+    parentNotes?: string;
+  }>(),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // API Keys and Configuration table

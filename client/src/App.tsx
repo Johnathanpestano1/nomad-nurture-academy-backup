@@ -13,6 +13,8 @@ import ChildDashboard from "@/pages/ChildDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
 import ParentAiDashboard from "@/pages/ParentAiDashboard";
 import AiTestingDemo from "@/pages/AiTestingDemo";
+import ChildAiPreferences from "@/pages/ChildAiPreferences";
+import LessonSystem from "@/pages/LessonSystem";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
 import OnboardingLanding from "@/pages/OnboardingLanding";
@@ -31,6 +33,8 @@ function Router() {
       <Route path="/parent-dashboard" component={ParentDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/ai-demo" component={AiTestingDemo} />
+      <Route path="/child-ai-preferences" component={ChildAiPreferences} />
+      <Route path="/lessons" component={LessonSystem} />
       <Route path="/child-learning" component={ChildLearning} />
       <Route path="/child-dashboard" component={ChildDashboard} />
       <Route path="/onboarding" component={OnboardingLanding} />

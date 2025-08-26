@@ -1,0 +1,298 @@
+{
+  "Age_2": {
+    "theme": "Nature is Our Friend",
+    "core_concepts": [
+      "Plants and animals are alive and need care",
+      "We help by being gentle with nature",
+      "Water, air, and soil help everything grow"
+    ],
+    "daily_activities": {
+      "nature_exploration": "Touch leaves, smell flowers, listen to birds",
+      "caring_actions": "Water plants, feed birds, gentle touching",
+      "simple_conservation": "Turn off water tap, put toys away properly",
+      "weather_awareness": "Feel sun, rain, wind - talk about weather changes"
+    },
+    "voice_ai_conversations": [
+      "Let's find something green outside! What do you see?",
+      "The plants are thirsty. Should we give them water?",
+      "Listen! What sounds do you hear in nature?",
+      "How does the rain feel? Plants love rain!"
+    ],
+    "games_activities": [
+      "Animal care pretend play with stuffed animals",
+      "Watering plants with small watering can",
+      "Nature sound matching games",
+      "Sorting natural vs. human-made objects"
+    ]
+  },
+  "Age_3": {
+    "theme": "Helpers of the Earth",
+    "core_concepts": [
+      "Earth has air, water, plants, and animals",
+      "We can help keep Earth clean and healthy",
+      "Recycling means using things again",
+      "Different weather happens for reasons"
+    ],
+    "daily_activities": {
+      "earth_helpers": "Pick up litter, sort recyclables, compost food scraps",
+      "energy_awareness": "Turn off lights when leaving rooms",
+      "water_conservation": "Use only water we need, collect rainwater",
+      "habitat_protection": "Make homes for insects, feed birds properly"
+    },
+    "voice_ai_conversations": [
+      "I see you turned off the light! How does that help Earth?",
+      "This bottle is empty. Where should it go to help our planet?",
+      "The weather is changing. What do animals do when it gets cold?",
+      "Let's be Earth helpers today! What can we do?"
+    ],
+    "games_activities": [
+      "Sorting game: Recycling vs. trash",
+      "Earth helper dress-up dramatic play",
+      "Weather change observation journal with pictures",
+      "Animal habitat building with blocks and natural materials"
+    ]
+  },
+  "Age_4": {
+    "theme": "Planet Protectors",
+    "core_concepts": [
+      "The Earth is warming up and that affects weather",
+      "Cars and factories make smoke that hurts the air",
+      "We can walk, bike, or take buses instead of cars",
+      "Plants clean the air and give us oxygen to breathe"
+    ],
+    "daily_activities": {
+      "pollution_awareness": "Identify sources of air and water pollution",
+      "green_transportation": "Walk, bike, or use public transport when possible",
+      "plant_champions": "Grow plants indoors and outdoors, understand their benefits",
+      "energy_detectives": "Find ways to save electricity and water at home"
+    },
+    "voice_ai_conversations": [
+      "Why do you think there's so much smoke coming from that car?",
+      "Plants are like Earth's lungs! How do they help us breathe?",
+      "It's getting warmer outside. What can we do to help cool down our planet?",
+      "Let's count how many ways we saved energy today!"
+    ],
+    "games_activities": [
+      "Pollution detective game - finding and fixing problems",
+      "Green transportation obstacle course",
+      "Plant growth experiment with different conditions",
+      "Energy-saving superhero role play"
+    ]
+  },
+  "Age_5": {
+    "theme": "Climate Change Champions",
+    "core_concepts": [
+      "Greenhouse gases trap heat and warm our planet",
+      "Burning fossil fuels increases greenhouse gases",
+      "Renewable energy comes from sun, wind, and water",
+      "Climate change affects weather patterns worldwide"
+    ],
+    "daily_activities": {
+      "carbon_footprint": "Track family activities that produce CO2",
+      "renewable_energy": "Explore solar, wind, and water power through experiments",
+      "sustainable_choices": "Choose products with less packaging, buy local food",
+      "climate_monitoring": "Observe and record local weather patterns and changes"
+    },
+    "voice_ai_conversations": [
+      "Imagine Earth wearing a blanket that's getting too thick. What would happen?",
+      "The sun gives us energy every day. How can we use that to power our homes?",
+      "This food traveled very far to get here. How does that affect our planet?",
+      "You chose to walk instead of driving. How many Earth points did you earn?"
+    ],
+    "games_activities": [
+      "Greenhouse effect demonstration with glass jars",
+      "Renewable energy fair with wind and solar experiments",
+      "Carbon footprint tracking board game",
+      "Weather pattern prediction challenges"
+    ]
+  },
+  "Age_6": {
+    "theme": "Earth's Climate Investigators",
+    "core_concepts": [
+      "Scientific evidence shows Earth's temperature is rising",
+      "Ice caps and glaciers are melting, raising sea levels",
+      "Extreme weather events are becoming more frequent",
+      "Individual and community actions can make a difference"
+    ],
+    "daily_activities": {
+      "data_collection": "Measure and graph local temperature and precipitation",
+      "impact_analysis": "Study how climate change affects local plants and animals",
+      "solution_research": "Investigate climate solutions used around the world",
+      "action_planning": "Create family and classroom climate action plans"
+    },
+    "voice_ai_conversations": [
+      "Scientists measure temperature every day. What patterns do you see in our data?",
+      "The polar bears' ice home is melting. What can we do to help them?",
+      "This storm was stronger than usual. How might climate change be involved?",
+      "Your action plan is amazing! Which solution will you try first?"
+    ],
+    "games_activities": [
+      "Climate data analysis with simple graphs and charts",
+      "Melting ice experiment showing sea level rise",
+      "Extreme weather simulation game",
+      "Community climate action planning session"
+    ]
+  },
+  "Age_7": {
+    "theme": "Global Climate Connectors",
+    "core_concepts": [
+      "Climate change affects different regions differently",
+      "Human activities have accelerated natural climate cycles",
+      "International cooperation is needed to address climate change",
+      "Technology and innovation can provide climate solutions"
+    ],
+    "daily_activities": {
+      "global_connections": "Study how climate change affects children in other countries",
+      "systems_thinking": "Understand connections between energy, transportation, and food systems",
+      "innovation_exploration": "Research new technologies for clean energy and carbon capture",
+      "advocacy_skills": "Learn to communicate climate messages effectively"
+    },
+    "voice_ai_conversations": [
+      "Children in Bangladesh face flooding while others face drought. How are these connected?",
+      "Everything is connected! How does the food we eat affect the climate?",
+      "Scientists invented a machine that captures CO2 from the air. How does it work?",
+      "You want to tell others about climate change. What's the most important message?"
+    ],
+    "games_activities": [
+      "Global climate impact mapping activity",
+      "Climate systems interconnection web game",
+      "Innovation showcase presentations",
+      "Climate communication video projects"
+    ]
+  },
+  "Age_8": {
+    "theme": "Climate Justice Advocates",
+    "core_concepts": [
+      "Climate change affects vulnerable populations most severely",
+      "Historical emissions vs. current climate impacts show inequality",
+      "Climate justice means fair solutions for all people",
+      "Youth voices are powerful in climate advocacy"
+    ],
+    "daily_activities": {
+      "equity_analysis": "Examine who is most affected by climate change and why",
+      "historical_perspective": "Learn about indigenous knowledge and sustainable practices",
+      "policy_exploration": "Understand how laws and policies can address climate change",
+      "youth_activism": "Connect with youth climate movements and take meaningful action"
+    },
+    "voice_ai_conversations": [
+      "Some people contribute less to climate change but suffer more from it. Why is this unfair?",
+      "Indigenous peoples have protected forests for thousands of years. What can we learn?",
+      "Governments can make laws to protect the climate. What law would you create?",
+      "Young people like Greta Thunberg are leading climate action. What would you say?"
+    ],
+    "games_activities": [
+      "Climate justice case study analysis",
+      "Traditional ecological knowledge sharing sessions",
+      "Mock climate policy debates",
+      "Youth climate action campaign planning"
+    ]
+  },
+  "Age_9": {
+    "theme": "Climate Solution Innovators",
+    "core_concepts": [
+      "Multiple pathways exist to limit warming to 1.5\u00b0C",
+      "Mitigation reduces emissions, adaptation prepares for impacts",
+      "Nature-based solutions provide multiple co-benefits",
+      "Circular economy principles reduce waste and emissions"
+    ],
+    "daily_activities": {
+      "solution_analysis": "Evaluate effectiveness of different climate solutions",
+      "design_thinking": "Apply design thinking to local climate challenges",
+      "ecosystem_services": "Understand how natural systems provide climate solutions",
+      "life_cycle_assessment": "Analyze environmental impacts of products and services"
+    },
+    "voice_ai_conversations": [
+      "We need to keep warming below 1.5\u00b0C. Which solutions work best and why?",
+      "This city planted trees to reduce heat and flooding. What other benefits do you see?",
+      "Your phone traveled around the world before reaching you. How can we reduce this impact?",
+      "You designed a solution for food waste. How does it help the climate?"
+    ],
+    "games_activities": [
+      "Climate solution tournament comparing different approaches",
+      "Ecosystem services mapping and valuation",
+      "Product life cycle analysis projects",
+      "Community resilience planning simulations"
+    ]
+  },
+  "Age_10": {
+    "theme": "Climate Future Architects",
+    "core_concepts": [
+      "Future scenarios depend on actions taken today",
+      "Feedback loops can accelerate or slow climate change",
+      "Transformation is needed across all sectors of society",
+      "Hope and agency are essential for climate action"
+    ],
+    "daily_activities": {
+      "scenario_planning": "Explore different climate futures based on current trajectories",
+      "systems_modeling": "Understand complex interactions in the climate system",
+      "transformation_pathways": "Map pathways for systemic change in key sectors",
+      "leadership_development": "Build skills for leading climate action in communities"
+    },
+    "voice_ai_conversations": [
+      "If we continue current trends, what might 2050 look like? What if we change course?",
+      "When ice melts, less sunlight reflects back to space. How does this feedback loop work?",
+      "Transforming our energy system will take cooperation. Who needs to be involved?",
+      "Climate action can feel overwhelming. What gives you hope and motivation?"
+    ],
+    "games_activities": [
+      "Climate future scenario planning workshops",
+      "Feedback loop modeling with digital simulations",
+      "Sector transformation strategy games",
+      "Community climate leadership projects"
+    ]
+  },
+  "Age_11": {
+    "theme": "Climate Change Scientists",
+    "core_concepts": [
+      "Climate models predict future changes with varying certainty",
+      "Scientific consensus supports urgent action on climate change",
+      "Uncertainty doesn't prevent decision-making under risk",
+      "Peer review and evidence evaluation ensure scientific quality"
+    ],
+    "daily_activities": {
+      "model_interpretation": "Analyze climate model outputs and projections",
+      "research_methods": "Apply scientific methods to climate questions",
+      "uncertainty_analysis": "Understand and communicate scientific uncertainty",
+      "science_communication": "Translate complex climate science for different audiences"
+    },
+    "voice_ai_conversations": [
+      "Climate models show a range of possible futures. How do scientists handle this uncertainty?",
+      "You've collected temperature data for a year. What patterns and trends do you observe?",
+      "Scientific consensus means most experts agree. Why is this important for climate action?",
+      "How would you explain climate feedback loops to a younger student?"
+    ],
+    "games_activities": [
+      "Climate model analysis and interpretation projects",
+      "Scientific method application to local climate questions",
+      "Science communication challenges across age groups",
+      "Peer review simulation exercises"
+    ]
+  },
+  "Age_12": {
+    "theme": "Climate Action Leaders",
+    "core_concepts": [
+      "Leadership requires both technical knowledge and social skills",
+      "Effective climate action integrates multiple perspectives and approaches",
+      "Systemic change requires collaboration across scales and sectors",
+      "Personal agency connects to collective impact"
+    ],
+    "daily_activities": {
+      "action_evaluation": "Assess impact and effectiveness of different climate actions",
+      "coalition_building": "Build diverse partnerships for climate action",
+      "policy_engagement": "Engage with local and regional climate policies",
+      "mentor_teaching": "Teach and mentor younger students in climate topics"
+    },
+    "voice_ai_conversations": [
+      "You've learned about climate change for years. What actions have the biggest impact?",
+      "Building coalitions means working with people who think differently. How do you do this?",
+      "Local policies can drive big changes. What would you propose to your city council?",
+      "Teaching younger kids helps them and strengthens your understanding. What will you share?"
+    ],
+    "games_activities": [
+      "Climate action impact assessment and optimization",
+      "Multi-stakeholder collaboration simulations",
+      "Policy proposal development and presentation",
+      "Peer teaching and mentoring program implementation"
+    ]
+  }
+}

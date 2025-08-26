@@ -15,6 +15,7 @@ import {
   aiUsage,
   lessons,
   lessonProgress,
+  learningSessions,
   apiConfigurations,
   rateLimits,
   type User,
@@ -44,13 +45,15 @@ import {
   type InsertLesson,
   type LessonProgress,
   type InsertLessonProgress,
+  type LearningSession,
+  type InsertLearningSession,
   type ApiConfiguration,
   type InsertApiConfiguration,
   type RateLimit,
   type InsertRateLimit,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, gte, lte } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -74,6 +77,7 @@ export interface IStorage {
   // Lesson operations  
   createLesson(lesson: InsertLesson): Promise<Lesson>;
   getLessons(childId: string): Promise<Lesson[]>;
+  getLesson(lessonId: string): Promise<Lesson | undefined>;
   updateLesson(lessonId: string, updates: Partial<InsertLesson>): Promise<Lesson | undefined>;
   
   // Lesson Progress operations

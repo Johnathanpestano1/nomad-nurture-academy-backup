@@ -1,0 +1,286 @@
+{
+  "comprehensive_daily_structure": {
+    "foundation_principle": "Each day provides comprehensive education meeting full country curriculum requirements while remaining child-led and dynamic",
+    "daily_lesson_architecture": {
+      "Age_2_3": {
+        "total_learning_time": "2.5-3 hours structured + 1-2 hours free play integration",
+        "country_alignment": {
+          "Australia_EYLF": "Outcome-based planning with flexible time allocation",
+          "UK_EYFS": "Seven areas of learning integrated throughout the day",
+          "US_Head_Start": "Developmental domains addressed through play and interaction"
+        },
+        "daily_schedule": {
+          "9:00-9:20": {
+            "activity": "Morning Circle & Weather",
+            "voice_ai": "Weather song, name recognition, daily greeting",
+            "climate_nutrition": "Weather affects plants and animals",
+            "aus_outcome": "EYLF Outcome 1: Identity and belonging",
+            "uk_outcome": "EYFS: Communication and language",
+            "us_outcome": "Head Start: Social and emotional development"
+          },
+          "9:20-10:00": {
+            "activity": "Sensory Learning Block",
+            "voice_ai": "Guided exploration with descriptive language",
+            "climate_nutrition": "Nature materials exploration, food textures",
+            "aus_outcome": "EYLF Outcome 4: Learning and thinking",
+            "uk_outcome": "EYFS: Physical development, Understanding the world",
+            "us_outcome": "Head Start: Perceptual, motor, and physical development"
+          },
+          "10:00-10:30": {
+            "activity": "Language & Literacy Play",
+            "voice_ai": "Story interaction, rhyming games, vocabulary building",
+            "climate_nutrition": "Books about nature and food",
+            "aus_outcome": "EYLF Outcome 5: Communication",
+            "uk_outcome": "EYFS: Literacy",
+            "us_outcome": "Head Start: Language and literacy"
+          },
+          "11:00-11:30": {
+            "activity": "Nature Connection Time",
+            "voice_ai": "Outdoor exploration with guided observation",
+            "climate_nutrition": "Plant care, weather observation, healthy snacks",
+            "cross_curricular": "Science, health, environmental awareness"
+          },
+          "2:00-2:30": {
+            "activity": "Creative Expression",
+            "voice_ai": "Art and music with descriptive encouragement",
+            "climate_nutrition": "Nature art, food color exploration",
+            "aus_outcome": "EYLF Outcome 5: Communication (creative expression)",
+            "uk_outcome": "EYFS: Expressive arts and design",
+            "us_outcome": "Head Start: Creative arts expression"
+          }
+        }
+      },
+      "Age_5_6": {
+        "total_learning_time": "4.5-5 hours structured learning",
+        "country_alignment": {
+          "Australia": "Foundation Year across 8 learning areas",
+          "UK": "EYFS Early Learning Goals + Year 1 National Curriculum transition",
+          "US": "Kindergarten Common Core Standards"
+        },
+        "daily_schedule": {
+          "9:00-10:30": {
+            "activity": "Literacy Block",
+            "components": [
+              "Phonics instruction",
+              "Guided reading",
+              "Writing workshop"
+            ],
+            "voice_ai": "Phoneme practice, story comprehension, writing encouragement",
+            "climate_nutrition": "Environmental stories, food vocabulary",
+            "aus_standards": "AC9ELY6F01-AC9ELY6F15 (Foundation English)",
+            "uk_standards": "EYFS ELG Reading, Writing + Year 1 phonics",
+            "us_standards": "CCSS.ELA-LITERACY.RF.K.1-4, W.K.1-3"
+          },
+          "10:45-11:45": {
+            "activity": "Mathematics Block",
+            "components": [
+              "Number concepts",
+              "Pattern work",
+              "Problem solving"
+            ],
+            "voice_ai": "Counting songs, math reasoning discussion, problem-solving guidance",
+            "climate_nutrition": "Counting natural objects, measuring ingredients",
+            "aus_standards": "AC9MF6N01-AC9MF6S02 (Foundation Maths)",
+            "uk_standards": "EYFS ELG Numbers + Year 1 number and place value",
+            "us_standards": "CCSS.MATH.CONTENT.K.CC.A.1-3, K.NBT.A.1"
+          },
+          "1:00-2:00": {
+            "activity": "Integrated Studies Block",
+            "components": [
+              "Science inquiry",
+              "Social studies",
+              "Health education"
+            ],
+            "voice_ai": "Scientific questioning, community discussion, health choices",
+            "climate_nutrition": "Weather experiments, community helpers in food/environment",
+            "aus_standards": "AC9SF6H01-AC9SF6LW02 (Foundation Science)",
+            "uk_standards": "EYFS Understanding the world + Year 1 science",
+            "us_standards": "NGSS K-ESS2-1, K-LS1-1"
+          },
+          "2:15-3:00": {
+            "activity": "Creative Arts & Physical Development",
+            "components": [
+              "Visual arts",
+              "Music/movement",
+              "Physical skills"
+            ],
+            "voice_ai": "Creative encouragement, movement instructions, skill celebration",
+            "climate_nutrition": "Environmental art, food-themed songs, active play",
+            "comprehensive_development": "Physical, emotional, creative growth"
+          }
+        }
+      },
+      "Age_8_9": {
+        "total_learning_time": "5.5-6 hours structured learning",
+        "country_alignment": {
+          "Australia": "Year 3 curriculum across all learning areas",
+          "UK": "Year 3 National Curriculum all subjects",
+          "US": "Grade 3 Common Core + state standards"
+        },
+        "daily_schedule": {
+          "9:00-10:30": {
+            "activity": "Advanced Literacy Workshop",
+            "components": [
+              "Literature circles",
+              "Independent reading",
+              "Writing workshop"
+            ],
+            "voice_ai": "Discussion facilitation, reading comprehension, writing conferences",
+            "climate_nutrition": "Environmental literature, food culture texts",
+            "aus_standards": "AC9E3LY01-AC9E3LY10 (Year 3 English)",
+            "uk_standards": "National Curriculum Year 3 English programmes of study",
+            "us_standards": "CCSS.ELA-LITERACY.RL.3.1-10, W.3.1-10"
+          },
+          "10:45-12:00": {
+            "activity": "Mathematics Investigation",
+            "components": [
+              "Problem solving",
+              "Mathematical reasoning",
+              "Real-world applications"
+            ],
+            "voice_ai": "Mathematical discourse, reasoning explanation, problem-solving coaching",
+            "climate_nutrition": "Data analysis of climate/nutrition, measurement cooking",
+            "aus_standards": "AC9M3N01-AC9M3ST02 (Year 3 Mathematics)",
+            "uk_standards": "National Curriculum Year 3 Mathematics",
+            "us_standards": "CCSS.MATH.CONTENT.3.OA.A.1-4, 3.NBT.A.1-3"
+          },
+          "1:00-2:30": {
+            "activity": "Integrated STEAM Learning",
+            "components": [
+              "Science inquiry",
+              "Technology integration",
+              "Engineering challenges"
+            ],
+            "voice_ai": "Scientific questioning, hypothesis discussion, solution brainstorming",
+            "climate_nutrition": "Climate change research, nutrition science experiments",
+            "aus_standards": "AC9S3H01-AC9S3LW02 (Year 3 Science)",
+            "uk_standards": "National Curriculum Year 3 Science",
+            "us_standards": "NGSS 3-LS1-1, 3-ESS2-1"
+          },
+          "2:45-3:30": {
+            "activity": "Global Citizenship & Arts",
+            "components": [
+              "Geography",
+              "History",
+              "Cultural studies",
+              "Creative expression"
+            ],
+            "voice_ai": "Cultural discussion, historical inquiry, creative reflection",
+            "climate_nutrition": "Global climate impacts, cultural food traditions"
+          }
+        }
+      },
+      "Age_11_12": {
+        "total_learning_time": "6-7 hours comprehensive education",
+        "country_alignment": {
+          "Australia": "Year 6 curriculum preparation for secondary transition",
+          "UK": "Year 6 National Curriculum with SATs preparation",
+          "US": "Grade 6 standards with middle school readiness"
+        },
+        "daily_schedule": {
+          "9:00-10:30": {
+            "activity": "Advanced Communication Arts",
+            "components": [
+              "Critical reading",
+              "Research writing",
+              "Public speaking"
+            ],
+            "voice_ai": "Socratic dialogue, argument analysis, presentation coaching",
+            "climate_nutrition": "Research projects on climate policy, nutrition advocacy",
+            "aus_standards": "AC9E6LY01-AC9E6LY10 (Year 6 English)",
+            "uk_standards": "National Curriculum Year 6 English",
+            "us_standards": "CCSS.ELA-LITERACY.RST.6-8.1, WHST.6-8.1"
+          },
+          "10:45-12:15": {
+            "activity": "Mathematical Modeling & Analysis",
+            "components": [
+              "Pre-algebraic thinking",
+              "Data analysis",
+              "Mathematical proof"
+            ],
+            "voice_ai": "Mathematical argumentation, proof explanation, real-world modeling",
+            "climate_nutrition": "Climate data analysis, nutrition statistics interpretation",
+            "aus_standards": "AC9M6N01-AC9M6ST03 (Year 6 Mathematics)",
+            "uk_standards": "National Curriculum Year 6 Mathematics",
+            "us_standards": "CCSS.MATH.CONTENT.6.RP.A.1-3, 6.EE.A.1-4"
+          },
+          "1:15-3:00": {
+            "activity": "Independent Research & Innovation",
+            "components": [
+              "Scientific method",
+              "Technology design",
+              "Community engagement"
+            ],
+            "voice_ai": "Research methodology coaching, hypothesis refinement, innovation brainstorming",
+            "climate_nutrition": "Climate action projects, nutrition innovation challenges",
+            "capstone_focus": "Student-led inquiry with real-world impact"
+          },
+          "3:15-4:00": {
+            "activity": "Leadership & Mentoring",
+            "components": [
+              "Peer teaching",
+              "Community service",
+              "Reflection and goal-setting"
+            ],
+            "voice_ai": "Leadership reflection, mentoring support, goal articulation",
+            "character_development": "Responsibility, empathy, global citizenship"
+          }
+        }
+      }
+    }
+  },
+  "child_led_dynamic_adaptation": {
+    "interest_integration_examples": {
+      "dinosaur_passion": {
+        "literacy": "Dinosaur non-fiction reading, creative dinosaur stories",
+        "mathematics": "Dinosaur size comparisons, timeline calculations, extinction statistics",
+        "science": "Paleontology inquiry, fossil formation, climate change connections",
+        "climate_education": "Mass extinction events, climate change impacts on species",
+        "nutrition": "Herbivore vs carnivore diets, modern animal nutrition needs"
+      },
+      "space_fascination": {
+        "literacy": "Space exploration texts, astronaut biographies, science fiction",
+        "mathematics": "Distance calculations, rocket trajectory, planetary data analysis",
+        "science": "Solar system study, gravity experiments, space technology",
+        "climate_education": "Earth's atmosphere, greenhouse effect, planetary climates",
+        "nutrition": "Astronaut food science, growing food in space, nutrition for space travel"
+      }
+    },
+    "dynamic_difficulty_adjustment": {
+      "advanced_learners": {
+        "enrichment_activities": "Independent research projects, cross-age tutoring, community partnerships",
+        "acceleration_options": "Access to next level content, specialized interest pursuits",
+        "leadership_opportunities": "Peer mentoring, presentation to younger students, community teaching"
+      },
+      "developing_learners": {
+        "additional_support": "Multi-sensory approaches, peer partnerships, extended practice time",
+        "confidence_building": "Frequent celebration, choice in demonstration methods, interest-based examples",
+        "scaffolding_strategies": "Visual supports, step-by-step guidance, collaborative learning"
+      }
+    }
+  },
+  "assessment_and_reporting": {
+    "continuous_assessment": {
+      "daily_evidence": "Voice recordings of explanations, photo documentation of work, learning conversations",
+      "portfolio_development": "Student-curated evidence of learning across all curriculum areas",
+      "peer_and_self_assessment": "Reflection on learning goals, peer feedback, self-evaluation skills"
+    },
+    "country_specific_reporting": {
+      "Australia": {
+        "achievement_standards": "A-E grading aligned with Australian Curriculum achievement standards",
+        "learning_progressions": "Detailed progression points within each achievement standard",
+        "reporting_format": "Comprehensive reports showing growth and next steps"
+      },
+      "UK": {
+        "attainment_targets": "Working towards, Expected, Greater depth classifications",
+        "statutory_assessments": "Phonics screening, KS1 SATs preparation and reporting",
+        "progress_tracking": "Age-related expectations with detailed progress indicators"
+      },
+      "US": {
+        "standards_mastery": "Proficiency levels: Beginning, Developing, Proficient, Advanced",
+        "grade_level_expectations": "Clear alignment with Common Core and state standards",
+        "growth_documentation": "Beginning-to-end-of-year progress demonstration"
+      }
+    }
+  }
+}

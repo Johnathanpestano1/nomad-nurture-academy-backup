@@ -1,0 +1,452 @@
+{
+  "daily_curriculum_framework": {
+    "curriculum_selection_system": {
+      "country_options": {
+        "Australia": {
+          "early_years": "Early Years Learning Framework (EYLF) 2022",
+          "primary_years": "Australian Curriculum V9 - Foundation to Year 6",
+          "key_features": [
+            "Play-based learning emphasis",
+            "Aboriginal and Torres Strait Islander perspectives",
+            "Five learning outcomes framework",
+            "Developmental milestones focus"
+          ]
+        },
+        "United_Kingdom": {
+          "early_years": "Early Years Foundation Stage (EYFS) 2024",
+          "primary_years": "National Curriculum - Key Stages 1 & 2",
+          "key_features": [
+            "Seven areas of learning",
+            "Phonics-focused literacy approach",
+            "Statutory assessment requirements",
+            "British values integration"
+          ]
+        },
+        "United_States": {
+          "early_years": "Head Start Early Learning Outcomes",
+          "primary_years": "Common Core State Standards + State Standards",
+          "key_features": [
+            "College and career readiness focus",
+            "Mathematical practices emphasis",
+            "Close reading strategies",
+            "Next Generation Science Standards integration"
+          ]
+        }
+      },
+      "parent_selection_interface": {
+        "initial_setup": "Parents choose primary country curriculum during onboarding",
+        "flexibility_options": "Can blend elements from multiple countries",
+        "switching_capability": "Change primary curriculum with transition support",
+        "comparison_tool": "Side-by-side curriculum comparison for informed choice"
+      }
+    },
+    "daily_schedule_framework": {
+      "Age_2": {
+        "total_daily_time": "2-3 hours of structured learning activities",
+        "schedule_blocks": {
+          "morning_circle": {
+            "duration": "15-20 minutes",
+            "activities": [
+              "Songs",
+              "Weather",
+              "Calendar",
+              "Show and tell"
+            ],
+            "au_alignment": "EYLF Outcome 1: Identity and belonging",
+            "uk_alignment": "EYFS: Communication and language development",
+            "us_alignment": "Head Start: Social and emotional development"
+          },
+          "sensory_play": {
+            "duration": "30-45 minutes",
+            "activities": [
+              "Water play",
+              "Sand play",
+              "Playdough",
+              "Textural exploration"
+            ],
+            "au_alignment": "EYLF Outcome 4: Learning and thinking",
+            "uk_alignment": "EYFS: Physical development",
+            "us_alignment": "Head Start: Perceptual, motor, and physical development"
+          },
+          "story_time": {
+            "duration": "15-25 minutes",
+            "activities": [
+              "Picture books",
+              "Interactive stories",
+              "Rhyming games"
+            ],
+            "au_alignment": "EYLF Outcome 5: Communication",
+            "uk_alignment": "EYFS: Literacy development",
+            "us_alignment": "Head Start: Language and literacy"
+          },
+          "nature_exploration": {
+            "duration": "20-30 minutes",
+            "activities": [
+              "Garden time",
+              "Nature walks",
+              "Animal observation"
+            ],
+            "climate_integration": "Nature is Our Friend theme",
+            "nutrition_integration": "Food comes from nature"
+          }
+        }
+      },
+      "Age_5": {
+        "total_daily_time": "4-5 hours of structured learning",
+        "schedule_blocks": {
+          "literacy_block": {
+            "duration": "60-90 minutes",
+            "activities": [
+              "Phonics instruction",
+              "Guided reading",
+              "Writing practice"
+            ],
+            "au_alignment": "Australian Curriculum English Foundation Year",
+            "uk_alignment": "EYFS Early Learning Goal: Reading and Writing",
+            "us_alignment": "Common Core Kindergarten Reading and Writing Standards"
+          },
+          "numeracy_block": {
+            "duration": "45-60 minutes",
+            "activities": [
+              "Number concepts",
+              "Pattern recognition",
+              "Problem solving"
+            ],
+            "au_alignment": "Australian Curriculum Mathematics Foundation Year",
+            "uk_alignment": "EYFS Early Learning Goal: Numbers",
+            "us_alignment": "Common Core Kindergarten Mathematics Standards"
+          },
+          "inquiry_project": {
+            "duration": "45-60 minutes",
+            "activities": [
+              "Science experiments",
+              "Research projects",
+              "Creative exploration"
+            ],
+            "climate_integration": "Climate Change Champions investigations",
+            "nutrition_integration": "Nutrition Detective activities"
+          },
+          "physical_development": {
+            "duration": "30-45 minutes",
+            "activities": [
+              "Gross motor skills",
+              "Fine motor practice",
+              "Health education"
+            ],
+            "nutrition_integration": "Body systems and healthy choices"
+          }
+        }
+      },
+      "Age_8": {
+        "total_daily_time": "5-6 hours of structured learning",
+        "schedule_blocks": {
+          "literacy_workshop": {
+            "duration": "90-120 minutes",
+            "activities": [
+              "Independent reading",
+              "Writing workshop",
+              "Literature circles"
+            ],
+            "au_alignment": "Australian Curriculum English Year 3",
+            "uk_alignment": "National Curriculum Year 3 English",
+            "us_alignment": "Common Core Grade 3 English Language Arts"
+          },
+          "mathematics_investigation": {
+            "duration": "60-90 minutes",
+            "activities": [
+              "Problem solving",
+              "Mathematical reasoning",
+              "Real-world applications"
+            ],
+            "au_alignment": "Australian Curriculum Mathematics Year 3",
+            "uk_alignment": "National Curriculum Year 3 Mathematics",
+            "us_alignment": "Common Core Grade 3 Mathematics"
+          },
+          "integrated_studies": {
+            "duration": "90-120 minutes",
+            "activities": [
+              "Science inquiry",
+              "Social studies projects",
+              "Technology integration"
+            ],
+            "climate_integration": "Global Climate Connectors research",
+            "nutrition_integration": "Nutrition Science and Research projects"
+          },
+          "creative_arts": {
+            "duration": "45-60 minutes",
+            "activities": [
+              "Visual arts",
+              "Music",
+              "Drama",
+              "Design technology"
+            ],
+            "cross_curricular": "Express learning through multiple modalities"
+          }
+        }
+      },
+      "Age_12": {
+        "total_daily_time": "6-7 hours of structured learning",
+        "schedule_blocks": {
+          "advanced_literacy": {
+            "duration": "90-120 minutes",
+            "activities": [
+              "Critical analysis",
+              "Research writing",
+              "Public speaking"
+            ],
+            "au_alignment": "Australian Curriculum English Year 6",
+            "uk_alignment": "National Curriculum Year 6 English",
+            "us_alignment": "Common Core Grade 6 English Language Arts"
+          },
+          "mathematical_thinking": {
+            "duration": "90-120 minutes",
+            "activities": [
+              "Pre-algebraic concepts",
+              "Data analysis",
+              "Mathematical modeling"
+            ],
+            "au_alignment": "Australian Curriculum Mathematics Year 6",
+            "uk_alignment": "National Curriculum Year 6 Mathematics",
+            "us_alignment": "Common Core Grade 6 Mathematics"
+          },
+          "independent_research": {
+            "duration": "120-150 minutes",
+            "activities": [
+              "Self-directed projects",
+              "Community connections",
+              "Innovation challenges"
+            ],
+            "climate_integration": "Climate Action Leaders initiatives",
+            "nutrition_integration": "Nutrition Leadership and Future Innovation"
+          },
+          "peer_teaching": {
+            "duration": "30-45 minutes",
+            "activities": [
+              "Mentor younger children",
+              "Lead learning activities",
+              "Facilitate discussions"
+            ],
+            "social_emotional": "Leadership and responsibility development"
+          }
+        }
+      }
+    },
+    "child_led_adaptation_system": {
+      "interest_driven_pathways": {
+        "mechanism": "AI identifies child's passion areas and weaves them throughout curriculum",
+        "examples": {
+          "dinosaur_obsessed": "Use dinosaurs in math problems, climate change discussions about extinction, nutrition studies of herbivores vs carnivores",
+          "space_fascinated": "Solar system math, climate science connections, astronaut nutrition needs",
+          "art_loving": "Mathematical patterns in art, environmental art projects, food presentation and cultural art"
+        }
+      },
+      "learning_style_adaptation": {
+        "visual_learners": "Increased use of diagrams, mind maps, infographics, visual storytelling",
+        "auditory_learners": "More songs, rhymes, discussions, audio books, verbal explanations",
+        "kinesthetic_learners": "Hands-on experiments, movement activities, building projects, role-play",
+        "social_learners": "Group projects, peer discussions, community connections, collaborative learning"
+      },
+      "pace_personalization": {
+        "accelerated_learners": "Extension activities, cross-age learning, mentoring opportunities, independent projects",
+        "steady_progressers": "Standard scope and sequence with interest-based modifications",
+        "support_needed": "Additional scaffolding, multi-sensory approaches, frequent celebration, peer support"
+      },
+      "cultural_responsiveness": {
+        "family_values_integration": "Curriculum adapts to family religious, cultural, and ethical values",
+        "language_considerations": "Bilingual support, heritage language incorporation, cultural perspective inclusion",
+        "local_context_adaptation": "Activities use local materials, community resources, regional examples"
+      }
+    },
+    "assessment_and_outcomes_tracking": {
+      "country_specific_benchmarks": {
+        "Australia": {
+          "EYLF_outcomes": "Identity, Connection, Wellbeing, Learning, Communication - tracked through play-based observation",
+          "Australian_Curriculum_standards": "Achievement standards A-E tracking for Foundation to Year 6",
+          "assessment_methods": "Portfolio evidence, learning stories, peer reflection, self-assessment"
+        },
+        "United_Kingdom": {
+          "EYFS_goals": "17 Early Learning Goals across 7 areas - tracked through continuous assessment",
+          "National_Curriculum_attainment": "Working towards, Expected, Greater depth tracking",
+          "assessment_methods": "Teacher assessment, statutory tests, moderation activities"
+        },
+        "United_States": {
+          "Common_Core_mastery": "Standards-based grading with proficiency levels",
+          "State_requirements": "Alignment with individual state testing and reporting requirements",
+          "assessment_methods": "Formative assessment, summative evaluation, portfolio documentation"
+        }
+      },
+      "dynamic_progress_monitoring": {
+        "daily_evidence_collection": "Voice recordings of explanations, photos of work, learning conversations",
+        "milestone_celebrations": "Achievement recognition aligned with chosen country standards",
+        "gap_identification": "AI identifies learning gaps and suggests targeted interventions",
+        "parent_communication": "Regular progress updates in chosen country's reporting format"
+      }
+    }
+  },
+  "sample_scope_sequences": {
+    "Age_3": {
+      "annual_overview": "Comprehensive Australia curriculum for age 3",
+      "term_structure": {
+        "Term_1": {
+          "weeks": 10,
+          "literacy_focus": "Term 1 literacy progression",
+          "numeracy_focus": "Term 1 numeracy development",
+          "inquiry_theme": "Term 1 integrated studies theme",
+          "climate_focus": "Term 1 climate education progression",
+          "nutrition_focus": "Term 1 nutrition education development",
+          "assessment_points": "Term 1 assessment and reporting schedule"
+        },
+        "Term_2": {
+          "weeks": 10,
+          "literacy_focus": "Term 2 literacy progression",
+          "numeracy_focus": "Term 2 numeracy development",
+          "inquiry_theme": "Term 2 integrated studies theme",
+          "climate_focus": "Term 2 climate education progression",
+          "nutrition_focus": "Term 2 nutrition education development",
+          "assessment_points": "Term 2 assessment and reporting schedule"
+        },
+        "Term_3": {
+          "weeks": 10,
+          "literacy_focus": "Term 3 literacy progression",
+          "numeracy_focus": "Term 3 numeracy development",
+          "inquiry_theme": "Term 3 integrated studies theme",
+          "climate_focus": "Term 3 climate education progression",
+          "nutrition_focus": "Term 3 nutrition education development",
+          "assessment_points": "Term 3 assessment and reporting schedule"
+        },
+        "Term_4": {
+          "weeks": 10,
+          "literacy_focus": "Term 4 literacy progression",
+          "numeracy_focus": "Term 4 numeracy development",
+          "inquiry_theme": "Term 4 integrated studies theme",
+          "climate_focus": "Term 4 climate education progression",
+          "nutrition_focus": "Term 4 nutrition education development",
+          "assessment_points": "Term 4 assessment and reporting schedule"
+        }
+      }
+    },
+    "Age_5": {
+      "annual_overview": "Comprehensive Australia curriculum for age 5",
+      "term_structure": {
+        "Term_1": {
+          "weeks": 10,
+          "literacy_focus": "Term 1 literacy progression",
+          "numeracy_focus": "Term 1 numeracy development",
+          "inquiry_theme": "Term 1 integrated studies theme",
+          "climate_focus": "Term 1 climate education progression",
+          "nutrition_focus": "Term 1 nutrition education development",
+          "assessment_points": "Term 1 assessment and reporting schedule"
+        },
+        "Term_2": {
+          "weeks": 10,
+          "literacy_focus": "Term 2 literacy progression",
+          "numeracy_focus": "Term 2 numeracy development",
+          "inquiry_theme": "Term 2 integrated studies theme",
+          "climate_focus": "Term 2 climate education progression",
+          "nutrition_focus": "Term 2 nutrition education development",
+          "assessment_points": "Term 2 assessment and reporting schedule"
+        },
+        "Term_3": {
+          "weeks": 10,
+          "literacy_focus": "Term 3 literacy progression",
+          "numeracy_focus": "Term 3 numeracy development",
+          "inquiry_theme": "Term 3 integrated studies theme",
+          "climate_focus": "Term 3 climate education progression",
+          "nutrition_focus": "Term 3 nutrition education development",
+          "assessment_points": "Term 3 assessment and reporting schedule"
+        },
+        "Term_4": {
+          "weeks": 10,
+          "literacy_focus": "Term 4 literacy progression",
+          "numeracy_focus": "Term 4 numeracy development",
+          "inquiry_theme": "Term 4 integrated studies theme",
+          "climate_focus": "Term 4 climate education progression",
+          "nutrition_focus": "Term 4 nutrition education development",
+          "assessment_points": "Term 4 assessment and reporting schedule"
+        }
+      }
+    },
+    "Age_8": {
+      "annual_overview": "Comprehensive Australia curriculum for age 8",
+      "term_structure": {
+        "Term_1": {
+          "weeks": 10,
+          "literacy_focus": "Term 1 literacy progression",
+          "numeracy_focus": "Term 1 numeracy development",
+          "inquiry_theme": "Term 1 integrated studies theme",
+          "climate_focus": "Term 1 climate education progression",
+          "nutrition_focus": "Term 1 nutrition education development",
+          "assessment_points": "Term 1 assessment and reporting schedule"
+        },
+        "Term_2": {
+          "weeks": 10,
+          "literacy_focus": "Term 2 literacy progression",
+          "numeracy_focus": "Term 2 numeracy development",
+          "inquiry_theme": "Term 2 integrated studies theme",
+          "climate_focus": "Term 2 climate education progression",
+          "nutrition_focus": "Term 2 nutrition education development",
+          "assessment_points": "Term 2 assessment and reporting schedule"
+        },
+        "Term_3": {
+          "weeks": 10,
+          "literacy_focus": "Term 3 literacy progression",
+          "numeracy_focus": "Term 3 numeracy development",
+          "inquiry_theme": "Term 3 integrated studies theme",
+          "climate_focus": "Term 3 climate education progression",
+          "nutrition_focus": "Term 3 nutrition education development",
+          "assessment_points": "Term 3 assessment and reporting schedule"
+        },
+        "Term_4": {
+          "weeks": 10,
+          "literacy_focus": "Term 4 literacy progression",
+          "numeracy_focus": "Term 4 numeracy development",
+          "inquiry_theme": "Term 4 integrated studies theme",
+          "climate_focus": "Term 4 climate education progression",
+          "nutrition_focus": "Term 4 nutrition education development",
+          "assessment_points": "Term 4 assessment and reporting schedule"
+        }
+      }
+    },
+    "Age_12": {
+      "annual_overview": "Comprehensive Australia curriculum for age 12",
+      "term_structure": {
+        "Term_1": {
+          "weeks": 10,
+          "literacy_focus": "Term 1 literacy progression",
+          "numeracy_focus": "Term 1 numeracy development",
+          "inquiry_theme": "Term 1 integrated studies theme",
+          "climate_focus": "Term 1 climate education progression",
+          "nutrition_focus": "Term 1 nutrition education development",
+          "assessment_points": "Term 1 assessment and reporting schedule"
+        },
+        "Term_2": {
+          "weeks": 10,
+          "literacy_focus": "Term 2 literacy progression",
+          "numeracy_focus": "Term 2 numeracy development",
+          "inquiry_theme": "Term 2 integrated studies theme",
+          "climate_focus": "Term 2 climate education progression",
+          "nutrition_focus": "Term 2 nutrition education development",
+          "assessment_points": "Term 2 assessment and reporting schedule"
+        },
+        "Term_3": {
+          "weeks": 10,
+          "literacy_focus": "Term 3 literacy progression",
+          "numeracy_focus": "Term 3 numeracy development",
+          "inquiry_theme": "Term 3 integrated studies theme",
+          "climate_focus": "Term 3 climate education progression",
+          "nutrition_focus": "Term 3 nutrition education development",
+          "assessment_points": "Term 3 assessment and reporting schedule"
+        },
+        "Term_4": {
+          "weeks": 10,
+          "literacy_focus": "Term 4 literacy progression",
+          "numeracy_focus": "Term 4 numeracy development",
+          "inquiry_theme": "Term 4 integrated studies theme",
+          "climate_focus": "Term 4 climate education progression",
+          "nutrition_focus": "Term 4 nutrition education development",
+          "assessment_points": "Term 4 assessment and reporting schedule"
+        }
+      }
+    }
+  }
+}
