@@ -19,8 +19,12 @@ export const users = pgTable("users", {
 export const children = pgTable("children", {
   id: varchar("id").primaryKey(),
   parentId: varchar("parent_id").references(() => users.id).notNull(),
+  childId: varchar("child_id").notNull(),
   name: varchar("name").notNull(),
   age: integer("age").notNull(),
+  grade: varchar("grade"),
+  interests: json("interests").$type<string[]>().default([]),
+  learningStyle: varchar("learning_style"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -182,7 +186,7 @@ export const standardsMaps = pgTable("standards_maps", {
   countryCode: varchar("country_code").notNull(),
   ageBand: varchar("age_band").notNull(),
   subject: varchar("subject").notNull(),
-  payload: json("payload"),
+  payload: json("payload").notNull(),
   standard: varchar("standard"),
   description: text("description"),
   grade: varchar("grade"),
@@ -356,6 +360,113 @@ export type InsertAssessmentType = z.infer<typeof insertAssessmentSchema>;
 export type InsertUserType = z.infer<typeof insertUserSchema>;
 export type InsertChildType = z.infer<typeof insertChildSchema>;
 
+// AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
+export const aiUsage = pgTable("ai_usage", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  provider: varchar("provider").notNull(), // 'deepseek' or 'openai'
+  model: varchar("model").notNull(), // 'deepseek-v3.1', 'gpt-4o', etc.
+  interactionType: varchar("interaction_type").notNull(), // 'lesson_generation', 'assessment', 'feedback', etc.
+  promptTokens: integer("prompt_tokens").default(0),
+  completionTokens: integer("completion_tokens").default(0),
+  totalTokens: integer("total_tokens").default(0),
+  cost: numeric("cost", { precision: 10, scale: 6 }).default("0.000000"), // Cost in USD
+  requestDurationMs: integer("request_duration_ms"),
+  success: boolean("success").default(true),
+  errorMessage: text("error_message"),
+  metadata: json("metadata"), // Additional context like activity_id, lesson_id, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Lessons table (enhanced for AI-powered content generation)
+export const lessons = pgTable("lessons", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  content: json("content").notNull(), // AI-generated lesson content
+  subject: varchar("subject").notNull(),
+  ageBand: varchar("age_band").notNull(),
+  difficulty: integer("difficulty").default(1), // 1-5 scale
+  estimatedDurationMin: integer("estimated_duration_min"),
+  learningObjectives: json("learning_objectives").$type<string[]>().default([]),
+  aiProvider: varchar("ai_provider"), // Which AI generated this content
+  aiModel: varchar("ai_model"), // Which model version
+  generationPrompt: text("generation_prompt"), // Original prompt for regeneration
+  status: varchar("status").default("draft"), // draft, active, archived
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Enhanced progress tracking for AI-powered lessons
+export const lessonProgress = pgTable("lesson_progress", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
+  status: varchar("status").default("not_started"), // not_started, in_progress, completed, needs_help
+  progress: integer("progress").default(0), // 0-100 percentage
+  timeSpentMin: integer("time_spent_min").default(0),
+  score: numeric("score"),
+  completedSections: json("completed_sections").$type<string[]>().default([]),
+  strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
+  aiRecommendations: json("ai_recommendations"), // AI-generated next steps
+  lastInteractionAt: timestamp("last_interaction_at"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// API Keys and Configuration table
+export const apiConfigurations = pgTable("api_configurations", {
+  id: varchar("id").primaryKey(),
+  provider: varchar("provider").notNull(), // 'deepseek', 'openai'
+  apiKey: varchar("api_key").notNull(), // Encrypted API key
+  baseUrl: varchar("base_url"),
+  model: varchar("model").notNull(),
+  maxTokens: integer("max_tokens").default(4000),
+  temperature: numeric("temperature", { precision: 3, scale: 2 }).default("0.70"),
+  rateLimitRpm: integer("rate_limit_rpm").default(60), // Requests per minute
+  rateLimitTpm: integer("rate_limit_tpm").default(100000), // Tokens per minute
+  priority: integer("priority").default(1), // 1 = primary, 2 = fallback
+  active: boolean("active").default(true),
+  healthCheckUrl: varchar("health_check_url"),
+  lastHealthCheck: timestamp("last_health_check"),
+  healthStatus: varchar("health_status").default("unknown"), // healthy, unhealthy, unknown
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Rate limiting tracking
+export const rateLimits = pgTable("rate_limits", {
+  id: varchar("id").primaryKey(),
+  provider: varchar("provider").notNull(),
+  userId: varchar("user_id").references(() => users.id),
+  childId: varchar("child_id").references(() => children.id),
+  requestCount: integer("request_count").default(0),
+  tokenCount: integer("token_count").default(0),
+  windowStart: timestamp("window_start").notNull(),
+  windowEnd: timestamp("window_end").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Additional types
 export type ParentalPolicy = typeof parentalPolicies.$inferSelect;
 export type InsertParentalPolicy = typeof parentalPolicies.$inferInsert;
+
+// AI Usage types
+export type AiUsage = typeof aiUsage.$inferSelect;
+export type InsertAiUsage = typeof aiUsage.$inferInsert;
+
+// Enhanced lesson types
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = typeof lessons.$inferInsert;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
+export type InsertLessonProgress = typeof lessonProgress.$inferInsert;
+
+// API configuration types
+export type ApiConfiguration = typeof apiConfigurations.$inferSelect;
+export type InsertApiConfiguration = typeof apiConfigurations.$inferInsert;
+export type RateLimit = typeof rateLimits.$inferSelect;
+export type InsertRateLimit = typeof rateLimits.$inferInsert;

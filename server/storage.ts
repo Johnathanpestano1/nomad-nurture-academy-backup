@@ -12,6 +12,11 @@ import {
   portfolios,
   recommendations,
   standardsMaps,
+  aiUsage,
+  lessons,
+  lessonProgress,
+  apiConfigurations,
+  rateLimits,
   type User,
   type UpsertUser,
   type Child,
@@ -33,6 +38,16 @@ import {
   type Recommendation,
   type StandardsMap,
   type InsertStandardsMap,
+  type AiUsage,
+  type InsertAiUsage,
+  type Lesson,
+  type InsertLesson,
+  type LessonProgress,
+  type InsertLessonProgress,
+  type ApiConfiguration,
+  type InsertApiConfiguration,
+  type RateLimit,
+  type InsertRateLimit,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -46,10 +61,33 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
 
   // Child operations (new primary table)
-  getChildren(guardianId: string): Promise<Child[]>;
-  createChild(guardianId: string, child: InsertChild): Promise<Child>;
+  getChildren(parentId: string): Promise<Child[]>;
+  createChild(parentId: string, child: InsertChild): Promise<Child>;
   updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined>;
   getChild(childId: string): Promise<Child | undefined>;
+
+  // AI Usage operations
+  trackAiUsage(usage: InsertAiUsage): Promise<AiUsage>;
+  getAiUsage(childId: string, timeRange?: { start: Date; end: Date }): Promise<AiUsage[]>;
+  getAiUsageStats(childId: string): Promise<{ totalTokens: number; totalCost: number; requestCount: number }>;
+
+  // Lesson operations  
+  createLesson(lesson: InsertLesson): Promise<Lesson>;
+  getLessons(childId: string): Promise<Lesson[]>;
+  updateLesson(lessonId: string, updates: Partial<InsertLesson>): Promise<Lesson | undefined>;
+  
+  // Lesson Progress operations
+  updateLessonProgress(childId: string, lessonId: string, updates: Partial<InsertLessonProgress>): Promise<LessonProgress>;
+  getLessonProgress(childId: string, lessonId?: string): Promise<LessonProgress[]>;
+
+  // API Configuration operations
+  getApiConfigurations(provider?: string): Promise<ApiConfiguration[]>;
+  createApiConfiguration(config: InsertApiConfiguration): Promise<ApiConfiguration>;
+  updateApiConfiguration(id: string, updates: Partial<InsertApiConfiguration>): Promise<ApiConfiguration | undefined>;
+  
+  // Rate Limiting operations
+  checkRateLimit(provider: string, userId: string, childId?: string): Promise<boolean>;
+  updateRateLimit(provider: string, userId: string, childId: string | undefined, tokens: number): Promise<void>;
 
   // Legacy Child Profile operations (for backward compatibility)
   getChildProfiles(parentId: string): Promise<ChildProfile[]>;
@@ -135,14 +173,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Child operations (new primary table)
-  async getChildren(guardianId: string): Promise<Child[]> {
-    return db.select().from(children).where(eq(children.guardianId, guardianId));
+  async getChildren(parentId: string): Promise<Child[]> {
+    return db.select().from(children).where(eq(children.parentId, parentId));
   }
 
-  async createChild(guardianId: string, child: InsertChild): Promise<Child> {
+  async createChild(parentId: string, child: InsertChild): Promise<Child> {
     const [created] = await db
       .insert(children)
-      .values({ ...child, guardianId })
+      .values({ ...child, parentId })
       .returning();
     return created;
   }
@@ -395,6 +433,192 @@ export class DatabaseStorage implements IStorage {
       .values(mapping)
       .returning();
     return created;
+  }
+
+  // AI Usage operations
+  async trackAiUsage(usage: InsertAiUsage): Promise<AiUsage> {
+    const [created] = await db
+      .insert(aiUsage)
+      .values(usage)
+      .returning();
+    return created;
+  }
+
+  async getAiUsage(childId: string, timeRange?: { start: Date; end: Date }): Promise<AiUsage[]> {
+    if (timeRange) {
+      return db.select().from(aiUsage)
+        .where(and(
+          eq(aiUsage.childId, childId),
+          and(
+            sql`${aiUsage.createdAt} >= ${timeRange.start}`,
+            sql`${aiUsage.createdAt} <= ${timeRange.end}`
+          )
+        ))
+        .orderBy(sql`${aiUsage.createdAt} DESC`);
+    }
+    return db.select().from(aiUsage)
+      .where(eq(aiUsage.childId, childId))
+      .orderBy(sql`${aiUsage.createdAt} DESC`);
+  }
+
+  async getAiUsageStats(childId: string): Promise<{ totalTokens: number; totalCost: number; requestCount: number }> {
+    const [result] = await db
+      .select({
+        totalTokens: sql<number>`SUM(${aiUsage.totalTokens})::int`,
+        totalCost: sql<string>`SUM(${aiUsage.cost})`,
+        requestCount: sql<number>`COUNT(*)::int`,
+      })
+      .from(aiUsage)
+      .where(eq(aiUsage.childId, childId));
+    
+    return {
+      totalTokens: result?.totalTokens || 0,
+      totalCost: parseFloat(result?.totalCost || "0"),
+      requestCount: result?.requestCount || 0,
+    };
+  }
+
+  // Lesson operations
+  async createLesson(lesson: InsertLesson): Promise<Lesson> {
+    const [created] = await db
+      .insert(lessons)
+      .values(lesson)
+      .returning();
+    return created;
+  }
+
+  async getLessons(childId: string): Promise<Lesson[]> {
+    return db.select().from(lessons)
+      .where(eq(lessons.childId, childId))
+      .orderBy(sql`${lessons.createdAt} DESC`);
+  }
+
+  async updateLesson(lessonId: string, updates: Partial<InsertLesson>): Promise<Lesson | undefined> {
+    const [updated] = await db
+      .update(lessons)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(lessons.id, lessonId))
+      .returning();
+    return updated;
+  }
+
+  // Lesson Progress operations
+  async updateLessonProgress(childId: string, lessonId: string, updates: Partial<InsertLessonProgress>): Promise<LessonProgress> {
+    const [existing] = await db
+      .select()
+      .from(lessonProgress)
+      .where(and(eq(lessonProgress.childId, childId), eq(lessonProgress.lessonId, lessonId)));
+
+    if (existing) {
+      const [updated] = await db
+        .update(lessonProgress)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(lessonProgress.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(lessonProgress)
+        .values({ childId, lessonId, ...updates })
+        .returning();
+      return created;
+    }
+  }
+
+  async getLessonProgress(childId: string, lessonId?: string): Promise<LessonProgress[]> {
+    if (lessonId) {
+      return db.select().from(lessonProgress)
+        .where(and(eq(lessonProgress.childId, childId), eq(lessonProgress.lessonId, lessonId)));
+    }
+    return db.select().from(lessonProgress)
+      .where(eq(lessonProgress.childId, childId))
+      .orderBy(sql`${lessonProgress.updatedAt} DESC`);
+  }
+
+  // API Configuration operations
+  async getApiConfigurations(provider?: string): Promise<ApiConfiguration[]> {
+    if (provider) {
+      return db.select().from(apiConfigurations)
+        .where(eq(apiConfigurations.provider, provider))
+        .orderBy(apiConfigurations.priority);
+    }
+    return db.select().from(apiConfigurations)
+      .orderBy(apiConfigurations.priority);
+  }
+
+  async createApiConfiguration(config: InsertApiConfiguration): Promise<ApiConfiguration> {
+    const [created] = await db
+      .insert(apiConfigurations)
+      .values(config)
+      .returning();
+    return created;
+  }
+
+  async updateApiConfiguration(id: string, updates: Partial<InsertApiConfiguration>): Promise<ApiConfiguration | undefined> {
+    const [updated] = await db
+      .update(apiConfigurations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(apiConfigurations.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Rate Limiting operations
+  async checkRateLimit(provider: string, userId: string, childId?: string): Promise<boolean> {
+    const windowStart = new Date(Date.now() - 60 * 1000); // 1 minute window
+    const windowEnd = new Date();
+    
+    const conditions = [
+      eq(rateLimits.provider, provider),
+      eq(rateLimits.userId, userId),
+      and(
+        sql`${rateLimits.windowStart} >= ${windowStart}`,
+        sql`${rateLimits.windowEnd} <= ${windowEnd}`
+      )
+    ];
+    
+    if (childId) {
+      conditions.push(eq(rateLimits.childId, childId));
+    }
+    
+    const [result] = await db
+      .select({
+        requestCount: sql<number>`SUM(${rateLimits.requestCount})::int`,
+        tokenCount: sql<number>`SUM(${rateLimits.tokenCount})::int`,
+      })
+      .from(rateLimits)
+      .where(and(...conditions));
+    
+    // Get rate limits from API configuration
+    const [config] = await db.select().from(apiConfigurations)
+      .where(eq(apiConfigurations.provider, provider))
+      .orderBy(apiConfigurations.priority)
+      .limit(1);
+    
+    if (!config) return true; // No rate limit configured
+    
+    const requestCount = result?.requestCount || 0;
+    const tokenCount = result?.tokenCount || 0;
+    
+    return requestCount < config.rateLimitRpm && tokenCount < config.rateLimitTpm;
+  }
+
+  async updateRateLimit(provider: string, userId: string, childId: string | undefined, tokens: number): Promise<void> {
+    const windowStart = new Date(Date.now() - 60 * 1000); // 1 minute window  
+    const windowEnd = new Date();
+    
+    await db
+      .insert(rateLimits)
+      .values({
+        id: `rate_${Date.now()}_${Math.random()}`,
+        provider,
+        userId,
+        childId,
+        requestCount: 1,
+        tokenCount: tokens,
+        windowStart,
+        windowEnd,
+      });
   }
 
   // Legacy operations (for backward compatibility)
@@ -701,6 +925,108 @@ class MemoryStorage implements IStorage {
     return newMapping;
   }
 
+  // AI Usage operations (mock implementations for in-memory storage)
+  async trackAiUsage(usage: InsertAiUsage): Promise<AiUsage> {
+    const newUsage: AiUsage = {
+      ...usage,
+      id: usage.id || `ai_usage_${Date.now()}`,
+      createdAt: new Date(),
+    };
+    // In-memory mock - would store in Map if needed
+    return newUsage;
+  }
+
+  async getAiUsage(childId: string, timeRange?: { start: Date; end: Date }): Promise<AiUsage[]> {
+    // Mock implementation returns empty array
+    return [];
+  }
+
+  async getAiUsageStats(childId: string): Promise<{ totalTokens: number; totalCost: number; requestCount: number }> {
+    // Mock implementation returns zero stats
+    return { totalTokens: 0, totalCost: 0, requestCount: 0 };
+  }
+
+  // Lesson operations (mock implementations)
+  async createLesson(lesson: InsertLesson): Promise<Lesson> {
+    const newLesson: Lesson = {
+      ...lesson,
+      id: lesson.id || `lesson_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    // In-memory mock - would store in Map if needed
+    return newLesson;
+  }
+
+  async getLessons(childId: string): Promise<Lesson[]> {
+    // Mock implementation returns empty array
+    return [];
+  }
+
+  async updateLesson(lessonId: string, updates: Partial<InsertLesson>): Promise<Lesson | undefined> {
+    // Mock implementation returns undefined
+    return undefined;
+  }
+
+  // Lesson Progress operations (mock implementations)
+  async updateLessonProgress(childId: string, lessonId: string, updates: Partial<InsertLessonProgress>): Promise<LessonProgress> {
+    const newProgress: LessonProgress = {
+      id: `progress_${Date.now()}`,
+      childId,
+      lessonId,
+      status: "not_started",
+      progress: 0,
+      timeSpentMin: 0,
+      score: null,
+      completedSections: [],
+      strugglingAreas: [],
+      aiRecommendations: null,
+      lastInteractionAt: null,
+      completedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...updates,
+    };
+    return newProgress;
+  }
+
+  async getLessonProgress(childId: string, lessonId?: string): Promise<LessonProgress[]> {
+    // Mock implementation returns empty array
+    return [];
+  }
+
+  // API Configuration operations (mock implementations)
+  async getApiConfigurations(provider?: string): Promise<ApiConfiguration[]> {
+    // Mock implementation returns empty array
+    return [];
+  }
+
+  async createApiConfiguration(config: InsertApiConfiguration): Promise<ApiConfiguration> {
+    const newConfig: ApiConfiguration = {
+      ...config,
+      id: config.id || `api_config_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    return newConfig;
+  }
+
+  async updateApiConfiguration(id: string, updates: Partial<InsertApiConfiguration>): Promise<ApiConfiguration | undefined> {
+    // Mock implementation returns undefined
+    return undefined;
+  }
+
+  // Rate Limiting operations (mock implementations)
+  async checkRateLimit(provider: string, userId: string, childId?: string): Promise<boolean> {
+    // Mock implementation always allows requests
+    return true;
+  }
+
+  async updateRateLimit(provider: string, userId: string, childId: string | undefined, tokens: number): Promise<void> {
+    // Mock implementation does nothing
+    return;
+  }
+
   // Legacy operations
   async getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]> {
     return this.getCurriculumModules(gradeLevel, subject);
@@ -711,5 +1037,17 @@ class MemoryStorage implements IStorage {
   }
 }
 
-// Use in-memory storage for now when database is unavailable
-export const storage = new MemoryStorage();
+// Switch to database storage when available
+let storageInstance: IStorage;
+
+try {
+  // Try to use database storage
+  storageInstance = new DatabaseStorage();
+  console.log("✓ Using database storage");
+} catch (error) {
+  // Fall back to memory storage
+  console.warn("⚠ Database not available, using memory storage:", (error as Error).message);
+  storageInstance = new MemoryStorage();
+}
+
+export const storage = storageInstance;

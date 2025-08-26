@@ -35,6 +35,7 @@ import { voiceRoutes } from './routes/voice';
 import { nluRoutes } from './routes/nlu';
 import { parentalPoliciesRoutes } from './routes/parental-policies';
 import { analyticsRoutes } from './routes/analytics';
+import aiRoutes from './routes/ai';
 
 const router = Router();
 
@@ -1025,6 +1026,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   router.use('/nlu', nluRoutes);
   router.use('/parental-policies', parentalPoliciesRoutes);
   router.use('/analytics', analyticsRoutes);
+  app.use('/api/ai', aiRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
