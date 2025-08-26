@@ -101,7 +101,7 @@ export default function OnboardingAgeSelection() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -125,18 +125,18 @@ export default function OnboardingAgeSelection() {
               Step 1 of 3 - Choose Age Group
             </Badge>
             
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
               Who's Ready to Learn?
             </h1>
             
-            <p className="text-xl text-gray-600">
+            <p className="text-lg sm:text-xl text-gray-600 px-4">
               Select your child's age group to unlock personalized activities designed just for them
             </p>
           </div>
         </motion.div>
 
         {/* Age Selection Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto px-2">
           {ageGroups.map((group, index) => (
             <motion.div
               key={group.id}
@@ -145,39 +145,43 @@ export default function OnboardingAgeSelection() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
               <Card 
-                className={`h-full cursor-pointer transition-all hover:shadow-xl ${
-                  selectedAge === group.id ? 'ring-2 ring-purple-500' : ''
+                className={`h-full cursor-pointer transition-all hover:shadow-xl border-2 hover:border-purple-300 ${
+                  selectedAge === group.id ? 'ring-2 ring-purple-500 border-purple-500' : 'border-gray-200'
                 }`}
                 onClick={() => handleAgeSelection(group.id)}
                 data-testid={`card-age-${group.id}`}
               >
-                <CardHeader>
-                  <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${group.color} flex items-center justify-center text-white mb-4`}>
-                    {group.icon}
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-4 mb-3">
+                    <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br ${group.color} flex items-center justify-center text-white flex-shrink-0`}>
+                      {group.icon}
+                    </div>
+                    <div>
+                      <CardTitle className="text-xl sm:text-2xl leading-tight">{group.title}</CardTitle>
+                      <CardDescription className="text-base sm:text-lg font-semibold text-gray-700">
+                        {group.age}
+                      </CardDescription>
+                    </div>
                   </div>
-                  <CardTitle className="text-2xl">{group.title}</CardTitle>
-                  <CardDescription className="text-lg font-semibold text-gray-700">
-                    {group.age}
-                  </CardDescription>
                 </CardHeader>
                 
-                <CardContent>
-                  <p className="text-gray-600 mb-4">{group.description}</p>
+                <CardContent className="pt-0">
+                  <p className="text-gray-600 mb-4 text-sm sm:text-base leading-relaxed">{group.description}</p>
                   
                   <div className="space-y-2 mb-4">
                     {group.features.map((feature, i) => (
                       <div key={i} className="flex items-start">
-                        <Star className="w-4 h-4 text-yellow-500 mr-2 mt-0.5 flex-shrink-0" />
-                        <span className="text-sm text-gray-700">{feature}</span>
+                        <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 mr-2 mt-1 flex-shrink-0" />
+                        <span className="text-xs sm:text-sm text-gray-700 leading-relaxed">{feature}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="border-t pt-4">
+                  <div className="border-t pt-3 mb-4">
                     <p className="text-xs font-semibold text-gray-500 mb-2">SAMPLE ACTIVITIES:</p>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="space-y-1">
                       {group.sampleActivities.map((activity, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">
+                        <Badge key={i} variant="secondary" className="text-xs mr-1 mb-1 inline-block">
                           {activity}
                         </Badge>
                       ))}
@@ -185,11 +189,12 @@ export default function OnboardingAgeSelection() {
                   </div>
 
                   <Button 
-                    className="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white text-sm sm:text-base py-2 sm:py-3"
                     data-testid={`button-select-${group.id}`}
                   >
-                    Select {group.title}
-                    <ArrowRight className="ml-2 w-4 h-4" />
+                    <span className="hidden sm:inline">Select {group.title}</span>
+                    <span className="sm:hidden">Select</span>
+                    <ArrowRight className="ml-2 w-3 h-3 sm:w-4 sm:h-4" />
                   </Button>
                 </CardContent>
               </Card>
