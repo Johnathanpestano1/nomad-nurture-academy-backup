@@ -261,8 +261,8 @@ export default function OnboardingLanding() {
           {/* Progress Incentive */}
           <div className="max-w-md mx-auto mt-6">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="font-medium text-gray-600">Complete all 3 to unlock:</span>
-              <span className="font-bold text-purple-600">🎁 Special Bonus</span>
+              <span className="font-medium text-gray-600">Try one activity to discover:</span>
+              <span className="font-bold text-purple-600">🎯 Your Child's Learning Style</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div className="bg-gradient-to-r from-green-500 to-blue-500 h-3 rounded-full w-0 transition-all duration-500"></div>
@@ -432,8 +432,8 @@ export default function OnboardingLanding() {
               </div>
             </div>
             <div className="text-center md:text-right">
-              <p className="text-xs text-gray-500 mb-1">Limited time bonus:</p>
-              <p className="text-sm font-bold text-purple-600">🎯 Complete all 3 = 2X rewards!</p>
+              <p className="text-xs text-gray-500 mb-1">After trying activities:</p>
+              <p className="text-sm font-bold text-purple-600">📊 Get personalized learning insights!</p>
             </div>
           </div>
         </div>
