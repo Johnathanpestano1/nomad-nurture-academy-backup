@@ -72,7 +72,6 @@ export default function OnboardingSampleActivities() {
           countries: [
             { 
               name: "Japan", 
-              flag: "🇯🇵", 
               greeting: "Konnichiwa!",
               items: "🍣🍣🍣",
               question: "How many sushi can you see?",
@@ -80,7 +79,6 @@ export default function OnboardingSampleActivities() {
             },
             { 
               name: "Brazil", 
-              flag: "🇧🇷", 
               greeting: "Olá!",
               items: "⚽⚽",
               question: "How many balls?",
@@ -88,7 +86,6 @@ export default function OnboardingSampleActivities() {
             },
             { 
               name: "Kenya", 
-              flag: "🇰🇪", 
               greeting: "Jambo!",
               items: "🦁🦁🦁🦁",
               question: "How many lions?",
@@ -140,35 +137,30 @@ export default function OnboardingSampleActivities() {
           countries: [
             { 
               name: "Thailand", 
-              flag: "🇹🇭", 
               greeting: "Sawadee",
               pronunciation: "sah-wah-dee",
               funFact: "Thailand is called the 'Land of Smiles'!"
             },
             { 
               name: "France", 
-              flag: "🇫🇷", 
               greeting: "Bonjour",
               pronunciation: "bon-zhoor",
               funFact: "The Eiffel Tower grows 6 inches in summer!"
             },
             { 
               name: "Mexico", 
-              flag: "🇲🇽", 
               greeting: "Hola",
               pronunciation: "oh-lah",
               funFact: "Mexico has over 60 languages!"
             },
             { 
               name: "China", 
-              flag: "🇨🇳", 
               greeting: "Ni hao",
               pronunciation: "nee-how",
               funFact: "China has the world's largest population!"
             },
             { 
               name: "Egypt", 
-              flag: "🇪🇬", 
               greeting: "Marhaba",
               pronunciation: "mar-ha-ba",
               funFact: "The pyramids were built 4,500 years ago!"
@@ -446,8 +438,7 @@ export default function OnboardingSampleActivities() {
             <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
               <CardContent className="pt-6">
                 <div className="text-center">
-                  <span className="text-4xl">{country.flag}</span>
-                  <h3 className="text-2xl font-bold mt-2">{country.name}</h3>
+                  <h3 className="text-2xl font-bold">{country.name}</h3>
                   <p className="text-lg mt-2">
                     Say: <span className="font-bold text-blue-600">{country.greeting}</span>
                   </p>
