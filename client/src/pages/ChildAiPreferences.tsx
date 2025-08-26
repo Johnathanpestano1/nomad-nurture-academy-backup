@@ -197,7 +197,7 @@ export default function ChildAiPreferences() {
                   {child.name} (Age {child.age})
                 </SelectItem>
               )) : (
-                <SelectItem value="" disabled>No children found</SelectItem>
+                <SelectItem value="no-children" disabled>No children found</SelectItem>
               )}
             </SelectContent>
           </Select>
