@@ -122,42 +122,77 @@ async function checkConversationLimits(userId: string): Promise<{ allowed: boole
   }
 }
 
-// Smart routing logic for chat
-function determineProvider(message: string, context?: any): "deepseek" | "openai" {
-  const messageContent = message.toLowerCase();
-  
-  // Route to GPT-4o for conversational, creative, or emotional content
-  if (
-    messageContent.includes("how are you") ||
-    messageContent.includes("tell me about") ||
-    messageContent.includes("story") ||
-    messageContent.includes("creative") ||
-    messageContent.includes("imagine") ||
-    messageContent.includes("roleplay") ||
-    messageContent.includes("pretend") ||
-    context?.subject === "creative-writing" ||
-    context?.subject === "storytelling"
-  ) {
-    return "openai";
-  }
-
-  // Route to DeepSeek for educational, structured, or analytical content
-  if (
-    messageContent.includes("explain") ||
-    messageContent.includes("calculate") ||
-    messageContent.includes("solve") ||
-    messageContent.includes("define") ||
-    messageContent.includes("what is") ||
-    messageContent.includes("how to") ||
-    context?.subject === "math" ||
-    context?.subject === "science" ||
-    context?.subject === "history"
-  ) {
+// Enhanced AI model selection logic
+function selectAIModel(
+  interactionType: "tutoring" | "assessment" | "voice" | "chat",
+  childAge?: number,
+  subscriptionTier?: string,
+  messageContent?: string,
+  context?: any
+): "deepseek" | "openai" {
+  // Route to DeepSeek for cost efficiency on tutoring and assessment
+  if (interactionType === "tutoring" || interactionType === "assessment") {
     return "deepseek";
   }
 
-  // Default to DeepSeek for cost efficiency
+  // Route to GPT-4o for voice/real-time interactions
+  if (interactionType === "voice") {
+    return "openai";
+  }
+
+  // Route to GPT-4o for Global Citizen subscribers
+  if (subscriptionTier === "global-citizen" || subscriptionTier === "pro") {
+    return "openai";
+  }
+
+  // Enhanced content-based routing for chat interactions
+  if (interactionType === "chat" && messageContent) {
+    const content = messageContent.toLowerCase();
+    
+    // Route to GPT-4o for conversational, creative, or emotional content
+    if (
+      content.includes("how are you") ||
+      content.includes("tell me about") ||
+      content.includes("story") ||
+      content.includes("creative") ||
+      content.includes("imagine") ||
+      content.includes("roleplay") ||
+      content.includes("pretend") ||
+      content.includes("feel") ||
+      content.includes("emotion") ||
+      context?.subject === "creative-writing" ||
+      context?.subject === "storytelling" ||
+      context?.subject === "social-emotional"
+    ) {
+      return "openai";
+    }
+
+    // Route to DeepSeek for educational, structured, or analytical content
+    if (
+      content.includes("explain") ||
+      content.includes("calculate") ||
+      content.includes("solve") ||
+      content.includes("define") ||
+      content.includes("what is") ||
+      content.includes("how to") ||
+      content.includes("formula") ||
+      content.includes("method") ||
+      context?.subject === "math" ||
+      context?.subject === "science" ||
+      context?.subject === "history" ||
+      context?.subject === "geography"
+    ) {
+      return "deepseek";
+    }
+  }
+
+  // Default to cost-effective option
   return "deepseek";
+}
+
+// Legacy function for backward compatibility
+function determineProvider(message: string, context?: any): "deepseek" | "openai" {
+  return selectAIModel("chat", undefined, undefined, message, context);
 }
 
 // Make API call to DeepSeek
@@ -267,8 +302,33 @@ router.post("/chat", isAuthenticated, async (req: any, res) => {
       });
     }
 
-    // Determine which provider to use
-    const provider = determineProvider(message, context);
+    // Get user's subscription tier for intelligent routing
+    let subscriptionTier = "explorer"; // default
+    try {
+      const subscription = await storage.getUserSubscription(userId);
+      if (subscription) {
+        const plan = await storage.getPricingPlan(subscription.planId);
+        if (plan) {
+          subscriptionTier = plan.name;
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to get subscription tier for routing:", error);
+    }
+
+    // Get child age if available
+    let childAge: number | undefined;
+    if (childId) {
+      try {
+        const child = await storage.getChild(childId);
+        childAge = child?.age;
+      } catch (error) {
+        console.warn("Failed to get child age:", error);
+      }
+    }
+
+    // Determine which provider to use with enhanced logic
+    const provider = selectAIModel("tutoring", childAge, subscriptionTier, message, context);
     
     // Prepare messages
     const messages = [
@@ -417,7 +477,9 @@ router.post("/voice", isAuthenticated, async (req: any, res) => {
       }
     }
 
-    // Always use GPT-4o for voice interactions
+    // Use intelligent model selection for voice interactions 
+    // (will always route to GPT-4o for voice per business logic)
+    const provider = selectAIModel("voice");
     const apiResponse = await callOpenAI(messages, 300); // Shorter responses for voice
     const responseContent = apiResponse.choices[0].message.content;
     const totalTokens = apiResponse.usage.total_tokens;
@@ -553,7 +615,9 @@ JSON Structure:
       { role: "user", content: assessmentPrompt }
     ];
 
-    // Always use DeepSeek for structured assessment generation
+    // Use intelligent model selection for assessments
+    // (will always route to DeepSeek for assessments per business logic)
+    const provider = selectAIModel("assessment");
     const apiResponse = await callDeepSeek(messages, 2000);
     const responseContent = apiResponse.choices[0].message.content;
     const totalTokens = apiResponse.usage.total_tokens;
