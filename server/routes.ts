@@ -1102,11 +1102,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mount route handlers
-  router.use('/voice', voiceRoutes);
-  router.use('/nlu', nluRoutes);
-  router.use('/parental-policies', parentalPoliciesRoutes);
-  router.use('/analytics', analyticsRoutes);
+  // Mount route handlers directly on app
+  app.use('/api/voice', voiceRoutes); // Voice integration for OpenAI TTS/STT
+  app.use('/api/nlu', nluRoutes);
+  app.use('/api/parental-policies', parentalPoliciesRoutes);
+  app.use('/api/analytics', analyticsRoutes);
   app.use('/api/ai', aiRoutes);
   app.use('/api/ai', aiAnalyticsRoutes);
   app.use('/api/ai', aiDemoRoutes);

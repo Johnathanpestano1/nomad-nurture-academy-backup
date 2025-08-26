@@ -47,7 +47,7 @@ function Router() {
       <Route path="/child-dashboard" component={ChildDashboard} />
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
-      <Route path="/onboarding/activities/:ageBand" component={OnboardingSampleActivities} />
+      <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/about" component={About} />
