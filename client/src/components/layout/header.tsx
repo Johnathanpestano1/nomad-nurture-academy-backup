@@ -13,6 +13,10 @@ export default function Header({ activeView, onViewChange }: {
   const { user } = useAuth();
   const [location, setLocation] = useLocation();
 
+  const handleLogin = () => {
+    window.location.href = '/api/login';
+  };
+
   const handleLogout = () => {
     window.location.href = '/api/logout';
   };
@@ -79,13 +83,13 @@ export default function Header({ activeView, onViewChange }: {
             ) : (
               <>
                 <Button 
-                  asChild 
                   variant="outline"
                   size="sm"
+                  onClick={handleLogin}
                   data-testid="button-login"
                   className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
                 >
-                  <Link href="/api/login">Login</Link>
+                  Login
                 </Button>
                 <Button 
                   asChild 
@@ -179,12 +183,15 @@ export default function Header({ activeView, onViewChange }: {
                 ) : (
                   <div className="space-y-3">
                     <Button 
-                      asChild 
                       variant="outline"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleLogin();
+                      }}
                       data-testid="button-mobile-login"
                       className="w-full border-gray-300 text-gray-600 hover:bg-gray-50 font-medium py-2 rounded-xl"
                     >
-                      <Link href="/api/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
+                      Login
                     </Button>
                     <Button 
                       onClick={handleStartFree}
