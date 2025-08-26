@@ -89,25 +89,66 @@ export default function OnboardingSampleActivities() {
       const country = activity.content.countries[currentCountryIndex];
       
       if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
-        speak(`Wonderful! You said ${country.greeting} perfectly!`, 'celebration');
-        // Auto-advance to next country
+        speak(`Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`, 'celebration');
+        
+        // Auto-advance to next country with engaging transition
         setTimeout(() => {
           const newIndex = currentCountryIndex + 1;
           if (newIndex >= activity.content.countries.length) {
-            handleActivityResponse({ 
-              correct: true,
-              allStampsCollected: true,
-              voiceUsed: true
-            });
+            speak(`Amazing work, world traveler! You've collected all your passport stamps! You're now ready for your next adventure!`, 'celebration');
+            setTimeout(() => {
+              handleActivityResponse({ 
+                correct: true,
+                allStampsCollected: true,
+                voiceUsed: true
+              });
+            }, 3000);
           } else {
+            const nextCountry = activity.content.countries[newIndex];
+            const transition = getCountryTransition(nextCountry, ageBand);
+            speak(transition, 'instruction');
+            
             setResponses({
               ...responses,
               [activity.id]: { countryIndex: newIndex }
             });
           }
-        }, 2000);
+        }, 2500);
       }
     }
+  };
+
+  const getCountryTransition = (country: any, ageBandGroup: string) => {
+    const transitions = {
+      'Thailand': {
+        '2-4': `Now let's visit Thailand, the land of smiles! In Thailand, people eat yummy mangoes and say "Sawadee" to be friendly! Try saying "Sawadee" - that's how you say hello there!`,
+        '5-7': `Next stop: Thailand, the amazing Land of Smiles! Did you know Thailand has beautiful temples and delicious street food? When you visit Thailand, you greet people by saying "Sawadee"! Can you say "Sawadee" like a real Thai friend?`,
+        '8-12': `Our journey continues to Thailand, known as the Land of Smiles! Thailand is famous for its ancient temples, floating markets, and incredible cuisine. The traditional Thai greeting is "Sawadee" - let's practice saying it properly!`
+      },
+      'France': {
+        '2-4': `Now we're flying to France! France has a big tall tower called the Eiffel Tower and yummy croissants! French people say "Bonjour" to say hello. Can you say "Bonjour" like a French friend?`,
+        '5-7': `Welcome to France, the land of croissants and the magnificent Eiffel Tower! Fun fact: the Eiffel Tower actually grows 6 inches taller in summer because metal expands in heat! In France, people greet each other with "Bonjour". Try saying "Bonjour"!`,
+        '8-12': `Bonjour! We've arrived in France, home to the iconic Eiffel Tower, world-famous cuisine, and rich cultural heritage! Here's a fascinating fact: the Eiffel Tower grows 6 inches in summer due to thermal expansion! French people say "Bonjour" as their greeting. Practice saying "Bonjour"!`
+      },
+      'Mexico': {
+        '2-4': `Let's visit Mexico! Mexico has colorful decorations and spicy food! Mexican people say "Hola" to say hi. Can you say "Hola" like a Mexican friend?`,
+        '5-7': `¡Vamos a México! We're heading to Mexico, a country with vibrant colors, delicious tacos, and amazing music! Did you know Mexico has over 60 different languages? The most common greeting is "Hola". Say "Hola" to make Mexican friends!`,
+        '8-12': `¡Bienvenidos a México! Welcome to Mexico, a nation rich in ancient civilizations, diverse languages, and incredible biodiversity! Mexico is home to over 60 indigenous languages, making it one of the most linguistically diverse countries. The universal greeting is "Hola". Let's practice "Hola"!`
+      },
+      'China': {
+        '2-4': `Now we're going to China! China has giant pandas and beautiful gardens! Chinese people say "Ni hao" to say hello. Can you say "Ni hao" like a Chinese friend?`,
+        '5-7': `Next destination: China, home to giant pandas, the Great Wall, and incredible inventions! China has the largest population in the world - that means the most people live there! Chinese people greet each other by saying "Ni hao". Try saying "Ni hao"!`,
+        '8-12': `Our adventure takes us to China, a country with an ancient civilization spanning over 4,000 years! China has the world's largest population and gave us inventions like paper, gunpowder, and the compass! The Mandarin greeting is "Ni hao". Practice saying "Ni hao"!`
+      },
+      'Egypt': {
+        '2-4': `Let's explore Egypt! Egypt has huge pyramids built by people long, long ago! Egyptian people say "Marhaba" to say hello. Can you say "Marhaba" like an Egyptian friend?`,
+        '5-7': `Final stop: Egypt, land of the incredible pyramids and mysterious pharaohs! Those amazing pyramids were built 4,500 years ago - that's before your great-great-great grandparents were even born! In Egypt, people say "Marhaba" to greet each other. Say "Marhaba"!`,
+        '8-12': `Our final destination is Egypt, home to one of the world's oldest civilizations and the magnificent pyramids of Giza! These architectural marvels were constructed 4,500 years ago and remain one of the Seven Wonders of the Ancient World! The Arabic greeting in Egypt is "Marhaba". Let's practice "Marhaba"!`
+      }
+    };
+
+    const ageGroupKey = ageBandGroup === 'toddler_2_4' ? '2-4' : ageBandGroup === 'junior_5_7' ? '5-7' : '8-12';
+    return transitions[country.name as keyof typeof transitions]?.[ageGroupKey as keyof typeof transitions.Thailand] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Try saying "${country.greeting}"!`;
   };
 
   const getAlternativeExplanation = (activityType: string, country: any, clickCount: number, ageGroup: string) => {
@@ -417,13 +458,31 @@ export default function OnboardingSampleActivities() {
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
 
-    if (ageBand === "toddler_2_4") {
-      speak("Let's explore the world together! I'm your friendly learning companion!", 'instruction');
-    } else if (ageBand === "junior_5_7") {
-      speak("Ready for amazing adventures around the world? I'll help you every step of the way!", 'instruction');
-    } else if (ageBand === "tween_8_12") {
-      speak("Welcome explorer! Time for challenging missions that will test your skills!", 'instruction');
-    }
+    // Welcome and tutorial messages
+    setTimeout(() => {
+      if (ageBand === "toddler_2_4") {
+        speak("Hello there, little explorer! Welcome to your magical learning adventure! I'm your friendly AI guide, and I'm so excited to travel the world with you today! You'll see fun activities on your screen, and when you see the blue microphone button, you can talk to me! Just click it and speak - I can hear you perfectly! Are you ready for an amazing journey?", 'instruction');
+      } else if (ageBand === "junior_5_7") {
+        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy! I'm your AI learning companion, and we're about to embark on an incredible journey around the world! Here's how our adventure works: you'll see activities on your screen, and when you want to talk to me, just click the blue voice button and speak clearly. I can understand you perfectly! You can also click the 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
+      } else if (ageBand === "tween_8_12") {
+        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy! I'm your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to maximize your experience: interact with activities using the voice features by clicking the blue microphone icon, request clarification by clicking 'Hear the question' whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
+      }
+    }, 1000);
+
+    // Activity-specific instructions  
+    setTimeout(() => {
+      if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
+        if (ageBand === "toddler_2_4") {
+          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language! When you practice saying the greeting, click the green button to get your passport stamp! If you need help, just click the blue voice button and I'll help you!", 'instruction');
+        } else if (ageBand === "junior_5_7") {
+          speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings! Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right! When you're ready to move forward, click the green button to collect your stamp! Remember, you can always click 'Hear the question' if you need me to repeat anything!", 'instruction');
+        } else if (ageBand === "tween_8_12") {
+          speak("Your first challenge is the Passport Collection activity! You'll study 5 different countries, learn their cultural greetings, and practice pronunciation. Use the voice interaction feature by clicking the blue microphone to practice speaking with me. I'll provide feedback on your pronunciation and cultural context. Click the progression button when you're confident with each greeting to earn your passport stamp!", 'instruction');
+        }
+      } else if (activitySet[0]) {
+        speak(activitySet[0].content.audioPrompt, 'instruction');
+      }
+    }, 8000);
 
     return () => {
       clearInterval(interval);
