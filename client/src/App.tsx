@@ -16,6 +16,7 @@ import AiTestingDemo from "@/pages/AiTestingDemo";
 import ChildAiPreferences from "@/pages/ChildAiPreferences";
 import LessonSystem from "@/pages/LessonSystem";
 import DualAITester from "@/pages/DualAITester";
+import CurriculumNavigator from "@/pages/CurriculumNavigator";
 import ParentAnalyticsDashboard from "@/pages/ParentAnalyticsDashboard";
 import AssessmentGrading from "@/pages/AssessmentGrading";
 import Onboarding from "@/pages/Onboarding";
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/child-ai-preferences" component={ChildAiPreferences} />
       <Route path="/lessons" component={LessonSystem} />
       <Route path="/dual-ai-tester" component={DualAITester} />
+      <Route path="/curriculum" component={CurriculumNavigator} />
       <Route path="/child-learning" component={ChildLearning} />
       <Route path="/child-dashboard" component={ChildDashboard} />
       <Route path="/onboarding" component={OnboardingLanding} />

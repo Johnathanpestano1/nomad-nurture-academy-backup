@@ -453,6 +453,13 @@ export type AiMessage = typeof aiMessages.$inferSelect;
 export type InsertAiMessage = typeof aiMessages.$inferInsert;
 export type UsageQuota = typeof usageQuotas.$inferSelect;
 export type InsertUsageQuota = typeof usageQuotas.$inferInsert;
+export type LearningPath = typeof learningPaths.$inferSelect;
+export type InsertLearningPath = typeof learningPaths.$inferInsert;
+export type CurriculumStructure = typeof curriculumStructure.$inferSelect;
+export type InsertCurriculumStructure = typeof curriculumStructure.$inferInsert;
+export type AiConversationAnalysis = typeof aiConversationAnalysis.$inferSelect;
+export type InsertAiConversationAnalysis = typeof aiConversationAnalysis.$inferInsert;
+
 
 
 // Enhanced AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
@@ -494,6 +501,192 @@ export const aiUsage = pgTable("ai_usage", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Learning Paths table for adaptive curriculum progression
+export const learningPaths = pgTable("learning_paths", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  ageBand: varchar("age_band").notNull(), // "2-4", "5-7", "8-12"
+  subject: varchar("subject").notNull(),
+  pathType: varchar("path_type").default("adaptive"), // "linear", "adaptive", "branched"
+  currentStep: integer("current_step").default(0),
+  totalSteps: integer("total_steps").notNull(),
+  difficulty: integer("difficulty").default(1), // 1-5 scale
+  // Path configuration
+  pathData: json("path_data").$type<{
+    steps: Array<{
+      id: string;
+      activityId?: string;
+      lessonId?: string;
+      assessmentId?: string;
+      requirements?: string[];
+      adaptationRules?: any;
+    }>;
+    prerequisites?: string[];
+    adaptationRules?: {
+      difficultyAdjustment?: boolean;
+      misconceptionDetection?: boolean;
+      personalizedContent?: boolean;
+    };
+    learningObjectives?: string[];
+  }>(),
+  // Progress tracking
+  completionRate: numeric("completion_rate").default("0"),
+  masteryScore: numeric("mastery_score"),
+  timeSpent: integer("time_spent").default(0), // in minutes
+  strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
+  masteredConcepts: json("mastered_concepts").$type<string[]>().default([]),
+  // AI personalization
+  aiPersonalization: json("ai_personalization").$type<{
+    learningStyle?: string;
+    preferredDifficulty?: number;
+    contentPreferences?: string[];
+    lastAdaptation?: string;
+    adaptationHistory?: Array<{
+      timestamp: string;
+      type: string;
+      reason: string;
+      changes: any;
+    }>;
+  }>(),
+  status: varchar("status").default("active"), // "active", "completed", "paused"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Curriculum Structure table for comprehensive age-based learning framework
+export const curriculumStructure = pgTable("curriculum_structure", {
+  id: varchar("id").primaryKey(),
+  ageBand: varchar("age_band").notNull(), // "2-4", "5-7", "8-12"
+  subject: varchar("subject").notNull(),
+  moduleCode: varchar("module_code").notNull(), // "M1", "M2", etc.
+  title: varchar("title").notNull(),
+  description: text("description"),
+  sequenceOrder: integer("sequence_order").notNull(),
+  // Learning framework
+  learningObjectives: json("learning_objectives").$type<string[]>().default([]),
+  keySkills: json("key_skills").$type<string[]>().default([]),
+  assessmentCriteria: json("assessment_criteria").$type<string[]>().default([]),
+  adaptationRules: json("adaptation_rules").$type<{
+    difficultyFactors?: string[];
+    prerequisiteSkills?: string[];
+    extensionActivities?: string[];
+    supportStrategies?: string[];
+  }>(),
+  // Standards alignment
+  standardsAlignment: json("standards_alignment").$type<{
+    australia?: string[];
+    uk?: string[];
+    us?: string[];
+    international?: string[];
+  }>(),
+  // AI optimization context
+  aiContext: json("ai_context").$type<{
+    contentGenerationPrompts?: string[];
+    personalizationFactors?: string[];
+    adaptiveBehaviors?: string[];
+    recommendedApproaches?: {
+      deepseek?: string[];
+      openai?: string[];
+    };
+  }>(),
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// AI Conversation Analysis for misconception detection and learning insights
+export const aiConversationAnalysis = pgTable("ai_conversation_analysis", {
+  id: varchar("id").primaryKey(),
+  conversationId: varchar("conversation_id").references(() => aiConversations.id).notNull(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  analysisType: varchar("analysis_type").notNull(), // "misconception", "mastery", "engagement", "difficulty"
+  provider: varchar("provider").notNull(), // "deepseek" or "openai"
+  // Analysis results
+  insights: json("insights").$type<{
+    misconceptionsDetected?: Array<{
+      concept: string;
+      evidence: string[];
+      confidence: number;
+      severity: "low" | "medium" | "high";
+    }>;
+    masteryIndicators?: Array<{
+      skill: string;
+      level: number;
+      evidence: string[];
+    }>;
+    engagementMetrics?: {
+      participationLevel: number;
+      questionQuality: number;
+      persistenceLevel: number;
+    };
+    difficultyAssessment?: {
+      currentLevel: number;
+      recommendedAdjustment: number;
+      reasoning: string;
+    };
+    learningStyles?: {
+      detected: string[];
+      confidence: number;
+      recommendations: string[];
+    };
+  }>(),
+  // Recommendations
+  recommendations: json("recommendations").$type<{
+    immediate?: string[];
+    nextSession?: string[];
+    curriculumAdjustments?: string[];
+    parentNotifications?: string[];
+  }>(),
+  confidence: numeric("confidence"), // 0-1 scale
+  actionTaken: boolean("action_taken").default(false),
+  metadata: json("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Enhanced Lesson Progress tracking with AI integration
+export const lessonProgress = pgTable("lesson_progress", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
+  pathId: varchar("path_id").references(() => learningPaths.id),
+  status: varchar("status").default("not_started"), // "not_started", "in_progress", "completed", "paused"
+  progress: integer("progress").default(0), // 0-100 percentage
+  timeSpent: integer("time_spent").default(0), // in minutes
+  completionScore: numeric("completion_score"),
+  // AI interaction tracking
+  aiInteractions: integer("ai_interactions").default(0),
+  aiProvider: varchar("ai_provider"), // "deepseek", "openai", or "mixed"
+  totalAiCost: numeric("total_ai_cost", { precision: 10, scale: 6 }).default("0.000000"),
+  // Learning analysis
+  strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
+  masteredConcepts: json("mastered_concepts").$type<string[]>().default([]),
+  misconceptionsDetected: json("misconceptions_detected").$type<Array<{
+    concept: string;
+    evidence: string[];
+    resolved: boolean;
+  }>>().default([]),
+  // Adaptive adjustments made during lesson
+  adaptations: json("adaptations").$type<Array<{
+    timestamp: string;
+    type: string;
+    trigger: string;
+    adjustment: any;
+    effectiveness?: number;
+  }>>().default([]),
+  // Session notes and feedback
+  sessionNotes: text("session_notes"),
+  aiGeneratedFeedback: text("ai_generated_feedback"),
+  parentFeedback: text("parent_feedback"),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  lastInteractionAt: timestamp("last_interaction_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Lessons table (enhanced for AI-powered content generation)
 export const lessons = pgTable("lessons", {
   id: varchar("id").primaryKey(),
@@ -521,25 +714,6 @@ export const lessons = pgTable("lessons", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Enhanced progress tracking for AI-powered lessons
-export const lessonProgress = pgTable("lesson_progress", {
-  id: varchar("id").primaryKey(),
-  lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
-  childId: varchar("child_id").references(() => children.id).notNull(),
-  status: varchar("status").default("not_started"), // not_started, in_progress, completed, paused
-  progress: integer("progress").default(0), // 0-100 percentage
-  timeSpent: integer("time_spent").default(0), // in minutes
-  completionScore: numeric("completion_score"), // 0-100
-  strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
-  masteredConcepts: json("mastered_concepts").$type<string[]>().default([]),
-  aiInteractions: integer("ai_interactions").default(0), // Number of AI help requests
-  conversationsCount: integer("conversations_count").default(0), // Track conversations for tier limits
-  notes: text("notes"), // Teacher/parent notes
-  completedAt: timestamp("completed_at"),
-  lastAccessedAt: timestamp("last_accessed_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
 
 // Learning sessions for tracking AI-powered learning experiences
 export const learningSessions = pgTable("learning_sessions", {
@@ -612,8 +786,7 @@ export type InsertAiUsage = typeof aiUsage.$inferInsert;
 // Enhanced lesson types
 export type Lesson = typeof lessons.$inferSelect;
 export type InsertLesson = typeof lessons.$inferInsert;
-export type LessonProgress = typeof lessonProgress.$inferSelect;
-export type InsertLessonProgress = typeof lessonProgress.$inferInsert;
+
 
 // API configuration types
 export type ApiConfiguration = typeof apiConfigurations.$inferSelect;
