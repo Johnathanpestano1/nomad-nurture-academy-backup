@@ -81,14 +81,14 @@ export default function OnboardingSampleActivities() {
               name: "Brazil", 
               greeting: "Olá!",
               items: "⚽⚽",
-              question: "How many balls?",
+              question: "How many balls can you see?",
               answer: 2
             },
             { 
               name: "Kenya", 
               greeting: "Jambo!",
               items: "🦁🦁🦁🦁",
-              question: "How many lions?",
+              question: "How many lions can you see?",
               answer: 4
             }
           ]
