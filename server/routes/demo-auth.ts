@@ -6,13 +6,8 @@ const router = Router();
 // Demo authentication endpoints for development
 router.get("/demo-login", async (req: any, res) => {
   try {
-    // Create or get demo user
-    const demoUser = await storage.upsertUser({
-      id: "demo-user-123",
-      email: "demo@nomadnurture.com",
-      name: "Demo User",
-      role: "parent",
-    });
+    // Skip database operations and create session directly
+    console.log("🎭 Starting demo authentication (no database required)");
 
     // Simulate successful login
     req.login({
@@ -29,7 +24,7 @@ router.get("/demo-login", async (req: any, res) => {
         return res.status(500).json({ error: "Failed to create demo session" });
       }
       
-      console.log("✅ Demo login successful");
+      console.log("✅ Demo login successful - redirecting to dashboard");
       res.redirect('/dashboard');
     });
 
