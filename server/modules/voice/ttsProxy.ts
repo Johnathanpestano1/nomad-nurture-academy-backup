@@ -166,9 +166,9 @@ export class TTSProxy {
       processedText = processedText.replace(regex, (match) => {
         switch (ageGroup) {
           case '2-4':
-            return `... ${match.toLowerCase()} ... ${match.toLowerCase()} ...`; // Extra repetition for toddlers
+            return `... ${match.toLowerCase()} ...`; // Clear pause and slower pronunciation for toddlers
           case '5-7':
-            return `... ${match.toLowerCase()} ... ${match.toLowerCase()}`; // Pause and repeat
+            return `... ${match.toLowerCase()} ...`; // Clear pause and slower pronunciation 
           case '8-12':
             return `... ${match.toLowerCase()}`; // Just pause before
           default:
