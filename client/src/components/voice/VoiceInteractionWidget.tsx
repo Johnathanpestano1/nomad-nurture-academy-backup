@@ -416,7 +416,7 @@ export default function VoiceInteractionWidget({
         {/* Voice Controls */}
         <div className="flex flex-col space-y-4">
           {/* Main Controls */}
-          <div className="flex justify-center space-x-4">
+          <div className="flex justify-center">
             <Button
               onClick={isListening ? stopListening : startListening}
               disabled={isSpeaking}
@@ -428,15 +428,6 @@ export default function VoiceInteractionWidget({
               data-testid="voice-record-button"
             >
               {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-            </Button>
-            
-            <Button
-              onClick={() => setSettings(prev => ({ ...prev, muted: !prev.muted }))}
-              variant="outline"
-              className="w-16 h-16 rounded-full"
-              data-testid="voice-mute-button"
-            >
-              {settings.muted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
             </Button>
           </div>
 
