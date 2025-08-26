@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { aiService } from "../ai-service";
+import { intelligentAiService } from "../services/ai-service.js";
 import { storage } from "../storage";
 import { z } from "zod";
 
@@ -41,13 +41,13 @@ const aiConfigSchema = z.object({
   active: z.boolean().default(true),
 });
 
-// Initialize AI service
+// Initialize intelligent AI service
 (async () => {
   try {
-    await aiService.initialize();
-    console.log("✓ AI service initialized");
+    await intelligentAiService.initialize();
+    console.log("✓ Intelligent AI service initialized");
   } catch (error) {
-    console.error("✗ Failed to initialize AI service:", error);
+    console.error("✗ Failed to initialize intelligent AI service:", error);
   }
 })();
 
@@ -67,14 +67,31 @@ router.post("/generate-lesson", async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    // Generate lesson using AI
-    const aiResponse = await aiService.generateLesson(
-      childId,
-      req.user.claims.sub,
-      subject,
-      ageBand,
-      learningObjectives,
-      additionalContext
+    // Generate lesson using intelligent AI routing
+    const aiResponse = await intelligentAiService.routeRequest(
+      'content_generation',
+      {
+        messages: [
+          {
+            role: 'system',
+            content: `You are an expert educational content creator. Create engaging, age-appropriate lessons for children aged ${ageBand}.`
+          },
+          {
+            role: 'user',
+            content: `Create a lesson on ${subject} with these objectives: ${learningObjectives.join(', ')}. ${additionalContext || ''}`
+          }
+        ],
+        temperature: 0.7,
+        maxTokens: 2000
+      },
+      {
+        childId,
+        userId: req.user.claims.sub,
+        subject,
+        ageBand,
+        activityId: undefined,
+        lessonId: undefined
+      }
     );
 
     // Parse the AI response and create lesson record
