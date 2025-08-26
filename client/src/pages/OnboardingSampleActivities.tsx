@@ -1165,6 +1165,84 @@ export default function OnboardingSampleActivities() {
             </Button>
           </div>
         );
+
+      case "passport_easy":
+        const passportCountryIndex = responses[activity.id]?.countryIndex || 0;
+        const passportCountry = activityData.countries[passportCountryIndex];
+        
+        if (!passportCountry) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">Passport Complete!</h3>
+              <p className="text-lg">All stamps collected!</p>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
+              <CardContent className="pt-6 text-center">
+                <div className="text-4xl mb-4">{passportCountry.flag}</div>
+                <h3 className="text-2xl font-bold mb-2">{passportCountry.name}</h3>
+                <p className="text-lg mb-4">Say: <span className="font-bold text-blue-600">{passportCountry.greeting}</span></p>
+                
+                <div className="text-4xl mb-4">{passportCountry.items}</div>
+                <p className="text-xl font-bold mb-6">{passportCountry.question}</p>
+                
+                <div className="grid grid-cols-3 gap-3">
+                  {[passportCountry.answer - 1, passportCountry.answer, passportCountry.answer + 1].map(num => (
+                    <Button
+                      key={num}
+                      onClick={() => {
+                        const isCorrect = num === passportCountry.answer;
+                        if (isCorrect) {
+                          speak(`Excellent! There are ${passportCountry.answer} ${passportCountry.question.toLowerCase().replace('how many ', '').replace('?', '')}! You earned a passport stamp from ${passportCountry.name}!`);
+                          toast({
+                            title: "🎯 Correct!",
+                            description: `Passport stamp earned from ${passportCountry.name}!`
+                          });
+                          const newIndex = passportCountryIndex + 1;
+                          if (newIndex >= activityData.countries.length) {
+                            handleActivityResponse({ correct: true });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { countryIndex: newIndex }
+                            });
+                          }
+                        } else {
+                          speak(`Count again! Look carefully at each one and count: ${passportCountry.question.toLowerCase()}`);
+                          toast({
+                            title: "Count again!",
+                            description: "Look carefully and count each one!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      size="lg"
+                      className="text-2xl h-16 bg-purple-500 hover:bg-purple-600 text-white"
+                      data-testid={`button-count-${num}`}
+                    >
+                      {num}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`${passportCountry.question} Count each one carefully. ${passportCountry.greeting} from ${passportCountry.name}!`)}
+              className="w-full gap-2"
+              data-testid="button-hear-again"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear It Again
+            </Button>
+          </div>
+        );
         
       default:
         return (
