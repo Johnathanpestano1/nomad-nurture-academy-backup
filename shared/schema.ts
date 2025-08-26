@@ -216,10 +216,10 @@ export const standardsMaps = pgTable("standards_maps", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Pricing plans table
+// Pricing plans table - Updated for conversation-based tiers
 export const pricingPlans = pgTable("pricing_plans", {
   id: varchar("id").primaryKey(),
-  name: varchar("name").notNull(),
+  name: varchar("name").notNull(), // 'explorer', 'global-citizen'
   displayName: varchar("display_name"),
   description: text("description"),
   price: numeric("price").notNull(),
@@ -229,6 +229,10 @@ export const pricingPlans = pgTable("pricing_plans", {
   currency: varchar("currency").default("USD"),
   interval: varchar("interval").notNull(), // month, year
   features: json("features").$type<string[]>().default([]),
+  // New conversation-based limits
+  monthlyConversations: integer("monthly_conversations"), // null = unlimited
+  dailyConversations: integer("daily_conversations"), // null = unlimited
+  aiFeatures: json("ai_features").$type<string[]>().default([]), // ['chat', 'voice', 'assess']
   stripeProductId: varchar("stripe_product_id"),
   stripePriceId: varchar("stripe_price_id"),
   active: boolean("active").default(true),
@@ -250,7 +254,7 @@ export const subscriptionDiscounts = pgTable("subscription_discounts", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// User subscriptions table
+// User subscriptions table - Enhanced for conversation tracking
 export const userSubscriptions = pgTable("user_subscriptions", {
   id: varchar("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
@@ -262,6 +266,10 @@ export const userSubscriptions = pgTable("user_subscriptions", {
   billingPeriod: varchar("billing_period"),
   childrenCount: integer("children_count").default(0),
   finalAmountUsd: numeric("final_amount_usd"),
+  // Conversation usage tracking
+  conversationsUsedThisMonth: integer("conversations_used_this_month").default(0),
+  conversationsUsedToday: integer("conversations_used_today").default(0),
+  lastUsageReset: timestamp("last_usage_reset").defaultNow(),
   currentPeriodStart: timestamp("current_period_start").notNull(),
   currentPeriodEnd: timestamp("current_period_end").notNull(),
   cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
@@ -382,6 +390,70 @@ export type InsertAssessmentType = z.infer<typeof insertAssessmentSchema>;
 export type InsertUserType = z.infer<typeof insertUserSchema>;
 export type InsertChildType = z.infer<typeof insertChildSchema>;
 
+// AI Conversations table for tracking complete conversations
+export const aiConversations = pgTable("ai_conversations", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  childId: varchar("child_id").references(() => children.id),
+  type: varchar("type").notNull(), // 'chat', 'voice', 'assess'
+  title: varchar("title"),
+  status: varchar("status").default("active"), // active, completed, archived
+  messageCount: integer("message_count").default(0),
+  totalTokens: integer("total_tokens").default(0),
+  totalCost: numeric("total_cost", { precision: 10, scale: 6 }).default("0.000000"),
+  primaryProvider: varchar("primary_provider"), // Most used provider in this conversation
+  subjectArea: varchar("subject_area"),
+  context: json("context").$type<{
+    learningObjectives?: string[];
+    difficulty?: string;
+    ageBand?: string;
+    personalizations?: any;
+  }>(),
+  lastMessageAt: timestamp("last_message_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// AI Messages table for individual messages within conversations
+export const aiMessages = pgTable("ai_messages", {
+  id: varchar("id").primaryKey(),
+  conversationId: varchar("conversation_id").references(() => aiConversations.id).notNull(),
+  role: varchar("role").notNull(), // 'user', 'assistant', 'system'
+  content: text("content").notNull(),
+  provider: varchar("provider"), // Which AI provider generated this (if assistant)
+  model: varchar("model"), // Which model was used
+  tokens: integer("tokens").default(0),
+  cost: numeric("cost", { precision: 10, scale: 6 }).default("0.000000"),
+  metadata: json("metadata").$type<{
+    duration?: number;
+    confidence?: number;
+    suggestions?: string[];
+    attachments?: any[];
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Usage Quotas table for tracking monthly/daily limits
+export const usageQuotas = pgTable("usage_quotas", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
+  month: varchar("month").notNull(), // YYYY-MM format
+  conversationsUsed: integer("conversations_used").default(0),
+  conversationsLimit: integer("conversations_limit"),
+  resetDate: timestamp("reset_date").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Export new types
+export type AiConversation = typeof aiConversations.$inferSelect;
+export type InsertAiConversation = typeof aiConversations.$inferInsert;
+export type AiMessage = typeof aiMessages.$inferSelect;
+export type InsertAiMessage = typeof aiMessages.$inferInsert;
+export type UsageQuota = typeof usageQuotas.$inferSelect;
+export type InsertUsageQuota = typeof usageQuotas.$inferInsert;
+
 
 // Enhanced AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
 export const aiUsage = pgTable("ai_usage", {
@@ -390,7 +462,7 @@ export const aiUsage = pgTable("ai_usage", {
   userId: varchar("user_id").references(() => users.id).notNull(),
   provider: varchar("provider").notNull(), // 'deepseek' or 'openai'
   model: varchar("model").notNull(), // 'deepseek-v3.1', 'gpt-4o', etc.
-  interactionType: varchar("interaction_type").notNull(), // 'lesson_generation', 'assessment', 'feedback', etc.
+  interactionType: varchar("interaction_type").notNull(), // 'chat', 'voice', 'assess', 'lesson_generation', etc.
   promptTokens: integer("prompt_tokens").default(0),
   completionTokens: integer("completion_tokens").default(0),
   totalTokens: integer("total_tokens").default(0),
@@ -400,6 +472,7 @@ export const aiUsage = pgTable("ai_usage", {
   errorMessage: text("error_message"),
   // Enhanced context and tracking
   sessionId: varchar("session_id"), // Groups related interactions
+  conversationId: varchar("conversation_id"), // Groups messages in a conversation
   lessonId: varchar("lesson_id"), // Links to specific lesson
   activityId: varchar("activity_id"), // Links to specific activity
   subjectArea: varchar("subject_area"), // Math, Science, Language Arts, etc.
@@ -458,8 +531,9 @@ export const lessonProgress = pgTable("lesson_progress", {
   timeSpent: integer("time_spent").default(0), // in minutes
   completionScore: numeric("completion_score"), // 0-100
   strugglingAreas: json("struggling_areas").$type<string[]>().default([]),
-  masterededConcepts: json("mastered_concepts").$type<string[]>().default([]),
+  masteredConcepts: json("mastered_concepts").$type<string[]>().default([]),
   aiInteractions: integer("ai_interactions").default(0), // Number of AI help requests
+  conversationsCount: integer("conversations_count").default(0), // Track conversations for tier limits
   notes: text("notes"), // Teacher/parent notes
   completedAt: timestamp("completed_at"),
   lastAccessedAt: timestamp("last_accessed_at"),

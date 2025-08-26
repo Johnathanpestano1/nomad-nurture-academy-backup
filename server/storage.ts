@@ -18,6 +18,11 @@ import {
   learningSessions,
   apiConfigurations,
   rateLimits,
+  pricingPlans,
+  userSubscriptions,
+  usageQuotas,
+  aiConversations,
+  aiMessages,
   type User,
   type UpsertUser,
   type Child,
@@ -51,6 +56,11 @@ import {
   type InsertApiConfiguration,
   type RateLimit,
   type InsertRateLimit,
+  type PricingPlan,
+  type UserSubscription,
+  type UsageQuota,
+  type AiConversation,
+  type AiMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gte, lte } from "drizzle-orm";
@@ -123,6 +133,18 @@ export interface IStorage {
   getAchievements(ageBand?: string): Promise<Achievement[]>;
   getChildAchievements(childId: string): Promise<ChildAchievement[]>;
   awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement>;
+
+  // Subscription and conversation operations for dual AI
+  getUserSubscription(userId: string): Promise<any>;
+  getPricingPlan(planId: string): Promise<any>;
+  getUsageQuota(userId: string, month: string): Promise<any>;
+  createUsageQuota(quota: any): Promise<any>;
+  createAiConversation(conversation: any): Promise<any>;
+  updateAiConversation(conversationId: string, updates: any): Promise<any>;
+  createAiMessage(message: any): Promise<any>;
+  getConversationMessages(conversationId: string, limit?: number): Promise<any[]>;
+  incrementConversationUsage(userId: string): Promise<void>;
+  getUserConversations(userId: string, limit?: number): Promise<any[]>;
   
   // Portfolio operations
   getPortfolio(childId: string): Promise<Portfolio | undefined>;
@@ -633,6 +655,110 @@ export class DatabaseStorage implements IStorage {
   async getLearningModule(id: string): Promise<CurriculumModule | undefined> {
     return this.getCurriculumModule(id);
   }
+
+  // Subscription and conversation operations for dual AI
+  async getUserSubscription(userId: string): Promise<any> {
+    const [subscription] = await db
+      .select()
+      .from(userSubscriptions)
+      .where(eq(userSubscriptions.userId, userId))
+      .limit(1);
+    return subscription;
+  }
+
+  async getPricingPlan(planId: string): Promise<any> {
+    const [plan] = await db
+      .select()
+      .from(pricingPlans)
+      .where(eq(pricingPlans.id, planId))
+      .limit(1);
+    return plan;
+  }
+
+  async getUsageQuota(userId: string, month: string): Promise<any> {
+    const [quota] = await db
+      .select()
+      .from(usageQuotas)
+      .where(and(eq(usageQuotas.userId, userId), eq(usageQuotas.month, month)))
+      .limit(1);
+    return quota;
+  }
+
+  async createUsageQuota(quota: any): Promise<any> {
+    const [created] = await db
+      .insert(usageQuotas)
+      .values(quota)
+      .returning();
+    return created;
+  }
+
+  async createAiConversation(conversation: any): Promise<any> {
+    const [created] = await db
+      .insert(aiConversations)
+      .values(conversation)
+      .returning();
+    return created;
+  }
+
+  async updateAiConversation(conversationId: string, updates: any): Promise<any> {
+    const [updated] = await db
+      .update(aiConversations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(aiConversations.id, conversationId))
+      .returning();
+    return updated;
+  }
+
+  async createAiMessage(message: any): Promise<any> {
+    const [created] = await db
+      .insert(aiMessages)
+      .values(message)
+      .returning();
+    return created;
+  }
+
+  async getConversationMessages(conversationId: string, limit = 50): Promise<any[]> {
+    return db
+      .select()
+      .from(aiMessages)
+      .where(eq(aiMessages.conversationId, conversationId))
+      .orderBy(desc(aiMessages.createdAt))
+      .limit(limit);
+  }
+
+  async incrementConversationUsage(userId: string): Promise<void> {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    // Update or create usage quota for this month
+    await db
+      .insert(usageQuotas)
+      .values({
+        id: `quota_${userId}_${currentMonth}`,
+        userId,
+        planId: 'explorer', // Default plan
+        month: currentMonth,
+        conversationsUsed: 1,
+        conversationsLimit: 200,
+        resetDate: new Date(now.getFullYear(), now.getMonth() + 1, 1),
+      })
+      .onConflictDoUpdate({
+        target: [usageQuotas.userId, usageQuotas.month],
+        set: {
+          conversationsUsed: sql`conversations_used + 1`,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  async getUserConversations(userId: string, limit = 20): Promise<any[]> {
+    return db
+      .select()
+      .from(aiConversations)
+      .where(eq(aiConversations.userId, userId))
+      .orderBy(desc(aiConversations.lastMessageAt))
+      .limit(limit);
+  }
 }
 
 // In-memory storage for development when database is unavailable
@@ -1038,6 +1164,105 @@ class MemoryStorage implements IStorage {
 
   async getLearningModule(id: string): Promise<CurriculumModule | undefined> {
     return this.getCurriculumModule(id);
+  }
+
+  // Subscription and conversation operations for dual AI (mock implementations)
+  async getUserSubscription(userId: string): Promise<any> {
+    // Mock subscription - Global Citizen plan
+    return {
+      id: `sub_${userId}`,
+      userId,
+      planId: 'global-citizen',
+      status: 'active',
+      conversationsUsedThisMonth: 45,
+      currentPeriodStart: new Date(2025, 0, 1),
+      currentPeriodEnd: new Date(2025, 0, 31),
+    };
+  }
+
+  async getPricingPlan(planId: string): Promise<any> {
+    // Mock pricing plans
+    const plans: any = {
+      'explorer': {
+        id: 'explorer',
+        name: 'explorer',
+        displayName: 'Explorer',
+        monthlyConversations: 200,
+        dailyConversations: 20,
+        aiFeatures: ['chat', 'assess'],
+        price: 9.99,
+      },
+      'global-citizen': {
+        id: 'global-citizen',
+        name: 'global-citizen',
+        displayName: 'Global Citizen',
+        monthlyConversations: null, // unlimited
+        dailyConversations: null, // unlimited
+        aiFeatures: ['chat', 'voice', 'assess'],
+        price: 29.99,
+      }
+    };
+    return plans[planId];
+  }
+
+  async getUsageQuota(userId: string, month: string): Promise<any> {
+    // Mock usage quota
+    return {
+      id: `quota_${userId}_${month}`,
+      userId,
+      planId: 'global-citizen',
+      month,
+      conversationsUsed: 45,
+      conversationsLimit: null, // unlimited
+      resetDate: new Date(2025, 1, 1),
+    };
+  }
+
+  async createUsageQuota(quota: any): Promise<any> {
+    return quota;
+  }
+
+  async createAiConversation(conversation: any): Promise<any> {
+    return conversation;
+  }
+
+  async updateAiConversation(conversationId: string, updates: any): Promise<any> {
+    return { id: conversationId, ...updates };
+  }
+
+  async createAiMessage(message: any): Promise<any> {
+    return message;
+  }
+
+  async getConversationMessages(conversationId: string, limit = 50): Promise<any[]> {
+    return [];
+  }
+
+  async incrementConversationUsage(userId: string): Promise<void> {
+    // Mock implementation does nothing
+    return;
+  }
+
+  async getUserConversations(userId: string, limit = 20): Promise<any[]> {
+    // Mock conversations
+    return [
+      {
+        id: 'conv_1',
+        type: 'chat',
+        title: 'Math Help Session',
+        messageCount: 12,
+        lastMessageAt: new Date(),
+        totalCost: 0.023,
+      },
+      {
+        id: 'conv_2',
+        type: 'voice',
+        title: 'Science Questions',
+        messageCount: 8,
+        lastMessageAt: new Date(Date.now() - 60000),
+        totalCost: 0.045,
+      }
+    ];
   }
 }
 

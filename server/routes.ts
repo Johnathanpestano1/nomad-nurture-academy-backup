@@ -41,6 +41,7 @@ import aiDemoRoutes from './routes/ai-demo';
 import childAiPreferencesRoutes from './routes/child-ai-preferences';
 import lessonsRoutes from './routes/lessons';
 import assessmentEngineRoutes from './routes/assessment-engine';
+import dualAiRoutes from './routes/dual-ai';
 
 const router = Router();
 
@@ -1034,6 +1035,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai', aiRoutes);
   app.use('/api/ai', aiAnalyticsRoutes);
   app.use('/api/ai', aiDemoRoutes);
+  app.use('/api/ai', dualAiRoutes); // New dual AI routes with conversation-based limits
   app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
   app.use('/api/assessment-engine', assessmentEngineRoutes);
