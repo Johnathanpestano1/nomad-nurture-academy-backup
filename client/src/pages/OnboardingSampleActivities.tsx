@@ -106,9 +106,9 @@ export default function OnboardingSampleActivities() {
           audioPrompt: "Different countries have beautiful flag colors. Can you match them?",
           xpReward: 40,
           items: [
-            { country: "Italy 🇮🇹", colors: ["Green", "White", "Red"] },
-            { country: "Sweden 🇸🇪", colors: ["Blue", "Yellow"] },
-            { country: "Japan 🇯🇵", colors: ["White", "Red"] }
+            { country: "Italy", colors: ["Green", "White", "Red"] },
+            { country: "Sweden", colors: ["Blue", "Yellow"] },
+            { country: "Japan", colors: ["White", "Red"] }
           ]
         }
       },
