@@ -387,6 +387,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/children", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      
+      // Handle demo users without database access
+      if (userId === "demo-user-123") {
+        console.log("🎭 Returning demo children data (no database required)");
+        const demoChildren = [
+          {
+            id: "demo-child-1",
+            name: "Emma Demo",
+            ageBand: "5-7",
+            currentGrade: "Grade 2",
+            learningStyle: "visual",
+            timezone: "UTC",
+            preferredCurriculum: "US",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: "demo-child-2", 
+            name: "Alex Demo",
+            ageBand: "8-12",
+            currentGrade: "Grade 5",
+            learningStyle: "kinesthetic",
+            timezone: "UTC",
+            preferredCurriculum: "AU",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+        ];
+        return res.json(demoChildren);
+      }
+
+      // Regular database-based lookup for non-demo users
       const profiles = await storage.getChildProfiles(userId);
       res.json(profiles);
     } catch (error) {
