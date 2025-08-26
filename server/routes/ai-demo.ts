@@ -91,8 +91,8 @@ router.post("/demo/:interactionType", async (req, res) => {
       }
     };
 
-    // Simulate tier enforcement
-    if (Math.random() < 0.1) { // 10% chance of hitting a limit
+    // Simulate tier enforcement (reduced probability for better demo experience)
+    if (Math.random() < 0.02) { // 2% chance of hitting a limit
       return res.status(429).json({
         error: "Daily token limit reached (10,000 tokens). Upgrade to Basic tier for higher limits.",
         tierInfo: {

@@ -71,7 +71,13 @@ export default function AiTestingDemo() {
           content: content || "Explain fractions using pizza slices"
         }),
       });
-      if (!response.ok) throw new Error("Failed to test text tutoring");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          throw new Error(errorData.error || "Rate limit reached. Please try again in a moment.");
+        }
+        throw new Error(errorData.error || "Failed to test text tutoring");
+      }
       return response.json();
     },
     onSuccess: (data: { data: AiResponse }) => {
@@ -93,7 +99,13 @@ export default function AiTestingDemo() {
           content: content || "Hi! Can you help me with my math homework? I'm having trouble with addition."
         }),
       });
-      if (!response.ok) throw new Error("Failed to test voice interaction");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          throw new Error(errorData.error || "Rate limit reached. Please try again in a moment.");
+        }
+        throw new Error(errorData.error || "Failed to test voice interaction");
+      }
       return response.json();
     },
     onSuccess: (data: { data: AiResponse }) => {
@@ -115,7 +127,13 @@ export default function AiTestingDemo() {
           content: content || "Create a simple addition quiz for a 8-year-old"
         }),
       });
-      if (!response.ok) throw new Error("Failed to test assessment");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          throw new Error(errorData.error || "Rate limit reached. Please try again in a moment.");
+        }
+        throw new Error(errorData.error || "Failed to test assessment");
+      }
       return response.json();
     },
     onSuccess: (data: { data: AiResponse }) => {
@@ -137,7 +155,13 @@ export default function AiTestingDemo() {
           content: content || "Student answered: What is 2 + 2? Answer: 5"
         }),
       });
-      if (!response.ok) throw new Error("Failed to test feedback");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          throw new Error(errorData.error || "Rate limit reached. Please try again in a moment.");
+        }
+        throw new Error(errorData.error || "Failed to test feedback");
+      }
       return response.json();
     },
     onSuccess: (data: { data: AiResponse }) => {
