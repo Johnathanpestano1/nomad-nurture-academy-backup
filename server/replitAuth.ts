@@ -104,10 +104,35 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    passport.authenticate(`replitauth:${req.hostname}`, {
-      prompt: "login consent",
-      scope: ["openid", "email", "profile", "offline_access"],
-    })(req, res, next);
+    // Check if this is a development environment with auth issues
+    if (process.env.NODE_ENV === 'development') {
+      try {
+        passport.authenticate(`replitauth:${req.hostname}`, {
+          prompt: "login consent",
+          scope: ["openid", "email", "profile", "offline_access"],
+        })(req, res, next);
+      } catch (error) {
+        console.log("Replit auth failed, using demo mode:", error.message);
+        // Fallback to demo authentication
+        req.login({
+          claims: {
+            sub: "demo-user-123",
+            email: "demo@example.com",
+            first_name: "Demo",
+            last_name: "User"
+          },
+          expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+        }, (err) => {
+          if (err) return next(err);
+          res.redirect('/');
+        });
+      }
+    } else {
+      passport.authenticate(`replitauth:${req.hostname}`, {
+        prompt: "login consent",
+        scope: ["openid", "email", "profile", "offline_access"],
+      })(req, res, next);
+    }
   });
 
   app.get("/api/callback", (req, res, next) => {

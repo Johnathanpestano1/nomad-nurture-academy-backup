@@ -45,6 +45,7 @@ import dualAiRoutes from './routes/dual-ai';
 import demoDualAiRoutes from './routes/demo-dual-ai';
 import curriculumRoutes from './routes/curriculum';
 import enhancedDualAiRoutes from './routes/enhanced-dual-ai';
+import demoAuthRoutes from './routes/demo-auth';
 
 const router = Router();
 
@@ -1042,6 +1043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai', demoDualAiRoutes); // Demo dual AI routes (no auth required)
   app.use('/api/curriculum', curriculumRoutes); // Curriculum structure and adaptive learning
   app.use('/api/ai', enhancedDualAiRoutes); // Enhanced dual AI with curriculum integration
+  app.use('/api/auth', demoAuthRoutes); // Demo authentication for development
   app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
   app.use('/api/assessment-engine', assessmentEngineRoutes);

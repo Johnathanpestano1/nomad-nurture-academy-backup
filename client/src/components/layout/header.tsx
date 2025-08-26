@@ -14,7 +14,13 @@ export default function Header({ activeView, onViewChange }: {
   const [location, setLocation] = useLocation();
 
   const handleLogin = () => {
-    window.location.href = '/api/login';
+    // Try Replit auth first, fallback to demo auth
+    try {
+      window.location.href = '/api/login';
+    } catch (error) {
+      console.log("Replit auth unavailable, using demo login");
+      window.location.href = '/api/auth/demo-login';
+    }
   };
 
   const handleLogout = () => {
@@ -82,15 +88,26 @@ export default function Header({ activeView, onViewChange }: {
               </div>
             ) : (
               <>
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogin}
-                  data-testid="button-login"
-                  className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
-                >
-                  Login
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    onClick={handleLogin}
+                    data-testid="button-login"
+                    className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
+                  >
+                    Login
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.location.href = '/api/auth/demo-login'}
+                    data-testid="button-demo-login"
+                    className="border-blue-300 text-blue-600 hover:bg-blue-50 font-medium px-3 py-2 rounded-xl transition-all duration-300 text-xs"
+                  >
+                    Demo
+                  </Button>
+                </div>
                 <Button 
                   asChild 
                   data-testid="button-start-free"
