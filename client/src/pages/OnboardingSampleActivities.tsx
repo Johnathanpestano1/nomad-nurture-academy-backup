@@ -908,7 +908,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`Where does this animal live?`)}
+              onClick={() => speak(`Where does this animal live? Your choices are: Ocean, Desert, Antarctica, or Forest.`)}
               className="gap-2"
               data-testid="button-hear-animal"
             >
