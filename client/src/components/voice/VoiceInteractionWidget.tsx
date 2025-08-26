@@ -26,6 +26,9 @@ interface VoiceInteractionWidgetProps {
   onSpeechEnd?: () => void;
   tier?: 'free' | 'explorer' | 'global_citizen';
   childId?: string;
+  expectedWords?: string[];
+  context?: string;
+  country?: string;
 }
 
 interface VoiceSettings {
@@ -41,7 +44,10 @@ export default function VoiceInteractionWidget({
   onSpeechStart, 
   onSpeechEnd,
   tier = 'free',
-  childId 
+  childId,
+  expectedWords,
+  context,
+  country
 }: VoiceInteractionWidgetProps) {
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
@@ -140,6 +146,17 @@ export default function VoiceInteractionWidget({
       formData.append('audio', audioBlob);
       formData.append('language', 'en-US');
       formData.append('ageGroup', ageGroup);
+      
+      // Add enhanced language context for foreign greetings
+      if (expectedWords) {
+        formData.append('expectedWords', JSON.stringify(expectedWords));
+      }
+      if (context) {
+        formData.append('context', context);
+      }
+      if (country) {
+        formData.append('country', country);
+      }
 
       const response = await fetch('/api/voice/stt', {
         method: 'POST',

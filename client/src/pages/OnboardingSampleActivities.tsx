@@ -540,6 +540,9 @@ export default function OnboardingSampleActivities() {
                           ageGroup={ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12'}
                           onTranscript={handleVoiceTranscript}
                           tier="free"
+                          expectedWords={[country.greeting]}
+                          context={`Learning greeting from ${country.name}`}
+                          country={country.name}
                         />
                         {voiceTranscript && (
                           <div className="mt-3 p-2 bg-white rounded border">

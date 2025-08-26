@@ -10,6 +10,14 @@ interface STTResult {
   language: string;
 }
 
+interface STTOptions {
+  language?: string;
+  ageGroup?: string;
+  expectedWords?: string[];
+  context?: string;
+  country?: string;
+}
+
 export class STTProxy {
   private apiKey: string;
   private endpoint: string;
@@ -21,7 +29,8 @@ export class STTProxy {
     this.tempDir = path.join(process.cwd(), 'temp');
   }
 
-  async processAudio(audioBuffer: Buffer, language: string = 'en-US', ageGroup?: string): Promise<STTResult> {
+  async processAudio(audioBuffer: Buffer, options: STTOptions = {}): Promise<STTResult> {
+    const { language = 'en-US', ageGroup, expectedWords, context, country } = options;
     if (!this.apiKey) {
       throw new Error('OpenAI API key not configured');
     }
@@ -41,8 +50,8 @@ export class STTProxy {
         formData.append('language', whisperLanguage);
       }
       
-      // Add child-friendly prompt to improve accuracy for young voices
-      const prompt = this.generateChildFriendlyPrompt(ageGroup);
+      // Add enhanced prompt with language context and expected words
+      const prompt = this.generateEnhancedPrompt(ageGroup, expectedWords, context, country);
       if (prompt) {
         formData.append('prompt', prompt);
       }
@@ -124,17 +133,48 @@ export class STTProxy {
     return languageMap[language] || language.split('-')[0];
   }
 
-  private generateChildFriendlyPrompt(ageGroup?: string): string | null {
-    if (!ageGroup) return null;
+  private generateEnhancedPrompt(ageGroup?: string, expectedWords?: string[], context?: string, country?: string): string | null {
+    let prompt = '';
     
-    // Age-specific prompts to improve transcription accuracy
-    const prompts: Record<string, string> = {
-      '2-4': 'This is a young child speaking. They might say simple words, colors, animals, family words like mama, papa, toys, games, snacks, or basic emotions like happy, sad.',
-      '5-7': 'This is a school-age child speaking. They might discuss learning topics like math, reading, science, friends at school, favorite activities, homework, or adventures.',
-      '8-12': 'This is a tween speaking. They might discuss complex topics like projects, research, opinions, hobbies, technology, world events, or academic subjects.'
-    };
+    // Add age-specific context
+    if (ageGroup) {
+      const agePrompts: Record<string, string> = {
+        '2-4': 'This is a young child speaking.',
+        '5-7': 'This is a school-age child speaking.',
+        '8-12': 'This is a tween speaking.'
+      };
+      prompt += agePrompts[ageGroup] || '';
+    }
     
-    return prompts[ageGroup] || null;
+    // Add language/country-specific context for better foreign word recognition
+    if (country && expectedWords && expectedWords.length > 0) {
+      const countryContexts: Record<string, string> = {
+        'Thailand': 'The speaker is learning Thai greetings. Listen for Thai words like "Sawadee" (hello).',
+        'France': 'The speaker is learning French greetings. Listen for French words like "Bonjour" (hello).',
+        'Mexico': 'The speaker is learning Spanish greetings. Listen for Spanish words like "Hola" (hello).',
+        'China': 'The speaker is learning Chinese greetings. Listen for Chinese words like "Ni hao" (hello).',
+        'Egypt': 'The speaker is learning Arabic greetings. Listen for Arabic words like "Marhaba" (hello).',
+        'Brazil': 'The speaker is learning Portuguese greetings. Listen for Portuguese words like "Olá" (hello).',
+        'Japan': 'The speaker is learning Japanese greetings. Listen for Japanese words like "Konnichiwa" (hello).',
+        'Kenya': 'The speaker is learning Swahili greetings. Listen for Swahili words like "Jambo" (hello).',
+        'Germany': 'The speaker is learning German greetings. Listen for German words like "Guten Tag" (hello).',
+        'Italy': 'The speaker is learning Italian greetings. Listen for Italian words like "Ciao" (hello).'
+      };
+      
+      const countryContext = countryContexts[country];
+      if (countryContext) {
+        prompt += ' ' + countryContext;
+      }
+      
+      prompt += ` Expected words: ${expectedWords.join(', ')}.`;
+    }
+    
+    // Add custom context if provided
+    if (context) {
+      prompt += ' ' + context;
+    }
+    
+    return prompt.trim() || null;
   }
 }
 

@@ -17,9 +17,17 @@ router.post('/stt', upload.single('audio'), async (req, res) => {
       return res.status(400).json({ error: 'No audio file provided' });
     }
 
-    const language = req.body.language || 'en-US';
-    const ageGroup = req.body.ageGroup;
-    const result = await sttProxy.processAudio(req.file.buffer, language, ageGroup);
+    const { language, ageGroup, expectedWords, context, country } = req.body;
+    
+    const options = {
+      language: language || 'en-US',
+      ageGroup,
+      expectedWords: expectedWords ? JSON.parse(expectedWords) : undefined,
+      context,
+      country
+    };
+    
+    const result = await sttProxy.processAudio(req.file.buffer, options);
     
     res.json({
       transcript: result.transcript,
