@@ -1234,7 +1234,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`${passportCountry.question} Count each one carefully. ${passportCountry.greeting} from ${passportCountry.name}!`)}
+              onClick={() => speak(`Say ${passportCountry.greeting}! ${passportCountry.question}`)}
               className="w-full gap-2"
               data-testid="button-hear-again"
             >
