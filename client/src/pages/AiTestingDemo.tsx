@@ -246,7 +246,8 @@ export default function AiTestingDemo() {
                 <h3 className="font-medium">Voice Chat</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-3">
-                Routes to <strong>GPT-4o</strong> optimized for natural conversation
+                Routes to <strong>GPT-4o</strong> optimized for natural conversation<br/>
+                <span className="text-xs text-orange-600">Note: Demo shows text response - full version would include audio</span>
               </p>
               <Button 
                 onClick={() => testVoiceInteraction.mutate(testContent)}
@@ -332,6 +333,12 @@ export default function AiTestingDemo() {
 
                     <div className="bg-gray-50 p-3 rounded text-sm">
                       <strong>Response:</strong>
+                      {type === 'voice_interactions' && (
+                        <div className="flex items-center gap-2 mt-1 mb-2">
+                          <Mic className="h-4 w-4 text-blue-600" />
+                          <span className="text-xs text-blue-600">In production: This would be spoken aloud using text-to-speech</span>
+                        </div>
+                      )}
                       <p className="mt-1">{response.content}</p>
                     </div>
 
