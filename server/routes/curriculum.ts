@@ -521,4 +521,472 @@ function generateLearningPath(ageBand: string, currentLevel: number, interests: 
   return path.sort((a, b) => a.difficulty - b.difficulty);
 }
 
+// Enhanced adaptive learning routes
+
+// Get adaptive learning path with AI integration
+router.get("/learning-path/:childId", isAuthenticated, async (req, res) => {
+  try {
+    const { childId } = req.params;
+    
+    // Handle demo users without database access
+    if (childId === "demo-child-1" || childId === "demo-child-2") {
+      const demoPath = generateDemoLearningPath(childId);
+      return res.json(demoPath);
+    }
+
+    // For real users, get from database
+    // TODO: Implement database lookup for child progress
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching learning path:", error);
+    res.status(500).json({ error: "Failed to fetch learning path" });
+  }
+});
+
+// Update learning progress with adaptive difficulty adjustment
+router.post("/progress/update", isAuthenticated, async (req, res) => {
+  try {
+    const { childId, lessonId, performance, timeSpent, responses, conversationHistory } = req.body;
+    
+    // Analyze performance for adaptive adjustments
+    const analysis = analyzePerformanceForAdaptation({
+      performance,
+      timeSpent,
+      responses,
+      conversationHistory
+    });
+    
+    // Detect misconceptions
+    const misconceptions = detectMisconceptions(responses, conversationHistory);
+    
+    // Generate next recommendations
+    const nextRecommendations = generateAdaptiveRecommendations(childId, analysis, misconceptions);
+    
+    res.json({
+      success: true,
+      analysis,
+      misconceptions,
+      adaptiveAdjustments: {
+        difficultyAdjustment: analysis.suggestedDifficultyChange,
+        focusAreas: analysis.strugglingConcepts,
+        reinforcementNeeded: misconceptions.length > 0
+      },
+      nextRecommendations
+    });
+  } catch (error) {
+    console.error("Error updating progress:", error);
+    res.status(500).json({ error: "Failed to update progress" });
+  }
+});
+
+// AI-optimized content enrichment for tutoring
+router.post("/ai-context/enrich", isAuthenticated, async (req, res) => {
+  try {
+    const { childId, topic, conversationHistory, currentDifficulty, strugglingAreas } = req.body;
+    
+    const enrichedContext = await enrichContextForTutoring({
+      childId,
+      topic,
+      conversationHistory: conversationHistory || [],
+      currentDifficulty: currentDifficulty || 3,
+      strugglingAreas: strugglingAreas || []
+    });
+    
+    res.json({
+      success: true,
+      deepseekContext: enrichedContext.deepseekPrompt,
+      openaiContext: enrichedContext.openaiPrompt,
+      routingRecommendation: enrichedContext.preferredProvider,
+      adaptiveSettings: enrichedContext.adaptiveSettings,
+      misconceptionFlags: enrichedContext.misconceptionFlags
+    });
+  } catch (error) {
+    console.error("Error enriching AI context:", error);
+    res.status(500).json({ error: "Failed to enrich AI context" });
+  }
+});
+
+// Misconception detection endpoint
+router.post("/misconceptions/detect", isAuthenticated, async (req, res) => {
+  try {
+    const { childId, subject, responses, conversationHistory } = req.body;
+    
+    const detectedMisconceptions = detectMisconceptions(responses, conversationHistory);
+    const remediation = generateRemediationPlan(detectedMisconceptions, subject);
+    
+    res.json({
+      success: true,
+      misconceptions: detectedMisconceptions,
+      remediation,
+      severity: detectedMisconceptions.length > 2 ? "high" : detectedMisconceptions.length > 0 ? "medium" : "low"
+    });
+  } catch (error) {
+    console.error("Error detecting misconceptions:", error);
+    res.status(500).json({ error: "Failed to detect misconceptions" });
+  }
+});
+
+// Helper functions for enhanced adaptive learning
+
+function generateDemoLearningPath(childId: string) {
+  const isEmma = childId === "demo-child-1";
+  const ageBand = isEmma ? "5-7" : "8-12";
+  
+  const demoPath = [
+    {
+      id: `${childId}-nutrition-1`,
+      title: isEmma ? "Exploring Colorful Foods" : "Understanding Food Groups",
+      subject: isEmma ? "Advanced Nutrition Science" : "Advanced Nutrition Science & Research Literacy",
+      difficulty: isEmma ? 2 : 4,
+      estimatedDuration: isEmma ? 15 : 25,
+      type: "lesson",
+      status: "available",
+      progress: 0,
+      aiOptimized: true,
+      skills: isEmma ? ["Color recognition in foods", "Basic vocabulary"] : ["Research methodology", "Critical thinking"]
+    },
+    {
+      id: `${childId}-climate-1`,
+      title: isEmma ? "Weather and Seasons" : "Climate Science Fundamentals",
+      subject: isEmma ? "Climate Action & Sustainability" : "Climate Science & Policy",
+      difficulty: isEmma ? 2 : 4,
+      estimatedDuration: isEmma ? 20 : 30,
+      type: "lesson",
+      status: "locked",
+      progress: 0,
+      aiOptimized: true,
+      skills: isEmma ? ["Weather observation", "Seasonal awareness"] : ["Climate modeling", "Policy analysis"]
+    }
+  ];
+  
+  return demoPath;
+}
+
+function analyzePerformanceForAdaptation(params: {
+  performance: any;
+  timeSpent: number;
+  responses: any[];
+  conversationHistory: any[];
+}) {
+  const { performance, timeSpent, responses, conversationHistory } = params;
+  
+  // Analyze conversation patterns for difficulty adjustment
+  const analysis = {
+    comprehensionLevel: calculateComprehensionLevel(responses, conversationHistory),
+    engagementLevel: calculateEngagementLevel(conversationHistory, timeSpent),
+    strugglingConcepts: identifyStrugglingSoncepts(responses, conversationHistory),
+    masteredConcepts: identifyMasteredConcepts(responses, conversationHistory),
+    suggestedDifficultyChange: 0,
+    recommendedApproach: "balanced"
+  };
+  
+  // Determine difficulty adjustment
+  if (analysis.comprehensionLevel < 0.6 || analysis.engagementLevel < 0.4) {
+    analysis.suggestedDifficultyChange = -1; // Decrease difficulty
+    analysis.recommendedApproach = "supportive";
+  } else if (analysis.comprehensionLevel > 0.9 && analysis.engagementLevel > 0.8) {
+    analysis.suggestedDifficultyChange = 1; // Increase difficulty
+    analysis.recommendedApproach = "challenging";
+  }
+  
+  return analysis;
+}
+
+function detectMisconceptions(responses: any[], conversationHistory: any[]) {
+  const misconceptions = [];
+  
+  // Common misconception patterns
+  const misconceptionPatterns = [
+    {
+      pattern: /all.*bad|never.*good|always.*unhealthy/i,
+      concept: "absolutist thinking about nutrition",
+      severity: "medium",
+      remediation: "Explain nutritional nuance and balance"
+    },
+    {
+      pattern: /organic.*no.*chemical|natural.*always.*better/i,
+      concept: "misunderstanding of chemical composition",
+      severity: "high",
+      remediation: "Clarify that everything is made of chemicals, including natural foods"
+    },
+    {
+      pattern: /climate.*not.*real|weather.*same.*climate/i,
+      concept: "climate vs weather confusion",
+      severity: "high",
+      remediation: "Distinguish between weather patterns and climate trends"
+    }
+  ];
+  
+  // Analyze recent conversation for misconceptions
+  const recentContent = conversationHistory
+    .slice(-10)
+    .map(msg => msg.content || msg.message || "")
+    .join(" ");
+  
+  misconceptionPatterns.forEach(pattern => {
+    if (pattern.pattern.test(recentContent)) {
+      misconceptions.push({
+        concept: pattern.concept,
+        severity: pattern.severity,
+        evidence: recentContent.match(pattern.pattern)?.[0] || "",
+        remediation: pattern.remediation,
+        detectedAt: new Date().toISOString()
+      });
+    }
+  });
+  
+  return misconceptions;
+}
+
+function generateRemediationPlan(misconceptions: any[], subject: string) {
+  return misconceptions.map(misconception => ({
+    misconception: misconception.concept,
+    strategy: "guided discovery",
+    activities: [
+      "Interactive Q&A to surface assumptions",
+      "Evidence-based examples",
+      "Guided practice with feedback",
+      "Concept reinforcement through application"
+    ],
+    aiGuidance: {
+      deepseek: "Provide structured, evidence-based corrections",
+      openai: "Use socratic questioning to guide discovery"
+    },
+    estimatedTime: 10,
+    difficulty: "adaptive"
+  }));
+}
+
+function generateAdaptiveRecommendations(childId: string, analysis: any, misconceptions: any[]) {
+  const recommendations = [];
+  
+  // Based on struggling concepts
+  analysis.strugglingConcepts.forEach((concept: string) => {
+    recommendations.push({
+      type: "remediation",
+      title: `Extra Practice: ${concept}`,
+      difficulty: Math.max(1, analysis.suggestedDifficultyChange),
+      reason: "Identified as challenging area",
+      aiOptimized: true
+    });
+  });
+  
+  // Based on misconceptions
+  misconceptions.forEach(misconception => {
+    recommendations.push({
+      type: "misconception_correction",
+      title: `Clarifying: ${misconception.concept}`,
+      difficulty: 2,
+      reason: "Misconception detected",
+      priority: misconception.severity === "high" ? "urgent" : "normal",
+      aiOptimized: true
+    });
+  });
+  
+  // Based on mastered concepts
+  analysis.masteredConcepts.forEach((concept: string) => {
+    recommendations.push({
+      type: "advancement",
+      title: `Advanced ${concept}`,
+      difficulty: analysis.suggestedDifficultyChange + 3,
+      reason: "Concept mastered, ready for advancement",
+      aiOptimized: true
+    });
+  });
+  
+  return recommendations.slice(0, 5); // Limit to 5 recommendations
+}
+
+async function enrichContextForTutoring(params: {
+  childId: string;
+  topic: string;
+  conversationHistory: any[];
+  currentDifficulty: number;
+  strugglingAreas: string[];
+}) {
+  const { childId, topic, conversationHistory, currentDifficulty, strugglingAreas } = params;
+  
+  // Get child's age band for demo users
+  const ageBand = childId === "demo-child-1" ? "5-7" : "8-12";
+  
+  // Analyze conversation for personalization
+  const personalization = analyzePersonalizationNeeds(conversationHistory, ageBand);
+  
+  // Generate AI-specific prompts
+  const deepseekPrompt = generateDeepseekPrompt(topic, ageBand, currentDifficulty, strugglingAreas, personalization);
+  const openaiPrompt = generateOpenaiPrompt(topic, ageBand, currentDifficulty, strugglingAreas, personalization);
+  
+  // Determine preferred AI provider based on topic and needs
+  const preferredProvider = determineOptimalProvider(topic, strugglingAreas, personalization);
+  
+  return {
+    deepseekPrompt,
+    openaiPrompt,
+    preferredProvider,
+    adaptiveSettings: {
+      difficulty: currentDifficulty,
+      personalizedApproach: personalization.recommendedApproach,
+      focusAreas: strugglingAreas,
+      misconceptionFlags: detectMisconceptions([], conversationHistory)
+    },
+    misconceptionFlags: detectMisconceptions([], conversationHistory)
+  };
+}
+
+function generateDeepseekPrompt(topic: string, ageBand: string, difficulty: number, strugglingAreas: string[], personalization: any) {
+  return `You are an expert educator providing structured, evidence-based tutoring for a ${ageBand} year old child.
+
+TOPIC: ${topic}
+DIFFICULTY LEVEL: ${difficulty}/5
+STRUGGLING AREAS: ${strugglingAreas.join(", ") || "None identified"}
+
+TEACHING APPROACH:
+- Provide clear, factual explanations with logical structure
+- Use step-by-step breakdowns for complex concepts
+- Include relevant research and evidence when appropriate
+- Focus on building systematic understanding
+
+PERSONALIZATION:
+- Learning style: ${personalization.learningStyle}
+- Preferred difficulty: ${personalization.preferredDifficulty}/5
+- Engagement level: ${personalization.engagementLevel}
+
+Please provide a comprehensive, structured response that builds understanding systematically.`;
+}
+
+function generateOpenaiPrompt(topic: string, ageBand: string, difficulty: number, strugglingAreas: string[], personalization: any) {
+  return `You are a creative, engaging tutor helping a ${ageBand} year old child explore and understand concepts through interactive conversation.
+
+TOPIC: ${topic}
+DIFFICULTY LEVEL: ${difficulty}/5
+AREAS NEEDING SUPPORT: ${strugglingAreas.join(", ") || "None identified"}
+
+TEACHING APPROACH:
+- Use creative storytelling and imaginative scenarios
+- Encourage curiosity through questions and discovery
+- Make learning interactive and conversational
+- Connect concepts to the child's interests and experiences
+
+PERSONALIZATION:
+- Learning style: ${personalization.learningStyle}
+- Engagement level: ${personalization.engagementLevel}
+- Cultural considerations: ${personalization.culturalConsiderations.join(", ") || "None noted"}
+
+Create an engaging, age-appropriate response that sparks curiosity and deeper understanding.`;
+}
+
+function determineOptimalProvider(topic: string, strugglingAreas: string[], personalization: any) {
+  // DeepSeek optimal for structured, factual content
+  const deepseekKeywords = ["research", "facts", "data", "systematic", "methodology", "analysis"];
+  
+  // OpenAI optimal for creative, conversational content
+  const openaiKeywords = ["creative", "story", "imagination", "discussion", "exploration", "discovery"];
+  
+  const topicLower = topic.toLowerCase();
+  const hasStruggling = strugglingAreas.length > 0;
+  
+  if (hasStruggling) {
+    // Use OpenAI for struggling students (more supportive, conversational)
+    return "openai";
+  }
+  
+  if (deepseekKeywords.some(keyword => topicLower.includes(keyword))) {
+    return "deepseek";
+  }
+  
+  if (openaiKeywords.some(keyword => topicLower.includes(keyword))) {
+    return "openai";
+  }
+  
+  // Default based on engagement level
+  return personalization.engagementLevel === "high" ? "openai" : "deepseek";
+}
+
+function calculateComprehensionLevel(responses: any[], conversationHistory: any[]): number {
+  // Analyze response quality and understanding indicators
+  const indicators = {
+    correctAnswers: 0,
+    totalQuestions: 0,
+    confusionMarkers: 0,
+    confidenceMarkers: 0
+  };
+  
+  conversationHistory.forEach(msg => {
+    const content = (msg.content || msg.message || "").toLowerCase();
+    
+    // Count confusion markers
+    if (content.includes("confused") || content.includes("don't understand") || content.includes("help")) {
+      indicators.confusionMarkers++;
+    }
+    
+    // Count confidence markers
+    if (content.includes("got it") || content.includes("understand") || content.includes("makes sense")) {
+      indicators.confidenceMarkers++;
+    }
+  });
+  
+  // Calculate comprehension score (0-1)
+  const baseScore = 0.7; // Default moderate comprehension
+  const confusionPenalty = indicators.confusionMarkers * 0.1;
+  const confidenceBonus = indicators.confidenceMarkers * 0.1;
+  
+  return Math.max(0, Math.min(1, baseScore - confusionPenalty + confidenceBonus));
+}
+
+function calculateEngagementLevel(conversationHistory: any[], timeSpent: number): number {
+  const messageCount = conversationHistory.length;
+  const averageResponseTime = timeSpent / Math.max(1, messageCount);
+  
+  // Engagement based on interaction frequency and time spent
+  let engagementScore = 0.5; // Base score
+  
+  if (messageCount > 10) engagementScore += 0.2;
+  if (averageResponseTime < 30) engagementScore += 0.2; // Quick responses indicate engagement
+  if (averageResponseTime > 120) engagementScore -= 0.2; // Very slow responses may indicate disengagement
+  
+  return Math.max(0, Math.min(1, engagementScore));
+}
+
+function identifyStrugglingSoncepts(responses: any[], conversationHistory: any[]): string[] {
+  const strugglingConcepts = [];
+  const recentContent = conversationHistory.slice(-10).map(msg => msg.content || msg.message || "").join(" ");
+  
+  // Pattern matching for struggling areas
+  const patterns = [
+    { pattern: /difficult.*nutrition|confuse.*food/i, concept: "Nutrition concepts" },
+    { pattern: /don't.*understand.*climate|climate.*hard/i, concept: "Climate science" },
+    { pattern: /math.*difficult|number.*confusing/i, concept: "Mathematical concepts" },
+    { pattern: /reading.*hard|words.*difficult/i, concept: "Reading comprehension" }
+  ];
+  
+  patterns.forEach(p => {
+    if (p.pattern.test(recentContent)) {
+      strugglingConcepts.push(p.concept);
+    }
+  });
+  
+  return strugglingConcepts;
+}
+
+function identifyMasteredConcepts(responses: any[], conversationHistory: any[]): string[] {
+  const masteredConcepts = [];
+  const recentContent = conversationHistory.slice(-10).map(msg => msg.content || msg.message || "").join(" ");
+  
+  // Pattern matching for mastered areas
+  const patterns = [
+    { pattern: /easy.*nutrition|understand.*food.*well/i, concept: "Basic nutrition" },
+    { pattern: /got.*climate|understand.*weather/i, concept: "Basic climate concepts" },
+    { pattern: /good.*math|easy.*numbers/i, concept: "Mathematical basics" },
+    { pattern: /read.*well|understand.*reading/i, concept: "Reading skills" }
+  ];
+  
+  patterns.forEach(p => {
+    if (p.pattern.test(recentContent)) {
+      masteredConcepts.push(p.concept);
+    }
+  });
+  
+  return masteredConcepts;
+}
+
 export default router;
