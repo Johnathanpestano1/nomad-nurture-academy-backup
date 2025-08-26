@@ -106,6 +106,9 @@ export default function OnboardingSampleActivities() {
             const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
             speak(transition, 'instruction');
             
+            // Clear previous transcript when moving to new country
+            setVoiceTranscript("");
+            
             setResponses({
               ...responses,
               [activity.id]: { countryIndex: newIndex }
@@ -549,6 +552,8 @@ export default function OnboardingSampleActivities() {
 
     if (currentActivityIndex < activities.length - 1) {
       setTimeout(() => {
+        // Clear transcript when moving to new activity
+        setVoiceTranscript("");
         setCurrentActivityIndex(currentActivityIndex + 1);
       }, 1500);
       
@@ -652,6 +657,7 @@ export default function OnboardingSampleActivities() {
                     {voiceEnabled && (
                       <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
                         <VoiceInteractionWidget
+                          key={`${currentActivityIndex}-${currentCountryIndex}`}
                           ageGroup={ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12'}
                           onTranscript={handleVoiceTranscript}
                           tier="free"

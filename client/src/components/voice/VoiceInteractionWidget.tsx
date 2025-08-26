@@ -29,6 +29,7 @@ interface VoiceInteractionWidgetProps {
   expectedWords?: string[];
   context?: string;
   country?: string;
+  key?: string | number; // Add key prop to force re-render when activity changes
 }
 
 interface VoiceSettings {
@@ -76,6 +77,11 @@ export default function VoiceInteractionWidget({
       cleanup();
     };
   }, []);
+
+  // Clear transcript when country/context changes (new activity)
+  useEffect(() => {
+    setTranscript("");
+  }, [country, context]);
 
   useEffect(() => {
     if (isListening) {
