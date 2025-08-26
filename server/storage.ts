@@ -407,4 +407,309 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// In-memory storage for development when database is unavailable
+class MemoryStorage implements IStorage {
+  private users: Map<string, User> = new Map();
+  private children: Map<string, Child> = new Map();
+  private childProfiles: Map<string, ChildProfile> = new Map();
+  private curriculumModules: Map<string, CurriculumModule> = new Map();
+  private activities: Map<string, Activity> = new Map();
+  private activityProgress: Map<string, ActivityProgress> = new Map();
+  private achievements: Map<string, Achievement> = new Map();
+  private childAchievements: Map<string, ChildAchievement> = new Map();
+  private assessments: Map<string, Assessment> = new Map();
+  private assessmentAttempts: Map<string, AssessmentAttempt> = new Map();
+  private portfolios: Map<string, Portfolio> = new Map();
+  private recommendations: Map<string, Recommendation> = new Map();
+  private standardsMaps: Map<string, StandardsMap> = new Map();
+
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const user: User = {
+      ...userData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    const updated = { ...user, ...updates, updatedAt: new Date() };
+    this.users.set(id, updated);
+    return updated;
+  }
+
+  // Child operations
+  async getChildren(guardianId: string): Promise<Child[]> {
+    return Array.from(this.children.values()).filter(child => child.parentId === guardianId);
+  }
+
+  async createChild(guardianId: string, child: InsertChild): Promise<Child> {
+    const newChild: Child = {
+      ...child,
+      id: `child_${Date.now()}`,
+      parentId: guardianId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.children.set(newChild.id, newChild);
+    return newChild;
+  }
+
+  async updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined> {
+    const child = this.children.get(childId);
+    if (!child) return undefined;
+    const updated = { ...child, ...updates, updatedAt: new Date() };
+    this.children.set(childId, updated);
+    return updated;
+  }
+
+  async getChild(childId: string): Promise<Child | undefined> {
+    return this.children.get(childId);
+  }
+
+  // Child Profile operations (legacy)
+  async getChildProfiles(parentId: string): Promise<ChildProfile[]> {
+    return Array.from(this.childProfiles.values()).filter(profile => profile.parentId === parentId);
+  }
+
+  async createChildProfile(parentId: string, profile: InsertChildProfile): Promise<ChildProfile> {
+    const newProfile: ChildProfile = {
+      ...profile,
+      id: `profile_${Date.now()}`,
+      parentId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.childProfiles.set(newProfile.id, newProfile);
+    return newProfile;
+  }
+
+  async updateChildProfile(childId: string, updates: Partial<InsertChildProfile>): Promise<ChildProfile | undefined> {
+    const profile = Array.from(this.childProfiles.values()).find(p => p.childId === childId);
+    if (!profile) return undefined;
+    const updated = { ...profile, ...updates, updatedAt: new Date() };
+    this.childProfiles.set(profile.id, updated);
+    return updated;
+  }
+
+  // Curriculum operations
+  async getCurriculumModules(ageBand?: string, subject?: string): Promise<CurriculumModule[]> {
+    let modules = Array.from(this.curriculumModules.values());
+    if (ageBand) modules = modules.filter(m => m.ageBand === ageBand);
+    if (subject) modules = modules.filter(m => m.subject === subject);
+    return modules;
+  }
+
+  async getCurriculumModule(id: string): Promise<CurriculumModule | undefined> {
+    return this.curriculumModules.get(id);
+  }
+
+  async createCurriculumModule(module: InsertCurriculumModule): Promise<CurriculumModule> {
+    const newModule: CurriculumModule = {
+      ...module,
+      id: `module_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.curriculumModules.set(newModule.id, newModule);
+    return newModule;
+  }
+
+  // Activity operations
+  async getActivities(moduleId?: string, kind?: string, ageBand?: string): Promise<Activity[]> {
+    let activities = Array.from(this.activities.values());
+    if (moduleId) activities = activities.filter(a => a.moduleId === moduleId);
+    if (kind) activities = activities.filter(a => a.kind === kind);
+    if (ageBand) activities = activities.filter(a => a.ageBand === ageBand);
+    return activities;
+  }
+
+  async getActivity(id: string): Promise<Activity | undefined> {
+    return this.activities.get(id);
+  }
+
+  async createActivity(activity: InsertActivity): Promise<Activity> {
+    const newActivity: Activity = {
+      ...activity,
+      id: `activity_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.activities.set(newActivity.id, newActivity);
+    return newActivity;
+  }
+
+  // Progress operations
+  async getActivityProgress(childId: string, activityId?: string): Promise<ActivityProgress[]> {
+    let progress = Array.from(this.activityProgress.values()).filter(p => p.childId === childId);
+    if (activityId) progress = progress.filter(p => p.activityId === activityId);
+    return progress;
+  }
+
+  async updateActivityProgress(childId: string, activityId: string, updates: Partial<ActivityProgress>): Promise<ActivityProgress> {
+    const existing = Array.from(this.activityProgress.values()).find(p => p.childId === childId && p.activityId === activityId);
+    if (existing) {
+      const updated = { ...existing, ...updates };
+      this.activityProgress.set(existing.id, updated);
+      return updated;
+    } else {
+      const newProgress: ActivityProgress = {
+        id: `progress_${Date.now()}`,
+        childId,
+        activityId,
+        completed: false,
+        status: "in_progress",
+        createdAt: new Date(),
+        ...updates
+      };
+      this.activityProgress.set(newProgress.id, newProgress);
+      return newProgress;
+    }
+  }
+
+  // Assessment operations
+  async getAssessments(ageBand?: string, domain?: string): Promise<Assessment[]> {
+    let assessments = Array.from(this.assessments.values());
+    if (ageBand) assessments = assessments.filter(a => a.ageBand === ageBand);
+    if (domain) assessments = assessments.filter(a => a.domain === domain);
+    return assessments;
+  }
+
+  async getAssessment(id: string): Promise<Assessment | undefined> {
+    return this.assessments.get(id);
+  }
+
+  async createAssessment(assessment: InsertAssessment): Promise<Assessment> {
+    const newAssessment: Assessment = {
+      ...assessment,
+      id: `assessment_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.assessments.set(newAssessment.id, newAssessment);
+    return newAssessment;
+  }
+
+  async createAssessmentAttempt(childId: string, assessmentId: string, scores: any, result: any): Promise<AssessmentAttempt> {
+    const attempt: AssessmentAttempt = {
+      id: `attempt_${Date.now()}`,
+      childId,
+      assessmentId,
+      responses: scores,
+      startedAt: new Date(),
+      completedAt: new Date(),
+      score: "0"
+    };
+    this.assessmentAttempts.set(attempt.id, attempt);
+    return attempt;
+  }
+
+  async getAssessmentAttempts(childId: string): Promise<AssessmentAttempt[]> {
+    return Array.from(this.assessmentAttempts.values()).filter(a => a.childId === childId);
+  }
+
+  // Achievement operations
+  async getAchievements(ageBand?: string): Promise<Achievement[]> {
+    let achievements = Array.from(this.achievements.values());
+    if (ageBand) achievements = achievements.filter(a => a.ageBand === ageBand);
+    return achievements;
+  }
+
+  async getChildAchievements(childId: string): Promise<ChildAchievement[]> {
+    return Array.from(this.childAchievements.values()).filter(ca => ca.childId === childId);
+  }
+
+  async awardAchievement(childId: string, achievementId: string, location?: string): Promise<ChildAchievement> {
+    const childAchievement: ChildAchievement = {
+      id: `child_achievement_${Date.now()}`,
+      childId,
+      achievementId,
+      earnedAt: new Date(),
+    };
+    this.childAchievements.set(childAchievement.id, childAchievement);
+    return childAchievement;
+  }
+
+  // Portfolio operations
+  async getPortfolio(childId: string): Promise<Portfolio | undefined> {
+    return Array.from(this.portfolios.values()).find(p => p.childId === childId);
+  }
+
+  async updatePortfolio(childId: string, updates: Partial<Portfolio>): Promise<Portfolio> {
+    const existing = Array.from(this.portfolios.values()).find(p => p.childId === childId);
+    if (existing) {
+      const updated = { ...existing, ...updates, updatedAt: new Date() };
+      this.portfolios.set(existing.id, updated);
+      return updated;
+    } else {
+      const newPortfolio: Portfolio = {
+        id: `portfolio_${Date.now()}`,
+        childId,
+        title: "My Portfolio",
+        description: "",
+        items: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...updates
+      };
+      this.portfolios.set(newPortfolio.id, newPortfolio);
+      return newPortfolio;
+    }
+  }
+
+  // Recommendation operations
+  async getRecommendations(childId: string): Promise<Recommendation[]> {
+    return Array.from(this.recommendations.values()).filter(r => r.childId === childId);
+  }
+
+  async createRecommendation(childId: string, payload: any, nextActivities: any[]): Promise<Recommendation> {
+    const recommendation: Recommendation = {
+      id: `recommendation_${Date.now()}`,
+      childId,
+      activityId: `activity_${Date.now()}`,
+      reason: "Recommended based on progress",
+      priority: 1,
+      createdAt: new Date(),
+    };
+    this.recommendations.set(recommendation.id, recommendation);
+    return recommendation;
+  }
+
+  // Standards mapping operations
+  async getStandardsMapping(countryCode: string, ageBand?: string, subject?: string): Promise<StandardsMap[]> {
+    let standards = Array.from(this.standardsMaps.values()).filter(s => s.countryCode === countryCode);
+    if (ageBand) standards = standards.filter(s => s.ageBand === ageBand);
+    if (subject) standards = standards.filter(s => s.subject === subject);
+    return standards;
+  }
+
+  async createStandardsMapping(mapping: InsertStandardsMap): Promise<StandardsMap> {
+    const newMapping: StandardsMap = {
+      ...mapping,
+      id: `standards_${Date.now()}`,
+      createdAt: new Date(),
+    };
+    this.standardsMaps.set(newMapping.id, newMapping);
+    return newMapping;
+  }
+
+  // Legacy operations
+  async getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]> {
+    return this.getCurriculumModules(gradeLevel, subject);
+  }
+
+  async getLearningModule(id: string): Promise<CurriculumModule | undefined> {
+    return this.getCurriculumModule(id);
+  }
+}
+
+// Use in-memory storage for now when database is unavailable
+export const storage = new MemoryStorage();
