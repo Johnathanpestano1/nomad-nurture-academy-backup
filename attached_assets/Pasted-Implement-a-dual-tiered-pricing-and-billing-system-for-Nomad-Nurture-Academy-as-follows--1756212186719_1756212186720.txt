@@ -1,0 +1,55 @@
+Implement a dual-tiered pricing and billing system for Nomad Nurture Academy as follows:
+
+---
+
+**1. Tiers and Features**
+
+- **Explorer (Freemium)**
+    - $0 per child per month
+    - Feature limits: 10,000 tokens & 20 requests per day per child
+    - Text-based AI tutoring only (no voice features)
+    - Single country curriculum (parent chooses at signup)
+    - Basic assessments and weekly summary
+    - Community support, offline packs (limited)
+- **Global Citizen (Paid)**
+    - $16 per child per month, billed monthly
+    - Family and term discounts: Sibling discount (5% per additional child); Term discounts (3 months: 5%, 6 months: 10%, annual: 20%)
+    - Unlimited AI use (subject to fair use policy)
+    - All features: text + voice AI, all curricula (AU/UK/US), adaptive assessments, advanced analytics
+    - Full offline mode, portfolio exports, email support
+    - Priority support
+
+---
+
+**2. Billing & Discount Logic**
+
+- Sibling discounts: Automatically apply 5% off for each additional child subscription (e.g., 2 kids = 5% off total, 3 kids = 10% off, capped at a reasonable max, e.g., 20%).
+- Term discounts: Deduct 5%, 10%, or 20% for 3-month, 6-month, or annual pre-pay; these stack after sibling discounts.
+- Show full price breakdown and effective rate during checkout ("Your Custom Pricing" summary).
+
+---
+
+**3. UI Implementation**
+
+- Pricing page: Side-by-side comparison table of both tiers, with features and limits visually clear.
+- Dynamic pricing calculator: Slider to select number of children, buttons for billing period, instantly updates price and discounts.
+- Show: number of children, plan selected, billing cycle, total, discounts, effective monthly rate.
+- Checkout and upgrade flow: Clear CTAs ("Get Started Free" for Explorer, "Go Premium" for Global Citizen), display trial if applicable.
+
+---
+
+**4. Backend Logic**
+
+- Track AI usage per child; block or throttle/free upgrade prompt if Freemium limits exceeded.
+- Calculate and store sibling/term discounts, track payment period, and generate invoices/receipts.
+- API supports plan switching, upgrading/downgrading, prorated if needed.
+- Store billing and discount details for family reference.
+
+---
+
+**5. Acceptance Criteria**
+
+- Both plans visible and selectable in UI, with clear feature/limit differentiation.
+- All price logic (per-child, sibling discount, term discount) applies and displays on pricing, checkout, and invoice.
+- Usage monitoring/fair use policy is enforced for Paid plan.
+- All corresponding database and API updates are made for new billing logic.

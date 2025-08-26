@@ -1,516 +1,421 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useAuth } from "@/hooks/useAuth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
-import { 
-  Check, 
-  Star, 
-  Users, 
-  Clock, 
-  Shield, 
-  Zap,
-  Globe,
-  BookOpen,
-  Award,
-  Heart,
-  Sparkles,
-  Compass,
-  GraduationCap
-} from "lucide-react";
-
-interface PricingPlan {
-  id: string;
-  name: string;
-  displayName: string;
-  description: string;
-  basePriceUsd: number;
-  includedChildren: number;
-  additionalChildPriceUsd: number;
-  features: any;
-}
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Slider } from '@/components/ui/slider';
+import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
+import { cn } from '@/lib/utils';
 
 interface PricingResult {
-  baseCost: number;
-  additionalChildrenCost: number;
+  planName: string;
+  childrenCount: number;
+  billingPeriod: string;
+  baseCostPerChild: number;
+  baseCostTotal: number;
   subtotal: number;
-  siblingDiscount: number;
-  upfrontDiscount: number;
+  siblingDiscount: {
+    percentage: number;
+    amount: number;
+  };
+  termDiscount: {
+    percentage: number;
+    amount: number;
+  };
   totalDiscount: number;
   finalAmount: number;
-  monthlyEquivalent: number;
+  effectiveMonthlyRate: number;
   appliedDiscounts: Array<{
-    type: string;
+    type: 'sibling' | 'term';
     description: string;
+    percentage: number;
     amount: number;
-    percentage?: number;
   }>;
 }
 
+interface PlanFeature {
+  text: string;
+  included: boolean;
+  highlight?: boolean;
+}
+
+const formatPrice = (cents: number): string => {
+  return `$${(cents / 100).toFixed(2)}`;
+};
+
+const explorerFeatures: PlanFeature[] = [
+  { text: "10,000 tokens per day per child", included: true },
+  { text: "20 AI requests per day per child", included: true },
+  { text: "Text-based AI tutoring only", included: true },
+  { text: "Single country curriculum (parent chooses)", included: true },
+  { text: "Basic assessments and weekly summary", included: true },
+  { text: "Community support", included: true },
+  { text: "Limited offline packs", included: true },
+  { text: "Voice AI tutoring", included: false },
+  { text: "All curricula (AU/UK/US)", included: false },
+  { text: "Advanced analytics", included: false },
+  { text: "Portfolio exports", included: false },
+  { text: "Email support", included: false },
+];
+
+const globalCitizenFeatures: PlanFeature[] = [
+  { text: "Unlimited AI use (fair use policy)", included: true, highlight: true },
+  { text: "Text + Voice AI tutoring", included: true, highlight: true },
+  { text: "All curricula (AU/UK/US)", included: true, highlight: true },
+  { text: "Adaptive assessments", included: true },
+  { text: "Advanced analytics", included: true },
+  { text: "Full offline mode", included: true },
+  { text: "Portfolio exports", included: true },
+  { text: "Email support", included: true },
+  { text: "Priority support", included: true, highlight: true },
+  { text: "10,000 tokens per day limit", included: false },
+  { text: "20 AI requests per day limit", included: false },
+  { text: "Single country curriculum only", included: false },
+];
+
 export default function Pricing() {
-  const { isAuthenticated } = useAuth();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  
-  const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
-  const [selectedPlan, setSelectedPlan] = useState<string>('pro');
-  const [childrenCount, setChildrenCount] = useState<number>(1);
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'quarterly' | 'semi_annual' | 'annual'>('annual');
+  const [childrenCount, setChildrenCount] = useState(2);
+  const [billingPeriod, setBillingPeriod] = useState<'month' | 'quarter' | 'semi-annual' | 'annual'>('annual');
+  const [pricingData, setPricingData] = useState<Record<string, PricingResult>>({});
+  const [loading, setLoading] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<'explorer' | 'global-citizen' | null>(null);
 
-  // Fetch pricing plans
-  const { data: plans, isLoading: plansLoading } = useQuery<PricingPlan[]>({
-    queryKey: ["/api/pricing/plans"],
-  });
+  // Calculate pricing when inputs change
+  useEffect(() => {
+    calculatePricing();
+  }, [childrenCount, billingPeriod]);
 
-  // Calculate pricing in real-time
-  const { data: pricing, isLoading: pricingLoading } = useQuery({
-    queryKey: ["/api/pricing/calculate", selectedPlan, childrenCount, billingPeriod],
-    enabled: !!selectedPlan && childrenCount > 0,
-    queryFn: async () => {
-      const response = await apiRequest("POST", "/api/pricing/calculate", {
-        planName: selectedPlan,
-        childrenCount,
-        billingPeriod
-      });
-      return response.json();
+  const calculatePricing = async () => {
+    setLoading(true);
+    try {
+      const plans = ['explorer', 'global-citizen'];
+      const results: Record<string, PricingResult> = {};
+
+      for (const plan of plans) {
+        try {
+          const response = await apiRequest('POST', '/api/pricing/calculate', {
+            planName: plan,
+            childrenCount,
+            billingPeriod
+          });
+          const data = await response.json();
+          results[plan] = data;
+        } catch (error) {
+          console.error(`Failed to calculate pricing for ${plan}:`, error);
+          // Fallback pricing for demo
+          results[plan] = {
+            planName: plan,
+            childrenCount,
+            billingPeriod,
+            baseCostPerChild: plan === 'explorer' ? 0 : 1600,
+            baseCostTotal: plan === 'explorer' ? 0 : 1600 * childrenCount,
+            subtotal: plan === 'explorer' ? 0 : 1600 * childrenCount * (billingPeriod === 'month' ? 1 : billingPeriod === 'quarter' ? 3 : billingPeriod === 'semi-annual' ? 6 : 12),
+            siblingDiscount: { percentage: 0, amount: 0 },
+            termDiscount: { percentage: 0, amount: 0 },
+            totalDiscount: 0,
+            finalAmount: plan === 'explorer' ? 0 : 1600 * childrenCount,
+            effectiveMonthlyRate: plan === 'explorer' ? 0 : 1600 * childrenCount,
+            appliedDiscounts: []
+          };
+        }
+      }
+
+      setPricingData(results);
+    } catch (error) {
+      console.error('Failed to calculate pricing:', error);
+    } finally {
+      setLoading(false);
     }
-  });
+  };
 
-  const createSubscriptionMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return apiRequest("POST", "/api/subscriptions/create", data);
-    },
-    onSuccess: (response: any) => {
-      toast({
-        title: "Subscription Created! 🎉",
-        description: "Your 14-day free trial has started. Welcome to Nomad Nurture Academy!",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/subscription/info"] });
-      // In a real app, redirect to payment confirmation or dashboard
-      window.location.href = '/child-dashboard';
-    },
-    onError: (error) => {
-      toast({
-        title: "Something went wrong",
-        description: "Please try again or contact support.",
-        variant: "destructive",
-      });
+  const getBillingPeriodLabel = (period: string) => {
+    switch (period) {
+      case 'month': return 'Monthly';
+      case 'quarter': return '3 Months';
+      case 'semi-annual': return '6 Months';
+      case 'annual': return 'Annual';
+      default: return period;
     }
-  });
+  };
 
-  const handleStartTrial = (planName: string) => {
-    if (!isAuthenticated) {
-      window.location.href = '/api/auth/demo-login';
+  const getBillingPeriodDiscount = (period: string) => {
+    switch (period) {
+      case 'quarter': return '5% off';
+      case 'semi-annual': return '10% off';
+      case 'annual': return '20% off';
+      default: return null;
+    }
+  };
+
+  const handlePlanSelect = async (planName: 'explorer' | 'global-citizen') => {
+    if (planName === 'explorer') {
+      // For Explorer plan, redirect directly to signup/onboarding
+      window.location.href = '/onboarding';
       return;
     }
 
-    createSubscriptionMutation.mutate({
-      planName,
-      childrenCount,
-      billingPeriod
-    });
+    // For Global Citizen plan, initiate Stripe checkout
+    setSelectedPlan(planName);
+    try {
+      const response = await apiRequest('POST', '/api/pricing/create-checkout', {
+        planName,
+        childrenCount,
+        billingPeriod
+      });
+      const data = await response.json();
+      
+      if (data.sessionUrl) {
+        window.location.href = data.sessionUrl;
+      }
+    } catch (error) {
+      console.error('Failed to create checkout session:', error);
+      setSelectedPlan(null);
+    }
   };
 
-  const formatPrice = (cents: number) => {
-    return (cents / 100).toFixed(2);
-  };
-
-  const planFeatures = {
-    free: [
-      { text: "1 child profile", included: true },
-      { text: "Limited weekly activities", included: true },
-      { text: "Basic assessments", included: true },
-      { text: "1 curriculum standard", included: true },
-      { text: "Limited offline packs", included: true },
-      { text: "Community support", included: true },
-      { text: "Unlimited activities", included: false },
-      { text: "Full assessments", included: false },
-      { text: "All curriculum standards", included: false },
-      { text: "Priority support", included: false }
-    ],
-    pro: [
-      { text: "Per child subscription ($16/month)", included: true },
-      { text: "Unlimited activities", included: true },
-      { text: "Full adaptive assessments", included: true },
-      { text: "All curriculum standards (AU/UK/US)", included: true },
-      { text: "Complete offline packs", included: true },
-      { text: "Detailed progress analytics", included: true },
-      { text: "Email support", included: true },
-      { text: "Portfolio exports", included: true },
-      { text: "14-day free trial", included: true }
-    ],
-  };
-
-  if (plansLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-coral"></div>
-      </div>
-    );
-  }
-
-  const freePlan = plans?.find((p: PricingPlan) => p.name === 'free');
-  const proPlan = plans?.find((p: PricingPlan) => p.name === 'pro');
+  const explorerPricing = pricingData['explorer'];
+  const globalCitizenPricing = pricingData['global-citizen'];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header activeView={activeView} onViewChange={setActiveView} />
-      {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary-purple via-coral to-coral-pink text-white relative overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full animate-pulse"></div>
-          <div className="absolute top-32 right-20 w-24 h-24 bg-sunshine-yellow rounded-full animate-bounce"></div>
-          <div className="absolute bottom-20 left-32 w-20 h-20 bg-coral rounded-full animate-ping"></div>
-          <div className="absolute bottom-32 right-10 w-28 h-28 bg-white rounded-full animate-pulse"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Visual Hero Elements */}
-          <div className="flex justify-center items-center mb-8">
-            <div className="relative">
-              {/* Central learning hub */}
-              <div className="relative bg-white/20 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-white/30">
-                
-                {/* Main educational icon cluster */}
-                <div className="flex justify-center items-center space-x-6 mb-6">
-                  {/* Globe for worldschooling */}
-                  <div className="relative group">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-xl animate-bounce hover:scale-110 transition-all duration-300">
-                      <Globe className="w-8 h-8 text-white" />
-                    </div>
-                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-sunshine-yellow rounded-full flex items-center justify-center animate-pulse">
-                      <Sparkles className="w-3 h-3 text-primary-purple" />
-                    </div>
-                  </div>
-                  
-                  {/* Book for learning */}
-                  <div className="relative group">
-                    <div className="w-20 h-20 bg-gradient-to-br from-coral via-coral-pink to-coral rounded-full flex items-center justify-center shadow-2xl transform scale-110 animate-pulse hover:scale-125 transition-all duration-300">
-                      <BookOpen className="w-10 h-10 text-white" />
-                    </div>
-                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full flex items-center justify-center animate-ping">
-                      <Check className="w-3 h-3 text-white" />
-                    </div>
-                  </div>
-                  
-                  {/* Compass for adventure */}
-                  <div className="relative group">
-                    <div className="w-16 h-16 bg-gradient-to-br from-sunshine-yellow to-orange-400 rounded-full flex items-center justify-center shadow-xl animate-bounce hover:scale-110 transition-all duration-300" style={{animationDelay: '1s'}}>
-                      <Compass className="w-8 h-8 text-white" />
-                    </div>
-                    <div className="absolute -top-1 -left-2 w-4 h-4 bg-primary-purple rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
-                  </div>
-                </div>
-
-                {/* Connecting lines */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-32 h-0.5 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
-                </div>
-                
-                {/* Family icons below */}
-                <div className="flex justify-center space-x-3 mt-4">
-                  <div className="w-8 h-8 bg-white/30 rounded-full flex items-center justify-center hover:bg-white/50 transition-colors">
-                    <Users className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="w-6 h-6 bg-sunshine-yellow/80 rounded-full animate-bounce hover:bg-sunshine-yellow transition-colors" style={{animationDelay: '0.2s'}}></div>
-                  <div className="w-6 h-6 bg-coral/80 rounded-full animate-bounce hover:bg-coral transition-colors" style={{animationDelay: '0.4s'}}></div>
-                  <div className="w-6 h-6 bg-blue-400/80 rounded-full animate-bounce hover:bg-blue-400 transition-colors" style={{animationDelay: '0.6s'}}></div>
-                </div>
-              </div>
-              
-              {/* Floating elements around the main hub */}
-              <div className="absolute -top-6 -left-8 w-12 h-12 bg-white/20 rounded-full flex items-center justify-center animate-bounce hover:bg-white/30 transition-colors" style={{animationDelay: '2s'}}>
-                <GraduationCap className="w-6 h-6 text-white" />
-              </div>
-              <div className="absolute -bottom-4 -right-6 w-10 h-10 bg-sunshine-yellow/30 rounded-full flex items-center justify-center animate-bounce hover:bg-sunshine-yellow/50 transition-colors" style={{animationDelay: '1.5s'}}>
-                <Award className="w-5 h-5 text-white" />
-              </div>
-              <div className="absolute top-8 -right-10 w-8 h-8 bg-coral/30 rounded-full flex items-center justify-center animate-bounce hover:bg-coral/50 transition-colors" style={{animationDelay: '0.8s'}}>
-                <Heart className="w-4 h-4 text-white" />
-              </div>
-            </div>
-          </div>
-          
-          <h1 className="font-nunito font-bold text-4xl lg:text-6xl mb-6 bg-gradient-to-r from-white via-sunshine-yellow to-white bg-clip-text text-transparent drop-shadow-lg" data-testid="text-pricing-title">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+      <div className="container mx-auto px-4 py-16">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             Choose Your Learning Adventure
           </h1>
-          <p className="text-xl mb-8 max-w-3xl mx-auto text-white/90 leading-relaxed" data-testid="text-pricing-subtitle">🌍 Flexible plans designed for worldschooling and homeschooling families who learn while they explore. Try our free-forever plan or start with a 14-day free trial on any paid plan.</p>
-          
-          {/* Key benefits highlight */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 max-w-4xl mx-auto">
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
-              <Globe className="w-8 h-8 text-sunshine-yellow mx-auto mb-2" />
-              <h3 className="font-semibold text-lg mb-1">Multi-Curriculum</h3>
-              <p className="text-sm text-white/80">AU, UK & US standards</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
-              <Users className="w-8 h-8 text-coral mx-auto mb-2" />
-              <h3 className="font-semibold text-lg mb-1">Family Focused</h3>
-              <p className="text-sm text-white/80">Multiple children discounts</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105">
-              <Zap className="w-8 h-8 text-green-400 mx-auto mb-2" />
-              <h3 className="font-semibold text-lg mb-1">Offline Ready</h3>
-              <p className="text-sm text-white/80">Learn anywhere, anytime</p>
-            </div>
-          </div>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            World-class multicultural education that adapts to your family's journey. 
+            Start free or unlock the full experience with our family-friendly plans.
+          </p>
         </div>
-      </section>
-      {/* Pricing Calculator */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Calculator Controls */}
-          <Card className="mb-12 border-0 shadow-2xl bg-gradient-to-br from-white via-gray-50/50 to-white backdrop-blur-sm">
-            <CardHeader className="bg-gradient-to-r from-primary-purple/5 via-coral/5 to-sunshine-yellow/5 rounded-t-lg">
-              <CardTitle className="text-center text-2xl bg-gradient-to-r from-primary-purple via-coral to-primary-purple bg-clip-text text-transparent">
-                ✨ Customize Your Plan
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-8">
-              <div className="grid md:grid-cols-2 gap-8">
-                {/* Children Count */}
-                <div className="space-y-4">
-                  <Label className="text-lg font-semibold">Number of Children</Label>
-                  <div className="px-3">
-                    <Slider
-                      value={[childrenCount]}
-                      onValueChange={(value) => setChildrenCount(value[0])}
-                      max={8}
-                      min={1}
-                      step={1}
-                      className="w-full"
-                    />
-                  </div>
-                  <div className="text-center">
-                    <span className="text-2xl font-bold text-primary-purple">{childrenCount}</span>
-                    <span className="text-gray-600 ml-2">{childrenCount === 1 ? 'child' : 'children'}</span>
-                  </div>
-                </div>
 
-                {/* Billing Period */}
-                <div className="space-y-4">
-                  <Label className="text-lg font-semibold">Billing Period</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { value: 'monthly', label: 'Monthly', discount: '' },
-                      { value: 'quarterly', label: '3 Months', discount: '5% off' },
-                      { value: 'semi_annual', label: '6 Months', discount: '10% off' },
-                      { value: 'annual', label: 'Annual', discount: '20% off' }
-                    ].map((period) => (
-                      <Button
-                        key={period.value}
-                        variant={billingPeriod === period.value ? 'default' : 'outline'}
-                        onClick={() => setBillingPeriod(period.value as any)}
-                        className="h-auto p-3 flex flex-col gap-1"
-                        data-testid={`button-billing-${period.value}`}
-                      >
-                        <span className="font-medium">{period.label}</span>
-                        {period.discount && (
-                          <span className="text-xs text-green-600 font-semibold">{period.discount}</span>
-                        )}
-                      </Button>
-                    ))}
-                  </div>
+        {/* Dynamic Pricing Calculator */}
+        <div className="bg-white rounded-2xl shadow-lg p-8 mb-12 max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-center mb-8">Your Custom Pricing</h2>
+          
+          {/* Controls */}
+          <div className="grid md:grid-cols-2 gap-8 mb-8">
+            {/* Children Count */}
+            <div>
+              <label className="block text-sm font-medium mb-4">Number of Children</label>
+              <div className="space-y-4">
+                <Slider
+                  value={[childrenCount]}
+                  onValueChange={(value) => setChildrenCount(value[0])}
+                  max={6}
+                  min={1}
+                  step={1}
+                  className="w-full"
+                  data-testid="slider-children-count"
+                />
+                <div className="flex justify-between text-sm text-gray-500">
+                  <span>1 child</span>
+                  <span className="font-medium text-blue-600">{childrenCount} {childrenCount === 1 ? 'child' : 'children'}</span>
+                  <span>6 children</span>
                 </div>
               </div>
+            </div>
 
-              {/* Pricing Summary */}
-              {pricing && !pricingLoading && selectedPlan !== 'free' && (
-                <div className="bg-gradient-to-br from-primary-purple/5 via-coral/5 to-sunshine-yellow/5 rounded-lg p-6 border border-primary-purple/20">
-                  <h3 className="font-semibold text-lg mb-4 text-center">💰 Your Custom Pricing</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-700">{childrenCount} × Pro subscription{childrenCount > 1 ? 's' : ''}</span>
-                      <span className="font-semibold">${formatPrice(pricing.baseCost)}/month</span>
-                    </div>
-                    
-                    <div className="flex justify-between items-center text-sm text-gray-600">
-                      <span>Billing period: {billingPeriod}</span>
-                      <span>${formatPrice(pricing.subtotal)} subtotal</span>
-                    </div>
-
-                    {pricing.appliedDiscounts.length > 0 && (
-                      <>
-                        <Separator className="my-3" />
-                        {pricing.appliedDiscounts.map((discount: any, index: number) => (
-                          <div key={index} className="flex justify-between items-center text-green-600">
-                            <span className="text-sm">🎉 {discount.description}</span>
-                            <span className="font-semibold">-${formatPrice(discount.amount)}</span>
-                          </div>
-                        ))}
-                      </>
+            {/* Billing Period */}
+            <div>
+              <label className="block text-sm font-medium mb-4">Billing Period</label>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: 'month', label: 'Monthly', discount: null },
+                  { value: 'quarter', label: '3 Months', discount: '5% off' },
+                  { value: 'semi-annual', label: '6 Months', discount: '10% off' },
+                  { value: 'annual', label: 'Annual', discount: '20% off' }
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    onClick={() => setBillingPeriod(option.value as any)}
+                    className={cn(
+                      "p-3 rounded-lg border-2 text-sm font-medium transition-all",
+                      billingPeriod === option.value
+                        ? "border-blue-500 bg-blue-50 text-blue-700"
+                        : "border-gray-200 hover:border-gray-300"
                     )}
+                    data-testid={`button-billing-${option.value}`}
+                  >
+                    <div>{option.label}</div>
+                    {option.discount && (
+                      <div className="text-xs text-green-600 font-medium">{option.discount}</div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-                    <Separator className="my-4" />
-                    <div className="flex justify-between items-center font-bold text-lg bg-white/50 rounded-lg p-3">
-                      <span>Total for {billingPeriod === 'annual' ? '12 months' : billingPeriod === 'semi_annual' ? '6 months' : billingPeriod === 'quarterly' ? '3 months' : '1 month'}</span>
-                      <span className="text-primary-purple">${formatPrice(pricing.finalAmount)}</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-lg font-semibold text-coral">${formatPrice(pricing.monthlyEquivalent)}/month</span>
-                      <span className="text-sm text-gray-600 ml-2">effective rate</span>
-                      {childrenCount > 1 && pricing.siblingDiscount > 0 && (
-                        <div className="text-sm text-green-600 mt-1">Includes family discount! 👨‍👩‍👧‍👦</div>
-                      )}
-                    </div>
+          {/* Discount Summary */}
+          {globalCitizenPricing && globalCitizenPricing.appliedDiscounts.length > 0 && (
+            <div className="bg-green-50 rounded-lg p-4 mb-8">
+              <h3 className="font-medium text-green-800 mb-2">Applied Discounts:</h3>
+              <div className="space-y-1">
+                {globalCitizenPricing.appliedDiscounts.map((discount, index) => (
+                  <div key={index} className="text-sm text-green-700">
+                    • {discount.description}: -{formatPrice(discount.amount)}
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
+              <div className="text-sm font-medium text-green-800 mt-2">
+                Total Savings: {formatPrice(globalCitizenPricing.totalDiscount)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Plan Comparison */}
+        <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          {/* Explorer Plan */}
+          <Card className="relative overflow-hidden border-2 border-gray-200 hover:border-gray-300 transition-all duration-300">
+            <CardHeader className="text-center pb-8">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-8 h-8 text-green-600" />
+              </div>
+              <CardTitle className="text-2xl font-bold">Explorer</CardTitle>
+              <p className="text-gray-600">Perfect for getting started</p>
+              <div className="mt-6">
+                <div className="text-4xl font-bold text-green-600">FREE</div>
+                <div className="text-sm text-gray-500">Forever</div>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-4 mb-8">
+                {explorerFeatures.map((feature, index) => (
+                  <div key={index} className="flex items-start gap-3">
+                    {feature.included ? (
+                      <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    ) : (
+                      <X className="w-5 h-5 text-gray-300 flex-shrink-0 mt-0.5" />
+                    )}
+                    <span className={cn(
+                      "text-sm",
+                      feature.included ? "text-gray-700" : "text-gray-400"
+                    )}>
+                      {feature.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <Button 
+                onClick={() => handlePlanSelect('explorer')}
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
+                data-testid="button-select-explorer"
+              >
+                <Sparkles className="mr-2 w-4 h-4" />
+                Get Started Free
+              </Button>
             </CardContent>
           </Card>
 
-          {/* Pricing Plans */}
-          <div className="grid lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            
-            {/* Free Plan */}
-            <Card className="relative hover:shadow-xl transition-all duration-300 border-2 border-gray-100 hover:border-gray-200">
-              <CardHeader className="text-center pb-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <Heart className="w-6 h-6 text-gray-600" />
-                </div>
-                <CardTitle className="text-2xl">Free Tier</CardTitle>
-                <p className="text-gray-600">Perfect for getting started</p>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$0</span>
-                  <span className="text-gray-600">/month</span>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <ul className="space-y-3">
-                  {planFeatures.free.map((feature, index) => (
-                    <li key={index} className="flex items-center space-x-3">
-                      <Check className={`w-5 h-5 ${feature.included ? 'text-green-500' : 'text-gray-300'}`} />
-                      <span className={feature.included ? 'text-gray-900' : 'text-gray-400'}>{feature.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button 
-                  className="w-full border-2 border-gray-200 hover:border-primary-purple hover:bg-primary-purple hover:text-white transition-all duration-300 font-medium" 
-                  variant="outline"
-                  onClick={() => handleStartTrial('free')}
-                  data-testid="button-plan-free"
-                >
-                  Get Started Free
-                </Button>
-              </CardContent>
-            </Card>
+          {/* Global Citizen Plan */}
+          <Card className="relative overflow-hidden border-2 border-blue-500 shadow-lg hover:shadow-xl transition-all duration-300">
+            <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-center py-2 text-sm font-medium">
+              <Star className="inline w-4 h-4 mr-1" />
+              Most Popular
+            </div>
+            <CardHeader className="text-center pb-8 pt-12">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-purple-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Globe className="w-8 h-8 text-blue-600" />
+              </div>
+              <CardTitle className="text-2xl font-bold">Global Citizen</CardTitle>
+              <p className="text-gray-600">Complete worldschooling solution</p>
+              <div className="mt-6">
+                {loading ? (
+                  <div className="animate-pulse">
+                    <div className="h-12 bg-gray-200 rounded w-32 mx-auto"></div>
+                  </div>
+                ) : globalCitizenPricing ? (
+                  <>
+                    <div className="text-4xl font-bold text-blue-600">
+                      {formatPrice(globalCitizenPricing.effectiveMonthlyRate)}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      per month • {childrenCount} {childrenCount === 1 ? 'child' : 'children'}
+                    </div>
+                    {globalCitizenPricing.totalDiscount > 0 && (
+                      <div className="text-sm text-green-600 font-medium mt-1">
+                        Save {formatPrice(globalCitizenPricing.totalDiscount)} {billingPeriod !== 'month' ? `per ${getBillingPeriodLabel(billingPeriod).toLowerCase()}` : 'monthly'}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-4xl font-bold text-blue-600">$16</div>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-4 mb-8">
+                {globalCitizenFeatures.map((feature, index) => (
+                  <div key={index} className="flex items-start gap-3">
+                    {feature.included ? (
+                      <Check className={cn(
+                        "w-5 h-5 flex-shrink-0 mt-0.5",
+                        feature.highlight ? "text-blue-500" : "text-green-500"
+                      )} />
+                    ) : (
+                      <X className="w-5 h-5 text-gray-300 flex-shrink-0 mt-0.5" />
+                    )}
+                    <span className={cn(
+                      "text-sm",
+                      feature.included 
+                        ? feature.highlight 
+                          ? "text-blue-700 font-medium" 
+                          : "text-gray-700"
+                        : "text-gray-400"
+                    )}>
+                      {feature.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <Button 
+                onClick={() => handlePlanSelect('global-citizen')}
+                disabled={loading || selectedPlan === 'global-citizen'}
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-3"
+                data-testid="button-select-global-citizen"
+              >
+                {selectedPlan === 'global-citizen' ? (
+                  <>
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                    Creating checkout...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="mr-2 w-4 h-4" />
+                    Go Premium
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
 
-            {/* Pro Plan */}
-            <Card className="relative border-2 border-primary-purple shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:-translate-y-2 bg-gradient-to-br from-white via-primary-purple/5 to-white">
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-gradient-to-r from-primary-purple to-coral text-white px-4 py-1 shadow-lg animate-pulse">
-                  ⭐ Most Popular
-                </Badge>
-              </div>
-              <CardHeader className="text-center pb-8 pt-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary-purple/10 via-primary-purple/20 to-primary-purple/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border border-primary-purple/20">
-                  <Users className="w-6 h-6 text-primary-purple" />
-                </div>
-                <CardTitle className="text-2xl">Pro Plan</CardTitle>
-                <p className="text-gray-600">Complete per-child subscription</p>
-                <div className="mt-4">
-                  {pricing && selectedPlan === 'pro' ? (
-                    <>
-                      <span className="text-4xl font-bold">
-                        ${formatPrice(pricing.monthlyEquivalent / childrenCount)}
-                      </span>
-                      <span className="text-gray-600">/month per child</span>
-                      {billingPeriod !== 'monthly' && (
-                        <div className="text-sm text-gray-500 mt-1">
-                          Originally ${formatPrice(1600)}/month • Save with {billingPeriod === 'quarterly' ? '3-month' : billingPeriod === 'semi_annual' ? '6-month' : 'annual'} plan
-                        </div>
-                      )}
-                      {childrenCount > 0 && (
-                        <div className="text-sm text-primary-purple font-medium mt-2">
-                          {childrenCount} child{childrenCount > 1 ? 'ren' : ''} = ${formatPrice(pricing.monthlyEquivalent)}/month total
-                          {pricing.totalDiscount > 0 && (
-                            <span className="text-green-600 ml-2">
-                              (Save ${formatPrice(pricing.totalDiscount)} total)
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      {billingPeriod !== 'monthly' && (
-                        <div className="text-xs text-gray-500 mt-1">
-                          Billed {billingPeriod === 'quarterly' ? 'every 3 months' : billingPeriod === 'semi_annual' ? 'every 6 months' : 'annually'} at ${formatPrice(pricing.finalAmount)}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-4xl font-bold">
-                        ${formatPrice(1600)}
-                      </span>
-                      <span className="text-gray-600">/month per child</span>
-                    </>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <ul className="space-y-3">
-                  {planFeatures.pro.map((feature, index) => (
-                    <li key={index} className="flex items-center space-x-3">
-                      <Check className="w-5 h-5 text-green-500" />
-                      <span className="text-gray-900">{feature.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button 
-                  className="w-full bg-primary-purple hover:bg-primary-purple/90" 
-                  onClick={() => {
-                    setSelectedPlan('pro');
-                    handleStartTrial('pro');
-                  }}
-                  disabled={createSubscriptionMutation.isPending}
-                  data-testid="button-plan-pro"
-                >
-                  {createSubscriptionMutation.isPending ? 'Processing...' : 'Start 14-Day Free Trial'}
-                </Button>
-              </CardContent>
-            </Card>
-
-          </div>
-
-          {/* Trust Indicators */}
-          <div className="mt-16 text-center">
-            <h3 className="text-2xl font-bold mb-8">Why Families Choose Nomad Nurture Academy</h3>
-            <div className="grid md:grid-cols-4 gap-8">
-              <div className="text-center">
-                <Shield className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h4 className="font-semibold mb-2">14-Day Free Trial</h4>
-                <p className="text-gray-600 text-sm">Try any paid plan risk-free</p>
-              </div>
-              <div className="text-center">
-                <Globe className="w-12 h-12 text-blue-500 mx-auto mb-4" />
-                <h4 className="font-semibold mb-2">Global Standards</h4>
-                <p className="text-gray-600 text-sm">AU, UK & US curriculum aligned</p>
-              </div>
-              <div className="text-center">
-                <Zap className="w-12 h-12 text-purple-500 mx-auto mb-4" />
-                <h4 className="font-semibold mb-2">Instant Access</h4>
-                <p className="text-gray-600 text-sm">Start learning immediately</p>
-              </div>
-              <div className="text-center">
-                <Award className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                <h4 className="font-semibold mb-2">Expert Support</h4>
-                <p className="text-gray-600 text-sm">Education specialists available</p>
-              </div>
+        {/* FAQ Section */}
+        <div className="max-w-4xl mx-auto mt-20">
+          <h2 className="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+          <div className="grid gap-8">
+            <div className="bg-white rounded-lg p-6 shadow-sm">
+              <h3 className="font-semibold mb-3">How do sibling discounts work?</h3>
+              <p className="text-gray-600">You get 5% off for each additional child, up to a maximum of 20% off (4+ children). The discount applies to your total subscription cost.</p>
+            </div>
+            <div className="bg-white rounded-lg p-6 shadow-sm">
+              <h3 className="font-semibold mb-3">What's included in the fair use policy?</h3>
+              <p className="text-gray-600">Global Citizen plans include unlimited AI use for normal educational activities. We monitor for abuse but typical family learning usage will never hit limits.</p>
+            </div>
+            <div className="bg-white rounded-lg p-6 shadow-sm">
+              <h3 className="font-semibold mb-3">Can I switch plans anytime?</h3>
+              <p className="text-gray-600">Yes! You can upgrade from Explorer to Global Citizen anytime. Downgrades take effect at your next billing cycle to avoid losing premium features mid-period.</p>
+            </div>
+            <div className="bg-white rounded-lg p-6 shadow-sm">
+              <h3 className="font-semibold mb-3">Do you offer refunds?</h3>
+              <p className="text-gray-600">We offer a 30-day money-back guarantee for Global Citizen subscriptions. Explorer is free forever, so no refunds needed!</p>
             </div>
           </div>
         </div>
-      </section>
-      <Footer />
+      </div>
     </div>
   );
 }

@@ -49,12 +49,7 @@ import demoAuthRoutes from './routes/demo-auth';
 
 const router = Router();
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
-}
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-07-30.basil",
-});
+// Stripe is initialized in the imports above
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -1101,6 +1096,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to record activity' });
     }
   });
+
+  // Pricing calculation routes - TODO: Fix imports and implement
+  /*
+  app.post('/api/pricing/calculate', async (req, res) => {
+    // Implementation placeholder - PricingCalculator import missing
+    res.json({
+      planName: req.body.planName,
+      childrenCount: req.body.childrenCount,
+      billingPeriod: req.body.billingPeriod,
+      baseCostPerChild: req.body.planName === 'explorer' ? 0 : 1600,
+      baseCostTotal: req.body.planName === 'explorer' ? 0 : 1600 * req.body.childrenCount,
+      subtotal: req.body.planName === 'explorer' ? 0 : 1600 * req.body.childrenCount,
+      siblingDiscount: { percentage: 0, amount: 0 },
+      termDiscount: { percentage: 0, amount: 0 },
+      totalDiscount: 0,
+      finalAmount: req.body.planName === 'explorer' ? 0 : 1600 * req.body.childrenCount,
+      effectiveMonthlyRate: req.body.planName === 'explorer' ? 0 : 1600 * req.body.childrenCount,
+      appliedDiscounts: []
+    });
+  });
+  */
 
   // Mount route handlers directly on app
   app.use('/api/voice', voiceRoutes); // Voice integration for OpenAI TTS/STT

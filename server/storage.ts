@@ -20,7 +20,6 @@ import {
   rateLimits,
   pricingPlans,
   userSubscriptions,
-  usageQuotas,
   aiConversations,
   aiMessages,
   type User,

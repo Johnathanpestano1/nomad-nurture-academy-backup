@@ -216,23 +216,26 @@ export const standardsMaps = pgTable("standards_maps", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Pricing plans table - Updated for conversation-based tiers
+// Pricing plans table - Dual-tiered system with token/request limits
 export const pricingPlans = pgTable("pricing_plans", {
   id: varchar("id").primaryKey(),
   name: varchar("name").notNull(), // 'explorer', 'global-citizen'
   displayName: varchar("display_name"),
   description: text("description"),
-  price: numeric("price").notNull(),
-  basePriceUsd: numeric("base_price_usd"),
-  additionalChildPriceUsd: numeric("additional_child_price_usd"),
-  includedChildren: integer("included_children").default(0),
+  pricePerChildUsd: numeric("price_per_child_usd").notNull(), // Price per child per month in USD
   currency: varchar("currency").default("USD"),
-  interval: varchar("interval").notNull(), // month, year
+  interval: varchar("interval").notNull().default("month"), // month, quarter, semi-annual, annual
   features: json("features").$type<string[]>().default([]),
-  // New conversation-based limits
-  monthlyConversations: integer("monthly_conversations"), // null = unlimited
-  dailyConversations: integer("daily_conversations"), // null = unlimited
-  aiFeatures: json("ai_features").$type<string[]>().default([]), // ['chat', 'voice', 'assess']
+  // Token and request limits per child per day
+  dailyTokenLimit: integer("daily_token_limit"), // null = unlimited
+  dailyRequestLimit: integer("daily_request_limit"), // null = unlimited
+  aiFeatures: json("ai_features").$type<string[]>().default([]), // ['text', 'voice']
+  curriculumAccess: json("curriculum_access").$type<string[]>().default([]), // ['single', 'all'] 
+  assessmentType: varchar("assessment_type"), // 'basic', 'adaptive', 'advanced'
+  analyticsLevel: varchar("analytics_level"), // 'basic', 'detailed', 'advanced'
+  offlineAccess: varchar("offline_access"), // 'limited', 'full'
+  portfolioExports: varchar("portfolio_exports"), // 'limited', 'unlimited'
+  supportLevel: varchar("support_level"), // 'community', 'email', 'priority'
   stripeProductId: varchar("stripe_product_id"),
   stripePriceId: varchar("stripe_price_id"),
   active: boolean("active").default(true),
@@ -242,33 +245,38 @@ export const pricingPlans = pgTable("pricing_plans", {
 // Subscription discounts table
 export const subscriptionDiscounts = pgTable("subscription_discounts", {
   id: varchar("id").primaryKey(),
-  code: varchar("code").unique().notNull(),
+  discountType: varchar("discount_type").notNull(), // 'sibling', 'term'
+  name: varchar("name").notNull(),
   description: text("description"),
-  discountType: varchar("discount_type").notNull(), // percentage, fixed
-  discountValue: numeric("discount_value").notNull(),
-  maxUses: integer("max_uses"),
-  usedCount: integer("used_count").default(0),
-  validFrom: timestamp("valid_from").notNull(),
-  validTo: timestamp("valid_to").notNull(),
+  discountValue: numeric("discount_value").notNull(), // Percentage value
+  conditions: json("conditions").$type<{
+    minSiblings?: number;
+    maxSiblings?: number;
+    billingPeriods?: string[]; // ['quarter', 'semi-annual', 'annual']
+    termMonths?: number; // 3, 6, 12
+  }>(),
   active: boolean("active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// User subscriptions table - Enhanced for conversation tracking
+// User subscriptions table - Enhanced for token/request tracking
 export const userSubscriptions = pgTable("user_subscriptions", {
   id: varchar("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
   planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
-  pricingPlanId: varchar("pricing_plan_id").references(() => pricingPlans.id),
   stripeSubscriptionId: varchar("stripe_subscription_id"),
-  status: varchar("status").notNull(), // active, cancelled, past_due
+  status: varchar("status").notNull(), // active, cancelled, past_due, trialing
   trialEndsAt: timestamp("trial_ends_at"),
-  billingPeriod: varchar("billing_period"),
-  childrenCount: integer("children_count").default(0),
-  finalAmountUsd: numeric("final_amount_usd"),
-  // Conversation usage tracking
-  conversationsUsedThisMonth: integer("conversations_used_this_month").default(0),
-  conversationsUsedToday: integer("conversations_used_today").default(0),
+  billingPeriod: varchar("billing_period").notNull(), // month, quarter, semi-annual, annual
+  childrenCount: integer("children_count").default(1),
+  baseAmountUsd: numeric("base_amount_usd").notNull(), // Base cost before discounts
+  siblingDiscountPercent: numeric("sibling_discount_percent").default("0"), // Applied sibling discount %
+  termDiscountPercent: numeric("term_discount_percent").default("0"), // Applied term discount %
+  finalAmountUsd: numeric("final_amount_usd").notNull(), // Final amount after all discounts
+  effectiveMonthlyRate: numeric("effective_monthly_rate").notNull(), // Monthly equivalent after discounts
+  // Usage tracking per family
+  tokensUsedToday: integer("tokens_used_today").default(0),
+  requestsUsedToday: integer("requests_used_today").default(0),
   lastUsageReset: timestamp("last_usage_reset").defaultNow(),
   currentPeriodStart: timestamp("current_period_start").notNull(),
   currentPeriodEnd: timestamp("current_period_end").notNull(),
@@ -433,15 +441,15 @@ export const aiMessages = pgTable("ai_messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Usage Quotas table for tracking monthly/daily limits
-export const usageQuotas = pgTable("usage_quotas", {
+// Daily usage tracking per child for freemium limits
+export const dailyUsage = pgTable("daily_usage", {
   id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
   userId: varchar("user_id").references(() => users.id).notNull(),
+  date: varchar("date").notNull(), // YYYY-MM-DD format
+  tokensUsed: integer("tokens_used").default(0),
+  requestsUsed: integer("requests_used").default(0),
   planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
-  month: varchar("month").notNull(), // YYYY-MM format
-  conversationsUsed: integer("conversations_used").default(0),
-  conversationsLimit: integer("conversations_limit"),
-  resetDate: timestamp("reset_date").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -451,8 +459,8 @@ export type AiConversation = typeof aiConversations.$inferSelect;
 export type InsertAiConversation = typeof aiConversations.$inferInsert;
 export type AiMessage = typeof aiMessages.$inferSelect;
 export type InsertAiMessage = typeof aiMessages.$inferInsert;
-export type UsageQuota = typeof usageQuotas.$inferSelect;
-export type InsertUsageQuota = typeof usageQuotas.$inferInsert;
+export type DailyUsage = typeof dailyUsage.$inferSelect;
+export type InsertDailyUsage = typeof dailyUsage.$inferInsert;
 export type LearningPath = typeof learningPaths.$inferSelect;
 export type InsertLearningPath = typeof learningPaths.$inferInsert;
 export type CurriculumStructure = typeof curriculumStructure.$inferSelect;
