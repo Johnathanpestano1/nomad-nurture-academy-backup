@@ -109,11 +109,11 @@ export default function Header({ activeView, onViewChange }: {
                   </Button>
                 </div>
                 <Button 
-                  asChild 
+                  onClick={() => setLocation("/onboarding")}
                   data-testid="button-start-free"
                   className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
                 >
-                  <Link href="/onboarding">Try for free</Link>
+                  Try for free
                 </Button>
               </>
             )}
@@ -211,11 +211,14 @@ export default function Header({ activeView, onViewChange }: {
                       Login
                     </Button>
                     <Button 
-                      asChild
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setLocation("/onboarding");
+                      }}
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                     >
-                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Try for free</Link>
+                      Try for free
                     </Button>
                   </div>
                 )}
