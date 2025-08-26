@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,9 +8,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, ArrowRight, CheckCircle2, Star, Trophy, 
   PlayCircle, RefreshCw, Sparkles, Timer, Volume2,
-  Zap, Globe, Clock, MapPin, Award, TrendingUp, Heart
+  Zap, Globe, Clock, MapPin, Award, TrendingUp, Heart,
+  Mic, MicOff, VolumeX
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
 
 interface Activity {
   id: string;
@@ -32,30 +34,79 @@ export default function OnboardingSampleActivities() {
   const [timeSpent, setTimeSpent] = useState(0);
   const [totalXP, setTotalXP] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
   const sessionId = localStorage.getItem("onboarding_session");
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Helper function for text-to-speech with female voice
-  const speak = (text: string) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.3;
-    utterance.volume = 0.9;
+  // Advanced OpenAI text-to-speech function
+  const speak = async (text: string, style: 'instruction' | 'encouragement' | 'celebration' | 'question' = 'instruction') => {
+    if (!voiceEnabled) return;
     
-    const voices = speechSynthesis.getVoices();
-    const femaleVoice = voices.find(voice => 
-      voice.name.toLowerCase().includes('female') ||
-      voice.name.toLowerCase().includes('woman') ||
-      voice.name.toLowerCase().includes('zira') ||
-      voice.name.toLowerCase().includes('susan') ||
-      voice.name.toLowerCase().includes('samantha')
-    ) || voices.find(voice => voice.lang.startsWith('en') && voice.localService);
-    
-    if (femaleVoice) {
-      utterance.voice = femaleVoice;
+    try {
+      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
+      
+      const response = await fetch('/api/voice/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          voice: 'shimmer', // Playful voice for free tier
+          rate: 1.0,
+          ageGroup,
+          personality: 'playful',
+          style: style === 'instruction' ? 'lesson' : style
+        })
+      });
+
+      if (response.ok) {
+        const audioBuffer = await response.arrayBuffer();
+        if (audioRef.current) {
+          audioRef.current.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+          await audioRef.current.play();
+        }
+      }
+    } catch (error) {
+      console.error('Advanced speech failed, falling back to browser TTS:', error);
+      // Fallback to browser TTS
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.3;
+      speechSynthesis.speak(utterance);
     }
+  };
+  
+  // Voice input for interactive responses
+  const handleVoiceTranscript = (transcript: string) => {
+    setVoiceTranscript(transcript);
+    const activity = activities[currentActivityIndex];
     
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utterance);
+    // Process voice responses for different activity types
+    if (activity?.type === 'passport_game' || activity?.type === 'passport_easy') {
+      const currentCountryIndex = responses[activity.id]?.countryIndex || 0;
+      const country = activity.content.countries[currentCountryIndex];
+      
+      if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
+        speak(`Wonderful! You said ${country.greeting} perfectly!`, 'celebration');
+        // Auto-advance to next country
+        setTimeout(() => {
+          const newIndex = currentCountryIndex + 1;
+          if (newIndex >= activity.content.countries.length) {
+            handleActivityResponse({ 
+              correct: true,
+              allStampsCollected: true,
+              voiceUsed: true
+            });
+          } else {
+            setResponses({
+              ...responses,
+              [activity.id]: { countryIndex: newIndex }
+            });
+          }
+        }, 2000);
+      }
+    }
   };
 
   // Gamified activities data
@@ -313,11 +364,11 @@ export default function OnboardingSampleActivities() {
     }, 1000);
 
     if (ageBand === "toddler_2_4") {
-      speak("Let's explore the world together!");
+      speak("Let's explore the world together! I'm your friendly learning companion!", 'instruction');
     } else if (ageBand === "junior_5_7") {
-      speak("Ready for amazing adventures around the world?");
+      speak("Ready for amazing adventures around the world? I'll help you every step of the way!", 'instruction');
     } else if (ageBand === "tween_8_12") {
-      speak("Welcome explorer! Time for challenging missions!");
+      speak("Welcome explorer! Time for challenging missions that will test your skills!", 'instruction');
     }
 
     return () => {
@@ -342,12 +393,25 @@ export default function OnboardingSampleActivities() {
     updatedActivities[currentActivityIndex].score = xpEarned;
     setTotalXP(totalXP + xpEarned);
     
-    // Update streak
+    // Update streak with enhanced voice feedback
     if (response.correct) {
       setStreak(streak + 1);
-      speak("Fantastic! You're on fire!");
+      const encouragements = [
+        "Fantastic! You're on fire! 🔥",
+        "Amazing work! Keep it up! ⭐",
+        "Incredible! You're a natural explorer! 🌟",
+        "Outstanding! That was perfect! 🎉"
+      ];
+      const randomEncouragement = encouragements[Math.floor(Math.random() * encouragements.length)];
+      speak(randomEncouragement, 'celebration');
     } else {
-      speak("Great effort! Let's try the next one!");
+      const supportive = [
+        "Great effort! Every explorer learns by trying!",
+        "Nice try! Let's discover the next adventure!",
+        "Good thinking! You're getting stronger every step!"
+      ];
+      const randomSupport = supportive[Math.floor(Math.random() * supportive.length)];
+      speak(randomSupport, 'encouragement');
     }
     
     setActivities(updatedActivities);
@@ -379,7 +443,7 @@ export default function OnboardingSampleActivities() {
       });
     } else {
       setShowResults(true);
-      speak("Amazing explorer! You completed all challenges!");
+      speak("Amazing explorer! You completed all challenges! You're ready for incredible learning adventures! 🎊", 'celebration');
     }
   };
 
@@ -419,15 +483,28 @@ export default function OnboardingSampleActivities() {
         
         return (
           <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
+            {/* Enhanced Header with Voice Controls */}
+            <div className="flex justify-between items-center bg-gradient-to-r from-blue-100 to-purple-100 rounded-lg p-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-5 h-5 text-yellow-500" />
+                  <span className="font-bold">{totalXP} XP</span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setVoiceEnabled(!voiceEnabled)}
+                  className={`gap-2 ${voiceEnabled ? 'bg-green-50' : 'bg-red-50'}`}
+                >
+                  {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  {voiceEnabled ? 'Voice On' : 'Voice Off'}
+                </Button>
               </div>
               <div className="flex gap-1">
                 {activityData.countries.map((_: any, i: number) => (
-                  <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${
-                    i < currentCountryIndex ? 'bg-green-500 text-white' : 'bg-gray-200'
+                  <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm transition-all ${
+                    i < currentCountryIndex ? 'bg-green-500 text-white scale-110' : 
+                    i === currentCountryIndex ? 'bg-blue-500 text-white animate-pulse' : 'bg-gray-200'
                   }`}>
                     {i < currentCountryIndex ? '✓' : i + 1}
                   </div>
@@ -438,12 +515,49 @@ export default function OnboardingSampleActivities() {
             <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
               <CardContent className="pt-6">
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold">{country.name}</h3>
-                  <p className="text-lg mt-2">
-                    Say: <span className="font-bold text-blue-600">{country.greeting}</span>
-                  </p>
-                  {country.pronunciation && (
-                    <p className="text-sm text-gray-500">({country.pronunciation})</p>
+                  <div className="mb-4">
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl mx-auto mb-3">
+                      🌍
+                    </div>
+                    <h3 className="text-2xl font-bold">{country.name}</h3>
+                    <Badge className="bg-blue-100 text-blue-800 mt-2">
+                      🗺️ Country #{currentCountryIndex + 1}
+                    </Badge>
+                  </div>
+                  
+                  <div className="bg-white rounded-lg p-4 border-2 border-dashed border-blue-300 mb-4">
+                    <p className="text-lg mb-2">
+                      Try saying: <span className="font-bold text-blue-600 text-xl">{country.greeting}</span>
+                    </p>
+                    {country.pronunciation && (
+                      <p className="text-sm text-gray-500 mb-3">Pronunciation: ({country.pronunciation})</p>
+                    )}
+                    
+                    {/* Voice Interaction for Advanced Experience */}
+                    {voiceEnabled && (
+                      <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
+                        <VoiceInteractionWidget
+                          ageGroup={ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12'}
+                          onTranscript={handleVoiceTranscript}
+                          tier="free"
+                        />
+                        {voiceTranscript && (
+                          <div className="mt-3 p-2 bg-white rounded border">
+                            <p className="text-xs text-gray-600">You said:</p>
+                            <p className="text-sm font-medium">"{voiceTranscript}"</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {country.funFact && (
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                      <Badge className="bg-yellow-100 text-yellow-800 mb-2">
+                        💡 Fun Fact
+                      </Badge>
+                      <p className="text-sm text-yellow-800">{country.funFact}</p>
+                    </div>
                   )}
                 </div>
 
@@ -1173,83 +1287,7 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
-      case "passport_easy":
-        const passportCountryIndex = responses[activity.id]?.countryIndex || 0;
-        const passportCountry = activityData.countries[passportCountryIndex];
-        
-        if (!passportCountry) {
-          return (
-            <div className="text-center py-8">
-              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold">Passport Complete!</h3>
-              <p className="text-lg">All stamps collected!</p>
-            </div>
-          );
-        }
-        
-        return (
-          <div className="space-y-4">
-            <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
-              <CardContent className="pt-6 text-center">
-                <div className="text-4xl mb-4">{passportCountry.flag}</div>
-                <h3 className="text-2xl font-bold mb-2">{passportCountry.name}</h3>
-                <p className="text-lg mb-4">Say: <span className="font-bold text-blue-600">{passportCountry.greeting}</span></p>
-                
-                <div className="text-4xl mb-4">{passportCountry.items}</div>
-                <p className="text-xl font-bold mb-6">{passportCountry.question}</p>
-                
-                <div className="grid grid-cols-3 gap-3">
-                  {[passportCountry.answer - 1, passportCountry.answer, passportCountry.answer + 1].map(num => (
-                    <Button
-                      key={num}
-                      onClick={() => {
-                        const isCorrect = num === passportCountry.answer;
-                        if (isCorrect) {
-                          speak(`Excellent! There are ${passportCountry.answer} ${passportCountry.question.toLowerCase().replace('how many ', '').replace('?', '')}! You earned a passport stamp from ${passportCountry.name}!`);
-                          toast({
-                            title: "🎯 Correct!",
-                            description: `Passport stamp earned from ${passportCountry.name}!`
-                          });
-                          const newIndex = passportCountryIndex + 1;
-                          if (newIndex >= activityData.countries.length) {
-                            handleActivityResponse({ correct: true });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { countryIndex: newIndex }
-                            });
-                          }
-                        } else {
-                          speak(`Count again! Look carefully at each one and count: ${passportCountry.question.toLowerCase()}`);
-                          toast({
-                            title: "Count again!",
-                            description: "Look carefully and count each one!",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                      size="lg"
-                      className="text-2xl h-16 bg-purple-500 hover:bg-purple-600 text-white"
-                      data-testid={`button-count-${num}`}
-                    >
-                      {num}
-                    </Button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Button
-              variant="outline"
-              onClick={() => speak(`Say ${passportCountry.greeting}! ${passportCountry.question}`)}
-              className="w-full gap-2"
-              data-testid="button-hear-again"
-            >
-              <Volume2 className="w-4 h-4" />
-              Hear the question
-            </Button>
-          </div>
-        );
+      // Duplicate case removed - passport_easy is handled above with passport_game
         
       default:
         return (
@@ -1329,6 +1367,9 @@ export default function OnboardingSampleActivities() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-purple-50 p-4">
+      {/* Hidden audio element for OpenAI TTS */}
+      <audio ref={audioRef} style={{ display: 'none' }} />
+      
       <div className="container mx-auto max-w-2xl">
         {/* Progress Bar */}
         <div className="mb-6">
