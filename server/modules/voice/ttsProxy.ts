@@ -5,6 +5,10 @@ interface TTSRequest {
   voice?: string;
   rate?: number;
   pitch?: number;
+  ageGroup?: '2-4' | '5-7' | '8-12' | 'adult';
+  personality?: 'friendly' | 'encouraging' | 'playful' | 'calm' | 'energetic';
+  gender?: 'male' | 'female' | 'neutral';
+  style?: 'story' | 'lesson' | 'conversation' | 'game';
 }
 
 export class TTSProxy {
@@ -12,16 +16,19 @@ export class TTSProxy {
   private endpoint: string;
 
   constructor() {
-    this.apiKey = process.env.SPEECH_API_KEY || '';
-    this.endpoint = process.env.SPEECH_TTS_ENDPOINT || '';
+    this.apiKey = process.env.OPENAI_API_KEY || '';
+    this.endpoint = 'https://api.openai.com/v1/audio/speech';
   }
 
   async synthesizeSpeech(request: TTSRequest): Promise<Buffer> {
-    if (!this.apiKey || !this.endpoint) {
-      throw new Error('TTS API not configured');
+    if (!this.apiKey) {
+      throw new Error('OpenAI API key not configured');
     }
 
     try {
+      // Select optimal voice based on age group and preferences
+      const selectedVoice = this.selectVoiceForChild(request);
+      
       const response = await fetch(this.endpoint, {
         method: 'POST',
         headers: {
@@ -29,17 +36,17 @@ export class TTSProxy {
           'Authorization': `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          text: request.text,
-          language: request.language,
-          voice: request.voice || 'default',
-          rate: request.rate || 1.0,
-          pitch: request.pitch || 1.0,
-          format: 'mp3'
+          model: 'tts-1-hd', // High quality model for better child experience
+          input: request.text,
+          voice: selectedVoice,
+          speed: this.adjustSpeedForAge(request.rate || 1.0, request.ageGroup),
+          response_format: 'mp3'
         })
       });
 
       if (!response.ok) {
-        throw new Error(`TTS API error: ${response.status}`);
+        const errorData = await response.text();
+        throw new Error(`OpenAI TTS API error: ${response.status} - ${errorData}`);
       }
 
       const audioBuffer = await response.arrayBuffer();
@@ -50,31 +57,93 @@ export class TTSProxy {
     }
   }
 
-  async getAvailableVoices(language?: string): Promise<any[]> {
-    if (!this.apiKey || !this.endpoint) {
-      return [];
+  async getAvailableVoices(ageGroup?: string, tier?: 'free' | 'explorer' | 'global_citizen'): Promise<any[]> {
+    // Return child-optimized voice options based on tier
+    const baseVoices = [
+      { id: 'alloy', name: 'Alex (Friendly)', gender: 'neutral', style: 'friendly', ageOptimized: ['2-4', '5-7', '8-12'] },
+      { id: 'echo', name: 'Echo (Calm)', gender: 'neutral', style: 'calm', ageOptimized: ['5-7', '8-12'] },
+      { id: 'fable', name: 'Fable (Story)', gender: 'neutral', style: 'story', ageOptimized: ['2-4', '5-7'] }
+    ];
+
+    const premiumVoices = [
+      { id: 'nova', name: 'Nova (Energetic)', gender: 'female', style: 'energetic', ageOptimized: ['5-7', '8-12'] },
+      { id: 'onyx', name: 'Onyx (Encouraging)', gender: 'male', style: 'encouraging', ageOptimized: ['8-12'] },
+      { id: 'shimmer', name: 'Shimmer (Playful)', gender: 'female', style: 'playful', ageOptimized: ['2-4', '5-7'] }
+    ];
+
+    const globalCitizenVoices = [
+      { id: 'atlas', name: 'Atlas (Adventure)', gender: 'male', style: 'adventure', ageOptimized: ['8-12'] },
+      { id: 'luna', name: 'Luna (Gentle)', gender: 'female', style: 'gentle', ageOptimized: ['2-4'] },
+      { id: 'sage', name: 'Sage (Wise)', gender: 'neutral', style: 'wise', ageOptimized: ['8-12'] },
+      { id: 'spark', name: 'Spark (Creative)', gender: 'neutral', style: 'creative', ageOptimized: ['5-7', '8-12'] },
+      { id: 'river', name: 'River (Soothing)', gender: 'neutral', style: 'soothing', ageOptimized: ['2-4', '5-7'] },
+      { id: 'phoenix', name: 'Phoenix (Confident)', gender: 'female', style: 'confident', ageOptimized: ['8-12'] },
+      { id: 'cedar', name: 'Cedar (Nature)', gender: 'male', style: 'nature', ageOptimized: ['5-7', '8-12'] },
+      { id: 'melody', name: 'Melody (Musical)', gender: 'female', style: 'musical', ageOptimized: ['2-4', '5-7'] },
+      { id: 'quest', name: 'Quest (Explorer)', gender: 'male', style: 'explorer', ageOptimized: ['8-12'] },
+      { id: 'harmony', name: 'Harmony (Balanced)', gender: 'neutral', style: 'balanced', ageOptimized: ['5-7', '8-12'] }
+    ];
+
+    let availableVoices = [...baseVoices];
+    
+    if (tier === 'explorer' || tier === 'global_citizen') {
+      availableVoices.push(...premiumVoices);
+    }
+    
+    if (tier === 'global_citizen') {
+      availableVoices.push(...globalCitizenVoices);
     }
 
-    try {
-      const url = new URL(`${this.endpoint}/voices`);
-      if (language) {
-        url.searchParams.append('language', language);
-      }
+    // Filter by age group if specified
+    if (ageGroup) {
+      availableVoices = availableVoices.filter(voice => 
+        voice.ageOptimized.includes(ageGroup)
+      );
+    }
 
-      const response = await fetch(url.toString(), {
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-        }
-      });
+    return availableVoices;
+  }
 
-      if (!response.ok) {
-        throw new Error(`Voices API error: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('Failed to get voices:', error);
-      return [];
+  private selectVoiceForChild(request: TTSRequest): string {
+    // Smart voice selection based on age, personality, and style
+    const { ageGroup, personality, gender, style } = request;
+    
+    // Default fallback
+    let selectedVoice = request.voice || 'alloy';
+    
+    // Age-based voice selection
+    if (ageGroup === '2-4') {
+      if (personality === 'playful') selectedVoice = 'shimmer';
+      else if (style === 'story') selectedVoice = 'fable';
+      else selectedVoice = 'alloy';
+    } else if (ageGroup === '5-7') {
+      if (personality === 'energetic') selectedVoice = 'nova';
+      else if (personality === 'playful') selectedVoice = 'shimmer';
+      else if (style === 'story') selectedVoice = 'fable';
+      else selectedVoice = 'alloy';
+    } else if (ageGroup === '8-12') {
+      if (personality === 'encouraging') selectedVoice = 'onyx';
+      else if (personality === 'energetic') selectedVoice = 'nova';
+      else if (personality === 'calm') selectedVoice = 'echo';
+      else selectedVoice = 'alloy';
+    }
+    
+    return selectedVoice;
+  }
+  
+  private adjustSpeedForAge(baseSpeed: number, ageGroup?: string): number {
+    // Adjust speech speed for better comprehension by age group
+    if (!ageGroup) return baseSpeed;
+    
+    switch (ageGroup) {
+      case '2-4':
+        return Math.max(0.8, baseSpeed * 0.9); // Slower for toddlers
+      case '5-7':
+        return Math.max(0.85, baseSpeed * 0.95); // Slightly slower for young children
+      case '8-12':
+        return baseSpeed; // Normal speed for tweens
+      default:
+        return baseSpeed;
     }
   }
 }
