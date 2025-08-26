@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageCircle, Mic, BookCheck, Zap, Crown } from 'lucide-react';
+import { MessageCircle, Mic, BookCheck, Zap, Crown, Play } from 'lucide-react';
 
 const DualAITester = () => {
   const [chatMessage, setChatMessage] = useState('');
@@ -14,6 +14,7 @@ const DualAITester = () => {
   const [assessmentTopic, setAssessmentTopic] = useState('');
   const [responses, setResponses] = useState<any>({});
   const [loading, setLoading] = useState<{ [key: string]: boolean }>({});
+  const [demoMode, setDemoMode] = useState(false);
   const [usage, setUsage] = useState({
     tier: 'global-citizen',
     used: 45,
@@ -21,10 +22,34 @@ const DualAITester = () => {
     conversations: []
   });
 
+  // Load usage data on component mount
+  useEffect(() => {
+    const loadUsage = async () => {
+      try {
+        let response = await fetch('/api/ai/usage');
+        if (response.status === 401) {
+          setDemoMode(true);
+          response = await fetch('/api/ai/demo-usage');
+        }
+        if (response.ok) {
+          const data = await response.json();
+          if (data.usage) {
+            setUsage((prev: any) => ({ ...prev, ...data.usage }));
+          }
+        }
+      } catch (error) {
+        console.log('Using demo mode due to error:', error);
+        setDemoMode(true);
+      }
+    };
+    loadUsage();
+  }, []);
+
   const makeRequest = async (endpoint: string, data: any, key: string) => {
     setLoading((prev: any) => ({ ...prev, [key]: true }));
     try {
-      const response = await fetch(`/api/ai/${endpoint}`, {
+      // Try the authenticated endpoint first, then fall back to demo
+      let response = await fetch(`/api/ai/${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -32,18 +57,21 @@ const DualAITester = () => {
         body: JSON.stringify(data),
       });
 
+      // If authentication fails, automatically use demo endpoint
+      if (response.status === 401) {
+        console.log(`Using demo endpoint for ${endpoint}`);
+        setDemoMode(true);
+        response = await fetch(`/api/ai/demo-${endpoint}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+      }
+
       if (!response.ok) {
         const errorData = await response.json();
-        if (response.status === 401) {
-          setResponses((prev: any) => ({ 
-            ...prev, 
-            [key]: { 
-              error: 'Authentication required. Please log in to test the AI features.',
-              showLogin: true
-            }
-          }));
-          return;
-        }
         if (response.status === 429) {
           setResponses((prev: any) => ({ 
             ...prev, 
@@ -214,9 +242,18 @@ const DualAITester = () => {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-4">Dual AI Integration Demo</h1>
+        <div className="flex items-center gap-3 mb-4">
+          <h1 className="text-3xl font-bold">Dual AI Integration Demo</h1>
+          {demoMode && (
+            <Badge variant="outline" className="flex items-center gap-1">
+              <Play className="h-3 w-3" />
+              Demo Mode
+            </Badge>
+          )}
+        </div>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
           Test the conversation-based AI system with smart routing between DeepSeek V3.1 and GPT-4o
+          {demoMode && " (Running in demo mode with simulated responses)"}
         </p>
 
         {/* Usage Meter */}
