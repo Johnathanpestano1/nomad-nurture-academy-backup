@@ -75,7 +75,7 @@ export default function OnboardingSampleActivities() {
               flag: "🇯🇵", 
               greeting: "Konnichiwa!",
               items: "🍣🍣🍣",
-              question: "How many sushi?",
+              question: "How many sushi can you see?",
               answer: 3
             },
             { 
