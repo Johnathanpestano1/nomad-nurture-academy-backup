@@ -542,7 +542,13 @@ export default function OnboardingSampleActivities() {
 
             <Button
               variant="outline"
-              onClick={() => speak(`Welcome to ${country.name}! Say ${country.greeting}!`)}
+              onClick={() => {
+                if (country.question) {
+                  speak(`Welcome to ${country.name}! Say ${country.greeting}! ${country.question}`);
+                } else {
+                  speak(`Welcome to ${country.name}! Say ${country.greeting}!`);
+                }
+              }}
               className="gap-2"
               data-testid="button-listen"
             >
@@ -629,6 +635,16 @@ export default function OnboardingSampleActivities() {
                 </div>
               </CardContent>
             </Card>
+            
+            <Button
+              variant="outline"
+              onClick={() => speak(`${challenge.scenario} ${challenge.question}`)}
+              className="gap-2"
+              data-testid="button-hear-timezone"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear the question
+            </Button>
           </div>
         );
 
