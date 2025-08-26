@@ -67,6 +67,8 @@ export default function VoiceInteractionWidget({
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationRef = useRef<number>();
+  const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hasDetectedSpeechRef = useRef<boolean>(false);
 
   useEffect(() => {
     loadAvailableVoices();
@@ -114,13 +116,16 @@ export default function VoiceInteractionWidget({
       setIsListening(true);
       setVisualFeedback('listening');
       
-      // Auto-stop after 10 seconds for young children
-      const timeout = ageGroup === '2-4' ? 8000 : ageGroup === '5-7' ? 12000 : 15000;
+      // Auto-stop after maximum time (safety fallback)
+      const maxTimeout = ageGroup === '2-4' ? 10000 : ageGroup === '5-7' ? 15000 : 20000;
       setTimeout(() => {
         if (isListening) {
           stopListening();
         }
-      }, timeout);
+      }, maxTimeout);
+
+      // Reset speech detection flag
+      hasDetectedSpeechRef.current = false;
 
     } catch (error) {
       console.error('Failed to start listening:', error);
@@ -137,6 +142,12 @@ export default function VoiceInteractionWidget({
       mediaRecorderRef.current.stop();
       setIsListening(false);
       setVisualFeedback('processing');
+      
+      // Clear silence timeout
+      if (silenceTimeoutRef.current) {
+        clearTimeout(silenceTimeoutRef.current);
+        silenceTimeoutRef.current = null;
+      }
     }
   };
 
@@ -262,7 +273,32 @@ export default function VoiceInteractionWidget({
         if (analyserRef.current) {
           analyserRef.current.getByteFrequencyData(dataArray);
           const average = dataArray.reduce((a, b) => a + b) / bufferLength;
-          setAudioLevel(average / 255);
+          const normalizedLevel = average / 255;
+          setAudioLevel(normalizedLevel);
+          
+          // Silence detection for auto-stop
+          const speechThreshold = 0.02; // Adjust this value as needed
+          const silenceDelay = ageGroup === '2-4' ? 2000 : ageGroup === '5-7' ? 1500 : 1000; // Shorter delay for older kids
+          
+          if (normalizedLevel > speechThreshold) {
+            // Speech detected
+            hasDetectedSpeechRef.current = true;
+            
+            // Clear any existing silence timeout
+            if (silenceTimeoutRef.current) {
+              clearTimeout(silenceTimeoutRef.current);
+              silenceTimeoutRef.current = null;
+            }
+          } else if (hasDetectedSpeechRef.current && isListening) {
+            // Silence detected after speech
+            if (!silenceTimeoutRef.current) {
+              silenceTimeoutRef.current = setTimeout(() => {
+                if (isListening) {
+                  stopListening();
+                }
+              }, silenceDelay);
+            }
+          }
         }
         
         if (isListening) {
@@ -289,6 +325,10 @@ export default function VoiceInteractionWidget({
     stopAudioLevelMonitoring();
     if (mediaRecorderRef.current) {
       mediaRecorderRef.current.stop();
+    }
+    if (silenceTimeoutRef.current) {
+      clearTimeout(silenceTimeoutRef.current);
+      silenceTimeoutRef.current = null;
     }
   };
 
