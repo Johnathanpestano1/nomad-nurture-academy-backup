@@ -92,7 +92,7 @@ export default function OnboardingAgeSelection() {
     }
 
     // Navigate to sample activities for this age group
-    setLocation(`/onboarding/activities/${ageId}`);
+    setLocation(`/onboarding/sample-activities/${ageId}`);
   };
 
   const handleBack = () => {

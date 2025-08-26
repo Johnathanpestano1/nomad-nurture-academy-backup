@@ -100,7 +100,7 @@ export default function OnboardingEmailCapture() {
       <div className="container mx-auto px-4 py-8">
         <Button
           variant="ghost"
-          onClick={() => setLocation("/onboarding/activities/toddler_2_4")}
+          onClick={() => setLocation("/onboarding/sample-activities/toddler_2_4")}
           className="mb-4"
           data-testid="button-back"
         >
