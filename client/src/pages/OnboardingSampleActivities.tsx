@@ -67,14 +67,12 @@ export default function OnboardingSampleActivities() {
           audioRef.current.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
           await audioRef.current.play();
         }
+      } else {
+        console.error('OpenAI TTS failed:', response.status, response.statusText);
       }
     } catch (error) {
-      console.error('Advanced speech failed, falling back to browser TTS:', error);
-      // Fallback to browser TTS
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.0;
-      utterance.pitch = 1.3;
-      speechSynthesis.speak(utterance);
+      console.error('OpenAI TTS request failed:', error);
+      // No fallback - only use OpenAI voice for consistent quality
     }
   };
   
@@ -105,7 +103,7 @@ export default function OnboardingSampleActivities() {
             }, 3000);
           } else {
             const nextCountry = activity.content.countries[newIndex];
-            const transition = getCountryTransition(nextCountry, ageBand);
+            const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
             speak(transition, 'instruction');
             
             setResponses({
@@ -148,7 +146,8 @@ export default function OnboardingSampleActivities() {
     };
 
     const ageGroupKey = ageBandGroup === 'toddler_2_4' ? '2-4' : ageBandGroup === 'junior_5_7' ? '5-7' : '8-12';
-    return transitions[country.name as keyof typeof transitions]?.[ageGroupKey as keyof typeof transitions.Thailand] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Try saying "${country.greeting}"!`;
+    const countryTransitions = transitions[country.name as keyof typeof transitions];
+    return countryTransitions?.[ageGroupKey as '2-4' | '5-7' | '8-12'] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Try saying "${country.greeting}"!`;
   };
 
   const getAlternativeExplanation = (activityType: string, country: any, clickCount: number, ageGroup: string) => {
@@ -179,7 +178,8 @@ export default function OnboardingSampleActivities() {
       }
     };
 
-    const ageExplanations = explanations[activityType]?.[ageGroup] || explanations[activityType]?.['5-7'] || [];
+    const activityExplanations = explanations[activityType as keyof typeof explanations];
+    const ageExplanations = activityExplanations?.[ageGroup as '2-4' | '5-7' | '8-12'] || activityExplanations?.['5-7'] || [];
     return ageExplanations[Math.min(clickCount - 1, ageExplanations.length - 1)] || ageExplanations[0];
   };
 
@@ -486,7 +486,7 @@ export default function OnboardingSampleActivities() {
 
     return () => {
       clearInterval(interval);
-      speechSynthesis.cancel();
+      // Only using OpenAI voice - no browser TTS to cancel
     };
   }, [ageBand]);
 

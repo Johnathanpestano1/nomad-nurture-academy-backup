@@ -1,10 +1,10 @@
 
 import { VoiceAdapter } from './adapters/VoiceAdapter';
-import { LocalSpeechAdapter } from './adapters/LocalSpeechAdapter';
+// import { LocalSpeechAdapter } from './adapters/LocalSpeechAdapter'; // Removed - only using OpenAI voice
 import { CloudSpeechAdapter } from './adapters/CloudSpeechAdapter';
 import { IntentRouter } from './IntentRouter';
 
-export type AdapterType = 'local' | 'cloud';
+export type AdapterType = 'cloud'; // Only cloud (OpenAI) voice
 
 export class VoiceManager {
   private adapters: Map<AdapterType, VoiceAdapter> = new Map();
@@ -19,36 +19,22 @@ export class VoiceManager {
   }
 
   private async initializeAdapters(): Promise<void> {
-    // Initialize local adapter
-    const localAdapter = new LocalSpeechAdapter();
-    await localAdapter.initialize({});
-    this.adapters.set('local', localAdapter);
-
-    // Initialize cloud adapter if configured
+    // Only use OpenAI/cloud adapter - no browser TTS fallback
     try {
       const cloudAdapter = new CloudSpeechAdapter();
       await cloudAdapter.initialize({});
       this.adapters.set('cloud', cloudAdapter);
+      
+      // Set cloud adapter as the only option
+      this.setAdapter('cloud');
     } catch (error) {
-      console.warn('Cloud adapter not available:', error);
+      console.error('OpenAI cloud adapter failed to initialize:', error);
+      // No fallback - only use OpenAI voice
     }
-
-    // Set default adapter based on capability detection
-    this.setAdapter(this.detectBestAdapter());
   }
 
   private detectBestAdapter(): AdapterType {
-    const localAdapter = this.adapters.get('local');
-    const cloudAdapter = this.adapters.get('cloud');
-
-    // Prefer local if supported, otherwise cloud
-    if (localAdapter && localAdapter.isSupported()) {
-      return 'local';
-    } else if (cloudAdapter && cloudAdapter.isSupported()) {
-      return 'cloud';
-    }
-    
-    return 'local'; // fallback
+    return 'cloud'; // always use cloud (OpenAI) adapter
   }
 
   setAdapter(type: AdapterType): boolean {
