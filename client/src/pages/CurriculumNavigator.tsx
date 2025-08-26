@@ -242,7 +242,7 @@ export default function CurriculumNavigator() {
               <SelectContent>
                 {children && children.length > 0 ? children.map((child) => (
                   <SelectItem key={child.id} value={child.id}>
-                    {child.name} (Age {child.age})
+                    {child.name} (Age {(child as any).ageBand || child.age})
                   </SelectItem>
                 )) : (
                   <SelectItem value="no-children" disabled>No children found</SelectItem>
