@@ -750,7 +750,7 @@ export default function OnboardingSampleActivities() {
               variant="outline"
               onClick={() => {
                 const cluesText = mystery.clues.slice(0, clueIndex + 1).join('. ');
-                speak(`Mystery Country detective challenge! Here are your clues: ${cluesText}. Can you solve the mystery? Which country is it?`);
+                speak(`Here are your clues: ${cluesText}. Which country is it?`);
               }}
               className="gap-2"
               data-testid="button-hear-clues"
@@ -830,7 +830,7 @@ export default function OnboardingSampleActivities() {
             </Card>
             <Button
               variant="outline"
-              onClick={() => speak(`Color matching challenge for ${colorItem.country}! Do you see these colors in the flag? Find these colors: ${colorItem.colors.join(', ')}. Look carefully at the flag colors!`)}
+              onClick={() => speak(`Do you see these colors in the ${colorItem.country} flag? ${colorItem.colors.join(', ')}`)}
               className="gap-2"
               data-testid="button-hear-colors"
             >
@@ -901,7 +901,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`Animal habitat challenge! Where does this animal live? Think about what environment it needs to survive!`)}
+              onClick={() => speak(`Where does this animal live?`)}
               className="gap-2"
               data-testid="button-hear-animal"
             >
@@ -985,7 +985,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`Market math challenge! Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total?`)}
+              onClick={() => speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total?`)}
               className="gap-2"
               data-testid="button-hear-math"
             >
@@ -1074,7 +1074,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`Flag pattern challenge! Complete the flag pattern: ${pattern.sequence.slice(0, -1).join(', ')}. What comes next? ${pattern.hint}`)}
+              onClick={() => speak(`Complete the flag pattern: ${pattern.sequence.slice(0, -1).join(', ')}. What comes next?`)}
               className="gap-2"
               data-testid="button-hear-pattern"
             >
@@ -1156,7 +1156,7 @@ export default function OnboardingSampleActivities() {
             
             <Button
               variant="outline"
-              onClick={() => speak(`Family budget challenge! They have ${scenario.budget} in ${scenario.country}. Their costs are: ${scenario.costs}. ${scenario.question}`)}
+              onClick={() => speak(`They have ${scenario.budget} in ${scenario.country}. Their costs are: ${scenario.costs}. ${scenario.question}`)}
               className="gap-2"
               data-testid="button-hear-budget"
             >
