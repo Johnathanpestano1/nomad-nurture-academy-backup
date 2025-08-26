@@ -204,11 +204,13 @@ export default function LessonSystem() {
               <SelectValue placeholder="Select a child" />
             </SelectTrigger>
             <SelectContent>
-              {children.map((child) => (
+              {children && children.length > 0 ? children.map((child) => (
                 <SelectItem key={child.id} value={child.id}>
                   {child.name} (Age {child.age})
                 </SelectItem>
-              ))}
+              )) : (
+                <SelectItem value="no-children" disabled>No children found</SelectItem>
+              )}
             </SelectContent>
           </Select>
         </CardContent>
