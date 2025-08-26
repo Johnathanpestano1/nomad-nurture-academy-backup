@@ -29,6 +29,9 @@ export class TTSProxy {
       // Select optimal voice based on age group and preferences
       const selectedVoice = this.selectVoiceForChild(request);
       
+      // Process text to slow down foreign language words for better pronunciation learning
+      const processedText = this.processTextForChildPronunciation(request.text, request.ageGroup);
+      
       const response = await fetch(this.endpoint, {
         method: 'POST',
         headers: {
@@ -37,7 +40,7 @@ export class TTSProxy {
         },
         body: JSON.stringify({
           model: 'tts-1-hd', // High quality model for better child experience
-          input: request.text,
+          input: processedText,
           voice: selectedVoice,
           speed: this.adjustSpeedForAge(request.rate || 1.0, request.ageGroup),
           response_format: 'mp3'
@@ -137,14 +140,44 @@ export class TTSProxy {
     
     switch (ageGroup) {
       case '2-4':
-        return Math.max(0.8, baseSpeed * 0.9); // Slower for toddlers
+        return Math.max(0.7, baseSpeed * 0.85); // Much slower for toddlers
       case '5-7':
-        return Math.max(0.85, baseSpeed * 0.95); // Slightly slower for young children
+        return Math.max(0.75, baseSpeed * 0.9); // Slower for young children
       case '8-12':
-        return baseSpeed; // Normal speed for tweens
+        return Math.max(0.8, baseSpeed * 0.95); // Slightly slower for tweens
       default:
         return baseSpeed;
     }
+  }
+
+  private processTextForChildPronunciation(text: string, ageGroup?: string): string {
+    // Add pauses and slower pronunciation for foreign language words
+    const foreignGreetings = [
+      'Sawadee', 'Bonjour', 'Hola', 'Ni hao', 'Marhaba', 'Olá', 
+      'Konnichiwa', 'Jambo', 'Guten Tag', 'Ciao', 'Namaste', 'Shalom'
+    ];
+    
+    let processedText = text;
+    
+    // Add extra pauses and slower pronunciation cues for foreign words
+    foreignGreetings.forEach(greeting => {
+      const regex = new RegExp(`\\b${greeting}\\b`, 'gi');
+      // Add SSML-like pauses and emphasis for foreign words
+      processedText = processedText.replace(regex, (match) => {
+        switch (ageGroup) {
+          case '2-4':
+            return `... ${match.toLowerCase()} ... ${match.toLowerCase()} ...`; // Extra repetition for toddlers
+          case '5-7':
+            return `... ${match.toLowerCase()} ... ${match.toLowerCase()}`; // Pause and repeat
+          case '8-12':
+            return `... ${match.toLowerCase()}`; // Just pause before
+          default:
+            return `... ${match.toLowerCase()}`;
+        }
+      });
+    });
+    
+    return processedText;
   }
 }
 

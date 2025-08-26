@@ -37,6 +37,7 @@ export default function OnboardingSampleActivities() {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState("");
+  const [questionClickCounts, setQuestionClickCounts] = useState<Record<string, number>>({});
   const sessionId = localStorage.getItem("onboarding_session");
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -105,6 +106,59 @@ export default function OnboardingSampleActivities() {
             });
           }
         }, 2000);
+      }
+    }
+  };
+
+  const getAlternativeExplanation = (activityType: string, country: any, clickCount: number, ageGroup: string) => {
+    const explanations = {
+      'passport_game': {
+        '2-4': [
+          `Let's play a fun greeting game! When you visit ${country.name}, you say "${country.greeting}" like this... ${country.greeting}... Try saying it with me!`,
+          `Imagine you're going on a magical trip to ${country.name}! The people there say hello by saying "${country.greeting}"! Can you be a friendly traveler and say hello back?`,
+          `${country.name} has a special way to say hi! It sounds like "${country.greeting}"! Let's pretend we're visiting and practice saying hello together!`
+        ],
+        '5-7': [
+          `In ${country.name}, people greet each other by saying "${country.greeting}"! Listen carefully... ${country.greeting}... Now you try! Say it just like that!`,
+          `You're exploring ${country.name} as a young adventurer! When you meet new friends there, you say "${country.greeting}" to be polite. Can you practice saying it?`,
+          `Different countries have different ways to say hello! In ${country.name}, they say "${country.greeting}"! Try repeating it slowly and clearly.`
+        ],
+        '8-12': [
+          `As a global scholar, you're learning how people communicate in ${country.name}. Their greeting is "${country.greeting}". Practice the pronunciation carefully!`,
+          `Cultural communication is important! In ${country.name}, the traditional greeting is "${country.greeting}". Try to say it with the correct pronunciation.`,
+          `Language learning tip: In ${country.name}, "${country.greeting}" is how you say hello. Focus on the sounds and try to mimic them exactly.`
+        ]
+      },
+      'passport_easy': {
+        '2-4': [
+          `Let's say hello to ${country.name}! They say "${country.greeting}"! Can you say it too? ${country.greeting}!`,
+          `Wow! ${country.name} is so fun! When we visit, we say "${country.greeting}" to make friends! Try saying it!`,
+          `${country.name} friends say "${country.greeting}" when they meet! Let's be friendly and say it together!`
+        ]
+      }
+    };
+
+    const ageExplanations = explanations[activityType]?.[ageGroup] || explanations[activityType]?.['5-7'] || [];
+    return ageExplanations[Math.min(clickCount - 1, ageExplanations.length - 1)] || ageExplanations[0];
+  };
+
+  const handleQuestionClick = (activityId: string, activityType: string, country: any, defaultText: string) => {
+    const currentCount = (questionClickCounts[activityId] || 0) + 1;
+    setQuestionClickCounts(prev => ({ ...prev, [activityId]: currentCount }));
+
+    if (currentCount === 1) {
+      // First click - use default explanation
+      speak(defaultText);
+    } else {
+      // Subsequent clicks - use alternative explanations
+      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
+      const alternativeText = getAlternativeExplanation(activityType, country, currentCount, ageGroup);
+      
+      if (alternativeText) {
+        speak(alternativeText);
+      } else {
+        // Fallback to encouraging message
+        speak(`Let's try one more time! Listen carefully and repeat after me: ${country.greeting}`);
       }
     }
   };
@@ -651,11 +705,10 @@ export default function OnboardingSampleActivities() {
             <Button
               variant="outline"
               onClick={() => {
-                if (country.question) {
-                  speak(`Welcome to ${country.name}! Say ${country.greeting}! ${country.question}`);
-                } else {
-                  speak(`Welcome to ${country.name}! Say ${country.greeting}!`);
-                }
+                const defaultText = country.question 
+                  ? `Welcome to ${country.name}! Say ${country.greeting}! ${country.question}`
+                  : `Welcome to ${country.name}! Say ${country.greeting}!`;
+                handleQuestionClick(activity.id, activity.type, country, defaultText);
               }}
               className="gap-2"
               data-testid="button-listen"
