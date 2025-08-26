@@ -66,6 +66,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      
+      // Handle demo users without database access
+      if (userId === "demo-user-123") {
+        console.log("🎭 Returning demo user data (no database required)");
+        const demoUser = {
+          id: "demo-user-123",
+          email: "demo@nomadnurture.com",
+          firstName: "Demo",
+          lastName: "User",
+          name: "Demo User",
+          role: "parent",
+          profileImageUrl: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          childProfiles: [
+            {
+              id: "demo-child-1",
+              name: "Emma Demo",
+              ageBand: "5-7",
+              currentGrade: "Grade 2",
+              learningStyle: "visual",
+              timezone: "UTC",
+              preferredCurriculum: "US"
+            },
+            {
+              id: "demo-child-2", 
+              name: "Alex Demo",
+              ageBand: "8-12",
+              currentGrade: "Grade 5",
+              learningStyle: "kinesthetic",
+              timezone: "UTC",
+              preferredCurriculum: "AU"
+            }
+          ]
+        };
+        return res.json(demoUser);
+      }
+
+      // Regular database-based user lookup for non-demo users
       const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
