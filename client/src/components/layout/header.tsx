@@ -211,11 +211,11 @@ export default function Header({ activeView, onViewChange }: {
                       Login
                     </Button>
                     <Button 
-                      onClick={handleStartFree}
+                      asChild
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                     >
-                      Try for free
+                      <Link href="/onboarding" onClick={() => setMobileMenuOpen(false)}>Try for free</Link>
                     </Button>
                   </div>
                 )}
