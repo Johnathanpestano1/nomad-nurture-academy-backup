@@ -218,7 +218,7 @@ export default function OnboardingEmailCapture() {
                 <div className="text-center">
                   <Button
                     variant="link"
-                    onClick={() => setLocation("/api/login")}
+                    onClick={() => setLocation("/api/auth/demo-login")}
                     className="text-gray-500 text-sm"
                     data-testid="button-skip"
                   >

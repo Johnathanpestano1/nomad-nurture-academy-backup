@@ -362,7 +362,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="bg-white text-primary-purple hover:bg-gray-100 text-lg px-8"
-              onClick={() => window.location.href = "/api/login"}
+              onClick={() => window.location.href = "/api/auth/demo-login"}
               data-testid="button-cta-primary"
             >
               Start Your Free Trial

@@ -109,7 +109,7 @@ export default function Pricing() {
 
   const handleStartTrial = (planName: string) => {
     if (!isAuthenticated) {
-      window.location.href = '/api/login';
+      window.location.href = '/api/auth/demo-login';
       return;
     }
 

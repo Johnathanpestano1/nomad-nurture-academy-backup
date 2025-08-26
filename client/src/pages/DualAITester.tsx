@@ -153,7 +153,7 @@ const DualAITester = () => {
               <p className="text-red-600 font-medium">{response.error}</p>
               {response.showLogin && (
                 <Button 
-                  onClick={() => window.location.href = '/api/login'}
+                  onClick={() => window.location.href = '/api/auth/demo-login'}
                   className="mt-2"
                 >
                   Log In to Test AI Features

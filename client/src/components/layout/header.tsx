@@ -16,7 +16,7 @@ export default function Header({ activeView, onViewChange }: {
   const handleLogin = () => {
     // Try Replit auth first, fallback to demo auth
     try {
-      window.location.href = '/api/login';
+      window.location.href = '/api/auth/demo-login';
     } catch (error) {
       console.log("Replit auth unavailable, using demo login");
       window.location.href = '/api/auth/demo-login';
