@@ -32,12 +32,14 @@ export interface PricingPlan {
 }
 
 export interface SubscriptionDiscount {
-  id: string;
+  id?: string;
   discountType: string;
-  name: string;
-  description: string;
+  name?: string;
+  description?: string;
   discountValue: number;
-  conditions: any;
+  billingPeriod?: string;
+  conditions?: any;
+  isActive?: boolean;
 }
 
 export class PricingCalculator {
@@ -130,7 +132,7 @@ export class PricingCalculator {
     }
 
     const upfrontDiscount = this.discounts.find(d => 
-      d.discountType === 'upfront' && d.conditions?.months === periodMonths
+      d.discountType === 'upfront' && d.billingPeriod === billingPeriod
     );
 
     if (!upfrontDiscount) {
