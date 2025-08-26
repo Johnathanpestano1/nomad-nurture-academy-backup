@@ -179,8 +179,10 @@ export default function OnboardingSampleActivities() {
     };
 
     const activityExplanations = explanations[activityType as keyof typeof explanations];
-    const ageExplanations = activityExplanations?.[ageGroup as '2-4' | '5-7' | '8-12'] || activityExplanations?.['5-7'] || [];
-    return ageExplanations[Math.min(clickCount - 1, ageExplanations.length - 1)] || ageExplanations[0];
+    if (!activityExplanations) return "Let me help you understand this activity better!";
+    
+    const ageExplanations = activityExplanations[ageGroup as keyof typeof activityExplanations] || activityExplanations['5-7'] || [];
+    return ageExplanations[Math.min(clickCount - 1, ageExplanations.length - 1)] || ageExplanations[0] || "Let me help you understand this activity better!";
   };
 
   const handleQuestionClick = (activityId: string, activityType: string, country: any, defaultText: string) => {
@@ -461,11 +463,11 @@ export default function OnboardingSampleActivities() {
     // Welcome and tutorial messages
     setTimeout(() => {
       if (ageBand === "toddler_2_4") {
-        speak("Hello there, little explorer! Welcome to your magical learning adventure! I'm your friendly AI guide, and I'm so excited to travel the world with you today! You'll see fun activities on your screen, and when you see the blue microphone button, you can talk to me! Just click it and speak - I can hear you perfectly! Are you ready for an amazing journey?", 'instruction');
+        speak("Hello there, little explorer! Welcome to your magical learning adventure! I'm your friendly AI guide, and I'm so excited to travel the world with you today! Here's how the magic blue button works: click the blue button to talk to me, then click it again when you're done speaking - it will turn red! I can hear you perfectly! Are you ready for an amazing journey?", 'instruction');
       } else if (ageBand === "junior_5_7") {
-        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy! I'm your AI learning companion, and we're about to embark on an incredible journey around the world! Here's how our adventure works: you'll see activities on your screen, and when you want to talk to me, just click the blue voice button and speak clearly. I can understand you perfectly! You can also click the 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
+        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy! I'm your AI learning companion, and we're about to embark on an incredible journey around the world! Here's how our voice chat works: click the blue microphone button to start talking to me, then click it again when you finish speaking - notice how it turns red when you're done! I can understand you perfectly! You can also click the 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
       } else if (ageBand === "tween_8_12") {
-        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy! I'm your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to maximize your experience: interact with activities using the voice features by clicking the blue microphone icon, request clarification by clicking 'Hear the question' whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
+        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy! I'm your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to use the voice interface: click the blue microphone icon to begin speaking, then click it again when you're finished - observe how it changes to red when recording stops! You can request clarification by clicking 'Hear the question' whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
       }
     }, 1000);
 
@@ -657,12 +659,6 @@ export default function OnboardingSampleActivities() {
                           context={`Learning greeting from ${country.name}`}
                           country={country.name}
                         />
-                        {voiceTranscript && (
-                          <div className="mt-3 p-2 bg-white rounded border">
-                            <p className="text-xs text-gray-600">You said:</p>
-                            <p className="text-sm font-medium">"{voiceTranscript}"</p>
-                          </div>
-                        )}
                       </div>
                     )}
                   </div>
