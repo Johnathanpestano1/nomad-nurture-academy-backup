@@ -454,7 +454,55 @@ export const dailyUsage = pgTable("daily_usage", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// AI Usage Tracking - Enhanced granular tracking per interaction
+export const aiUsage = pgTable("ai_usage", {
+  id: serial("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id),
+  modelUsed: varchar("model_used", { length: 20 }), // 'deepseek' or 'openai'
+  interactionType: varchar("interaction_type", { length: 50 }), // 'tutoring', 'voice', 'assessment'
+  tokensUsed: integer("tokens_used"),
+  costCents: integer("cost_cents"),
+  conversationCount: integer("conversation_count"),
+  educationalContext: json("educational_context").$type<{
+    subject?: string;
+    ageBand?: string;
+    difficulty?: string;
+    learningObjectives?: string[];
+    culturalContext?: string;
+    assessmentType?: string;
+    voiceSettings?: any;
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Subscription Tiers - Child-specific subscription management
+export const subscriptionTiers = pgTable("subscription_tiers", {
+  id: serial("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id),
+  tierName: varchar("tier_name", { length: 50 }), // 'explorer', 'global_citizen', etc.
+  aiConversationLimit: integer("ai_conversation_limit"), // 200 for explorer, -1 for unlimited
+  voiceEnabled: boolean("voice_enabled"),
+  advancedFeatures: json("advanced_features").$type<{
+    adaptiveAssessments?: boolean;
+    multiCurriculumAccess?: boolean;
+    portfolioExports?: boolean;
+    prioritySupport?: boolean;
+    offlineMode?: boolean;
+    analyticsLevel?: 'basic' | 'detailed' | 'advanced';
+    modelAccess?: string[]; // ['deepseek', 'openai']
+  }>(),
+  billingCycle: varchar("billing_cycle", { length: 20 }),
+  priceCents: integer("price_cents"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Export new types
+export type AiUsage = typeof aiUsage.$inferSelect;
+export type InsertAiUsage = typeof aiUsage.$inferInsert;
+export type SubscriptionTier = typeof subscriptionTiers.$inferSelect;
+export type InsertSubscriptionTier = typeof subscriptionTiers.$inferInsert;
 export type AiConversation = typeof aiConversations.$inferSelect;
 export type InsertAiConversation = typeof aiConversations.$inferInsert;
 export type AiMessage = typeof aiMessages.$inferSelect;
@@ -470,44 +518,6 @@ export type InsertAiConversationAnalysis = typeof aiConversationAnalysis.$inferI
 
 
 
-// Enhanced AI Usage Tracking table for dual AI integration (DeepSeek V3.1 + GPT-4o)
-export const aiUsage = pgTable("ai_usage", {
-  id: varchar("id").primaryKey(),
-  childId: varchar("child_id").references(() => children.id).notNull(),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  provider: varchar("provider").notNull(), // 'deepseek' or 'openai'
-  model: varchar("model").notNull(), // 'deepseek-v3.1', 'gpt-4o', etc.
-  interactionType: varchar("interaction_type").notNull(), // 'chat', 'voice', 'assess', 'lesson_generation', etc.
-  promptTokens: integer("prompt_tokens").default(0),
-  completionTokens: integer("completion_tokens").default(0),
-  totalTokens: integer("total_tokens").default(0),
-  cost: numeric("cost", { precision: 10, scale: 6 }).default("0.000000"), // Cost in USD
-  requestDurationMs: integer("request_duration_ms"),
-  success: boolean("success").default(true),
-  errorMessage: text("error_message"),
-  // Enhanced context and tracking
-  sessionId: varchar("session_id"), // Groups related interactions
-  conversationId: varchar("conversation_id"), // Groups messages in a conversation
-  lessonId: varchar("lesson_id"), // Links to specific lesson
-  activityId: varchar("activity_id"), // Links to specific activity
-  subjectArea: varchar("subject_area"), // Math, Science, Language Arts, etc.
-  learningObjective: text("learning_objective"), // Specific goal for this interaction
-  childProgress: json("child_progress").$type<{
-    currentLevel?: number;
-    masteryScore?: number;
-    strugglingAreas?: string[];
-    strengths?: string[];
-    sessionGoals?: string[];
-  }>(),
-  aiContext: json("ai_context").$type<{
-    conversationHistory?: any[];
-    personalizations?: any;
-    adaptations?: any;
-    feedbackGiven?: string[];
-  }>(),
-  metadata: json("metadata"), // Additional context like activity_id, lesson_id, etc.
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
 
 // Learning Paths table for adaptive curriculum progression
 export const learningPaths = pgTable("learning_paths", {
@@ -801,3 +811,11 @@ export type ApiConfiguration = typeof apiConfigurations.$inferSelect;
 export type InsertApiConfiguration = typeof apiConfigurations.$inferInsert;
 export type RateLimit = typeof rateLimits.$inferSelect;
 export type InsertRateLimit = typeof rateLimits.$inferInsert;
+
+// Insert schemas for enhanced tracking tables
+export const insertAiUsageSchema = createInsertSchema(aiUsage).omit({ id: true, createdAt: true });
+export const insertSubscriptionTierSchema = createInsertSchema(subscriptionTiers).omit({ id: true, createdAt: true, updatedAt: true });
+
+// Insert types for enhanced tracking tables
+export type InsertAiUsageType = z.infer<typeof insertAiUsageSchema>;
+export type InsertSubscriptionTierType = z.infer<typeof insertSubscriptionTierSchema>;
