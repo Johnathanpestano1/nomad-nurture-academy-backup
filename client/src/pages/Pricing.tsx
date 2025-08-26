@@ -425,10 +425,10 @@ export default function Pricing() {
                       <span className="text-4xl font-bold">
                         ${formatPrice(pricing.monthlyEquivalent / childrenCount)}
                       </span>
-                      <span className="text-gray-600">/{billingPeriod === 'monthly' ? 'month' : billingPeriod === 'quarterly' ? '3 months' : billingPeriod === 'semi_annual' ? '6 months' : 'year'} per child</span>
+                      <span className="text-gray-600">/month per child</span>
                       {billingPeriod !== 'monthly' && (
                         <div className="text-sm text-gray-500 mt-1">
-                          ${formatPrice(1600)}/month normally
+                          Originally ${formatPrice(1600)}/month • Save with {billingPeriod === 'quarterly' ? '3-month' : billingPeriod === 'semi_annual' ? '6-month' : 'annual'} plan
                         </div>
                       )}
                       {childrenCount > 0 && (
@@ -436,9 +436,14 @@ export default function Pricing() {
                           {childrenCount} child{childrenCount > 1 ? 'ren' : ''} = ${formatPrice(pricing.monthlyEquivalent)}/month total
                           {pricing.totalDiscount > 0 && (
                             <span className="text-green-600 ml-2">
-                              (Save ${formatPrice(pricing.totalDiscount)})
+                              (Save ${formatPrice(pricing.totalDiscount)} total)
                             </span>
                           )}
+                        </div>
+                      )}
+                      {billingPeriod !== 'monthly' && (
+                        <div className="text-xs text-gray-500 mt-1">
+                          Billed {billingPeriod === 'quarterly' ? 'every 3 months' : billingPeriod === 'semi_annual' ? 'every 6 months' : 'annually'} at ${formatPrice(pricing.finalAmount)}
                         </div>
                       )}
                     </>
