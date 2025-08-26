@@ -692,8 +692,8 @@ function analyzePerformanceForAdaptation(params: {
   return analysis;
 }
 
-function detectMisconceptions(responses: any[], conversationHistory: any[]) {
-  const misconceptions = [];
+function detectMisconceptions(responses: any[], conversationHistory: any[]): any[] {
+  const misconceptions: any[] = [];
   
   // Common misconception patterns
   const misconceptionPatterns = [
@@ -757,8 +757,8 @@ function generateRemediationPlan(misconceptions: any[], subject: string) {
   }));
 }
 
-function generateAdaptiveRecommendations(childId: string, analysis: any, misconceptions: any[]) {
-  const recommendations = [];
+function generateAdaptiveRecommendations(childId: string, analysis: any, misconceptions: any[]): any[] {
+  const recommendations: any[] = [];
   
   // Based on struggling concepts
   analysis.strugglingConcepts.forEach((concept: string) => {
@@ -825,7 +825,7 @@ async function enrichContextForTutoring(params: {
     preferredProvider,
     adaptiveSettings: {
       difficulty: currentDifficulty,
-      personalizedApproach: personalization.recommendedApproach,
+      personalizedApproach: personalization.recommendedApproach || 'balanced',
       focusAreas: strugglingAreas,
       misconceptionFlags: detectMisconceptions([], conversationHistory)
     },
@@ -948,7 +948,7 @@ function calculateEngagementLevel(conversationHistory: any[], timeSpent: number)
 }
 
 function identifyStrugglingSoncepts(responses: any[], conversationHistory: any[]): string[] {
-  const strugglingConcepts = [];
+  const strugglingConcepts: string[] = [];
   const recentContent = conversationHistory.slice(-10).map(msg => msg.content || msg.message || "").join(" ");
   
   // Pattern matching for struggling areas
@@ -969,7 +969,7 @@ function identifyStrugglingSoncepts(responses: any[], conversationHistory: any[]
 }
 
 function identifyMasteredConcepts(responses: any[], conversationHistory: any[]): string[] {
-  const masteredConcepts = [];
+  const masteredConcepts: string[] = [];
   const recentContent = conversationHistory.slice(-10).map(msg => msg.content || msg.message || "").join(" ");
   
   // Pattern matching for mastered areas

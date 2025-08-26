@@ -14,7 +14,7 @@ export default function QuickStats() {
       title: "Badges Earned",
       value: "24",
       icon: Trophy,
-      gradient: "from-teal-500 to-green-600",
+      gradient: "from-green-500 to-emerald-600",
       testId: "stat-badges"
     },
     {
@@ -28,7 +28,7 @@ export default function QuickStats() {
       title: "Learning Streak",
       value: "15 days",
       icon: Flame,
-      gradient: "from-emerald-400 to-teal-500",
+      gradient: "from-teal-400 to-cyan-500",
       testId: "stat-streak"
     }
   ];

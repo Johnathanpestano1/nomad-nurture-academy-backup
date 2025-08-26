@@ -90,15 +90,7 @@ export default function ProgressOverview() {
     <Card>
       <CardContent className="p-6">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="font-nunito font-bold text-xl" data-testid="text-progress-title">Learning Progress</h3>
-          <Button 
-            onClick={exportReport}
-            className="bg-coral hover:bg-red-600 text-white"
-            data-testid="button-export-report"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Export Report
-          </Button>
+          <h3 className="font-bold text-xl" data-testid="text-progress-title">Learning Progress</h3>
         </div>
         
         <div className="space-y-6">
