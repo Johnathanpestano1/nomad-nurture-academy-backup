@@ -40,6 +40,7 @@ import aiAnalyticsRoutes from './routes/ai-analytics';
 import aiDemoRoutes from './routes/ai-demo';
 import childAiPreferencesRoutes from './routes/child-ai-preferences';
 import lessonsRoutes from './routes/lessons';
+import assessmentEngineRoutes from './routes/assessment-engine';
 
 const router = Router();
 
@@ -1035,6 +1036,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai', aiDemoRoutes);
   app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
+  app.use('/api/assessment-engine', assessmentEngineRoutes);
 
   const httpServer = createServer(app);
   return httpServer;

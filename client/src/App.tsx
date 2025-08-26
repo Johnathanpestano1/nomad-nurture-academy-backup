@@ -15,6 +15,8 @@ import ParentAiDashboard from "@/pages/ParentAiDashboard";
 import AiTestingDemo from "@/pages/AiTestingDemo";
 import ChildAiPreferences from "@/pages/ChildAiPreferences";
 import LessonSystem from "@/pages/LessonSystem";
+import ParentAnalyticsDashboard from "@/pages/ParentAnalyticsDashboard";
+import AssessmentGrading from "@/pages/AssessmentGrading";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
 import OnboardingLanding from "@/pages/OnboardingLanding";
@@ -32,6 +34,8 @@ function Router() {
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={ParentDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
+      <Route path="/analytics" component={ParentAnalyticsDashboard} />
+      <Route path="/assessment-grading" component={AssessmentGrading} />
       <Route path="/ai-demo" component={AiTestingDemo} />
       <Route path="/child-ai-preferences" component={ChildAiPreferences} />
       <Route path="/lessons" component={LessonSystem} />

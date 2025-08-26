@@ -102,7 +102,9 @@ export default function ChildAiPreferences() {
   // Load preferences when child is selected
   useEffect(() => {
     if (selectedChildId && childPreferences) {
-      setPreferences(childPreferences.aiPreferences || {});
+      // Handle both direct child data and API response with { data: child } structure
+      const childData = childPreferences.data || childPreferences;
+      setPreferences(childData?.aiPreferences || {});
     }
   }, [selectedChildId, childPreferences]);
 
@@ -190,11 +192,13 @@ export default function ChildAiPreferences() {
               <SelectValue placeholder="Select a child" />
             </SelectTrigger>
             <SelectContent>
-              {children.map((child) => (
+              {children && children.length > 0 ? children.map((child) => (
                 <SelectItem key={child.id} value={child.id}>
                   {child.name} (Age {child.age})
                 </SelectItem>
-              ))}
+              )) : (
+                <SelectItem value="" disabled>No children found</SelectItem>
+              )}
             </SelectContent>
           </Select>
         </CardContent>
