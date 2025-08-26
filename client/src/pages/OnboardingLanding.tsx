@@ -270,21 +270,21 @@ export default function OnboardingLanding() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-stretch">
           {/* Activity 1: Passport Stamps Challenge */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4 }}
             viewport={{ once: true }}
-            className="relative"
+            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold animate-bounce">
                 🔥 Most Popular
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-pink-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -300,7 +300,7 @@ export default function OnboardingLanding() {
                   </div>
                 </div>
               </div>
-              <CardContent className="pt-4">
+              <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <Badge className="bg-orange-100 text-orange-800">Ages 5-7</Badge>
                   <div className="flex items-center gap-1">
@@ -308,10 +308,12 @@ export default function OnboardingLanding() {
                     <span className="text-sm font-semibold">4.9</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">
-                  Collect passport stamps from 5 countries! Learn greetings, count in different languages, and unlock secret destinations.
-                </p>
-                <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-4">
+                    Collect passport stamps from 5 countries! Learn greetings, count in different languages, and unlock secret destinations.
+                  </p>
+                </div>
+                <div className="flex items-center justify-between mt-auto">
                   <span className="text-xs text-gray-500">⏱️ 3 min</span>
                   <span className="text-xs font-semibold text-green-600">89% love this!</span>
                 </div>
@@ -325,14 +327,14 @@ export default function OnboardingLanding() {
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.1 }}
             viewport={{ once: true }}
-            className="relative"
+            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">
                 ⭐ Editor's Choice
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -348,7 +350,7 @@ export default function OnboardingLanding() {
                   </div>
                 </div>
               </div>
-              <CardContent className="pt-4">
+              <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <Badge className="bg-purple-100 text-purple-800">Ages 8-12</Badge>
                   <div className="flex items-center gap-1">
@@ -356,10 +358,12 @@ export default function OnboardingLanding() {
                     <span className="text-sm font-semibold">4.8</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">
-                  Race against time! Help digital nomad families schedule calls across time zones. Beat the clock to earn multipliers!
-                </p>
-                <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-4">
+                    Race against time! Help digital nomad families schedule calls across time zones. Beat the clock to earn multipliers!
+                  </p>
+                </div>
+                <div className="flex items-center justify-between mt-auto">
                   <span className="text-xs text-gray-500">⏱️ 5 min</span>
                   <span className="text-xs font-semibold text-green-600">92% complete it!</span>
                 </div>
@@ -373,14 +377,14 @@ export default function OnboardingLanding() {
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
             viewport={{ once: true }}
-            className="relative"
+            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white px-3 py-1 rounded-full text-xs font-bold">
                 🆕 Just Added
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-green-400 via-teal-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -396,7 +400,7 @@ export default function OnboardingLanding() {
                   </div>
                 </div>
               </div>
-              <CardContent className="pt-4">
+              <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <Badge className="bg-green-100 text-green-800">All Ages</Badge>
                   <div className="flex items-center gap-1">
@@ -404,10 +408,12 @@ export default function OnboardingLanding() {
                     <span className="text-sm font-semibold">5.0</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">
-                  Solve mysteries about world cultures! Use clues to identify countries, unlock achievements, and compete globally.
-                </p>
-                <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-4">
+                    Solve mysteries about world cultures! Use clues to identify countries, unlock achievements, and compete globally.
+                  </p>
+                </div>
+                <div className="flex items-center justify-between mt-auto">
                   <span className="text-xs text-gray-500">⏱️ 4 min</span>
                   <span className="text-xs font-semibold text-green-600">95% want more!</span>
                 </div>
