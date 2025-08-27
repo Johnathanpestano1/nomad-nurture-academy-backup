@@ -22,9 +22,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   AICompanionChat,
   UsageMeter,
-  ConversationHistory,
-  AIPersonalitySelector
+  ConversationHistory
 } from '@/components/chat';
+import { CompactAIPersonalitySelector } from '@/components/chat/CompactAIPersonalitySelector';
 import {
   ChatMessage,
   AIPersonality,
@@ -307,25 +307,11 @@ export const ImprovedAICompanionPage: React.FC<AICompanionPageProps> = ({
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <AIPersonalitySelector
+                <CompactAIPersonalitySelector
                   selectedPersonality={selectedPersonality}
                   onPersonalityChange={handlePersonalityChange}
                   userTier={mockUsageStatus.tier}
-                  compact={true}
                 />
-                {selectedPersonality && (
-                  <div className="mt-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-lg">{selectedPersonality.icon}</span>
-                      <span className="font-medium text-sm text-purple-900">
-                        {selectedPersonality.name}
-                      </span>
-                    </div>
-                    <p className="text-xs text-purple-700">
-                      {selectedPersonality.description}
-                    </p>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>
