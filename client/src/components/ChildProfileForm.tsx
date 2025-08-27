@@ -294,11 +294,13 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="preschool">Preschool</SelectItem>
-                        <SelectItem value="kindergarten">Kindergarten</SelectItem>
-                        {[...Array(12)].map((_, i) => (
+                        <SelectItem value="toddler">Toddler (Ages 2-3)</SelectItem>
+                        <SelectItem value="preschool">Preschool (Ages 3-4)</SelectItem>
+                        <SelectItem value="pre-k">Pre-K (Ages 4-5)</SelectItem>
+                        <SelectItem value="kindergarten">Kindergarten (Age 5-6)</SelectItem>
+                        {[...Array(6)].map((_, i) => (
                           <SelectItem key={i + 1} value={`${i + 1}`}>
-                            Grade {i + 1}
+                            Grade {i + 1} (Age {i + 6}-{i + 7})
                           </SelectItem>
                         ))}
                       </SelectContent>

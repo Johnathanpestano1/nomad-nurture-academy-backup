@@ -750,6 +750,7 @@ export function AIPreferencesForm({ childId, currentPreferences }: AIPreferences
                         <SelectContent>
                           <SelectItem value="en-US">English (US)</SelectItem>
                           <SelectItem value="en-GB">English (UK)</SelectItem>
+                          <SelectItem value="en-AU">English (AUS)</SelectItem>
                           <SelectItem value="es">Spanish</SelectItem>
                           <SelectItem value="fr">French</SelectItem>
                           <SelectItem value="de">German</SelectItem>
