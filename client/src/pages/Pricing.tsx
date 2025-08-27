@@ -369,7 +369,7 @@ export default function Pricing() {
                     </div>
                     {globalCitizenPricing.totalDiscount > 0 && (
                       <div className="text-sm text-green-600 font-medium mt-1">
-                        Save {formatPrice(globalCitizenPricing.totalDiscount)} {billingPeriod !== 'month' ? `per ${getBillingPeriodLabel(billingPeriod).toLowerCase().replace('annual', 'year')}` : 'monthly'}
+                        Save {formatPrice(globalCitizenPricing.totalDiscount)} {billingPeriod === 'annual' ? 'per year' : billingPeriod !== 'month' ? `per ${getBillingPeriodLabel(billingPeriod).toLowerCase()}` : 'monthly'}
                       </div>
                     )}
                   </>
