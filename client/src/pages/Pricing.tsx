@@ -223,24 +223,57 @@ export default function Pricing() {
                   { value: 'quarter', label: '3 Months', discount: '5% off' },
                   { value: 'semi-annual', label: '6 Months', discount: '10% off' },
                   { value: 'annual', label: 'Annual', discount: '20% off' }
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => setBillingPeriod(option.value as any)}
-                    className={cn(
-                      "p-3 rounded-lg border-2 text-sm font-medium transition-all",
-                      billingPeriod === option.value
-                        ? "border-blue-500 bg-blue-50 text-blue-700"
-                        : "border-gray-200 hover:border-gray-300"
-                    )}
-                    data-testid={`button-billing-${option.value}`}
-                  >
-                    <div>{option.label}</div>
-                    {option.discount && (
-                      <div className="text-xs text-green-600 font-medium">{option.discount}</div>
-                    )}
-                  </button>
-                ))}
+                ].map((option) => {
+                  // Calculate total amount for this billing period
+                  const calculateTotalForPeriod = () => {
+                    if (!globalCitizenPricing || option.value === 'month') return null;
+                    
+                    const basePricePerChild = 1600; // $16.00 in cents
+                    const periodMultiplier = option.value === 'quarter' ? 3 : 
+                                           option.value === 'semi-annual' ? 6 : 12;
+                    const baseCostTotal = basePricePerChild * childrenCount * periodMultiplier;
+                    
+                    // Apply sibling discount
+                    let afterSiblingDiscount = baseCostTotal;
+                    if (childrenCount > 1) {
+                      const siblingDiscountPercent = Math.min((childrenCount - 1) * 5, 20);
+                      afterSiblingDiscount = baseCostTotal * (1 - siblingDiscountPercent / 100);
+                    }
+                    
+                    // Apply term discount
+                    const termDiscountPercent = option.value === 'quarter' ? 5 :
+                                               option.value === 'semi-annual' ? 10 : 20;
+                    const finalAmount = afterSiblingDiscount * (1 - termDiscountPercent / 100);
+                    
+                    return Math.round(finalAmount);
+                  };
+                  
+                  const totalAmount = calculateTotalForPeriod();
+                  
+                  return (
+                    <button
+                      key={option.value}
+                      onClick={() => setBillingPeriod(option.value as any)}
+                      className={cn(
+                        "p-3 rounded-lg border-2 text-sm font-medium transition-all",
+                        billingPeriod === option.value
+                          ? "border-blue-500 bg-blue-50 text-blue-700"
+                          : "border-gray-200 hover:border-gray-300"
+                      )}
+                      data-testid={`button-billing-${option.value}`}
+                    >
+                      <div>{option.label}</div>
+                      {option.discount && (
+                        <div className="text-xs text-green-600 font-medium">{option.discount}</div>
+                      )}
+                      {totalAmount && (
+                        <div className="text-xs text-gray-600 mt-1 font-medium">
+                          Total: {formatPrice(totalAmount)}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
