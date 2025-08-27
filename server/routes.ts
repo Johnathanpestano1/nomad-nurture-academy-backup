@@ -64,6 +64,7 @@ import demoAuthRoutes from './routes/demo-auth';
 import aiChatRoutes from './routes/ai-chat';
 import aiEducationRoutes from './routes/ai-education';
 import aiVoiceRoutes from './routes/ai-voice-routes.js';
+import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
 
 const router = Router();
 
@@ -1517,6 +1518,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai-permissions', aiPermissionsRouter);
   app.use('/api/ai-enhanced', enhancedAiRoutes);
   app.use('/api/ai', aiVoiceRoutes); // OpenAI voice demo routes for AI personalities
+
+  // Monitoring Dashboard Routes
+  app.use('/api/monitoring', monitoringDashboardRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
