@@ -43,7 +43,7 @@ function Router() {
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
-      <Route path="/enhanced-dashboard" component={EnhancedParentDashboard} />
+      <Route path="/enhanced-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/optimized-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/monitoring" component={MonitoringDashboard} />
       <Route path="/assessment-grading" component={AssessmentGrading} />
