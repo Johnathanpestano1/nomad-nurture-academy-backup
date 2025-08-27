@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { storage } from "../storage";
-import { intelligentAiService } from "../services/ai-service.js";
+import { aiEducationService } from "../services/ai-service";
 import { z } from "zod";
 
 const router = Router();
@@ -86,8 +86,8 @@ router.post("/generate", async (req, res) => {
     }
 
     // Initialize AI service if needed
-    if (!intelligentAiService.initialized) {
-      await intelligentAiService.initialize();
+    if (!aiEducationService.initialized) {
+      await aiEducationService.initialize();
     }
 
     // Get child's AI preferences and learning context
@@ -141,7 +141,7 @@ Please create a detailed lesson plan in JSON format with the following structure
 Make the lesson engaging, age-appropriate, and aligned with the child's interests and learning style.`;
 
     // Generate lesson using AI with context
-    const aiResponse = await intelligentAiService.routeRequest(
+    const aiResponse = await aiEducationService.routeRequest(
       'content_generation',
       {
         messages: [

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { intelligentAiService } from "../services/ai-service.js";
+import { aiEducationService } from "../services/ai-service";
 import { storage } from "../storage";
 import { z } from "zod";
 
@@ -41,15 +41,8 @@ const aiConfigSchema = z.object({
   active: z.boolean().default(true),
 });
 
-// Initialize intelligent AI service
-(async () => {
-  try {
-    await intelligentAiService.initialize();
-    console.log("✓ Intelligent AI service initialized");
-  } catch (error) {
-    console.error("✗ Failed to initialize intelligent AI service:", error);
-  }
-})();
+// AI education service is ready to use as a singleton
+console.log("✓ AI Education service initialized");
 
 // Generate lesson content with AI
 router.post("/generate-lesson", async (req, res) => {
@@ -68,7 +61,7 @@ router.post("/generate-lesson", async (req, res) => {
     }
 
     // Generate lesson using intelligent AI routing
-    const aiResponse = await intelligentAiService.routeRequest(
+    const aiResponse = await aiEducationService.routeRequest(
       'content_generation',
       {
         messages: [

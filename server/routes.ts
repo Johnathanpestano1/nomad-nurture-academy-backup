@@ -59,6 +59,7 @@ import curriculumRoutes from './routes/curriculum';
 import enhancedDualAiRoutes from './routes/enhanced-dual-ai';
 import demoAuthRoutes from './routes/demo-auth';
 import aiChatRoutes from './routes/ai-chat';
+import aiEducationRoutes from './routes/ai-education';
 
 const router = Router();
 
@@ -1160,6 +1161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai', dualAiRoutes); // New dual AI routes with conversation-based limits
   app.use('/api/ai', demoDualAiRoutes); // Demo dual AI routes (no auth required)
   app.use('/api/ai-chat', aiChatRoutes); // Secure AI chat with dual provider support
+  app.use('/api/ai-education', aiEducationRoutes); // Educational AI service with intelligent routing
   app.use('/api/curriculum', curriculumRoutes); // Curriculum structure and adaptive learning
   app.use('/api/ai', enhancedDualAiRoutes); // Enhanced dual AI with curriculum integration
   app.use('/api/auth', demoAuthRoutes); // Demo authentication for development

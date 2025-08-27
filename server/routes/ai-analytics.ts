@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { intelligentAiService } from "../services/ai-service.js";
+import { aiEducationService } from "../services/ai-service";
 import { storage } from "../storage";
 
 const router = Router();
@@ -15,12 +15,12 @@ router.get("/analytics", async (req, res) => {
     const { timeRange = "month" } = req.query;
 
     // Initialize AI service if not already done
-    if (!intelligentAiService.initialized) {
-      await intelligentAiService.initialize();
+    if (!aiEducationService.initialized) {
+      await aiEducationService.initialize();
     }
 
     // Get analytics data
-    const analytics = await intelligentAiService.getAnalytics(userId, timeRange as string);
+    const analytics = await aiEducationService.getAnalytics(userId, timeRange as string);
     
     if (!analytics) {
       return res.status(500).json({ error: "Failed to fetch analytics" });
@@ -198,11 +198,11 @@ router.get("/tier-status", async (req, res) => {
     const userId = req.user.claims.sub;
 
     // Initialize AI service if not already done
-    if (!intelligentAiService.initialized) {
-      await intelligentAiService.initialize();
+    if (!aiEducationService.initialized) {
+      await aiEducationService.initialize();
     }
 
-    const tierStatus = await intelligentAiService.getTierStatus(userId);
+    const tierStatus = await aiEducationService.getTierStatus(userId);
 
     res.json({
       success: true,
@@ -235,8 +235,8 @@ router.post("/test/:interactionType", async (req, res) => {
     }
 
     // Initialize AI service if not already done
-    if (!intelligentAiService.initialized) {
-      await intelligentAiService.initialize();
+    if (!aiEducationService.initialized) {
+      await aiEducationService.initialize();
     }
 
     let result;
@@ -244,7 +244,7 @@ router.post("/test/:interactionType", async (req, res) => {
 
     switch (interactionType) {
       case 'text_tutoring':
-        result = await intelligentAiService.generateTextTutoring(
+        result = await aiEducationService.generateTextTutoring(
           childId, 
           userId, 
           "Mathematics", 
@@ -253,7 +253,7 @@ router.post("/test/:interactionType", async (req, res) => {
         break;
       
       case 'voice_interactions':
-        result = await intelligentAiService.processVoiceInteraction(
+        result = await aiEducationService.processVoiceInteraction(
           childId, 
           userId, 
           content || "Hello, can you help me learn?"
@@ -261,7 +261,7 @@ router.post("/test/:interactionType", async (req, res) => {
         break;
       
       case 'assessments':
-        result = await intelligentAiService.generateAssessment(
+        result = await aiEducationService.generateAssessment(
           childId, 
           userId, 
           "Mathematics", 
@@ -271,7 +271,7 @@ router.post("/test/:interactionType", async (req, res) => {
         break;
       
       case 'feedback':
-        result = await intelligentAiService.provideFeedback(
+        result = await aiEducationService.provideFeedback(
           childId, 
           userId, 
           content || "2 + 2 = 5"
