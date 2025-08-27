@@ -66,6 +66,12 @@ export default function Header({ activeView, onViewChange }: {
               Pricing
             </Link>
             <Link
+              href="/child-profiles"
+              className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+            >
+              Child Profiles
+            </Link>
+            <Link
                 href="/ai-dashboard"
                 className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
               >
@@ -188,6 +194,15 @@ export default function Header({ activeView, onViewChange }: {
               >
                 <span>🔥</span>
                 <span>Pricing</span>
+              </Link>
+              <Link
+                href="/child-profiles"
+                data-testid="link-mobile-child-profiles"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span>👨‍👩‍👧‍👦</span>
+                <span>Child Profiles</span>
               </Link>
               <Link
                 href="/ai-dashboard"

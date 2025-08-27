@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import QuickStats from "@/components/parent/quick-stats";
@@ -16,12 +17,14 @@ import {
   MapPin,
   Users,
   Settings,
-  Plane
+  Plane,
+  UserPlus
 } from "lucide-react";
 
 export default function Home() {
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
 
   const handleCustomizeCurriculum = () => {
@@ -125,6 +128,14 @@ export default function Home() {
                     <CardContent className="p-6">
                       <h3 className="font-bold text-lg mb-4" data-testid="text-quick-actions">Quick Actions</h3>
                       <div className="space-y-3">
+                        <Button 
+                          onClick={() => setLocation('/child-profiles')}
+                          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+                          data-testid="button-manage-children"
+                        >
+                          <UserPlus className="mr-2 w-4 h-4" />
+                          Manage Child Profiles
+                        </Button>
                         <Button 
                           onClick={handleCustomizeCurriculum}
                           className="w-full bg-purple-600 hover:bg-purple-700 text-white"
