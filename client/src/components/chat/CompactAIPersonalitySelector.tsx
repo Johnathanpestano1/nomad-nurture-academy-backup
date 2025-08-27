@@ -1,13 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { 
   Sparkles, 
   Crown,
@@ -16,7 +9,8 @@ import {
   User,
   Play,
   Volume2,
-  ChevronDown
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { AIPersonality } from '@/types/chat';
@@ -121,6 +115,7 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
   className
 }) => {
   const [isPlayingDemo, setIsPlayingDemo] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
   
   const userTierIndex = tierOrder.indexOf(userTier);
   
@@ -136,6 +131,17 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
 
   const allPersonalities = [defaultPersonality, ...personalities];
   const currentPersonality = selectedPersonality || defaultPersonality;
+  
+  // Pagination settings
+  const PERSONALITIES_PER_PAGE = 2;
+  const availablePersonalities = allPersonalities.filter(p => {
+    const requiredTierIndex = tierOrder.indexOf(p.requiredTier);
+    return requiredTierIndex <= userTierIndex;
+  });
+  
+  const totalPages = Math.ceil(availablePersonalities.length / PERSONALITIES_PER_PAGE);
+  const startIndex = currentPage * PERSONALITIES_PER_PAGE;
+  const currentPagePersonalities = availablePersonalities.slice(startIndex, startIndex + PERSONALITIES_PER_PAGE);
 
   const handlePersonalitySelect = (personalityId: string) => {
     if (personalityId === 'default') {
@@ -202,16 +208,10 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
     }
   }, [isPlayingDemo]);
 
-  // Get available personalities for the user's tier
-  const availablePersonalities = allPersonalities.filter(p => {
-    const requiredTierIndex = tierOrder.indexOf(p.requiredTier);
-    return requiredTierIndex <= userTierIndex;
-  });
-
   return (
     <div className={className}>
-      {/* Compact Current Selection */}
       <div className="space-y-3">
+        {/* Current Selection Display */}
         <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
           <div className="text-lg">{currentPersonality.icon}</div>
           <div className="flex-1 min-w-0">
@@ -222,47 +222,83 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
               Current AI Companion
             </p>
           </div>
-          {availablePersonalities.length > 1 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => playVoiceDemo(currentPersonality.id)}
-              disabled={!!isPlayingDemo}
-              className="h-6 w-6 p-0 shrink-0"
-            >
-              {isPlayingDemo === currentPersonality.id ? (
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 0.5, repeat: Infinity }}
-                >
-                  <Volume2 className="w-3 h-3 text-blue-600" />
-                </motion.div>
-              ) : (
-                <Play className="w-3 h-3 text-gray-500" />
-              )}
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => playVoiceDemo(currentPersonality.id)}
+            disabled={!!isPlayingDemo}
+            className="h-6 w-6 p-0 shrink-0"
+          >
+            {isPlayingDemo === currentPersonality.id ? (
+              <motion.div
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 0.5, repeat: Infinity }}
+              >
+                <Volume2 className="w-3 h-3 text-blue-600" />
+              </motion.div>
+            ) : (
+              <Play className="w-3 h-3 text-gray-500" />
+            )}
+          </Button>
         </div>
 
-        {/* Compact Personality Selector */}
+        {/* Paginated Personality Options */}
         {availablePersonalities.length > 1 && (
-          <Select
-            value={currentPersonality.id}
-            onValueChange={handlePersonalitySelect}
-          >
-            <SelectTrigger className="w-full h-8 text-xs">
-              <SelectValue placeholder="Choose AI Companion" />
-            </SelectTrigger>
-            <SelectContent>
-              {availablePersonalities.map(personality => {
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-gray-700">Choose Companion</span>
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
+                    disabled={currentPage === 0}
+                    className="h-5 w-5 p-0"
+                  >
+                    <ChevronLeft className="w-3 h-3" />
+                  </Button>
+                  <span className="text-xs text-gray-500 min-w-[40px] text-center">
+                    {currentPage + 1}/{totalPages}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
+                    disabled={currentPage === totalPages - 1}
+                    className="h-5 w-5 p-0"
+                  >
+                    <ChevronRight className="w-3 h-3" />
+                  </Button>
+                </div>
+              )}
+            </div>
+            
+            {/* Personality Cards - Limited to 2 per page */}
+            <div className="space-y-2">
+              {currentPagePersonalities.map(personality => {
                 const tierInfo = tierConfig[personality.requiredTier as keyof typeof tierConfig];
+                const isSelected = personality.id === currentPersonality.id;
+                
                 return (
-                  <SelectItem key={personality.id} value={personality.id}>
-                    <div className="flex items-center gap-2 w-full">
-                      <span>{personality.icon}</span>
+                  <div
+                    key={personality.id}
+                    onClick={() => handlePersonalitySelect(personality.id)}
+                    className={`
+                      p-2 rounded-lg border cursor-pointer transition-all
+                      ${isSelected 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-200 hover:border-blue-300 bg-white'
+                      }
+                    `}
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="text-sm">{personality.icon}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1">
-                          <span className="font-medium text-xs">{personality.name}</span>
+                          <span className="font-medium text-xs text-gray-900 truncate">
+                            {personality.name}
+                          </span>
                           {tierInfo.icon && (
                             <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />
                           )}
@@ -271,27 +307,48 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
                           {personality.description}
                         </p>
                       </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playVoiceDemo(personality.id);
+                        }}
+                        disabled={!!isPlayingDemo}
+                        className="h-5 w-5 p-0 shrink-0"
+                      >
+                        {isPlayingDemo === personality.id ? (
+                          <motion.div
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{ duration: 0.5, repeat: Infinity }}
+                          >
+                            <Volume2 className="w-2 h-2 text-blue-600" />
+                          </motion.div>
+                        ) : (
+                          <Play className="w-2 h-2 text-gray-500" />
+                        )}
+                      </Button>
                     </div>
-                  </SelectItem>
+                  </div>
                 );
               })}
-            </SelectContent>
-          </Select>
+            </div>
+          </div>
         )}
 
-        {/* Upgrade Prompt - Very Compact */}
+        {/* Upgrade Prompt - Compact */}
         {personalities.some(p => tierOrder.indexOf(p.requiredTier) > userTierIndex) && (
           <div className="p-2 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
             <div className="flex items-center gap-1 mb-1">
               <Crown className="w-3 h-3 text-purple-600" />
               <span className="text-xs font-medium text-purple-700">
-                Unlock More AI Companions
+                Unlock More
               </span>
             </div>
             <p className="text-xs text-purple-600 mb-2">
-              {personalities.filter(p => tierOrder.indexOf(p.requiredTier) > userTierIndex).length} more personalities available
+              {personalities.filter(p => tierOrder.indexOf(p.requiredTier) > userTierIndex).length} more available
             </p>
-            <Button size="sm" className="h-6 text-xs bg-gradient-to-r from-purple-500 to-blue-500">
+            <Button size="sm" className="h-5 text-xs bg-gradient-to-r from-purple-500 to-blue-500">
               Upgrade
             </Button>
           </div>
