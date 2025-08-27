@@ -395,7 +395,7 @@ export default function OnboardingSampleActivities() {
             },
             {
               scenario: "London (UTC+0) meeting at 3 PM with Tokyo (UTC+9).",
-              question: "What time in Tokyo?",
+              question: "What is the time in Tokyo?",
               options: ["6 AM next day", "12 AM midnight", "9 PM", "6 PM"],
               answer: "12 AM midnight",
               bonus: 30
