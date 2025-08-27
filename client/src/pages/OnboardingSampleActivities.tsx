@@ -225,30 +225,36 @@ export default function OnboardingSampleActivities() {
         title: "🛂 Passport Adventure",
         type: "passport_easy",
         content: {
-          instruction: "Collect stamps from 3 countries!",
-          audioPrompt: "Let's travel the world! Visit each country and count the animals!",
+          instruction: "Collect stamps from 3 magical countries!",
+          audioPrompt: "Hello little explorer! Let's go on a magical trip around the world! We'll visit 3 amazing countries and learn how to say hello to new friends. When you hear the greeting, try saying it back to me! Ready for your adventure?",
           xpReward: 50,
           countries: [
             { 
               name: "Japan", 
               greeting: "Konnichiwa!",
               items: "🍣🍣🍣",
-              question: "How much sushi can you see?",
-              answer: 3
+              question: "Look at the yummy sushi rolls! Can you count them with me? Touch each one!",
+              answer: 3,
+              funFact: "In Japan, children take off their shoes when they go inside!",
+              celebration: "Amazing! You counted perfectly! Japanese children love sushi for lunch!"
             },
             { 
               name: "Brazil", 
               greeting: "Olá!",
               items: "⚽⚽",
-              question: "How many balls can you see?",
-              answer: 2
+              question: "Brazilian kids love soccer! How many soccer balls do you see?",
+              answer: 2,
+              funFact: "In Brazil, kids play soccer on the beach!",
+              celebration: "Wonderful! You're a star counter! Let's play soccer!"
             },
             { 
               name: "Kenya", 
               greeting: "Jambo!",
               items: "🦁🦁🦁🦁",
-              question: "How many lions can you see?",
-              answer: 4
+              question: "Wow, look at the lion family! Can you count all the lions?",
+              answer: 4,
+              funFact: "In Kenya, children can see real lions on safari!",
+              celebration: "Perfect! You counted like a real safari guide!"
             }
           ]
         }
@@ -287,90 +293,133 @@ export default function OnboardingSampleActivities() {
     junior_5_7: [
       {
         id: "passport_stamps",
-        title: "🛂✈️ Passport Challenge",
+        title: "🛂✈️ Passport Stamps Challenge", 
         type: "passport_game",
         content: {
-          instruction: "Collect 5 passport stamps!",
-          audioPrompt: "Welcome aboard! Learn greetings from 5 countries to earn stamps!",
+          instruction: "Collect 5 passport stamps by greeting locals!",
+          audioPrompt: "Welcome aboard, young traveler! You're about to fly to 5 incredible countries around the world! At each stop, you'll learn how local children say hello and discover amazing facts. Practice each greeting with me to earn your passport stamp. Ready for takeoff?",
           xpReward: 50,
           countries: [
             { 
               name: "Thailand", 
               greeting: "Sawadee",
               pronunciation: "sah-wah-dee",
-              funFact: "Thailand is called the 'Land of Smiles'!"
+              funFact: "Thailand is called the 'Land of Smiles' because people smile so much!",
+              challenge: "Thai children put their hands together like praying when saying hello. Try it!",
+              culture: "Thai kids love eating mango with sticky rice for dessert!"
             },
             { 
               name: "France", 
               greeting: "Bonjour",
               pronunciation: "bon-zhoor",
-              funFact: "The Eiffel Tower grows 6 inches in summer!"
+              funFact: "The Eiffel Tower grows 6 inches taller in summer because metal expands!",
+              challenge: "French people say 'Bonjour' to everyone when entering a shop!",
+              culture: "French children get a 2-hour lunch break at school!"
             },
             { 
               name: "Mexico", 
               greeting: "Hola",
               pronunciation: "oh-lah",
-              funFact: "Mexico has over 60 languages!"
+              funFact: "Mexico invented chocolate! The Mayans made the first chocolate drinks!",
+              challenge: "Mexican families often hug when greeting each other!",
+              culture: "Mexican kids celebrate with piñatas at birthday parties!"
             },
             { 
               name: "China", 
               greeting: "Ni hao",
               pronunciation: "nee-how",
-              funFact: "China has the world's largest population!"
+              funFact: "The Great Wall is so long, it would take 18 months to walk it all!",
+              challenge: "Chinese people nod slightly when greeting instead of shaking hands!",
+              culture: "Chinese children get red envelopes with money for New Year!"
             },
             { 
               name: "Egypt", 
               greeting: "Marhaba",
               pronunciation: "mar-ha-ba",
-              funFact: "The pyramids were built 4,500 years ago!"
+              funFact: "Ancient Egyptians invented toothpaste 5,000 years ago!",
+              challenge: "Egyptians often touch their heart after greeting to show sincerity!",
+              culture: "Egyptian kids learn to write Arabic from right to left!"
             }
           ]
         }
       },
       {
-        id: "market_math",
-        title: "🏪💰 Market Math Race",
-        type: "market_math",
+        id: "culture_detective_jr",
+        title: "🕵️🌎 Culture Detective",
+        type: "culture_mystery",
         content: {
-          instruction: "Shop in different currencies!",
-          audioPrompt: "Calculate prices quickly to earn bonus points!",
-          xpReward: 60,
-          markets: [
+          instruction: "Solve cultural mysteries using clues!",
+          audioPrompt: "Detective! We have mysterious clues from around the world! Can you use your detective skills to figure out which country each mystery is about? Listen carefully to each clue!",
+          xpReward: 100,
+          mysteries: [
             {
-              country: "Thailand",
-              currency: "baht",
-              items: "🥭🥭 + 🥥 = ?",
-              prices: "30 + 30 + 25",
-              answer: 85
+              country: "Italy",
+              clues: [
+                "🍕 This country invented pizza",
+                "🏛️ It has a leaning tower that doesn't fall",
+                "🚣 People travel in boats called gondolas in one city",
+                "🍨 They make the best gelato ice cream!"
+              ],
+              hint: "This boot-shaped country is famous for pasta!",
+              celebration: "Bravissimo! You discovered Italy!"
             },
             {
               country: "Japan",
-              currency: "yen",
-              items: "🍱 + 🍜 = ?",
-              prices: "500 + 800",
-              answer: 1300
+              clues: [
+                "🌸 Cherry blossoms bloom in spring",
+                "🍣 Sushi was invented here",
+                "🚅 They have the fastest trains called bullet trains",
+                "🤖 They make amazing robots!"
+              ],
+              hint: "This island country is where the sun rises first!",
+              celebration: "Sugoi! You found Japan!"
+            },
+            {
+              country: "Brazil",
+              clues: [
+                "🌴 The Amazon rainforest is here",
+                "⚽ They've won the World Cup 5 times",
+                "🎊 They have the biggest carnival party",
+                "🦜 Colorful parrots live in the jungle"
+              ],
+              hint: "This is the biggest country in South America!",
+              celebration: "Parabéns! You discovered Brazil!"
             }
           ]
         }
       },
       {
-        id: "flag_patterns",
-        title: "🎨🏁 Flag Patterns",
-        type: "pattern_flags",
+        id: "world_explorer",
+        title: "🌏🗿 World Explorer Challenge",
+        type: "landmark_match",
         content: {
-          instruction: "Complete the flag patterns!",
-          audioPrompt: "Flags have amazing patterns! What comes next?",
+          instruction: "Match famous landmarks to their countries!",
+          audioPrompt: "Welcome explorer! Let's discover famous landmarks around the world! Can you match each amazing place to its country? I'll give you fun facts and hints to help you!",
           xpReward: 45,
-          patterns: [
+          landmarks: [
             {
-              sequence: ["⭐", "🔴", "⚪", "⭐", "🔴", "?"],
-              answer: "⚪",
-              hint: "Stars and stripes!"
+              name: "Statue of Liberty",
+              emoji: "🗽",
+              country: "USA",
+              fact: "It was a gift from France and holds a torch for freedom!",
+              hint: "This statue welcomes people to New York!",
+              celebration: "Awesome! The Statue of Liberty welcomes millions to America!"
             },
             {
-              sequence: ["🔴", "⚪", "🍁", "🔴", "⚪", "?"],
-              answer: "🍁",
-              hint: "Canada's maple leaf!"
+              name: "Big Ben",
+              emoji: "🕐",
+              country: "England",
+              fact: "It's actually the name of the bell, not the clock tower!",
+              hint: "This famous clock is in London!",
+              celebration: "Brilliant! Big Ben chimes every hour in London!"
+            },
+            {
+              name: "Sydney Opera House",
+              emoji: "🎭",
+              country: "Australia",
+              fact: "It looks like sailing ships and took 14 years to build!",
+              hint: "This building is shaped like sails by the ocean!",
+              celebration: "Fantastic! The Opera House is Australia's most famous building!"
             }
           ]
         }
@@ -382,23 +431,33 @@ export default function OnboardingSampleActivities() {
         title: "⏰🌍 Time Zone Race",
         type: "timezone_challenge",
         content: {
-          instruction: "Help families coordinate across time zones!",
-          audioPrompt: "Calculate time differences quickly to earn multipliers!",
+          instruction: "Help nomad families coordinate meetings across time zones!",
+          audioPrompt: "Welcome to Time Zone Race! Digital nomad families around the world need your help scheduling video calls. You'll need to calculate time differences quickly. Remember, when it's daytime in one place, it might be nighttime somewhere else! Beat the clock to earn bonus points!",
           xpReward: 75,
           challenges: [
             {
-              scenario: "Bali (UTC+8) family calls New York (UTC-5) at 9 AM Bali time.",
-              question: "What is the time in New York?",
-              options: ["8 PM previous day", "10 PM", "6 AM", "4 PM"],
+              scenario: "A family in Bali (UTC+8) wants to call grandparents in New York (UTC-5) at 9 AM Bali time.",
+              question: "What time is it in New York?",
+              options: ["8 PM previous day", "10 PM same day", "6 AM same day", "4 PM same day"],
               answer: "8 PM previous day",
+              explanation: "Bali is 13 hours ahead of New York. When it's 9 AM in Bali, it's still yesterday evening in New York!",
               bonus: 25
             },
             {
-              scenario: "London (UTC+0) meeting at 3 PM with Tokyo (UTC+9).",
-              question: "What is the time in Tokyo?",
-              options: ["6 AM next day", "12 AM midnight", "9 PM", "6 PM"],
+              scenario: "London (UTC+0) team schedules a 3 PM meeting with Tokyo (UTC+9) colleagues.",
+              question: "What time is it in Tokyo?",
+              options: ["6 AM next day", "12 AM midnight", "6 PM same day", "9 PM same day"],
               answer: "12 AM midnight",
+              explanation: "Tokyo is 9 hours ahead of London. When it's 3 PM in London, it's already midnight in Tokyo!",
               bonus: 30
+            },
+            {
+              scenario: "A Sydney (UTC+11) student has online class with a teacher in Los Angeles (UTC-8) at 4 PM Sydney time.",
+              question: "What time is it in Los Angeles?",
+              options: ["9 PM previous day", "11 PM previous day", "1 AM same day", "7 AM same day"],
+              answer: "9 PM previous day",
+              explanation: "Sydney is 19 hours ahead of LA. When it's 4 PM in Sydney, it's still 9 PM the previous day in LA!",
+              bonus: 35
             }
           ]
         }
@@ -408,33 +467,51 @@ export default function OnboardingSampleActivities() {
         title: "🕵️🌎 Culture Detective",
         type: "culture_mystery",
         content: {
-          instruction: "Solve cultural mysteries!",
-          audioPrompt: "Use clues to identify mystery countries and earn badges!",
+          instruction: "Solve cultural mysteries using clues!",
+          audioPrompt: "Detective, we need your expertise! Use these mysterious clues about food, landmarks, animals, and traditions to identify secret countries. Each clue brings you closer to solving the mystery. Think carefully and use your world knowledge!",
           xpReward: 100,
           mysteries: [
             {
               clues: [
-                "🗻 World's tallest mountain",
-                "🏮 Prayer flags everywhere",
-                "🐼 Borders panda country",
-                "☸️ Buddhist nation"
+                "🗻 Home to Mount Everest, world's tallest mountain",
+                "🏮 Colorful prayer flags flutter in the wind",
+                "🐼 Shares a border with China (panda country)",
+                "☸️ Most people practice Buddhism and Hinduism",
+                "🏔️ The flag is the only non-rectangular country flag"
               ],
               answer: "Nepal",
               options: ["Nepal", "Tibet", "Bhutan", "India"],
               badge: "Mountain Detective",
+              celebration: "Excellent deduction! You've identified Nepal, the roof of the world!",
               points: 35
             },
             {
               clues: [
-                "🌊 Island continent",
-                "🦘 Unique animals",
-                "🏄 Surfing paradise",
-                "☀️ Christmas in summer"
+                "🌊 The only country that's also a continent",
+                "🦘 Kangaroos and koalas live nowhere else",
+                "🏄 Famous for surfing and beaches",
+                "☀️ Christmas happens during summer",
+                "🌊 Home to the Great Barrier Reef"
               ],
               answer: "Australia",
               options: ["Australia", "New Zealand", "Indonesia", "Philippines"],
-              badge: "Island Detective",
+              badge: "Continent Detective",
+              celebration: "Brilliant work! You've discovered Australia, the land down under!",
               points: 40
+            },
+            {
+              clues: [
+                "🌋 Active volcanoes and northern lights",
+                "🐴 Vikings came from here originally",
+                "♻️ Almost all electricity comes from renewable sources",
+                "🧖 Famous for hot springs and geysers",
+                "📚 More books are published per person than anywhere else"
+              ],
+              answer: "Iceland",
+              options: ["Iceland", "Norway", "Greenland", "Finland"],
+              badge: "Nordic Detective",
+              celebration: "Amazing detective work! You've uncovered Iceland, land of fire and ice!",
+              points: 45
             }
           ]
         }

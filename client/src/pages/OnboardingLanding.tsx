@@ -316,7 +316,7 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Collect passport stamps from 5 countries! Learn greetings, count in different languages, and unlock secret destinations.
+                    Travel to 5 amazing countries! Learn real greetings, discover fun facts, and practice saying hello like a local to earn your passport stamps.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
@@ -366,7 +366,7 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Race against time! Help digital nomad families schedule calls across time zones. Beat the clock to earn multipliers!
+                    Help nomad families coordinate meetings across the globe! Calculate time differences, schedule video calls, and become a time zone master.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
@@ -416,7 +416,7 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Solve mysteries about world cultures! Use clues to identify countries, unlock achievements, and compete globally.
+                    Become a culture detective! Use mysterious clues about food, landmarks, animals, and traditions to identify secret countries.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
