@@ -139,14 +139,76 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     },
   });
 
-  // Set default location for new profiles
+  // Auto-detect user's location from client side when creating a new child profile
   useEffect(() => {
-    // Only set defaults for new profiles (not editing existing ones)
+    // Only detect location for new profiles (not editing existing ones)
     if (!child?.id) {
-      // No auto-detection in Replit environment - let user select manually
-      // Default values are already set in the form defaults above
+      // Use client-side IP detection to get the actual user's IP (not Replit server IP)
+      fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+          if (data.country_code) {
+            // Map the country code to our supported list
+            const countryCodeMap: Record<string, string> = {
+              'US': 'US', 'USA': 'US', 
+              'GB': 'GB', 'UK': 'GB',
+              'AU': 'AU', 'AUS': 'AU',
+              'CA': 'CA', 'CAN': 'CA',
+              'NZ': 'NZ', 'NZL': 'NZ',
+              'IE': 'IE', 'IRL': 'IE',
+              'DE': 'DE', 'DEU': 'DE',
+              'FR': 'FR', 'FRA': 'FR',
+              'ES': 'ES', 'ESP': 'ES',
+              'IT': 'IT', 'ITA': 'IT',
+              'NL': 'NL', 'NLD': 'NL',
+              'SE': 'SE', 'SWE': 'SE',
+              'NO': 'NO', 'NOR': 'NO',
+              'DK': 'DK', 'DNK': 'DK',
+              'FI': 'FI', 'FIN': 'FI',
+              'JP': 'JP', 'JPN': 'JP',
+              'KR': 'KR', 'KOR': 'KR',
+              'SG': 'SG', 'SGP': 'SG',
+              'HK': 'HK', 'HKG': 'HK',
+              'CN': 'CN', 'CHN': 'CN',
+              'IN': 'IN', 'IND': 'IN',
+              'TH': 'TH', 'THA': 'TH',
+              'MY': 'MY', 'MYS': 'MY',
+              'ID': 'ID', 'IDN': 'ID',
+              'PH': 'PH', 'PHL': 'PH',
+              'MX': 'MX', 'MEX': 'MX',
+              'BR': 'BR', 'BRA': 'BR',
+              'AR': 'AR', 'ARG': 'AR',
+              'CL': 'CL', 'CHL': 'CL',
+              'CO': 'CO', 'COL': 'CO',
+              'ZA': 'ZA', 'ZAF': 'ZA',
+              'EG': 'EG', 'EGY': 'EG',
+              'AE': 'AE', 'ARE': 'AE',
+              'IL': 'IL', 'ISR': 'IL',
+              'TR': 'TR', 'TUR': 'TR',
+            };
+            
+            const mappedCountry = countryCodeMap[data.country_code] || data.country_code;
+            
+            // Check if the detected country is in our supported list
+            if (countryOptions.some(c => c.code === mappedCountry)) {
+              // Set the detected location as the current location
+              form.setValue('currentLocation', mappedCountry);
+              
+              // Show a notification that location was detected
+              toast({
+                title: 'Location detected',
+                description: `Current location set to ${data.country_name || countryOptions.find(c => c.code === mappedCountry)?.name || mappedCountry}. You can change this if needed.`,
+                duration: 4000,
+              });
+            }
+          }
+        })
+        .catch(err => {
+          console.log('Location detection failed, using default:', err);
+          // Silently fail - user can still select manually
+        });
     }
-  }, [child?.id]);
+  }, [child?.id, form, toast]);
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
