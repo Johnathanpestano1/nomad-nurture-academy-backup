@@ -27,7 +27,14 @@ import {
 import { eq, and, sql } from "drizzle-orm";
 import { z } from "zod";
 import Stripe from "stripe";
-import { PricingCalculator, type PricingInput } from "./pricing/calculator";
+import { PricingCalculator, type PricingInput } from "./lib/pricing/calculator";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
 import { Router } from 'express';
 import { CurriculumImporter } from './contentImporter';
 import { assessmentEngine } from './assessmentEngine';
@@ -564,58 +571,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required parameters' });
       }
 
-      // Use in-memory plans and discounts
+      // Create pricing plans for calculator
       const plans = [
         {
-          name: 'free',
-          basePriceUsd: 0,
-          additionalChildPriceUsd: 0
+          id: 'explorer',
+          name: 'explorer',
+          displayName: 'Explorer',
+          description: 'Perfect for getting started',
+          pricePerChildUsd: '0.00', // Free plan
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         },
         {
-          name: 'pro', 
-          basePriceUsd: 1600, // $16.00 per month per child
-          additionalChildPriceUsd: 0
+          id: 'global-citizen',
+          name: 'global-citizen',
+          displayName: 'Global Citizen',
+          description: 'Complete worldschooling solution',
+          pricePerChildUsd: '16.00', // $16.00 per month per child
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         }
       ];
 
       const discounts = [
         {
+          id: 'sibling-discount',
           discountType: 'sibling',
-          discountValue: 5, // 5% off for families with 2+ children
-          isActive: true
+          discountValue: 5,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         },
         {
+          id: 'quarterly-discount',
           discountType: 'upfront',
-          billingPeriod: 'quarterly',
-          discountValue: 10, // 10% off 3 months
-          isActive: true
+          billingPeriod: 'quarter',
+          discountValue: 5,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         },
         {
+          id: 'semi-annual-discount',
           discountType: 'upfront',
-          billingPeriod: 'semi_annual', 
-          discountValue: 15, // 15% off 6 months
-          isActive: true
+          billingPeriod: 'semi-annual',
+          discountValue: 10,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         },
         {
+          id: 'annual-discount',
           discountType: 'upfront',
           billingPeriod: 'annual',
-          discountValue: 20, // 20% off annual
-          isActive: true
+          discountValue: 20,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
         }
       ];
 
-      // Create calculator
-      const plansMap = new Map(plans.map(p => [p.name, {
-        id: p.name,
-        name: p.name,
-        displayName: p.name,
-        description: '',
-        basePriceUsd: p.basePriceUsd,
-        includedChildren: 1,
-        additionalChildPriceUsd: p.additionalChildPriceUsd,
-        features: {}
-      }]));
-      const calculator = new PricingCalculator(plansMap, discounts);
+      // Create calculator with proper types
+      const calculator = new PricingCalculator(plans, discounts);
 
       // Calculate pricing
       const result = calculator.calculate({
