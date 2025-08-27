@@ -68,9 +68,6 @@ const globalCitizenFeatures: PlanFeature[] = [
   { text: "Portfolio exports", included: true },
   { text: "Email support", included: true },
   { text: "Priority support", included: true, highlight: true },
-  { text: "10,000 tokens per day limit", included: false },
-  { text: "20 AI requests per day limit", included: false },
-  { text: "Single country curriculum only", included: false },
 ];
 
 export default function Pricing() {
