@@ -66,6 +66,7 @@ import aiEducationRoutes from './routes/ai-education';
 import aiVoiceRoutes from './routes/ai-voice-routes.js';
 import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
 import { registerChildProfileRoutes } from "./routes/child-profiles";
+import { sendErrorResponse, AppError } from "./utils/error-handler";
 
 const router = Router();
 
@@ -1424,8 +1425,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(subscription);
     } catch (error) {
-      console.error('Error fetching subscription info:', error);
-      res.status(500).json({ message: 'Failed to fetch subscription info' });
+      sendErrorResponse(res, error, 'Failed to fetch subscription info');
     }
   });
 
@@ -1454,8 +1454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(usage);
     } catch (error) {
-      console.error('Error fetching usage info:', error);
-      res.status(500).json({ message: 'Failed to fetch usage info' });
+      sendErrorResponse(res, error, 'Failed to fetch usage info');
     }
   });
 

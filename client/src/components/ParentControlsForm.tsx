@@ -37,7 +37,7 @@ import {
   Smartphone,
   AlertTriangle
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, memo } from 'react';
 
 const parentControlsSchema = z.object({
   contentFiltering: z.object({
@@ -99,7 +99,7 @@ const defaultBlockedTopics = [
   'Drugs', 'Gambling', 'Horror', 'Death'
 ];
 
-export function ParentControlsForm({ childId }: ParentControlsFormProps) {
+function ParentControlsFormComponent({ childId }: ParentControlsFormProps) {
   const { toast } = useToast();
   const [newKeyword, setNewKeyword] = useState('');
   const [emergencyStopActive, setEmergencyStopActive] = useState(false);
@@ -739,3 +739,5 @@ export function ParentControlsForm({ childId }: ParentControlsFormProps) {
     </div>
   );
 }
+
+export const ParentControlsForm = memo(ParentControlsFormComponent);

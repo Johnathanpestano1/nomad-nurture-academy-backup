@@ -40,7 +40,7 @@ import {
   Star
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -50,7 +50,7 @@ interface AIUsageDashboardProps {
 
 const CHART_COLORS = ['#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#EC4899'];
 
-export function AIUsageDashboard({ childId }: AIUsageDashboardProps) {
+function AIUsageDashboardComponent({ childId }: AIUsageDashboardProps) {
   const [timeRange, setTimeRange] = useState<'week' | 'month' | '3months'>('month');
   const currentMonth = format(new Date(), 'yyyy-MM');
 
@@ -465,3 +465,5 @@ export function AIUsageDashboard({ childId }: AIUsageDashboardProps) {
     </div>
   );
 }
+
+export const AIUsageDashboard = memo(AIUsageDashboardComponent);
