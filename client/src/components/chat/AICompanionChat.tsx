@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChatMessage, AIPersonality, UsageStatus, EducationalContext } from '@/types/chat';
 import { ModelIndicator } from './ModelIndicator';
 import { VoiceControls } from './VoiceControls';
-import { AIPersonalitySelector } from './AIPersonalitySelector';
+import { CompactAIPersonalitySelector } from './CompactAIPersonalitySelector';
 
 interface AICompanionChatProps {
   childId: string;
@@ -200,7 +200,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
   const showUsageWarning = usageStatus.isApproachingLimit;
 
   return (
-    <Card className={`flex flex-col h-full max-h-[800px] ${className}`}>
+    <Card className={`flex flex-col h-full ${className}`}>
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -218,10 +218,11 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
             )}
           </CardTitle>
           
-          <AIPersonalitySelector
+          <CompactAIPersonalitySelector
             selectedPersonality={selectedPersonality}
             onPersonalityChange={onPersonalityChange}
             userTier={usageStatus.tier}
+            className="w-64"
           />
         </div>
 
@@ -346,10 +347,10 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
             </div>
           )}
         </div>
-        
-        {/* Bottom Buffer Space */}
-        <div className="h-16"></div>
       </CardContent>
+      
+      {/* Bottom Buffer Space */}
+      <div className="h-16"></div>
     </Card>
   );
 };
