@@ -258,7 +258,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col min-h-0 px-4 pb-8">
+      <CardContent className="flex-1 flex flex-col min-h-0 px-4 pb-4">
         {/* Messages */}
         <ScrollArea ref={scrollAreaRef} className="flex-1 pr-4">
           <div className="space-y-1">
@@ -339,13 +339,16 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
           </div>
 
           {usageStatus.isAtLimit && (
-            <div className="text-center text-sm text-gray-500 py-2 mb-4">
+            <div className="text-center text-sm text-gray-500 py-2">
               <Button variant="link" size="sm" className="text-blue-500">
                 Upgrade your plan for unlimited conversations
               </Button>
             </div>
           )}
         </div>
+        
+        {/* Bottom Buffer Space */}
+        <div className="h-16"></div>
       </CardContent>
     </Card>
   );
