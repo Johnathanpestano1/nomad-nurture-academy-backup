@@ -93,7 +93,7 @@ export default function OnboardingSampleActivities() {
         setTimeout(() => {
           const newIndex = currentCountryIndex + 1;
           if (newIndex >= activity.content.countries.length) {
-            speak(`Amazing work, world traveler! You've collected all your passport stamps! You're now ready for your next adventure!`, 'celebration');
+            speak(`Amazing work, world traveler! You've collected all your passport stamps. You're now ready for your next adventure!`, 'celebration');
             setTimeout(() => {
               handleActivityResponse({ 
                 correct: true,
@@ -466,11 +466,11 @@ export default function OnboardingSampleActivities() {
     // Welcome and tutorial messages
     setTimeout(() => {
       if (ageBand === "toddler_2_4") {
-        speak("Hello there, little explorer! Welcome to your magical learning adventure! I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today! Here's how the magic blue button works: just click the blue button once and start talking to me - I'll listen and automatically stop when you're done speaking! It's that easy! Are you ready for an amazing journey?", 'instruction');
+        speak("Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today. Here's how the magic blue button works: just click the blue button once and start talking to me. I'll listen and automatically stop when you're done speaking. It's that easy! Are you ready for an amazing journey?", 'instruction');
       } else if (ageBand === "junior_5_7") {
-        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy! I'm Mya, your AI learning companion, and we're about to embark on an incredible journey around the world! Here's how our smart voice chat works: simply click the blue microphone button once and start speaking to me - I'll automatically detect when you finish talking and stop listening! No need to click again! You can also click the bright orange 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
+        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on an incredible journey around the world. Here's how our smart voice chat works: simply click the blue microphone button once and start speaking to me. I'll automatically detect when you finish talking and stop listening. No need to click again! You can also click the bright orange 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
       } else if (ageBand === "tween_8_12") {
-        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy! I'm Mya, your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to use the intelligent voice interface: click the blue microphone icon once to begin speaking - the system will automatically detect when you've finished and stop recording, making interaction seamless! You can request clarification by clicking the bright orange 'Hear the question' button whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
+        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to use the intelligent voice interface: click the blue microphone icon once to begin speaking. The system will automatically detect when you've finished and stop recording, making interaction seamless. You can request clarification by clicking the bright orange 'Hear the question' button whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
       }
     }, 1000);
 
@@ -478,11 +478,11 @@ export default function OnboardingSampleActivities() {
     setTimeout(() => {
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language! When you practice saying the greeting, click the green button to get your passport stamp! If you need help, just click the blue voice button and I'll help you! You can also click the bright orange 'Hear the question' button if you want me to repeat anything!", 'instruction');
+          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. When you practice saying the greeting, click the green button to get your passport stamp. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
         } else if (ageBand === "junior_5_7") {
-          speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings! Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right! When you're ready to move forward, click the green button to collect your stamp! Remember, you can always click the bright orange 'Hear the question' button if you need me to repeat anything!", 'instruction');
+          speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right. When you're ready to move forward, click the green button to collect your stamp. Remember, you can always click the bright orange 'Hear the question' button if you need me to repeat anything.", 'instruction');
         } else if (ageBand === "tween_8_12") {
-          speak("Your first challenge is the Passport Collection activity! You'll study 5 different countries, learn their cultural greetings, and practice pronunciation. Use the voice interaction feature by clicking the blue microphone to practice speaking with me. I'll provide feedback on your pronunciation and cultural context. Click the progression button when you're confident with each greeting to earn your passport stamp!", 'instruction');
+          speak("Your first challenge is the Passport Collection activity! You'll study 5 different countries, learn their cultural greetings, and practice pronunciation. Use the voice interaction feature by clicking the blue microphone to practice speaking with me. I'll provide feedback on your pronunciation and cultural context. Click the progression button when you're confident with each greeting to earn your passport stamp.", 'instruction');
         }
       } else if (activitySet[0]) {
         speak(activitySet[0].content.audioPrompt, 'instruction');
@@ -563,7 +563,7 @@ export default function OnboardingSampleActivities() {
       });
     } else {
       setShowResults(true);
-      speak("Amazing explorer! You completed all challenges! You're ready for incredible learning adventures! 🎊", 'celebration');
+      speak("Amazing explorer! You completed all challenges. You're ready for incredible learning adventures!", 'celebration');
     }
   };
 
