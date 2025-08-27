@@ -242,19 +242,15 @@ export function registerChildProfileRoutes(app: Express) {
       if (userId === "demo-user-123") {
         console.log("🎭 Creating child profile in demo mode");
         const demoChildId = `demo-${childId}`;
-        const newChild = demoStorage.addChild({
+        const newChild = demoStorage.createChild(userId, {
           id: demoChildId,
           name: validation.data.name,
           age: validation.data.age,
           gradeLevel: validation.data.gradeLevel,
           learningStyle: validation.data.learningStyle,
           interests: validation.data.interests,
-          specialNeeds: validation.data.specialNeeds,
           avatarUrl: validation.data.avatarUrl || null,
-          personalityType: validation.data.personalityType || 'Friendly & Warm',
-          motivationalStyle: validation.data.motivationalStyle || 'Encouraging & Motivating',
-          communicationStyle: validation.data.communicationStyle || 'Playful & Fun',
-          backstory: validation.data.backstory,
+          aiPreferences: validation.data.aiPreferences
         });
         
         // Return the created child with parentId
@@ -270,35 +266,6 @@ export function registerChildProfileRoutes(app: Express) {
           parentId: userId,
           childId: child.id,
         });
-
-        // Create default subscription tier (Explorer - free tier)
-        await storage.createSubscriptionTier({
-          childId: child.id,
-          tierName: 'explorer',
-          aiConversationLimit: 200, // Monthly limit for Explorer tier
-          features: [
-            'Text-based AI tutoring only',
-            'Single country curriculum',
-            'Basic assessments and weekly summary',
-            'Community support',
-            'Limited offline packs'
-          ],
-          billingCycle: 'monthly',
-          priceCents: 0, // Free tier
-          advancedFeatures: {
-            adaptiveAssessments: false,
-            multiCurriculumAccess: false,
-            portfolioExports: false,
-            prioritySupport: false,
-            offlineMode: false,
-            analyticsLevel: 'basic',
-            modelAccess: ['deepseek'],
-            voiceEnabled: false,
-            dailyTokenLimit: 10000,
-            supportLevel: 'community'
-          },
-          isActive: true
-        });
         
         res.status(201).json(child);
       } catch (dbError: any) {
@@ -306,19 +273,15 @@ export function registerChildProfileRoutes(app: Express) {
         if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
           console.log("Database unavailable, creating child profile in demo mode");
           const demoChildId = `demo-${childId}`;
-          const newChild = demoStorage.addChild({
+          const newChild = demoStorage.createChild(userId, {
             id: demoChildId,
             name: validation.data.name,
             age: validation.data.age,
             gradeLevel: validation.data.gradeLevel,
             learningStyle: validation.data.learningStyle,
             interests: validation.data.interests,
-            specialNeeds: validation.data.specialNeeds,
             avatarUrl: validation.data.avatarUrl || null,
-            personalityType: validation.data.personalityType || 'Friendly & Warm',
-            motivationalStyle: validation.data.motivationalStyle || 'Encouraging & Motivating',
-            communicationStyle: validation.data.communicationStyle || 'Playful & Fun',
-            backstory: validation.data.backstory,
+            aiPreferences: validation.data.aiPreferences
           });
           
           // Return the created child with parentId
