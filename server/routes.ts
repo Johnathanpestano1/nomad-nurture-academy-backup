@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { requireAIAccess, trackAIUsage } from "./middleware/ai-permissions.js";
+import aiPermissionsRouter from "./routes/ai-permissions.js";
 import aiHealthRouter from "./routes/ai-health";
 import { createAIRateLimiter, globalAIRateLimiter } from "./middleware/ai-rate-limiter";
 import { aiClient } from "./services/ai-client";
@@ -53,6 +55,7 @@ import aiDemoRoutes from './routes/ai-demo';
 import childAiPreferencesRoutes from './routes/child-ai-preferences';
 import lessonsRoutes from './routes/lessons';
 import assessmentEngineRoutes from './routes/assessment-engine';
+import enhancedAiRoutes from './routes/enhanced-ai-routes.js';
 import dualAiRoutes from './routes/dual-ai';
 import demoDualAiRoutes from './routes/demo-dual-ai';
 import curriculumRoutes from './routes/curriculum';
@@ -1508,6 +1511,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
   app.use('/api/assessment-engine', assessmentEngineRoutes);
+
+  // AI permissions and enhanced AI routes
+  app.use('/api/ai-permissions', aiPermissionsRouter);
+  app.use('/api/ai-enhanced', enhancedAiRoutes);
 
   const httpServer = createServer(app);
   return httpServer;

@@ -31,7 +31,7 @@ export const users = pgTable("users", {
     invoiceEmail?: string;
     billingCycle?: "monthly" | "quarterly" | "annual";
     nextBillingDate?: string;
-    subscriptionTier?: "explorer" | "global_citizen";
+    subscriptionTier?: "explorer" | "global_citizen" | "academic_excellence" | "educational_pioneer";
   }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -424,6 +424,39 @@ export const parentalPolicies = pgTable("parental_policies", {
 // Types
 export type User = typeof users.$inferSelect;
 export type UpsertUser = typeof users.$inferInsert;
+
+// Parent notifications table - For AI usage limits and upgrade suggestions
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  childId: varchar("child_id").references(() => children.id),
+  type: varchar("type").notNull(), // usage_limit, model_restriction, upgrade_suggestion
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  metadata: json("metadata").$type<{
+    tier?: string;
+    currentUsage?: number;
+    limit?: number;
+    percentUsed?: number;
+    suggestedUpgrade?: string;
+    requestedModel?: string;
+    reason?: string;
+    benefits?: string;
+    childId?: string;
+  }>(),
+  priority: varchar("priority").default("medium"), // low, medium, high
+  status: varchar("status").default("unread"), // unread, read, archived
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  readAt: timestamp("read_at"),
+}, (table) => ({
+  userIdIdx: index("notifications_user_id_idx").on(table.userId),
+  typeIdx: index("notifications_type_idx").on(table.type),
+  statusIdx: index("notifications_status_idx").on(table.status),
+  createdAtIdx: index("notifications_created_at_idx").on(table.createdAt),
+}));
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;
 export type Child = typeof children.$inferSelect;
 export type InsertChild = typeof children.$inferInsert;
 export type ChildProfile = typeof childProfiles.$inferSelect;
