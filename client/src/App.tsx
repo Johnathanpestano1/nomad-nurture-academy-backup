@@ -28,6 +28,8 @@ import OnboardingAgeSelection from "@/pages/OnboardingAgeSelection";
 import OnboardingSampleActivities from "@/pages/OnboardingSampleActivities";
 import OnboardingEmailCapture from "@/pages/OnboardingEmailCapture";
 import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
+import { AICompanionPage } from "@/pages/AICompanionPage";
+import { AICompanionDemo } from "@/components/demo/AICompanionDemo";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -52,6 +54,8 @@ function Router() {
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/ai-companion-demo" component={AICompanionDemo} />
+      <Route path="/ai-companion" component={() => <AICompanionPage childId="demo-child-1" childName="Alex" />} />
       <Route path="/success" component={Success} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
