@@ -189,7 +189,10 @@ export default function OnboardingSampleActivities() {
     const activityExplanations = explanations[activityType as keyof typeof explanations];
     if (!activityExplanations) return "Let me help you understand this activity better!";
     
-    const ageExplanations = activityExplanations[ageGroup as keyof typeof activityExplanations] || activityExplanations['5-7'] || [];
+    const ageExplanations = activityExplanations[ageGroup as keyof typeof activityExplanations] || 
+                            activityExplanations['5-7' as keyof typeof activityExplanations] || 
+                            activityExplanations['2-4' as keyof typeof activityExplanations] || 
+                            [];
     return ageExplanations[Math.min(clickCount - 1, ageExplanations.length - 1)] || ageExplanations[0] || "Let me help you understand this activity better!";
   };
 
@@ -702,18 +705,21 @@ export default function OnboardingSampleActivities() {
                               });
                             }
                             
-                            const newIndex = currentCountryIndex + 1;
-                            if (newIndex >= activityData.countries.length) {
-                              handleActivityResponse({ 
-                                correct: isCorrect,
-                                allStampsCollected: true 
-                              });
-                            } else {
-                              setResponses({
-                                ...responses,
-                                [activity.id]: { countryIndex: newIndex }
-                              });
-                            }
+                            // Auto-advance after each country completion
+                            setTimeout(() => {
+                              const newIndex = currentCountryIndex + 1;
+                              if (newIndex >= activityData.countries.length) {
+                                handleActivityResponse({ 
+                                  correct: isCorrect,
+                                  allStampsCollected: true 
+                                });
+                              } else {
+                                setResponses({
+                                  ...responses,
+                                  [activity.id]: { countryIndex: newIndex }
+                                });
+                              }
+                            }, 2000);
                           }}
                           size="lg"
                           className="text-2xl w-20 h-20"
@@ -743,18 +749,21 @@ export default function OnboardingSampleActivities() {
                           description: `${country.name} stamp earned!`
                         });
                         
-                        const newIndex = currentCountryIndex + 1;
-                        if (newIndex >= activityData.countries.length) {
-                          handleActivityResponse({ 
-                            correct: true,
-                            allStampsCollected: true 
-                          });
-                        } else {
-                          setResponses({
-                            ...responses,
-                            [activity.id]: { countryIndex: newIndex }
-                          });
-                        }
+                        // Auto-advance after practice completion
+                        setTimeout(() => {
+                          const newIndex = currentCountryIndex + 1;
+                          if (newIndex >= activityData.countries.length) {
+                            handleActivityResponse({ 
+                              correct: true,
+                              allStampsCollected: true 
+                            });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { countryIndex: newIndex }
+                            });
+                          }
+                        }, 2000);
                       }}
                       size="lg"
                       className="w-full bg-green-500 hover:bg-green-600 text-white"
@@ -841,15 +850,18 @@ export default function OnboardingSampleActivities() {
                           speak("Think about the time difference.");
                         }
                         
-                        const newIndex = challengeIndex + 1;
-                        if (newIndex >= activityData.challenges.length) {
-                          handleActivityResponse({ correct: isCorrect });
-                        } else {
-                          setResponses({
-                            ...responses,
-                            [activity.id]: { challengeIndex: newIndex }
-                          });
-                        }
+                        // Auto-advance after each timezone challenge
+                        setTimeout(() => {
+                          const newIndex = challengeIndex + 1;
+                          if (newIndex >= activityData.challenges.length) {
+                            handleActivityResponse({ correct: isCorrect });
+                          } else {
+                            setResponses({
+                              ...responses,
+                              [activity.id]: { challengeIndex: newIndex }
+                            });
+                          }
+                        }, 2000);
                       }}
                       variant="outline"
                       className="p-4 hover:bg-purple-50"
@@ -961,18 +973,21 @@ export default function OnboardingSampleActivities() {
                               });
                             }
                             
-                            const newIndex = mysteryIndex + 1;
-                            if (newIndex >= activityData.mysteries.length) {
-                              handleActivityResponse({ correct: isCorrect });
-                            } else {
-                              setResponses({
-                                ...responses,
-                                [activity.id]: { 
-                                  mysteryIndex: newIndex,
-                                  clueIndex: 0
-                                }
-                              });
-                            }
+                            // Auto-advance after mystery solving
+                            setTimeout(() => {
+                              const newIndex = mysteryIndex + 1;
+                              if (newIndex >= activityData.mysteries.length) {
+                                handleActivityResponse({ correct: isCorrect });
+                              } else {
+                                setResponses({
+                                  ...responses,
+                                  [activity.id]: { 
+                                    mysteryIndex: newIndex,
+                                    clueIndex: 0
+                                  }
+                                });
+                              }
+                            }, 2000);
                           }}
                           variant="outline"
                           className="hover:bg-green-50"
@@ -1049,15 +1064,18 @@ export default function OnboardingSampleActivities() {
                       title: "🌈 Colors Matched!",
                       description: "Moving to next flag!"
                     });
-                    const newIndex = colorIndex + 1;
-                    if (newIndex >= activityData.items.length) {
-                      handleActivityResponse({ correct: true });
-                    } else {
-                      setResponses({
-                        ...responses,
-                        [activity.id]: { colorIndex: newIndex }
-                      });
-                    }
+                    // Auto-advance after color matching
+                    setTimeout(() => {
+                      const newIndex = colorIndex + 1;
+                      if (newIndex >= activityData.items.length) {
+                        handleActivityResponse({ correct: true });
+                      } else {
+                        setResponses({
+                          ...responses,
+                          [activity.id]: { colorIndex: newIndex }
+                        });
+                      }
+                    }, 2000);
                   }}
                   size="lg"
                   className="w-full bg-gradient-to-r from-red-500 via-yellow-500 to-blue-500 text-white hover:opacity-90"
@@ -1109,15 +1127,18 @@ export default function OnboardingSampleActivities() {
                             title: "🎆 Correct!",
                             description: `The animal lives in ${habitat}!`
                           });
-                          const newIndex = animalIndex + 1;
-                          if (newIndex >= activityData.animals.length) {
-                            handleActivityResponse({ correct: true });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { animalIndex: newIndex }
-                            });
-                          }
+                          // Auto-advance after habitat matching
+                          setTimeout(() => {
+                            const newIndex = animalIndex + 1;
+                            if (newIndex >= activityData.animals.length) {
+                              handleActivityResponse({ correct: true });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { animalIndex: newIndex }
+                              });
+                            }
+                          }, 2000);
                         } else {
                           speak("Hmm, not quite! Think about what environment this animal needs to survive. Try again!");
                           toast({
@@ -1192,15 +1213,18 @@ export default function OnboardingSampleActivities() {
                             title: "✅ Correct!",
                             description: `${num} ${market.currency} is right!`
                           });
-                          const newIndex = marketIndex + 1;
-                          if (newIndex >= activityData.markets.length) {
-                            handleActivityResponse({ correct: true });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { marketIndex: newIndex }
-                            });
-                          }
+                          // Auto-advance after correct math calculation
+                          setTimeout(() => {
+                            const newIndex = marketIndex + 1;
+                            if (newIndex >= activityData.markets.length) {
+                              handleActivityResponse({ correct: true });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { marketIndex: newIndex }
+                              });
+                            }
+                          }, 2000);
                         } else {
                           speak(`Not quite! Try adding ${market.prices} step by step. What do you get?`);
                           toast({
@@ -1280,15 +1304,18 @@ export default function OnboardingSampleActivities() {
                             title: "🎯 Correct!",
                             description: "You found the pattern!"
                           });
-                          const newIndex = patternIndex + 1;
-                          if (newIndex >= activityData.patterns.length) {
-                            handleActivityResponse({ correct: true });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { patternIndex: newIndex }
-                            });
-                          }
+                          // Auto-advance after pattern completion
+                          setTimeout(() => {
+                            const newIndex = patternIndex + 1;
+                            if (newIndex >= activityData.patterns.length) {
+                              handleActivityResponse({ correct: true });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { patternIndex: newIndex }
+                              });
+                            }
+                          }, 2000);
                         } else {
                           speak(`Look at the pattern again! ${pattern.hint}. What symbol comes next?`);
                           toast({
@@ -1360,15 +1387,18 @@ export default function OnboardingSampleActivities() {
                             title: "💰 Budget Master!",
                             description: scenario.tip
                           });
-                          const newIndex = scenarioIndex + 1;
-                          if (newIndex >= activityData.scenarios.length) {
-                            handleActivityResponse({ correct: true });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { scenarioIndex: newIndex }
-                            });
-                          }
+                          // Auto-advance after budget decision
+                          setTimeout(() => {
+                            const newIndex = scenarioIndex + 1;
+                            if (newIndex >= activityData.scenarios.length) {
+                              handleActivityResponse({ correct: true });
+                            } else {
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { scenarioIndex: newIndex }
+                              });
+                            }
+                          }, 2000);
                         } else {
                           speak(`Think about it: they have ${scenario.budget} and spend on ${scenario.costs}. How much is left for extras?`);
                           toast({
