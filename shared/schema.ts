@@ -1,11 +1,11 @@
-import { pgTable, serial, varchar, text, boolean, timestamp, integer, numeric, json, unique } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, text, boolean, timestamp, integer, numeric, json, unique, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Users table
+// Users table - Enhanced with proper indexes
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique().notNull(),
   name: varchar("name").notNull(),
   role: varchar("role").notNull().default("parent"), // parent, child, admin
@@ -13,16 +13,27 @@ export const users = pgTable("users", {
   familyType: varchar("family_type"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  emailIdx: index("users_email_idx").on(table.email),
+  roleIdx: index("users_role_idx").on(table.role),
+  createdAtIdx: index("users_created_at_idx").on(table.createdAt),
+}));
 
-// Children table with AI preferences
+// Children table - Enhanced with proper indexes and grade_level field
 export const children = pgTable("children", {
-  id: varchar("id").primaryKey(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   parentId: varchar("parent_id").references(() => users.id).notNull(),
   childId: varchar("child_id").notNull(),
   name: varchar("name").notNull(),
   age: integer("age").notNull(),
-  grade: varchar("grade"),
+  gradeLevel: varchar("grade_level"), // User requested grade_level specifically
+  grade: varchar("grade"), // Keep existing for compatibility
+  learningPreferences: json("learning_preferences").$type<{
+    learningStyle?: string;
+    preferredSubjects?: string[];
+    difficultyLevel?: string;
+    interactionStyle?: string;
+  }>().default({}),
   interests: json("interests").$type<string[]>().default([]),
   learningStyle: varchar("learning_style"),
   // AI Preferences
@@ -49,7 +60,39 @@ export const children = pgTable("children", {
   }>().default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  parentIdIdx: index("children_parent_id_idx").on(table.parentId),
+  ageIdx: index("children_age_idx").on(table.age),
+  gradeLevelIdx: index("children_grade_level_idx").on(table.gradeLevel),
+  createdAtIdx: index("children_created_at_idx").on(table.createdAt),
+}));
+
+// Lessons table - User requested lesson structure  
+export const lessons = pgTable("lessons", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  subject: varchar("subject").notNull(),
+  ageGroup: varchar("age_group").notNull(), // "2-4", "5-7", "8-12", etc.
+  countryCurriculum: varchar("country_curriculum").notNull(), // "US", "UK", "AU", etc.
+  content: json("content").$type<{
+    materials?: string[];
+    instructions?: string[];
+    activities?: any[];
+    resources?: string[];
+  }>().notNull(),
+  objectives: json("objectives").$type<string[]>().default([]),
+  difficulty: integer("difficulty").default(1), // 1-5 scale
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  prerequisites: json("prerequisites").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  subjectIdx: index("lessons_subject_idx").on(table.subject),
+  ageGroupIdx: index("lessons_age_group_idx").on(table.ageGroup),
+  countryCurriculumIdx: index("lessons_country_curriculum_idx").on(table.countryCurriculum),
+  difficultyIdx: index("lessons_difficulty_idx").on(table.difficulty),
+  createdAtIdx: index("lessons_created_at_idx").on(table.createdAt),
+}));
 
 // Child profiles table
 export const childProfiles = pgTable("child_profiles", {
@@ -107,18 +150,28 @@ export const activities = pgTable("activities", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Activity progress table
+// Progress table - Enhanced for lessons and activities with proper indexes
 export const activityProgress = pgTable("activity_progress", {
-  id: varchar("id").primaryKey(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   childId: varchar("child_id").references(() => children.id).notNull(),
-  activityId: varchar("activity_id").references(() => activities.id).notNull(),
+  activityId: varchar("activity_id").references(() => activities.id),
+  lessonId: varchar("lesson_id").references(() => lessons.id), // New reference to lessons table
   completed: boolean("completed").default(false),
-  status: varchar("status").default("in_progress"),
+  completionStatus: varchar("completion_status").default("in_progress"), // not_started, in_progress, completed, paused
+  status: varchar("status").default("in_progress"), // Keep for compatibility
   score: numeric("score"),
   timeSpent: integer("time_spent"), // in minutes
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  childIdIdx: index("progress_child_id_idx").on(table.childId),
+  activityIdIdx: index("progress_activity_id_idx").on(table.activityId),
+  lessonIdIdx: index("progress_lesson_id_idx").on(table.lessonId),
+  completionStatusIdx: index("progress_completion_status_idx").on(table.completionStatus),
+  completedAtIdx: index("progress_completed_at_idx").on(table.completedAt),
+  createdAtIdx: index("progress_created_at_idx").on(table.createdAt),
+}));
 
 // Achievements table
 export const achievements = pgTable("achievements", {
@@ -382,7 +435,7 @@ export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;
 export type BillingTransaction = typeof billingTransactions.$inferSelect;
 export type InsertBillingTransaction = typeof billingTransactions.$inferInsert;
 
-// Insert schemas using drizzle-zod
+// Enhanced insert schemas using drizzle-zod
 export const insertChildProfileSchema = createInsertSchema(childProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertActivitySchema = createInsertSchema(activities).omit({ id: true, createdAt: true, updatedAt: true });
@@ -390,7 +443,8 @@ export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id:
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertChildSchema = createInsertSchema(children).omit({ id: true, createdAt: true, updatedAt: true });
 
-// Insert types
+
+// Enhanced insert types
 export type InsertChildProfileType = z.infer<typeof insertChildProfileSchema>;
 export type InsertCurriculumModuleType = z.infer<typeof insertCurriculumModuleSchema>;
 export type InsertActivityType = z.infer<typeof insertActivitySchema>;
@@ -454,15 +508,16 @@ export const dailyUsage = pgTable("daily_usage", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// AI Usage Tracking - Enhanced granular tracking per interaction
+// AI Usage Tracking - Enhanced granular tracking per interaction with proper indexes
 export const aiUsage = pgTable("ai_usage", {
   id: serial("id").primaryKey(),
-  childId: varchar("child_id").references(() => children.id),
-  modelUsed: varchar("model_used", { length: 20 }), // 'deepseek' or 'openai'
-  interactionType: varchar("interaction_type", { length: 50 }), // 'tutoring', 'voice', 'assessment'
-  tokensUsed: integer("tokens_used"),
-  costCents: integer("cost_cents"),
-  conversationCount: integer("conversation_count"),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  modelUsed: varchar("model_used", { length: 20 }).notNull(), // 'deepseek', 'openai', 'claude'
+  interactionType: varchar("interaction_type", { length: 50 }).notNull(), // 'tutoring', 'voice', 'assessment', 'chat'
+  tokensUsed: integer("tokens_used").notNull().default(0),
+  costCents: integer("cost_cents").notNull().default(0), // Cost in cents for precise tracking
+  conversationCount: integer("conversation_count").default(1),
+  // Additional context for detailed tracking
   educationalContext: json("educational_context").$type<{
     subject?: string;
     ageBand?: string;
@@ -471,17 +526,26 @@ export const aiUsage = pgTable("ai_usage", {
     culturalContext?: string;
     assessmentType?: string;
     voiceSettings?: any;
+    sessionDuration?: number;
+    userSatisfaction?: number;
   }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  childIdIdx: index("ai_usage_child_id_idx").on(table.childId),
+  modelUsedIdx: index("ai_usage_model_used_idx").on(table.modelUsed),
+  interactionTypeIdx: index("ai_usage_interaction_type_idx").on(table.interactionType),
+  createdAtIdx: index("ai_usage_created_at_idx").on(table.createdAt),
+  childModelDateIdx: index("ai_usage_child_model_date_idx").on(table.childId, table.modelUsed, table.createdAt),
+}));
 
-// Subscription Tiers - Child-specific subscription management
+// Subscription Tiers - Child-specific subscription management with proper indexes
 export const subscriptionTiers = pgTable("subscription_tiers", {
   id: serial("id").primaryKey(),
-  childId: varchar("child_id").references(() => children.id),
-  tierName: varchar("tier_name", { length: 50 }), // 'explorer', 'global_citizen', etc.
-  aiConversationLimit: integer("ai_conversation_limit"), // 200 for explorer, -1 for unlimited
-  voiceEnabled: boolean("voice_enabled"),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  tierName: varchar("tier_name", { length: 50 }).notNull(), // 'explorer', 'global_citizen'
+  aiConversationLimit: integer("ai_conversation_limit"), // Daily limit: 20 for explorer, -1 for unlimited
+  features: json("features").$type<string[]>().default([]), // Core features list as requested
+  // Extended features for comprehensive tracking
   advancedFeatures: json("advanced_features").$type<{
     adaptiveAssessments?: boolean;
     multiCurriculumAccess?: boolean;
@@ -490,15 +554,28 @@ export const subscriptionTiers = pgTable("subscription_tiers", {
     offlineMode?: boolean;
     analyticsLevel?: 'basic' | 'detailed' | 'advanced';
     modelAccess?: string[]; // ['deepseek', 'openai']
-  }>(),
-  billingCycle: varchar("billing_cycle", { length: 20 }),
-  priceCents: integer("price_cents"),
+    voiceEnabled?: boolean;
+    dailyTokenLimit?: number;
+    supportLevel?: string;
+  }>().default({}),
+  billingCycle: varchar("billing_cycle", { length: 20 }).notNull(), // 'monthly', 'quarterly', 'annual'
+  priceCents: integer("price_cents").notNull().default(0), // Price in cents for precision
   expiresAt: timestamp("expires_at"),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  childIdIdx: index("subscription_tiers_child_id_idx").on(table.childId),
+  tierNameIdx: index("subscription_tiers_tier_name_idx").on(table.tierName),
+  expiresAtIdx: index("subscription_tiers_expires_at_idx").on(table.expiresAt),
+  isActiveIdx: index("subscription_tiers_is_active_idx").on(table.isActive),
+  childTierActiveIdx: index("subscription_tiers_child_tier_active_idx").on(table.childId, table.tierName, table.isActive),
+}));
 
 // Export new types
+// New enhanced table types
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = typeof lessons.$inferInsert;
 export type AiUsage = typeof aiUsage.$inferSelect;
 export type InsertAiUsage = typeof aiUsage.$inferInsert;
 export type SubscriptionTier = typeof subscriptionTiers.$inferSelect;
@@ -705,32 +782,6 @@ export const lessonProgress = pgTable("lesson_progress", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Lessons table (enhanced for AI-powered content generation)
-export const lessons = pgTable("lessons", {
-  id: varchar("id").primaryKey(),
-  childId: varchar("child_id").references(() => children.id).notNull(),
-  title: varchar("title").notNull(),
-  description: text("description"),
-  content: json("content").notNull(), // AI-generated lesson content
-  subject: varchar("subject").notNull(),
-  ageBand: varchar("age_band").notNull(),
-  difficulty: integer("difficulty").default(1), // 1-5 scale
-  estimatedDurationMin: integer("estimated_duration_min"),
-  learningObjectives: json("learning_objectives").$type<string[]>().default([]),
-  // AI generation context
-  aiProvider: varchar("ai_provider"), // Which AI generated this content
-  aiModel: varchar("ai_model"), // Which model version
-  generationPrompt: text("generation_prompt"), // Original prompt for regeneration
-  personalizations: json("personalizations").$type<{
-    childPreferences?: any;
-    learningStyle?: string;
-    difficulty?: string;
-    interests?: string[];
-  }>(),
-  status: varchar("status").default("draft"), // draft, active, archived
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
 
 
 // Learning sessions for tracking AI-powered learning experiences
@@ -812,10 +863,15 @@ export type InsertApiConfiguration = typeof apiConfigurations.$inferInsert;
 export type RateLimit = typeof rateLimits.$inferSelect;
 export type InsertRateLimit = typeof rateLimits.$inferInsert;
 
-// Insert schemas for enhanced tracking tables
+// Enhanced insert schemas for new tables (must be after table definitions)
+export const insertLessonSchema = createInsertSchema(lessons).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertAiUsageSchema = createInsertSchema(aiUsage).omit({ id: true, createdAt: true });
 export const insertSubscriptionTierSchema = createInsertSchema(subscriptionTiers).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertActivityProgressSchema = createInsertSchema(activityProgress).omit({ id: true, createdAt: true, updatedAt: true });
 
-// Insert types for enhanced tracking tables
+// Enhanced insert types for new tables
+export type InsertLessonType = z.infer<typeof insertLessonSchema>;
 export type InsertAiUsageType = z.infer<typeof insertAiUsageSchema>;
 export type InsertSubscriptionTierType = z.infer<typeof insertSubscriptionTierSchema>;
+export type InsertActivityProgressType = z.infer<typeof insertActivityProgressSchema>;
+
