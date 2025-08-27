@@ -258,7 +258,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col min-h-0 px-4 pb-4">
+      <CardContent className="flex-1 flex flex-col min-h-0 px-4 pb-8">
         {/* Messages */}
         <ScrollArea ref={scrollAreaRef} className="flex-1 pr-4">
           <div className="space-y-1">
