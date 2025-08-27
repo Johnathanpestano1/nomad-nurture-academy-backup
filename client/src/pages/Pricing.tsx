@@ -71,7 +71,7 @@ const globalCitizenFeatures: PlanFeature[] = [
 ];
 
 export default function Pricing() {
-  const [childrenCount, setChildrenCount] = useState(2);
+  const [childrenCount, setChildrenCount] = useState(1);
   const [billingPeriod, setBillingPeriod] = useState<'month' | 'quarter' | 'semi-annual' | 'annual'>('annual');
   const [pricingData, setPricingData] = useState<Record<string, PricingResult>>({});
   const [loading, setLoading] = useState(false);
