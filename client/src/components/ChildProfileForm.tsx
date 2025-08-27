@@ -139,33 +139,14 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     },
   });
 
-  // Auto-detect user's location when creating a new child profile
+  // Set default location for new profiles
   useEffect(() => {
-    // Only detect location for new profiles (not editing existing ones)
+    // Only set defaults for new profiles (not editing existing ones)
     if (!child?.id) {
-      fetch('/api/location/detect')
-        .then(res => res.json())
-        .then(data => {
-          if (data.country && data.detected) {
-            // Set the detected location as the current location
-            form.setValue('currentLocation', data.country);
-            
-            // Show a subtle notification that location was detected
-            if (data.detected) {
-              toast({
-                title: 'Location detected',
-                description: `Current location set to ${countries.find(c => c.code === data.country)?.name || data.country}. You can change this if needed.`,
-                duration: 3000,
-              });
-            }
-          }
-        })
-        .catch(err => {
-          console.error('Failed to detect location:', err);
-          // Silently fail - user can still select manually
-        });
+      // No auto-detection in Replit environment - let user select manually
+      // Default values are already set in the form defaults above
     }
-  }, [child?.id, form, toast]);
+  }, [child?.id]);
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
