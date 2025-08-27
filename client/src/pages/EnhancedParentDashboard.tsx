@@ -243,7 +243,7 @@ export default function EnhancedParentDashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
         {/* Subscription Status */}
         {subscriptionInfo && (
           <Card className="border-blue-200 bg-blue-50">
@@ -275,9 +275,9 @@ export default function EnhancedParentDashboard() {
         {children.length > 0 && (
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-medium text-gray-700">Viewing data for:</span>
-                <div className="flex gap-2">
+              <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
+                <span className="font-medium text-gray-700 text-sm sm:text-base">Viewing data for:</span>
+                <div className="flex gap-1 sm:gap-2 flex-wrap">
                   {children.map((child: Child) => (
                     <Button
                       key={child.id}

@@ -215,14 +215,15 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
     <div className={className}>
       <div className="space-y-3">
         {/* Current Selection Display */}
-        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
-          <div className="text-lg">{currentPersonality.icon}</div>
+        <div className="flex items-center gap-2 p-2 sm:p-3 bg-gray-50 rounded-lg">
+          <div className="text-base sm:text-lg">{currentPersonality.icon}</div>
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-xs text-gray-900 truncate">
+            <p className="font-medium text-xs sm:text-sm text-gray-900 truncate">
               {currentPersonality.name}
             </p>
             <p className="text-xs text-gray-600 truncate">
-              Current AI Companion
+              <span className="hidden sm:inline">Current AI Companion</span>
+              <span className="sm:hidden">Current</span>
             </p>
           </div>
           <Button
@@ -289,7 +290,7 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
                   key={personality.id}
                   onClick={() => !isLocked && handlePersonalitySelect(personality.id)}
                   className={`
-                    p-3 rounded-lg border transition-all relative
+                    p-2 sm:p-3 rounded-lg border transition-all relative
                     ${isLocked 
                       ? 'border-gray-200 bg-gray-50 cursor-default opacity-75' 
                       : isSelected 
@@ -307,17 +308,17 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
                   <div className="space-y-2">
                     {/* Header */}
                     <div className="flex items-center gap-2">
-                      <div className="text-lg">{personality.icon}</div>
+                      <div className="text-base sm:text-lg">{personality.icon}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1">
-                          <span className="font-medium text-sm text-gray-900 truncate">
+                          <span className="font-medium text-xs sm:text-sm text-gray-900 truncate">
                             {personality.name}
                           </span>
                           {tierInfo.icon && (
                             <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />
                           )}
                         </div>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-gray-500 hidden sm:inline">
                           {tierInfo.name}
                         </span>
                       </div>

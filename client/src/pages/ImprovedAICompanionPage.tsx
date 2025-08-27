@@ -252,10 +252,10 @@ export const ImprovedAICompanionPage: React.FC<AICompanionPageProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-4 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto p-2 sm:p-4 pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6">
           {/* Sidebar - Usage & Context */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 space-y-3 lg:space-y-6">
             {/* Usage Meter */}
             <UsageMeter
               usageStatus={mockUsageStatus}
@@ -265,13 +265,13 @@ export const ImprovedAICompanionPage: React.FC<AICompanionPageProps> = ({
             {/* Current Lesson Context */}
             {mockEducationalContext.currentSubject && (
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm flex items-center gap-2">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-xs sm:text-sm flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-blue-500" />
                     Current Lesson
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-0 space-y-3">
+                <CardContent className="pt-0 space-y-2 sm:space-y-3">
                   <div>
                     <p className="font-medium text-sm">
                       {mockEducationalContext.currentLesson}
@@ -319,13 +319,13 @@ export const ImprovedAICompanionPage: React.FC<AICompanionPageProps> = ({
           {/* Main Chat Area */}
           <div className="lg:col-span-9">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="chat" className="flex items-center gap-2 py-3">
-                  <MessageSquare className="w-4 h-4" />
+              <TabsList className="grid w-full grid-cols-2 mb-3 sm:mb-4 lg:mb-6">
+                <TabsTrigger value="chat" className="flex items-center gap-1 sm:gap-2 py-2 sm:py-3 text-xs sm:text-sm">
+                  <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />
                   Chat with AI
                 </TabsTrigger>
-                <TabsTrigger value="history" className="flex items-center gap-2 py-3">
-                  <History className="w-4 h-4" />
+                <TabsTrigger value="history" className="flex items-center gap-1 sm:gap-2 py-2 sm:py-3 text-xs sm:text-sm">
+                  <History className="w-3 h-3 sm:w-4 sm:h-4" />
                   Chat History
                 </TabsTrigger>
               </TabsList>

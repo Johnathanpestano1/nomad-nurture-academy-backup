@@ -39,9 +39,9 @@ const MessageBubble: React.FC<{
       animate={{ opacity: 1, y: 0 }}
       className={`flex mb-4 ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`flex max-w-[80%] ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div className={`flex max-w-[85%] sm:max-w-[80%] ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         {/* Avatar */}
-        <Avatar className={`w-10 h-10 ${isUser ? 'ml-3' : 'mr-3'} ${isSystem ? 'opacity-50' : ''}`}>
+        <Avatar className={`w-8 h-8 sm:w-10 sm:h-10 ${isUser ? 'ml-2 sm:ml-3' : 'mr-2 sm:mr-3'} ${isSystem ? 'opacity-50' : ''}`}>
           <AvatarFallback className={`${
             isUser 
               ? 'bg-blue-500 text-white' 
@@ -54,7 +54,7 @@ const MessageBubble: React.FC<{
         </Avatar>
 
         {/* Message Content */}
-        <div className={`relative px-4 py-3 rounded-2xl shadow-sm ${
+        <div className={`relative px-3 sm:px-4 py-2 sm:py-3 rounded-2xl shadow-sm ${
           isUser 
             ? 'bg-blue-500 text-white rounded-br-md' 
             : isSystem
@@ -71,7 +71,7 @@ const MessageBubble: React.FC<{
           )}
 
           {/* Message text */}
-          <div className="text-sm whitespace-pre-wrap leading-relaxed">
+          <div className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
             {message.content}
           </div>
 
@@ -201,9 +201,9 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
 
   return (
     <Card className={`flex flex-col h-full ${className}`}>
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-lg">
+      <CardHeader className="pb-2 sm:pb-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
             <motion.div
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
@@ -212,7 +212,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
             </motion.div>
             AI Learning Companion
             {selectedPersonality && (
-              <span className="text-sm font-normal text-gray-500">
+              <span className="text-xs sm:text-sm font-normal text-gray-500 hidden sm:inline">
                 • {selectedPersonality.name}
               </span>
             )}
@@ -222,7 +222,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
             selectedPersonality={selectedPersonality}
             onPersonalityChange={onPersonalityChange}
             userTier={usageStatus.tier}
-            className="w-64"
+            className="w-full sm:w-64 max-w-xs"
           />
         </div>
 
@@ -273,16 +273,17 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
         </ScrollArea>
 
         {/* Input Area */}
-        <div className="mt-4 space-y-3 mb-8">
+        <div className="mt-3 sm:mt-4 space-y-2 sm:space-y-3 mb-6 sm:mb-8">
           {/* Model Selection */}
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-gray-600">AI Model:</span>
-            <div className="flex gap-2">
+          <div className="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
+            <span className="text-gray-600 hidden sm:inline">AI Model:</span>
+            <span className="text-gray-600 sm:hidden">Model:</span>
+            <div className="flex gap-1 sm:gap-2">
               <Button
                 variant={selectedModel === 'deepseek' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedModel('deepseek')}
-                className="h-7"
+                className="h-7 text-xs sm:text-sm px-2 sm:px-3"
                 disabled={!canSendMessage}
               >
                 <div className="w-2 h-2 bg-purple-500 rounded-full mr-1" />
@@ -292,7 +293,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
                 variant={selectedModel === 'openai' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedModel('openai')}
-                className="h-7"
+                className="h-7 text-xs sm:text-sm px-2 sm:px-3"
                 disabled={!canSendMessage || !usageStatus.tier.includes('global_citizen')}
               >
                 <div className="w-2 h-2 bg-green-500 rounded-full mr-1" />
@@ -305,7 +306,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
           </div>
 
           {/* Input Row */}
-          <div className="flex gap-2 items-end mb-6">
+          <div className="flex gap-2 items-end mb-4 sm:mb-6">
             <div className="flex-1">
               <Input
                 ref={inputRef}
@@ -318,7 +319,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
                     : "Ask me anything about your lessons..."
                 }
                 disabled={!canSendMessage}
-                className="pr-12 min-h-[44px] text-base"
+                className="pr-12 min-h-[44px] text-sm sm:text-base"
               />
             </div>
             

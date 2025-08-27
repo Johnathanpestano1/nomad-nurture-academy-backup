@@ -60,7 +60,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
 
   return (
     <div className="felt-parallax-container">
-      <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-felt-cream to-felt-beige overflow-hidden">
+      <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-felt-cream to-felt-beige overflow-hidden px-4 sm:px-6 lg:px-8">
         {/* Felt Background Layers */}
         <div className="absolute inset-0">
           {/* Base layer with texture */}
@@ -80,7 +80,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             {/* Badge */}
-            <div className="inline-flex items-center px-6 py-3 felt-badge rounded-full text-sm font-medium mb-8 felt-pulse">
+            <div className="inline-flex items-center px-3 sm:px-4 lg:px-6 py-2 sm:py-3 felt-badge rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 lg:mb-8 felt-pulse">
               <Globe className="h-4 w-4 mr-2" />
               World-Class Education for Global Families
               <div className="ml-2 flex">
@@ -91,7 +91,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
             </div>
 
             {/* Main Headline with Felt Styling */}
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-felt-coffee mb-8 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-felt-coffee mb-6 sm:mb-8 leading-tight">
               Your Child's
               <span className="text-felt-orange block relative">
                 Global Classroom
@@ -100,14 +100,14 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-lg md:text-xl text-felt-brown mb-10 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-felt-brown mb-6 sm:mb-8 lg:mb-10 max-w-3xl mx-auto leading-relaxed px-4">
               Nomad Nurture Academy brings world-class education to your worldschooling family. 
               Culturally-responsive learning activities for children aged 2-12, designed by experts 
               and loved by families around the globe.
             </p>
 
             {/* Social Proof with Animation */}
-            <div className="flex items-center justify-center gap-6 mb-10 text-sm text-felt-brown-light">
+            <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-6 mb-6 sm:mb-8 lg:mb-10 text-xs sm:text-sm text-felt-brown-light flex-wrap">
               <div className="flex items-center felt-card px-3 py-2 rounded-lg">
                 <Users className="h-4 w-4 mr-2" />
                 <span className="font-semibold">{socialProofCount}+</span>

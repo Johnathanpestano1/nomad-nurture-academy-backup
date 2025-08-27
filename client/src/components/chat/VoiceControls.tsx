@@ -16,19 +16,19 @@ interface VoiceControlsProps {
 
 const sizeConfig = {
   sm: {
-    button: 'h-8 w-8',
-    icon: 'w-3 h-3',
+    button: 'h-8 w-8 sm:h-9 sm:w-9',
+    icon: 'w-3 h-3 sm:w-4 sm:h-4',
     text: 'text-xs'
   },
   md: {
-    button: 'h-10 w-10', 
-    icon: 'w-4 h-4',
-    text: 'text-sm'
+    button: 'h-9 w-9 sm:h-10 sm:w-10', 
+    icon: 'w-4 h-4 sm:w-5 sm:h-5',
+    text: 'text-xs sm:text-sm'
   },
   lg: {
-    button: 'h-12 w-12',
-    icon: 'w-5 h-5', 
-    text: 'text-base'
+    button: 'h-10 w-10 sm:h-12 sm:w-12',
+    icon: 'w-4 h-4 sm:w-5 sm:h-5', 
+    text: 'text-sm sm:text-base'
   }
 };
 
@@ -221,7 +221,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
   }
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex items-center gap-1 sm:gap-2 ${className}`}>
       {/* Recording Button */}
       <motion.div
         whileTap={{ scale: 0.95 }}
