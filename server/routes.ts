@@ -63,6 +63,7 @@ import enhancedDualAiRoutes from './routes/enhanced-dual-ai';
 import demoAuthRoutes from './routes/demo-auth';
 import aiChatRoutes from './routes/ai-chat';
 import aiEducationRoutes from './routes/ai-education';
+import aiVoiceRoutes from './routes/ai-voice-routes.js';
 
 const router = Router();
 
@@ -1515,6 +1516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI permissions and enhanced AI routes
   app.use('/api/ai-permissions', aiPermissionsRouter);
   app.use('/api/ai-enhanced', enhancedAiRoutes);
+  app.use('/api/ai', aiVoiceRoutes); // OpenAI voice demo routes for AI personalities
 
   const httpServer = createServer(app);
   return httpServer;

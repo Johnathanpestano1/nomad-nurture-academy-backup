@@ -353,51 +353,45 @@ const PersonalitySelectorContent: React.FC<{
     nature_guide: "Welcome to nature's classroom! The earth has so many secrets to share. 🌿"
   };
 
-  const playVoiceDemo = useCallback((personality: AIPersonality) => {
+  const playVoiceDemo = useCallback(async (personality: AIPersonality) => {
     if (!onPlayVoiceDemo) return;
     
     const message = voiceDemoMessages[personality.id as keyof typeof voiceDemoMessages] || 
                    "Hello! I'm your AI learning companion.";
     
-    // Use Speech Synthesis API if available
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(message);
-      
-      // Configure voice based on personality
-      const voices = speechSynthesis.getVoices();
-      let selectedVoice = voices.find(voice => voice.lang.includes('en'));
-      
-      // Try to match personality with voice characteristics
-      switch (personality.id) {
-        case 'friendly_tutor':
-          selectedVoice = voices.find(voice => 
-            voice.name.includes('Female') || voice.name.includes('Samantha')
-          ) || selectedVoice;
-          utterance.pitch = 1.2;
-          utterance.rate = 1.0;
-          break;
-        case 'wise_mentor':
-          selectedVoice = voices.find(voice => 
-            voice.name.includes('Male') || voice.name.includes('Daniel')
-          ) || selectedVoice;
-          utterance.pitch = 0.8;
-          utterance.rate = 0.9;
-          break;
-        case 'playful_companion':
-          utterance.pitch = 1.3;
-          utterance.rate = 1.1;
-          break;
-        default:
-          utterance.pitch = 1.0;
-          utterance.rate = 1.0;
+    try {
+      // Use OpenAI TTS API for voice generation
+      const response = await fetch('/api/ai/voice-demo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          text: message,
+          personality: personality.id,
+          voice: 'alloy' // Default OpenAI voice, can be customized per personality
+        })
+      });
+
+      if (response.ok) {
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        
+        audio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+        };
+        
+        await audio.play();
+      } else {
+        console.error('Failed to generate voice demo');
+        // Fallback to a simple notification
+        console.log(`Voice demo for ${personality.name}: "${message}"`);
       }
-      
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-      
-      speechSynthesis.cancel(); // Stop any current speech
-      speechSynthesis.speak(utterance);
+    } catch (error) {
+      console.error('Error playing voice demo:', error);
+      // Fallback to a simple notification
+      console.log(`Voice demo for ${personality.name}: "${message}"`);
     }
     
     onPlayVoiceDemo(personality);

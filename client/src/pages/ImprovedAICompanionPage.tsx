@@ -344,54 +344,60 @@ export const ImprovedAICompanionPage: React.FC<AICompanionPageProps> = ({
                 </TabsTrigger>
               </TabsList>
 
-              <AnimatePresence mode="wait">
-                <TabsContent value="chat" className="mt-0">
-                  <motion.div
-                    key="chat"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <AICompanionChat
-                      childId={childId}
-                      messages={messages}
-                      onSendMessage={handleSendMessage}
-                      usageStatus={mockUsageStatus}
-                      educationalContext={mockEducationalContext}
-                      selectedPersonality={selectedPersonality}
-                      onPersonalityChange={handlePersonalityChange}
-                      isTyping={isTyping}
-                      isLoading={isLoading}
-                      voiceEnabled={true}
-                      onVoiceMessage={handleVoiceMessage}
-                      className="h-[700px]"
-                    />
-                  </motion.div>
-                </TabsContent>
+              <TabsContent value="chat" className="mt-0">
+                <AnimatePresence mode="wait">
+                  {activeTab === 'chat' && (
+                    <motion.div
+                      key="chat-content"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <AICompanionChat
+                        childId={childId}
+                        messages={messages}
+                        onSendMessage={handleSendMessage}
+                        usageStatus={mockUsageStatus}
+                        educationalContext={mockEducationalContext}
+                        selectedPersonality={selectedPersonality}
+                        onPersonalityChange={handlePersonalityChange}
+                        isTyping={isTyping}
+                        isLoading={isLoading}
+                        voiceEnabled={true}
+                        onVoiceMessage={handleVoiceMessage}
+                        className="h-[700px]"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </TabsContent>
 
-                <TabsContent value="history" className="mt-0">
-                  <motion.div
-                    key="history"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <ConversationHistory
-                      sessions={mockConversationHistory}
-                      onSessionSelect={(session) => {
-                        console.log('Selected session:', session);
-                        setActiveTab('chat');
-                      }}
-                      onMessageReplay={(message) => {
-                        console.log('Replay message:', message);
-                      }}
-                      className="h-[700px]"
-                    />
-                  </motion.div>
-                </TabsContent>
-              </AnimatePresence>
+              <TabsContent value="history" className="mt-0">
+                <AnimatePresence mode="wait">
+                  {activeTab === 'history' && (
+                    <motion.div
+                      key="history-content"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <ConversationHistory
+                        sessions={mockConversationHistory}
+                        onSessionSelect={(session) => {
+                          console.log('Selected session:', session);
+                          setActiveTab('chat');
+                        }}
+                        onMessageReplay={(message) => {
+                          console.log('Replay message:', message);
+                        }}
+                        className="h-[700px]"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </TabsContent>
             </Tabs>
           </div>
         </div>
