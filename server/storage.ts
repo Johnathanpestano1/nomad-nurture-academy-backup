@@ -77,11 +77,28 @@ export interface IStorage {
   createChild(parentId: string, child: InsertChild): Promise<Child>;
   updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined>;
   getChild(childId: string): Promise<Child | undefined>;
+  updateChildAIPreferences(childId: string, preferences: any): Promise<Child | undefined>;
 
-  // AI Usage operations
-  trackAiUsage(usage: InsertAiUsage): Promise<AiUsage>;
-  getAiUsage(childId: string, timeRange?: { start: Date; end: Date }): Promise<AiUsage[]>;
-  getAiUsageStats(childId: string): Promise<{ totalTokens: number; totalCost: number; requestCount: number }>;
+  // AI Usage Tracking operations (new tables)
+  trackAIUsage(usage: any): Promise<any>;
+  getAIUsage(childId: string, timeRange?: { start: Date; end: Date }): Promise<any[]>;
+  getAIUsageStats(childId: string, month?: string): Promise<{
+    totalConversations: number;
+    totalTokens: number;
+    modelBreakdown: { model: string; count: number; tokens: number }[];
+    favoriteTopics: { topic: string; count: number }[];
+    voiceUsagePercent: number;
+  }>;
+  
+  // Parent AI Controls operations
+  getParentControls(childId: string): Promise<any | undefined>;
+  createParentControls(controls: any): Promise<any>;
+  updateParentControls(childId: string, updates: any): Promise<any | undefined>;
+  
+  // AI Conversations operations (enhanced)
+  saveAIConversation(conversation: any): Promise<any>;
+  getChildConversations(childId: string, limit?: number): Promise<any[]>;
+  flagConversation(conversationId: string, reason: string): Promise<void>;
 
   // Lesson operations  
   createLesson(lesson: InsertLesson): Promise<Lesson>;

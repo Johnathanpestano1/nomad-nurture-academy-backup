@@ -1,0 +1,430 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { z } from 'zod';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { X, Sparkles, Heart, Rocket, Star, Zap, Music } from 'lucide-react';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import type { Child } from '@shared/schema';
+
+const childProfileSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(100),
+  age: z.number().min(2, 'Age must be at least 2').max(18, 'Age must be at most 18'),
+  gradeLevel: z.string().optional(),
+  learningStyle: z.string().optional(),
+  interests: z.array(z.string()).optional(),
+  aiPreferences: z.object({
+    companion: z.object({
+      name: z.string().min(1, 'Companion name is required').max(50),
+      personality: z.enum(['friendly', 'wise', 'playful', 'encouraging', 'adventurous']),
+      avatar: z.string().optional(),
+      backstory: z.string().optional(),
+    }).optional(),
+  }).optional(),
+});
+
+type ChildProfileFormData = z.infer<typeof childProfileSchema>;
+
+interface ChildProfileFormProps {
+  child?: Child;
+  onSuccess: () => void;
+}
+
+const avatarOptions = [
+  { id: 'astronaut', name: 'Astronaut', icon: Rocket, color: 'text-blue-500' },
+  { id: 'explorer', name: 'Explorer', icon: Star, color: 'text-green-500' },
+  { id: 'scientist', name: 'Scientist', icon: Zap, color: 'text-purple-500' },
+  { id: 'artist', name: 'Artist', icon: Heart, color: 'text-pink-500' },
+  { id: 'musician', name: 'Musician', icon: Music, color: 'text-orange-500' },
+  { id: 'athlete', name: 'Athlete', icon: Sparkles, color: 'text-yellow-500' },
+];
+
+const personalityOptions = [
+  { value: 'friendly', label: 'Friendly & Warm', description: 'Kind and supportive companion' },
+  { value: 'wise', label: 'Wise & Knowledgeable', description: 'Patient teacher with deep knowledge' },
+  { value: 'playful', label: 'Playful & Fun', description: 'Makes learning an adventure' },
+  { value: 'encouraging', label: 'Encouraging & Motivating', description: 'Always cheering you on' },
+  { value: 'adventurous', label: 'Adventurous & Curious', description: 'Loves exploring new ideas' },
+];
+
+const interestOptions = [
+  'Science', 'Math', 'Reading', 'Art', 'Music', 'Sports', 
+  'Nature', 'Technology', 'History', 'Languages', 'Cooking', 'Games'
+];
+
+export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
+  const { toast } = useToast();
+  const [selectedInterests, setSelectedInterests] = useState<string[]>(child?.interests || []);
+  const [newInterest, setNewInterest] = useState('');
+
+  const form = useForm<ChildProfileFormData>({
+    resolver: zodResolver(childProfileSchema),
+    defaultValues: {
+      name: child?.name || '',
+      age: child?.age || 5,
+      gradeLevel: child?.gradeLevel || '',
+      learningStyle: child?.learningStyle || '',
+      interests: child?.interests || [],
+      aiPreferences: {
+        companion: {
+          name: child?.aiPreferences?.companion?.name || '',
+          personality: child?.aiPreferences?.companion?.personality || 'friendly',
+          avatar: child?.aiPreferences?.companion?.avatar || 'astronaut',
+          backstory: child?.aiPreferences?.companion?.backstory || '',
+        },
+      },
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: ChildProfileFormData) => {
+      if (child) {
+        return await apiRequest('PATCH', `/api/children/${child.id}`, data);
+      } else {
+        return await apiRequest('POST', '/api/children', data);
+      }
+    },
+    onSuccess: () => {
+      onSuccess();
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: `Failed to ${child ? 'update' : 'create'} profile. Please try again.`,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleAddInterest = (interest: string) => {
+    if (interest && !selectedInterests.includes(interest)) {
+      const newInterests = [...selectedInterests, interest];
+      setSelectedInterests(newInterests);
+      form.setValue('interests', newInterests);
+    }
+    setNewInterest('');
+  };
+
+  const handleRemoveInterest = (interest: string) => {
+    const newInterests = selectedInterests.filter(i => i !== interest);
+    setSelectedInterests(newInterests);
+    form.setValue('interests', newInterests);
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((data) => createMutation.mutate(data))} className="space-y-6">
+        {/* Basic Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Basic Information</CardTitle>
+            <CardDescription>Tell us about your child</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Child's Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter your child's name" {...field} data-testid="input-child-name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="age"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Age</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        min="2" 
+                        max="18" 
+                        {...field} 
+                        onChange={(e) => field.onChange(parseInt(e.target.value))}
+                        data-testid="input-age"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="gradeLevel"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Grade Level</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-grade-level">
+                          <SelectValue placeholder="Select grade" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="preschool">Preschool</SelectItem>
+                        <SelectItem value="kindergarten">Kindergarten</SelectItem>
+                        {[...Array(12)].map((_, i) => (
+                          <SelectItem key={i + 1} value={`${i + 1}`}>
+                            Grade {i + 1}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="learningStyle"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Learning Style</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-learning-style">
+                        <SelectValue placeholder="Select learning style" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="visual">Visual (Pictures & Videos)</SelectItem>
+                      <SelectItem value="auditory">Auditory (Listening & Speaking)</SelectItem>
+                      <SelectItem value="kinesthetic">Kinesthetic (Hands-on & Movement)</SelectItem>
+                      <SelectItem value="reading-writing">Reading/Writing</SelectItem>
+                      <SelectItem value="mixed">Mixed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    How does your child learn best?
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Interests */}
+            <FormField
+              control={form.control}
+              name="interests"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Interests</FormLabel>
+                  <FormDescription>
+                    Select your child's interests to personalize their learning
+                  </FormDescription>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {interestOptions.map((interest) => (
+                        <Badge
+                          key={interest}
+                          variant={selectedInterests.includes(interest) ? 'default' : 'outline'}
+                          className="cursor-pointer"
+                          onClick={() => {
+                            if (selectedInterests.includes(interest)) {
+                              handleRemoveInterest(interest);
+                            } else {
+                              handleAddInterest(interest);
+                            }
+                          }}
+                          data-testid={`interest-${interest.toLowerCase()}`}
+                        >
+                          {interest}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Add custom interest"
+                        value={newInterest}
+                        onChange={(e) => setNewInterest(e.target.value)}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddInterest(newInterest);
+                          }
+                        }}
+                        data-testid="input-custom-interest"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleAddInterest(newInterest)}
+                        data-testid="button-add-interest"
+                      >
+                        Add
+                      </Button>
+                    </div>
+                    {selectedInterests.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedInterests.map((interest) => (
+                          <Badge key={interest} variant="secondary">
+                            {interest}
+                            <X
+                              className="w-3 h-3 ml-2 cursor-pointer"
+                              onClick={() => handleRemoveInterest(interest)}
+                            />
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* AI Companion Setup */}
+        <Card>
+          <CardHeader>
+            <CardTitle>AI Learning Companion</CardTitle>
+            <CardDescription>Create a personalized AI friend for your child</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="aiPreferences.companion.name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Companion Name</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Give your AI companion a friendly name" 
+                      {...field} 
+                      data-testid="input-companion-name"
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Your child will interact with this AI companion during learning
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="aiPreferences.companion.avatar"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Choose an Avatar</FormLabel>
+                  <div className="grid grid-cols-3 gap-3">
+                    {avatarOptions.map((avatar) => {
+                      const Icon = avatar.icon;
+                      const isSelected = field.value === avatar.id;
+                      return (
+                        <div
+                          key={avatar.id}
+                          className={`flex flex-col items-center p-3 rounded-lg border-2 cursor-pointer transition-colors ${
+                            isSelected 
+                              ? 'border-primary bg-primary/10' 
+                              : 'border-muted hover:border-primary/50'
+                          }`}
+                          onClick={() => field.onChange(avatar.id)}
+                          data-testid={`avatar-${avatar.id}`}
+                        >
+                          <Icon className={`w-8 h-8 mb-2 ${avatar.color}`} />
+                          <span className="text-sm">{avatar.name}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="aiPreferences.companion.personality"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Personality Type</FormLabel>
+                  <div className="space-y-2">
+                    {personalityOptions.map((option) => (
+                      <div
+                        key={option.value}
+                        className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                          field.value === option.value
+                            ? 'border-primary bg-primary/10'
+                            : 'border-muted hover:border-primary/50'
+                        }`}
+                        onClick={() => field.onChange(option.value)}
+                        data-testid={`personality-${option.value}`}
+                      >
+                        <div className="font-medium">{option.label}</div>
+                        <div className="text-sm text-muted-foreground">{option.description}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="aiPreferences.companion.backstory"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Backstory (Optional)</FormLabel>
+                  <FormControl>
+                    <textarea
+                      className="w-full min-h-[100px] px-3 py-2 border rounded-md"
+                      placeholder="Create a fun backstory for your AI companion..."
+                      {...field}
+                      data-testid="textarea-backstory"
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Give your companion a unique story that will engage your child
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button 
+            type="submit" 
+            disabled={createMutation.isPending}
+            size="lg"
+            data-testid="button-submit-profile"
+          >
+            {createMutation.isPending ? 'Saving...' : (child ? 'Update Profile' : 'Create Profile')}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}

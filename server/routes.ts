@@ -65,6 +65,7 @@ import aiChatRoutes from './routes/ai-chat';
 import aiEducationRoutes from './routes/ai-education';
 import aiVoiceRoutes from './routes/ai-voice-routes.js';
 import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
+import { registerChildProfileRoutes } from "./routes/child-profiles";
 
 const router = Router();
 
@@ -1521,6 +1522,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Monitoring Dashboard Routes
   app.use('/api/monitoring', monitoringDashboardRoutes);
+  
+  // Register child profile routes
+  registerChildProfileRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;

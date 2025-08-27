@@ -58,11 +58,20 @@ export const children = pgTable("children", {
   }>().default({}),
   interests: json("interests").$type<string[]>().default([]),
   learningStyle: varchar("learning_style"),
-  // AI Preferences
+  // AI Preferences - Enhanced for comprehensive companion setup
   aiPreferences: json("ai_preferences").$type<{
+    companion?: {
+      name?: string; // AI companion's name
+      personality?: "friendly" | "wise" | "playful" | "encouraging" | "adventurous";
+      avatar?: string; // avatar identifier
+      backstory?: string; // optional backstory for the companion
+    };
     preferredModel?: "deepseek" | "openai" | "auto";
     conversationStyle?: "friendly" | "formal" | "playful" | "encouraging";
     voiceSettings?: {
+      gender?: "male" | "female" | "neutral";
+      style?: "warm" | "energetic" | "calm" | "cheerful";
+      accent?: "american" | "british" | "australian" | "neutral";
       speed?: number; // 0.5 - 2.0
       pitch?: number; // 0.5 - 2.0
       voice?: string; // voice ID
@@ -73,11 +82,14 @@ export const children = pgTable("children", {
       encouragementLevel?: "minimal" | "moderate" | "high";
       challengeLevel?: "easy" | "medium" | "hard";
       interactionFrequency?: "low" | "medium" | "high";
+      preferredSubjects?: string[];
+      interests?: string[];
     };
     contentFilters?: {
       maxComplexity?: number; // 1-10
       avoidTopics?: string[];
       culturalConsiderations?: string[];
+      approvedTopics?: string[];
     };
   }>().default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1074,4 +1086,118 @@ export const seedDataConfig = {
     },
   },
 };
+
+// AI Usage Tracking table
+export const aiUsageTracking = pgTable("ai_usage_tracking", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  parentId: varchar("parent_id").references(() => users.id).notNull(),
+  conversationId: varchar("conversation_id"),
+  model: varchar("model").notNull(), // "deepseek" | "openai"
+  usageType: varchar("usage_type").notNull(), // "text" | "voice" | "image"
+  tokensUsed: integer("tokens_used").default(0),
+  inputTokens: integer("input_tokens").default(0),
+  outputTokens: integer("output_tokens").default(0),
+  topic: varchar("topic"),
+  subject: varchar("subject"),
+  learningObjective: text("learning_objective"),
+  duration: integer("duration"), // in seconds
+  feedback: json("feedback").$type<{
+    helpful?: boolean;
+    rating?: number;
+    notes?: string;
+  }>(),
+  metadata: json("metadata").$type<{
+    voiceUsed?: boolean;
+    imageGenerated?: boolean;
+    codeExecuted?: boolean;
+    errorOccurred?: boolean;
+    errorMessage?: string;
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  childIdIdx: index("ai_usage_tracking_child_idx").on(table.childId),
+  parentIdIdx: index("ai_usage_tracking_parent_idx").on(table.parentId),
+  modelIdx: index("ai_usage_tracking_model_idx").on(table.model),
+  createdAtIdx: index("ai_usage_tracking_created_idx").on(table.createdAt),
+}));
+
+// Parent Controls for AI Interactions
+export const parentAIControls = pgTable("parent_ai_controls", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  parentId: varchar("parent_id").references(() => users.id).notNull(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  // Content Filtering
+  contentFiltering: json("content_filtering").$type<{
+    enabled: boolean;
+    strictLevel: "low" | "medium" | "high";
+    blockedKeywords?: string[];
+    allowedDomains?: string[];
+    approvedTopics?: string[];
+    blockedTopics?: string[];
+    maxContentRating?: "G" | "PG" | "PG-13";
+  }>().default({
+    enabled: true,
+    strictLevel: "medium",
+    blockedKeywords: [],
+    approvedTopics: [],
+    blockedTopics: []
+  }),
+  // Time Limits
+  timeLimits: json("time_limits").$type<{
+    dailyMinutes?: number;
+    weeklyMinutes?: number;
+    sessionMaxMinutes?: number;
+    allowedHours?: { start: string; end: string }[];
+    blackoutPeriods?: { start: string; end: string }[];
+    weekendLimits?: number;
+  }>().default({
+    dailyMinutes: 120,
+    sessionMaxMinutes: 30,
+    allowedHours: [{ start: "08:00", end: "20:00" }]
+  }),
+  // Interaction Controls
+  interactionControls: json("interaction_controls").$type<{
+    requireParentApproval?: boolean;
+    allowVoiceInteractions?: boolean;
+    allowImageGeneration?: boolean;
+    allowCodeExecution?: boolean;
+    emergencyStopEnabled?: boolean;
+    notifyOnSensitiveTopics?: boolean;
+    autoEndOnInactivity?: number; // minutes
+  }>().default({
+    requireParentApproval: false,
+    allowVoiceInteractions: true,
+    allowImageGeneration: true,
+    allowCodeExecution: false,
+    emergencyStopEnabled: true,
+    notifyOnSensitiveTopics: true,
+    autoEndOnInactivity: 10
+  }),
+  // Approved Subjects
+  approvedSubjects: json("approved_subjects").$type<string[]>().default([
+    "Math", "Science", "Reading", "History", "Geography", "Art", "Music"
+  ]),
+  // Emergency Contact
+  emergencyContact: json("emergency_contact").$type<{
+    enabled?: boolean;
+    email?: string;
+    phone?: string;
+    triggerKeywords?: string[];
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  parentIdIdx: index("parent_controls_parent_id_idx").on(table.parentId),
+  childIdIdx: index("parent_controls_child_id_idx").on(table.childId),
+  uniqueParentChild: unique().on(table.parentId, table.childId),
+}));
+
+// Export types for the new tables
+export type AIUsageTracking = typeof aiUsageTracking.$inferSelect;
+export type InsertAIUsageTracking = typeof aiUsageTracking.$inferInsert;
+export type ParentAIControls = typeof parentAIControls.$inferSelect;
+export type InsertParentAIControls = typeof parentAIControls.$inferInsert;
+export type AIConversation = typeof aiConversations.$inferSelect;
+export type InsertAIConversation = typeof aiConversations.$inferInsert;
 
