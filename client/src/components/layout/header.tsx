@@ -65,6 +65,18 @@ export default function Header({ activeView, onViewChange }: {
             <Link href="/pricing" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-pricing">
               Pricing
             </Link>
+            <Link
+                href="/ai-dashboard"
+                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                AI Dashboard
+              </Link>
+              <Link
+                href="/monitoring"
+                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Monitoring
+              </Link>
           </nav>
 
           {/* Desktop Auth Section */}
@@ -176,6 +188,24 @@ export default function Header({ activeView, onViewChange }: {
               >
                 <span>🔥</span>
                 <span>Pricing</span>
+              </Link>
+              <Link
+                href="/ai-dashboard"
+                data-testid="link-mobile-ai-dashboard"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span>🤖</span>
+                <span>AI Dashboard</span>
+              </Link>
+              <Link
+                href="/monitoring"
+                data-testid="link-mobile-monitoring"
+                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span>📈</span>
+                <span>Monitoring</span>
               </Link>
 
               {/* Mobile Auth Section */}

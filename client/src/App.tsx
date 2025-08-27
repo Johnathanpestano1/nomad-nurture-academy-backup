@@ -31,6 +31,7 @@ import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 import { AICompanionPage } from "@/pages/AICompanionPage";
 import { ImprovedAICompanionPage } from "@/pages/ImprovedAICompanionPage";
 import { AICompanionDemo } from "@/components/demo/AICompanionDemo";
+import MonitoringDashboard from './pages/MonitoringDashboard';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -40,8 +41,11 @@ function Router() {
       <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
+      <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
-      <Route path="/analytics" component={ParentAnalyticsDashboard} />
+      <Route path="/enhanced-dashboard" component={EnhancedParentDashboard} />
+      <Route path="/optimized-dashboard" component={OptimizedEnhancedParentDashboard} />
+      <Route path="/monitoring" component={MonitoringDashboard} />
       <Route path="/assessment-grading" component={AssessmentGrading} />
       <Route path="/ai-demo" component={AiTestingDemo} />
       <Route path="/child-ai-preferences" component={ChildAiPreferences} />
