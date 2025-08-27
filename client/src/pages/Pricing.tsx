@@ -269,7 +269,7 @@ export default function Pricing() {
         {/* Plan Comparison */}
         <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
           {/* Explorer Plan */}
-          <Card className="relative overflow-hidden border-2 border-gray-200 hover:border-gray-300 transition-all duration-300">
+          <Card className="relative overflow-hidden border-2 border-gray-200 hover:border-green-300 hover:shadow-lg hover:scale-[1.02] transition-all duration-300 flex flex-col h-full">
             <CardHeader className="text-center pb-8">
               <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-8 h-8 text-green-600" />
@@ -281,8 +281,8 @@ export default function Pricing() {
                 <div className="text-sm text-gray-500">Forever</div>
               </div>
             </CardHeader>
-            <CardContent className="pt-0">
-              <div className="space-y-4 mb-8">
+            <CardContent className="pt-0 flex flex-col flex-1">
+              <div className="space-y-4 flex-1">
                 {explorerFeatures.map((feature, index) => (
                   <div key={index} className="flex items-start gap-3">
                     {feature.included ? (
@@ -299,19 +299,21 @@ export default function Pricing() {
                   </div>
                 ))}
               </div>
-              <Button 
-                onClick={() => handlePlanSelect('explorer')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
-                data-testid="button-select-explorer"
-              >
-                <Sparkles className="mr-2 w-4 h-4" />
-                Get Started Free
-              </Button>
+              <div className="mt-8">
+                <Button 
+                  onClick={() => handlePlanSelect('explorer')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
+                  data-testid="button-select-explorer"
+                >
+                  <Sparkles className="mr-2 w-4 h-4" />
+                  Get Started Free
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
           {/* Global Citizen Plan */}
-          <Card className="relative overflow-hidden border-2 border-blue-500 shadow-lg hover:shadow-xl transition-all duration-300">
+          <Card className="relative overflow-hidden border-2 border-blue-500 shadow-lg hover:border-purple-400 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 flex flex-col h-full">
             <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-center py-2 text-sm font-medium">
               <Star className="inline w-4 h-4 mr-1" />
               Most Popular
@@ -346,8 +348,8 @@ export default function Pricing() {
                 )}
               </div>
             </CardHeader>
-            <CardContent className="pt-0">
-              <div className="space-y-4 mb-8">
+            <CardContent className="pt-0 flex flex-col flex-1">
+              <div className="space-y-4 flex-1">
                 {globalCitizenFeatures.map((feature, index) => (
                   <div key={index} className="flex items-start gap-3">
                     {feature.included ? (
@@ -371,24 +373,26 @@ export default function Pricing() {
                   </div>
                 ))}
               </div>
-              <Button 
-                onClick={() => handlePlanSelect('global-citizen')}
-                disabled={loading || selectedPlan === 'global-citizen'}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-3"
-                data-testid="button-select-global-citizen"
-              >
-                {selectedPlan === 'global-citizen' ? (
-                  <>
-                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                    Creating checkout...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="mr-2 w-4 h-4" />
-                    Go Premium
-                  </>
-                )}
-              </Button>
+              <div className="mt-8">
+                <Button 
+                  onClick={() => handlePlanSelect('global-citizen')}
+                  disabled={loading || selectedPlan === 'global-citizen'}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-3"
+                  data-testid="button-select-global-citizen"
+                >
+                  {selectedPlan === 'global-citizen' ? (
+                    <>
+                      <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                      Creating checkout...
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="mr-2 w-4 h-4" />
+                      Go Premium
+                    </>
+                  )}
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
