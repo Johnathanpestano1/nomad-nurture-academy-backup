@@ -38,7 +38,7 @@ interface AIPersonalitySelectorProps {
 const personalities: AIPersonality[] = [
   {
     id: 'friendly_tutor',
-    name: 'Friendly Tutor',
+    name: 'Sunny',
     description: 'Warm, encouraging tutor who celebrates every success and makes learning feel like an adventure',
     icon: '🌟',
     color: 'bg-yellow-500',
@@ -47,7 +47,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'wise_mentor',
-    name: 'Wise Mentor',
+    name: 'Professor Sage',
     description: 'Patient mentor who asks thought-provoking questions and guides discovery',
     icon: '🧙‍♂️',
     color: 'bg-purple-500',
@@ -56,7 +56,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'playful_companion',
-    name: 'Playful Companion',
+    name: 'Bubbles',
     description: 'Enthusiastic companion who turns everything into games and fun activities',
     icon: '🎈',
     color: 'bg-pink-500',
@@ -65,7 +65,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'curious_explorer',
-    name: 'Curious Explorer',
+    name: 'Scout',
     description: 'Endlessly curious explorer who investigates the world alongside you',
     icon: '🔍',
     color: 'bg-blue-500',
@@ -74,7 +74,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'creative_artist',
-    name: 'Creative Artist',
+    name: 'Luna',
     description: 'Creative soul who sees learning through art, stories, and imagination',
     icon: '🎨',
     color: 'bg-indigo-500',
@@ -83,7 +83,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'science_detective',
-    name: 'Science Detective',
+    name: 'Dr. Watson',
     description: 'Scientific detective who approaches problems methodically with experiments',
     icon: '🔬',
     color: 'bg-green-500',
@@ -92,7 +92,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'cultural_ambassador',
-    name: 'Cultural Ambassador',
+    name: 'Maya',
     description: 'Well-traveled ambassador who connects learning to global perspectives',
     icon: '🌍',
     color: 'bg-teal-500',
@@ -101,7 +101,7 @@ const personalities: AIPersonality[] = [
   },
   {
     id: 'nature_guide',
-    name: 'Nature Guide',
+    name: 'Forest',
     description: 'Knowledgeable guide who connects all learning to the natural world',
     icon: '🌿',
     color: 'bg-emerald-500',
@@ -343,14 +343,15 @@ const PersonalitySelectorContent: React.FC<{
 
   // Voice demo messages for each personality
   const voiceDemoMessages = {
-    friendly_tutor: "Hi there! I'm so excited to learn with you today! 🌟",
-    wise_mentor: "Greetings, young scholar. What mysteries shall we explore together?",
-    playful_companion: "Hey buddy! Want to turn learning into the most fun game ever? 🎈",
-    curious_explorer: "Fascinating! There's so much to discover. What catches your curiosity? 🔍",
-    creative_artist: "Welcome to our creative space! Let's paint the world with imagination! 🎨",
-    science_detective: "Excellent! Let's investigate this mystery using the scientific method. 🔬",
-    cultural_ambassador: "Hello, global citizen! Ready to explore cultures around the world? 🌍",
-    nature_guide: "Welcome to nature's classroom! The earth has so many secrets to share. 🌿"
+    friendly_tutor: "Hi there! I'm Sunny, and I'm so excited to learn with you today! 🌟",
+    wise_mentor: "Greetings, young scholar. I'm Professor Sage. What mysteries shall we explore together?",
+    playful_companion: "Hey buddy! I'm Bubbles! Want to turn learning into the most fun game ever? 🎈",
+    curious_explorer: "Fascinating! I'm Scout, and there's so much to discover. What catches your curiosity? 🔍",
+    creative_artist: "Welcome to our creative space! I'm Luna! Let's paint the world with imagination! 🎨",
+    science_detective: "Excellent! I'm Dr. Watson. Let's investigate this mystery using the scientific method. 🔬",
+    cultural_ambassador: "Hello, global citizen! I'm Maya. Ready to explore cultures around the world? 🌍",
+    nature_guide: "Welcome to nature's classroom! I'm Forest, and the earth has so many secrets to share. 🌿",
+    default: "Hello! I'm Alex, your AI learning companion."
   };
 
   const playVoiceDemo = useCallback(async (personality: AIPersonality) => {
@@ -419,7 +420,7 @@ const PersonalitySelectorContent: React.FC<{
       <PersonalityCard
         personality={{
           id: 'default',
-          name: 'Standard AI',
+          name: 'Alex',
           description: 'Helpful and educational AI assistant',
           icon: '🤖',
           color: 'bg-gray-500',

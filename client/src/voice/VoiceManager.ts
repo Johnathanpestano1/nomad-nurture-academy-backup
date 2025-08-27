@@ -1,6 +1,6 @@
 
 import { VoiceAdapter } from './adapters/VoiceAdapter';
-// import { LocalSpeechAdapter } from './adapters/LocalSpeechAdapter'; // Removed - only using OpenAI voice
+// Browser speech synthesis removed - using OpenAI voice API only
 import { CloudSpeechAdapter } from './adapters/CloudSpeechAdapter';
 import { IntentRouter } from './IntentRouter';
 
