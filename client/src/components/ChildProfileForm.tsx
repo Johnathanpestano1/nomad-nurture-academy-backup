@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
 import { SubscriptionUpgradePrompt } from './SubscriptionUpgradePrompt';
@@ -138,6 +138,34 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       },
     },
   });
+
+  // Auto-detect user's location when creating a new child profile
+  useEffect(() => {
+    // Only detect location for new profiles (not editing existing ones)
+    if (!child?.id) {
+      fetch('/api/location/detect')
+        .then(res => res.json())
+        .then(data => {
+          if (data.country && data.detected) {
+            // Set the detected location as the current location
+            form.setValue('currentLocation', data.country);
+            
+            // Show a subtle notification that location was detected
+            if (data.detected) {
+              toast({
+                title: 'Location detected',
+                description: `Current location set to ${countries.find(c => c.code === data.country)?.name || data.country}. You can change this if needed.`,
+                duration: 3000,
+              });
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Failed to detect location:', err);
+          // Silently fail - user can still select manually
+        });
+    }
+  }, [child?.id, form, toast]);
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

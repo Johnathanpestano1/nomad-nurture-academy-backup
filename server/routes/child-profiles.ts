@@ -639,4 +639,91 @@ export function registerChildProfileRoutes(app: Express) {
       res.status(500).json({ message: "Failed to track AI usage" });
     }
   });
+
+  // Detect user's location based on IP address
+  app.get("/api/location/detect", async (req, res) => {
+    try {
+      // Get IP from request
+      let ip = req.headers['x-forwarded-for'] || 
+               req.connection.remoteAddress || 
+               req.socket.remoteAddress ||
+               '';
+      
+      // Clean up IP address
+      if (Array.isArray(ip)) {
+        ip = ip[0];
+      }
+      if (typeof ip === 'string' && ip.includes(',')) {
+        ip = ip.split(',')[0].trim();
+      }
+      
+      // Remove IPv6 prefix if present
+      if (ip.startsWith('::ffff:')) {
+        ip = ip.substring(7);
+      }
+
+      // Default to US for localhost or invalid IPs
+      if (ip === '127.0.0.1' || ip === '::1' || !ip) {
+        return res.json({ country: 'US', detected: false });
+      }
+
+      // Use a free IP geolocation API (ip-api.com)
+      try {
+        const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,countryCode`);
+        const data = await response.json();
+        
+        if (data.status === 'success' && data.countryCode) {
+          // Map common country codes to our supported list
+          const countryCodeMap: Record<string, string> = {
+            'US': 'US', 'USA': 'US', 
+            'GB': 'GB', 'UK': 'GB',
+            'AU': 'AU', 'AUS': 'AU',
+            'CA': 'CA', 'CAN': 'CA',
+            'NZ': 'NZ', 'NZL': 'NZ',
+            'IE': 'IE', 'IRL': 'IE',
+            'DE': 'DE', 'DEU': 'DE',
+            'FR': 'FR', 'FRA': 'FR',
+            'ES': 'ES', 'ESP': 'ES',
+            'IT': 'IT', 'ITA': 'IT',
+            'NL': 'NL', 'NLD': 'NL',
+            'SE': 'SE', 'SWE': 'SE',
+            'NO': 'NO', 'NOR': 'NO',
+            'DK': 'DK', 'DNK': 'DK',
+            'FI': 'FI', 'FIN': 'FI',
+            'JP': 'JP', 'JPN': 'JP',
+            'KR': 'KR', 'KOR': 'KR',
+            'SG': 'SG', 'SGP': 'SG',
+            'HK': 'HK', 'HKG': 'HK',
+            'CN': 'CN', 'CHN': 'CN',
+            'IN': 'IN', 'IND': 'IN',
+            'TH': 'TH', 'THA': 'TH',
+            'MY': 'MY', 'MYS': 'MY',
+            'ID': 'ID', 'IDN': 'ID',
+            'PH': 'PH', 'PHL': 'PH',
+            'MX': 'MX', 'MEX': 'MX',
+            'BR': 'BR', 'BRA': 'BR',
+            'AR': 'AR', 'ARG': 'AR',
+            'CL': 'CL', 'CHL': 'CL',
+            'CO': 'CO', 'COL': 'CO',
+            'ZA': 'ZA', 'ZAF': 'ZA',
+            'EG': 'EG', 'EGY': 'EG',
+            'AE': 'AE', 'ARE': 'AE',
+            'IL': 'IL', 'ISR': 'IL',
+            'TR': 'TR', 'TUR': 'TR',
+          };
+          
+          const mappedCountry = countryCodeMap[data.countryCode] || 'US';
+          return res.json({ country: mappedCountry, detected: true });
+        }
+      } catch (apiError) {
+        console.error('IP geolocation API error:', apiError);
+      }
+
+      // Default to US if detection fails
+      res.json({ country: 'US', detected: false });
+    } catch (error) {
+      console.error("Error detecting location:", error);
+      res.json({ country: 'US', detected: false });
+    }
+  });
 }
