@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocation } from 'wouter';
 import { 
   Users, 
   Plus, 
@@ -19,7 +20,8 @@ import {
   AlertCircle,
   Edit,
   Trash2,
-  LogIn
+  LogIn,
+  ArrowLeft
 } from 'lucide-react';
 import { ChildProfileForm } from '@/components/ChildProfileForm';
 import { AIPreferencesForm } from '@/components/AIPreferencesForm';
@@ -30,6 +32,7 @@ import type { Child } from '@shared/schema';
 export default function ChildProfileManagement() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const [, setLocation] = useLocation();
   const [selectedChild, setSelectedChild] = useState<Child | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -123,9 +126,19 @@ export default function ChildProfileManagement() {
   return (
     <div className="container mx-auto p-6 max-w-7xl">
       <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">Child Profiles</h1>
-          <p className="text-muted-foreground mt-2">Manage your children's learning profiles and AI preferences</p>
+        <div className="flex items-center gap-4">
+          <Button 
+            onClick={() => setLocation('/dashboard')}
+            variant="outline"
+            size="sm"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold">Child Profiles</h1>
+            <p className="text-muted-foreground mt-2">Manage your children's learning profiles and AI preferences</p>
+          </div>
         </div>
         <Button 
           onClick={() => setShowCreateDialog(true)}
