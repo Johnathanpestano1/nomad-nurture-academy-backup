@@ -225,7 +225,7 @@ export default function OnboardingSampleActivities() {
               name: "Japan", 
               greeting: "Konnichiwa!",
               items: "🍣🍣🍣",
-              question: "How many sushi can you see?",
+              question: "How much sushi can you see?",
               answer: 3
             },
             { 
