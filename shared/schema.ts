@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Users table - Enhanced with proper indexes
+// Users table - Enhanced with subscription management
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique().notNull(),
@@ -11,6 +11,28 @@ export const users = pgTable("users", {
   role: varchar("role").notNull().default("parent"), // parent, child, admin
   stripeCustomerId: varchar("stripe_customer_id"),
   familyType: varchar("family_type"),
+  // Enhanced subscription management
+  subscriptionStatus: varchar("subscription_status").default("trial"), // trial, active, cancelled, past_due, expired
+  billingInfo: json("billing_info").$type<{
+    stripeCustomerId?: string;
+    defaultPaymentMethod?: string;
+    billingAddress?: {
+      line1: string;
+      line2?: string;
+      city: string;
+      state?: string;
+      postal_code: string;
+      country: string;
+    };
+    taxInfo?: {
+      taxId?: string;
+      vatNumber?: string;
+    };
+    invoiceEmail?: string;
+    billingCycle?: "monthly" | "quarterly" | "annual";
+    nextBillingDate?: string;
+    subscriptionTier?: "explorer" | "global_citizen";
+  }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
@@ -572,14 +594,7 @@ export const subscriptionTiers = pgTable("subscription_tiers", {
   childTierActiveIdx: index("subscription_tiers_child_tier_active_idx").on(table.childId, table.tierName, table.isActive),
 }));
 
-// Export new types
-// New enhanced table types
-export type Lesson = typeof lessons.$inferSelect;
-export type InsertLesson = typeof lessons.$inferInsert;
-export type AiUsage = typeof aiUsage.$inferSelect;
-export type InsertAiUsage = typeof aiUsage.$inferInsert;
-export type SubscriptionTier = typeof subscriptionTiers.$inferSelect;
-export type InsertSubscriptionTier = typeof subscriptionTiers.$inferInsert;
+// Enhanced table types - comprehensive AI tracking
 export type AiConversation = typeof aiConversations.$inferSelect;
 export type InsertAiConversation = typeof aiConversations.$inferInsert;
 export type AiMessage = typeof aiMessages.$inferSelect;
@@ -592,6 +607,10 @@ export type CurriculumStructure = typeof curriculumStructure.$inferSelect;
 export type InsertCurriculumStructure = typeof curriculumStructure.$inferInsert;
 export type AiConversationAnalysis = typeof aiConversationAnalysis.$inferSelect;
 export type InsertAiConversationAnalysis = typeof aiConversationAnalysis.$inferInsert;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
+export type InsertLessonProgress = typeof lessonProgress.$inferInsert;
+export type LearningSession = typeof learningSessions.$inferSelect;
+export type InsertLearningSession = typeof learningSessions.$inferInsert;
 
 
 
@@ -848,13 +867,7 @@ export const rateLimits = pgTable("rate_limits", {
 export type ParentalPolicy = typeof parentalPolicies.$inferSelect;
 export type InsertParentalPolicy = typeof parentalPolicies.$inferInsert;
 
-// AI Usage types
-export type AiUsage = typeof aiUsage.$inferSelect;
-export type InsertAiUsage = typeof aiUsage.$inferInsert;
-
-// Enhanced lesson types
-export type Lesson = typeof lessons.$inferSelect;
-export type InsertLesson = typeof lessons.$inferInsert;
+// Remove duplicate types - handled above
 
 
 // API configuration types
@@ -863,15 +876,169 @@ export type InsertApiConfiguration = typeof apiConfigurations.$inferInsert;
 export type RateLimit = typeof rateLimits.$inferSelect;
 export type InsertRateLimit = typeof rateLimits.$inferInsert;
 
-// Enhanced insert schemas for new tables (must be after table definitions)
+// ===========================================
+// REQUESTED SCHEMAS AND INTERFACES
+// ===========================================
+
+// Enhanced insert schemas for AI tracking and subscription management
 export const insertLessonSchema = createInsertSchema(lessons).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertAiUsageSchema = createInsertSchema(aiUsage).omit({ id: true, createdAt: true });
 export const insertSubscriptionTierSchema = createInsertSchema(subscriptionTiers).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertActivityProgressSchema = createInsertSchema(activityProgress).omit({ id: true, createdAt: true, updatedAt: true });
 
-// Enhanced insert types for new tables
+// User-requested specific schemas and interfaces
+
+// AIUsageRecord interface and schema
+export const aiUsageRecordSchema = z.object({
+  childId: z.string(),
+  modelUsed: z.enum(["deepseek", "openai", "claude"]),
+  interactionType: z.enum(["tutoring", "voice", "assessment", "chat", "lesson", "practice"]),
+  tokenCount: z.number().min(0),
+  costCents: z.number().min(0),
+  timestamp: z.date().optional().default(() => new Date()),
+  educationalContext: z.object({
+    subject: z.string().optional(),
+    ageBand: z.string().optional(),
+    difficulty: z.string().optional(),
+    learningObjectives: z.array(z.string()).optional(),
+    culturalContext: z.string().optional(),
+    assessmentType: z.string().optional(),
+    voiceSettings: z.any().optional(),
+    sessionDuration: z.number().optional(),
+    userSatisfaction: z.number().min(0).max(10).optional(),
+  }).optional(),
+});
+
+export type AIUsageRecord = z.infer<typeof aiUsageRecordSchema>;
+
+// SubscriptionTier interface and schema
+export const subscriptionTierRecordSchema = z.object({
+  tierName: z.enum(["explorer", "global_citizen"]),
+  aiConversationLimit: z.number().nullable(), // null = unlimited
+  features: z.array(z.string()),
+  priceCents: z.number().min(0),
+  billingCycle: z.enum(["monthly", "quarterly", "annual"]),
+  childId: z.string(),
+  advancedFeatures: z.object({
+    adaptiveAssessments: z.boolean().optional(),
+    multiCurriculumAccess: z.boolean().optional(),
+    portfolioExports: z.boolean().optional(),
+    prioritySupport: z.boolean().optional(),
+    offlineMode: z.boolean().optional(),
+    analyticsLevel: z.enum(["basic", "detailed", "advanced"]).optional(),
+    modelAccess: z.array(z.string()).optional(),
+    voiceEnabled: z.boolean().optional(),
+    dailyTokenLimit: z.number().optional(),
+    supportLevel: z.string().optional(),
+  }).optional(),
+  expiresAt: z.date().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export type SubscriptionTierRecord = z.infer<typeof subscriptionTierRecordSchema>;
+
+// ChildAIPreferences interface and schema
+export const childAIPreferencesSchema = z.object({
+  voiceGender: z.enum(["male", "female", "neutral"]).optional(),
+  conversationStyle: z.enum(["friendly", "formal", "playful", "encouraging"]).optional(),
+  modelPreference: z.enum(["deepseek", "openai", "auto"]).optional(),
+  voiceSettings: z.object({
+    speed: z.number().min(0.5).max(2.0).optional(),
+    pitch: z.number().min(0.5).max(2.0).optional(),
+    voice: z.string().optional(),
+    enabled: z.boolean().optional(),
+  }).optional(),
+  learningPreferences: z.object({
+    explanationDepth: z.enum(["simple", "detailed", "comprehensive"]).optional(),
+    encouragementLevel: z.enum(["minimal", "moderate", "high"]).optional(),
+    challengeLevel: z.enum(["easy", "medium", "hard"]).optional(),
+    interactionFrequency: z.enum(["low", "medium", "high"]).optional(),
+  }).optional(),
+  contentFilters: z.object({
+    maxComplexity: z.number().min(1).max(10).optional(),
+    avoidTopics: z.array(z.string()).optional(),
+    culturalConsiderations: z.array(z.string()).optional(),
+  }).optional(),
+});
+
+export type ChildAIPreferences = z.infer<typeof childAIPreferencesSchema>;
+
+// Enhanced insert types
 export type InsertLessonType = z.infer<typeof insertLessonSchema>;
 export type InsertAiUsageType = z.infer<typeof insertAiUsageSchema>;
 export type InsertSubscriptionTierType = z.infer<typeof insertSubscriptionTierSchema>;
 export type InsertActivityProgressType = z.infer<typeof insertActivityProgressSchema>;
+
+// Seed data configuration for testing
+export const seedDataConfig = {
+  subscriptionTiers: [
+    {
+      tierName: "explorer" as const,
+      aiConversationLimit: 20,
+      features: ["Basic AI Tutoring", "Voice Interactions", "Single Curriculum", "Basic Analytics"],
+      priceCents: 0, // Free tier
+      billingCycle: "monthly" as const,
+      advancedFeatures: {
+        adaptiveAssessments: false,
+        multiCurriculumAccess: false,
+        portfolioExports: false,
+        prioritySupport: false,
+        offlineMode: false,
+        analyticsLevel: "basic" as const,
+        modelAccess: ["deepseek"],
+        voiceEnabled: true,
+        dailyTokenLimit: 5000,
+        supportLevel: "community",
+      },
+    },
+    {
+      tierName: "global_citizen" as const,
+      aiConversationLimit: null, // unlimited
+      features: [
+        "Advanced AI Tutoring",
+        "Voice Interactions",
+        "Multi-Curriculum Access",
+        "Advanced Analytics",
+        "Portfolio Exports",
+        "Priority Support",
+        "Offline Mode",
+      ],
+      priceCents: 2000, // $20/month
+      billingCycle: "monthly" as const,
+      advancedFeatures: {
+        adaptiveAssessments: true,
+        multiCurriculumAccess: true,
+        portfolioExports: true,
+        prioritySupport: true,
+        offlineMode: true,
+        analyticsLevel: "advanced" as const,
+        modelAccess: ["deepseek", "openai"],
+        voiceEnabled: true,
+        dailyTokenLimit: null, // unlimited
+        supportLevel: "priority",
+      },
+    },
+  ],
+  childAIPreferences: {
+    voiceGender: "neutral" as const,
+    conversationStyle: "encouraging" as const,
+    modelPreference: "auto" as const,
+    voiceSettings: {
+      speed: 1.0,
+      pitch: 1.0,
+      enabled: true,
+    },
+    learningPreferences: {
+      explanationDepth: "detailed" as const,
+      encouragementLevel: "moderate" as const,
+      challengeLevel: "medium" as const,
+      interactionFrequency: "medium" as const,
+    },
+    contentFilters: {
+      maxComplexity: 5,
+      avoidTopics: [],
+      culturalConsiderations: [],
+    },
+  },
+};
 
