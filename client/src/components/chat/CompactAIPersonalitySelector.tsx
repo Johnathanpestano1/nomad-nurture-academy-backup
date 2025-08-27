@@ -134,14 +134,17 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
   
   // Pagination settings - Show only 1 personality at a time to fit in container
   const PERSONALITIES_PER_PAGE = 1;
+  
+  // Show all personalities (both available and locked) for browsing
+  const browseablePersonalities = allPersonalities;
   const availablePersonalities = allPersonalities.filter(p => {
     const requiredTierIndex = tierOrder.indexOf(p.requiredTier);
     return requiredTierIndex <= userTierIndex;
   });
   
-  const totalPages = Math.ceil(availablePersonalities.length / PERSONALITIES_PER_PAGE);
+  const totalPages = Math.ceil(browseablePersonalities.length / PERSONALITIES_PER_PAGE);
   const startIndex = currentPage * PERSONALITIES_PER_PAGE;
-  const currentPagePersonalities = availablePersonalities.slice(startIndex, startIndex + PERSONALITIES_PER_PAGE);
+  const currentPagePersonalities = browseablePersonalities.slice(startIndex, startIndex + PERSONALITIES_PER_PAGE);
 
   const handlePersonalitySelect = (personalityId: string) => {
     if (personalityId === 'default') {
@@ -243,7 +246,7 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
         </div>
 
         {/* Simple Browsing Interface - Only show if multiple options */}
-        {availablePersonalities.length > 1 && (
+        {browseablePersonalities.length > 1 && (
           <div className="space-y-2">
             {/* Navigation Header */}
             <div className="flex items-center justify-between">
@@ -275,82 +278,107 @@ export const CompactAIPersonalitySelector: React.FC<CompactAIPersonalitySelector
               )}
             </div>
             
-            {/* Single Personality Card */}
+            {/* Enhanced Personality Card */}
             {currentPagePersonalities.map(personality => {
               const tierInfo = tierConfig[personality.requiredTier as keyof typeof tierConfig];
               const isSelected = personality.id === currentPersonality.id;
+              const isLocked = tierOrder.indexOf(personality.requiredTier) > userTierIndex;
               
               return (
                 <div
                   key={personality.id}
-                  onClick={() => handlePersonalitySelect(personality.id)}
+                  onClick={() => !isLocked && handlePersonalitySelect(personality.id)}
                   className={`
-                    p-2 rounded-lg border cursor-pointer transition-all
-                    ${isSelected 
-                      ? 'border-blue-500 bg-blue-50' 
-                      : 'border-gray-200 hover:border-blue-300 bg-white'
+                    p-3 rounded-lg border transition-all relative
+                    ${isLocked 
+                      ? 'border-gray-200 bg-gray-50 cursor-default opacity-75' 
+                      : isSelected 
+                        ? 'border-blue-500 bg-blue-50 cursor-pointer' 
+                        : 'border-gray-200 hover:border-blue-300 bg-white cursor-pointer'
                     }
                   `}
                 >
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm">{personality.icon}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1">
-                        <span className="font-medium text-xs text-gray-900 truncate">
-                          {personality.name}
-                        </span>
-                        {tierInfo.icon && (
-                          <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-600 truncate">
-                        {personality.description}
-                      </p>
+                  {isLocked && (
+                    <div className="absolute top-2 right-2 text-gray-400">
+                      🔒
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        playVoiceDemo(personality.id);
-                      }}
-                      disabled={!!isPlayingDemo}
-                      className="h-5 w-5 p-0 shrink-0"
-                    >
-                      {isPlayingDemo === personality.id ? (
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.5, repeat: Infinity }}
+                  )}
+                  
+                  <div className="space-y-2">
+                    {/* Header */}
+                    <div className="flex items-center gap-2">
+                      <div className="text-lg">{personality.icon}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1">
+                          <span className="font-medium text-sm text-gray-900 truncate">
+                            {personality.name}
+                          </span>
+                          {tierInfo.icon && (
+                            <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />
+                          )}
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {tierInfo.name}
+                        </span>
+                      </div>
+                      {!isLocked && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playVoiceDemo(personality.id);
+                          }}
+                          disabled={!!isPlayingDemo}
+                          className="h-6 w-6 p-0 shrink-0"
                         >
-                          <Volume2 className="w-2 h-2 text-blue-600" />
-                        </motion.div>
-                      ) : (
-                        <Play className="w-2 h-2 text-gray-500" />
+                          {isPlayingDemo === personality.id ? (
+                            <motion.div
+                              animate={{ scale: [1, 1.2, 1] }}
+                              transition={{ duration: 0.5, repeat: Infinity }}
+                            >
+                              <Volume2 className="w-3 h-3 text-blue-600" />
+                            </motion.div>
+                          ) : (
+                            <Play className="w-3 h-3 text-gray-500" />
+                          )}
+                        </Button>
                       )}
-                    </Button>
+                    </div>
+                    
+                    {/* Description */}
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      {personality.description}
+                    </p>
+                    
+                    {/* Traits */}
+                    {personality.traits && personality.traits.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {personality.traits.slice(0, 3).map((trait, index) => (
+                          <span
+                            key={index}
+                            className="px-1.5 py-0.5 bg-gray-100 text-gray-600 text-xs rounded"
+                          >
+                            {trait}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
+                  
+                  {isLocked && (
+                    <div className="mt-2 pt-2 border-t border-gray-200">
+                      <Button size="sm" className="h-6 w-full text-xs bg-gradient-to-r from-purple-500 to-blue-500">
+                        Unlock with {tierInfo.name}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         )}
 
-        {/* Ultra Compact Upgrade Prompt */}
-        {personalities.some(p => tierOrder.indexOf(p.requiredTier) > userTierIndex) && (
-          <div className="p-2 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1">
-                <Crown className="w-3 h-3 text-purple-600" />
-                <span className="text-xs font-medium text-purple-700">
-                  {personalities.filter(p => tierOrder.indexOf(p.requiredTier) > userTierIndex).length} More
-                </span>
-              </div>
-              <Button size="sm" className="h-5 px-2 text-xs bg-gradient-to-r from-purple-500 to-blue-500">
-                Upgrade
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
