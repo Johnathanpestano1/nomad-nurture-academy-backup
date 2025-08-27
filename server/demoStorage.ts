@@ -8,6 +8,8 @@ interface DemoChild {
   learningStyle?: string;
   interests?: string[];
   avatarUrl?: string;
+  homeCountry?: string;
+  currentLocation?: string;
   aiPreferences?: {
     companion?: {
       name: string;
@@ -39,6 +41,8 @@ class DemoStorage {
       gradeLevel: "2nd Grade",
       learningStyle: "visual",
       interests: ["science", "art", "reading"],
+      homeCountry: "US",
+      currentLocation: "US",
       aiPreferences: {
         companion: {
           name: "Mia",
@@ -74,6 +78,8 @@ class DemoStorage {
       gradeLevel: "Kindergarten",
       learningStyle: "kinesthetic",
       interests: ["animals", "music", "art"],
+      homeCountry: "AU",
+      currentLocation: "TH",
       aiPreferences: {
         companion: {
           name: "Sam",
@@ -165,6 +171,8 @@ class DemoStorage {
       learningStyle: childData.learningStyle,
       interests: childData.interests,
       avatarUrl: childData.avatarUrl,
+      homeCountry: childData.homeCountry || "US",
+      currentLocation: childData.currentLocation || "US",
       aiPreferences: childData.aiPreferences || {
         companion: {
           name: "Buddy",

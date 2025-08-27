@@ -59,6 +59,8 @@ export const children = pgTable("children", {
   interests: json("interests").$type<string[]>().default([]),
   learningStyle: varchar("learning_style"),
   avatarUrl: varchar("avatar_url"),
+  homeCountry: varchar("home_country").default('US'),
+  currentLocation: varchar("current_location").default('US'),
   // AI Preferences - Enhanced for comprehensive companion setup
   aiPreferences: json("ai_preferences").$type<{
     companion?: {

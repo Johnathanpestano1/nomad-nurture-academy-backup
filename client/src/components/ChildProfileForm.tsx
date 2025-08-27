@@ -30,6 +30,8 @@ const childProfileSchema = z.object({
   gradeLevel: z.string().optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
+  homeCountry: z.string().optional(),
+  currentLocation: z.string().optional(),
   aiPreferences: z.object({
     companion: z.object({
       name: z.string().min(1, 'Companion name is required').max(50),
@@ -69,6 +71,44 @@ const interestOptions = [
   'Nature', 'Technology', 'History', 'Languages', 'Cooking', 'Games'
 ];
 
+const countryOptions = [
+  { code: 'US', name: 'United States' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'NZ', name: 'New Zealand' },
+  { code: 'IE', name: 'Ireland' },
+  { code: 'DE', name: 'Germany' },
+  { code: 'FR', name: 'France' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'SE', name: 'Sweden' },
+  { code: 'NO', name: 'Norway' },
+  { code: 'DK', name: 'Denmark' },
+  { code: 'FI', name: 'Finland' },
+  { code: 'JP', name: 'Japan' },
+  { code: 'KR', name: 'South Korea' },
+  { code: 'SG', name: 'Singapore' },
+  { code: 'HK', name: 'Hong Kong' },
+  { code: 'CN', name: 'China' },
+  { code: 'IN', name: 'India' },
+  { code: 'TH', name: 'Thailand' },
+  { code: 'MY', name: 'Malaysia' },
+  { code: 'ID', name: 'Indonesia' },
+  { code: 'PH', name: 'Philippines' },
+  { code: 'MX', name: 'Mexico' },
+  { code: 'BR', name: 'Brazil' },
+  { code: 'AR', name: 'Argentina' },
+  { code: 'CL', name: 'Chile' },
+  { code: 'CO', name: 'Colombia' },
+  { code: 'ZA', name: 'South Africa' },
+  { code: 'EG', name: 'Egypt' },
+  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'IL', name: 'Israel' },
+  { code: 'TR', name: 'Turkey' },
+];
+
 export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const { toast } = useToast();
   const [selectedInterests, setSelectedInterests] = useState<string[]>(child?.interests || []);
@@ -86,6 +126,8 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       gradeLevel: child?.gradeLevel || '',
       learningStyle: child?.learningStyle || '',
       interests: child?.interests || [],
+      homeCountry: child?.homeCountry || 'US',
+      currentLocation: child?.currentLocation || 'US',
       aiPreferences: {
         companion: {
           name: child?.aiPreferences?.companion?.name || '',
@@ -338,6 +380,64 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="homeCountry"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Home Country</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-home-country">
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {countryOptions.map((country) => (
+                          <SelectItem key={country.code} value={country.code}>
+                            {country.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Your child's home country
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="currentLocation"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Current Location</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-current-location">
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {countryOptions.map((country) => (
+                          <SelectItem key={country.code} value={country.code}>
+                            {country.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Where you're currently located (for localized content)
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* Interests */}
             <FormField
