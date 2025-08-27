@@ -934,7 +934,8 @@ export default function OnboardingSampleActivities() {
                 {clueIndex < mystery.clues.length - 1 ? (
                   <Button
                     onClick={() => {
-                      speak(`Here's clue number ${clueIndex + 2}. Use all the clues to solve the mystery!`);
+                      const nextClue = mystery.clues[clueIndex + 1];
+                      speak(`Here's clue number ${clueIndex + 2}: ${nextClue}. Use all the clues to solve the mystery!`);
                       setResponses({
                         ...responses,
                         [activity.id]: { 
