@@ -106,7 +106,7 @@ interface SubscriptionInfo {
   };
 }
 
-export default function EnhancedParentDashboard() {
+function EnhancedParentDashboard() {
   const { user, isAuthenticated } = useAuth();
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
@@ -904,3 +904,5 @@ export default function EnhancedParentDashboard() {
     </div>
   );
 }
+
+export default EnhancedParentDashboard;
