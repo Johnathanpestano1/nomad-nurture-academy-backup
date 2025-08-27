@@ -1003,7 +1003,7 @@ export const seedDataConfig = {
         "Priority Support",
         "Offline Mode",
       ],
-      priceCents: 2000, // $20/month
+      priceCents: 1600, // $16/month
       billingCycle: "monthly" as const,
       advancedFeatures: {
         adaptiveAssessments: true,
