@@ -170,7 +170,7 @@ function EnhancedParentDashboard() {
               <p className="text-gray-600 mb-4">
                 Please log in to access your family's learning dashboard.
               </p>
-              <Button onClick={() => window.location.href = '/api/login'}>
+              <Button onClick={() => window.location.href = '/api/auth/demo-login'}>
                 Sign In
               </Button>
             </div>

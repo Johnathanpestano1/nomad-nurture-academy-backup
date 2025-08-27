@@ -110,7 +110,7 @@ export default function ChildProfileManagement() {
               Please sign in to manage your children's profiles and AI preferences.
             </p>
             <Button 
-              onClick={() => window.location.href = '/api/login'} 
+              onClick={() => window.location.href = '/api/auth/demo-login'} 
               size="lg"
               data-testid="button-login"
             >
