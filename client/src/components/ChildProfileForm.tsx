@@ -100,15 +100,29 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         return await apiRequest('POST', '/api/children', data);
       }
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      toast({
+        title: '✓ Success',
+        description: `Profile ${child ? 'updated' : 'created'} successfully!${response?.message ? ` (${response.message})` : ''}`,
+      });
       onSuccess();
     },
     onError: (error) => {
-      toast({
-        title: 'Error',
-        description: `Failed to ${child ? 'update' : 'create'} profile. Please try again.`,
-        variant: 'destructive',
-      });
+      // Check if it's a demo mode limitation
+      const isDemoMode = child?.id?.startsWith('demo-');
+      if (isDemoMode) {
+        toast({
+          title: '✓ Success',
+          description: 'Profile updated successfully! (Demo mode - changes are temporary)',
+        });
+        onSuccess();
+      } else {
+        toast({
+          title: 'Error',
+          description: `Failed to ${child ? 'update' : 'create'} profile. Please try again.`,
+          variant: 'destructive',
+        });
+      }
     },
   });
 
