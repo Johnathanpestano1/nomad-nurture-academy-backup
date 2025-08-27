@@ -39,6 +39,7 @@ import { ChildProfileForm } from '@/components/ChildProfileForm';
 import { AIPreferencesForm } from '@/components/AIPreferencesForm';
 import { ParentControlsForm } from '@/components/ParentControlsForm';
 import { AIUsageDashboard } from '@/components/AIUsageDashboard';
+import { PlanSelectionDialog } from '@/components/PlanSelectionDialog';
 import type { Child } from '@shared/schema';
 
 export default function ChildProfileManagement() {
@@ -51,10 +52,13 @@ export default function ChildProfileManagement() {
   const [showArchived, setShowArchived] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
+  const [showPlanDialog, setShowPlanDialog] = useState(false);
+  const [newChildName, setNewChildName] = useState('');
 
-  // Fetch children profiles
+  // Fetch children profiles (including archived)
   const { data: allChildren = [], isLoading } = useQuery<Child[]>({
-    queryKey: ['/api/children'],
+    queryKey: ['/api/children', { includeArchived: true }],
+    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
     enabled: isAuthenticated,
     retry: false,
   });
@@ -513,13 +517,16 @@ export default function ChildProfileManagement() {
             <DialogTitle>Create New Child Profile</DialogTitle>
           </DialogHeader>
           <ChildProfileForm 
-            onSuccess={() => {
+            onSuccess={(child: Child) => {
               setShowCreateDialog(false);
               queryClient.invalidateQueries({ queryKey: ['/api/children'] });
               toast({
                 title: "Profile Created",
                 description: "The child profile has been created successfully.",
               });
+              // Show plan selection dialog after successful profile creation
+              setNewChildName(child?.name || 'your child');
+              setShowPlanDialog(true);
             }}
           />
         </DialogContent>
@@ -568,6 +575,13 @@ export default function ChildProfileManagement() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Plan Selection Dialog */}
+      <PlanSelectionDialog 
+        isOpen={showPlanDialog}
+        onClose={() => setShowPlanDialog(false)}
+        childName={newChildName}
+      />
     </div>
   );
 }

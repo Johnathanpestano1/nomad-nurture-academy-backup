@@ -143,6 +143,12 @@ class DemoStorage {
       updatedAt: new Date()
     };
     
+    // Handle archive/restore updates specifically
+    if ('archived' in updates) {
+      updatedChild.archived = updates.archived;
+      updatedChild.archivedAt = updates.archived ? new Date() : null;
+    }
+    
     // Deep merge for aiPreferences if provided
     if (updates.aiPreferences) {
       updatedChild.aiPreferences = {
@@ -188,6 +194,8 @@ class DemoStorage {
           avatar: "astronaut"
         }
       },
+      archived: false,
+      archivedAt: null,
       createdAt: new Date(),
       updatedAt: new Date()
     };

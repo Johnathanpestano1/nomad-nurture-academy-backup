@@ -46,7 +46,7 @@ type ChildProfileFormData = z.infer<typeof childProfileSchema>;
 
 interface ChildProfileFormProps {
   child?: Child;
-  onSuccess: () => void;
+  onSuccess: (child?: any) => void;
 }
 
 const avatarOptions = [
@@ -207,11 +207,9 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     },
     onSuccess: (response: any) => {
       if (!child) {
-        // New child created - show subscription selection
-        setNewChildId(response.id || response.childId);
-        setShowSubscriptionPrompt(true);
-        // Immediately refresh the list and show success
-        onSuccess();
+        // New child created - pass the child data to parent
+        // Pass the created child data to parent component
+        onSuccess(response);
         toast({
           title: '✓ Success',
           description: 'Profile created successfully!',
@@ -222,7 +220,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
           title: '✓ Success',
           description: `Profile updated successfully!${response?.message ? ` (${response.message})` : ''}`,
         });
-        onSuccess();
+        onSuccess(response);
       }
     },
     onError: (error) => {
