@@ -388,7 +388,7 @@ export default function OnboardingSampleActivities() {
           challenges: [
             {
               scenario: "Bali (UTC+8) family calls New York (UTC-5) at 9 AM Bali time.",
-              question: "What time in New York?",
+              question: "What is the time in New York?",
               options: ["8 PM previous day", "10 PM", "6 AM", "4 PM"],
               answer: "8 PM previous day",
               bonus: 25
