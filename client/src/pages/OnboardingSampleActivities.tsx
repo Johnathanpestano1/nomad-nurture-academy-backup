@@ -87,7 +87,12 @@ export default function OnboardingSampleActivities() {
       const country = activity.content.countries[currentCountryIndex];
       
       if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
-        speak(`Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`, 'celebration');
+        // If country has a counting question, include it in the success message
+        const successMessage = country.items && country.question 
+          ? `Fantastic! You said ${country.greeting} perfectly! Now let's count together. ${country.question}`
+          : `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
+        
+        speak(successMessage, 'celebration');
         
         // Auto-advance to next country with engaging transition
         setTimeout(() => {
