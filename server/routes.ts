@@ -92,6 +92,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Handle demo users without database access
       if (userId === "demo-user-123") {
         console.log("🎭 Returning demo user data (no database required)");
+        const { demoStorage } = await import('./demoStorage');
+        const demoChildren = demoStorage.getChildren(userId);
         const demoUser = {
           id: "demo-user-123",
           email: "demo@nomadnurture.com",
@@ -102,26 +104,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           profileImageUrl: null,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          childProfiles: [
-            {
-              id: "demo-child-1",
-              name: "Emma Demo",
-              ageBand: "5-7",
-              currentGrade: "Grade 2",
-              learningStyle: "visual",
-              timezone: "UTC",
-              preferredCurriculum: "US"
-            },
-            {
-              id: "demo-child-2", 
-              name: "Alex Demo",
-              ageBand: "8-12",
-              currentGrade: "Grade 5",
-              learningStyle: "kinesthetic",
-              timezone: "UTC",
-              preferredCurriculum: "AU"
-            }
-          ]
+          childProfiles: demoChildren.map(child => ({
+            id: child.id,
+            name: child.name,
+            ageBand: child.age >= 2 && child.age <= 4 ? "2-4" : 
+                     child.age >= 5 && child.age <= 7 ? "5-7" : "8-12",
+            currentGrade: child.gradeLevel || `Grade ${child.age - 5}`,
+            learningStyle: child.learningStyle || "visual",
+            timezone: "UTC",
+            preferredCurriculum: "US"
+          }))
         };
         return res.json(demoUser);
       }
@@ -405,49 +397,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Child Dashboard specific API routes
 
-  // Alias for child-profiles (dashboard expects /api/children)
-  app.get("/api/children", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      
-      // Handle demo users without database access
-      if (userId === "demo-user-123") {
-        console.log("🎭 Returning demo children data (no database required)");
-        const demoChildren = [
-          {
-            id: "demo-child-1",
-            name: "Emma Demo",
-            ageBand: "5-7",
-            currentGrade: "Grade 2",
-            learningStyle: "visual",
-            timezone: "UTC",
-            preferredCurriculum: "US",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          },
-          {
-            id: "demo-child-2", 
-            name: "Alex Demo",
-            ageBand: "8-12",
-            currentGrade: "Grade 5",
-            learningStyle: "kinesthetic",
-            timezone: "UTC",
-            preferredCurriculum: "AU",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          }
-        ];
-        return res.json(demoChildren);
-      }
-
-      // Regular database-based lookup for non-demo users
-      const profiles = await storage.getChildProfiles(userId);
-      res.json(profiles);
-    } catch (error) {
-      console.error("Error fetching children:", error);
-      res.status(500).json({ message: "Failed to fetch children" });
-    }
-  });
+  // The /api/children route is handled by child-profiles.ts which uses demoStorage properly
+  // Removing duplicate route to avoid conflicts
 
   // Curriculum modules for dashboard (expects /api/curriculum-modules)
   app.get('/api/curriculum-modules', async (req, res) => {
