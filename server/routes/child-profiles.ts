@@ -245,6 +245,35 @@ export function registerChildProfileRoutes(app: Express) {
         parentId: userId,
         childId: child.id,
       });
+
+      // Create default subscription tier (Explorer - free tier)
+      await storage.createSubscriptionTier({
+        childId: child.id,
+        tierName: 'explorer',
+        aiConversationLimit: 200, // Monthly limit for Explorer tier
+        features: [
+          'Text-based AI tutoring only',
+          'Single country curriculum',
+          'Basic assessments and weekly summary',
+          'Community support',
+          'Limited offline packs'
+        ],
+        billingCycle: 'monthly',
+        priceCents: 0, // Free tier
+        advancedFeatures: {
+          adaptiveAssessments: false,
+          multiCurriculumAccess: false,
+          portfolioExports: false,
+          prioritySupport: false,
+          offlineMode: false,
+          analyticsLevel: 'basic',
+          modelAccess: ['deepseek'],
+          voiceEnabled: false,
+          dailyTokenLimit: 10000,
+          supportLevel: 'community'
+        },
+        isActive: true
+      });
       
       res.status(201).json(child);
     } catch (error) {

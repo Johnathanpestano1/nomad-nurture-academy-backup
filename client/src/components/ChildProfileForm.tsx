@@ -22,6 +22,7 @@ import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera } from 'lu
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
+import { SubscriptionUpgradePrompt } from './SubscriptionUpgradePrompt';
 
 const childProfileSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
@@ -74,6 +75,8 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const [newInterest, setNewInterest] = useState('');
   const [uploadedAvatar, setUploadedAvatar] = useState<string | null>(child?.avatarUrl || null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false);
+  const [newChildId, setNewChildId] = useState<string | null>(null);
 
   const form = useForm<ChildProfileFormData>({
     resolver: zodResolver(childProfileSchema),
@@ -160,11 +163,18 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       }
     },
     onSuccess: (response: any) => {
-      toast({
-        title: '✓ Success',
-        description: `Profile ${child ? 'updated' : 'created'} successfully!${response?.message ? ` (${response.message})` : ''}`,
-      });
-      onSuccess();
+      if (!child) {
+        // New child created - show subscription selection
+        setNewChildId(response.id || response.childId);
+        setShowSubscriptionPrompt(true);
+      } else {
+        // Existing child updated
+        toast({
+          title: '✓ Success',
+          description: `Profile updated successfully!${response?.message ? ` (${response.message})` : ''}`,
+        });
+        onSuccess();
+      }
     },
     onError: (error) => {
       // Check if it's a demo mode limitation
@@ -198,6 +208,25 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     const newInterests = selectedInterests.filter(i => i !== interest);
     setSelectedInterests(newInterests);
     form.setValue('interests', newInterests);
+  };
+
+  const handleSubscriptionUpgrade = async (childId: string, tierName: 'explorer' | 'global-citizen') => {
+    try {
+      // Update subscription tier for the child
+      await apiRequest('PATCH', `/api/children/${childId}/subscription`, {
+        tierName,
+        billingPeriod: tierName === 'global-citizen' ? 'monthly' : 'monthly'
+      });
+
+      toast({
+        title: '✓ Success',
+        description: `Profile created successfully! ${tierName === 'global-citizen' ? 'Subscription upgraded!' : 'Starting with free Explorer plan.'}`,
+      });
+      
+      onSuccess();
+    } catch (error) {
+      throw error;
+    }
   };
 
   return (
@@ -553,6 +582,21 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
           </Button>
         </div>
       </form>
+
+      {/* Subscription Selection Prompt for New Children */}
+      {showSubscriptionPrompt && newChildId && (
+        <SubscriptionUpgradePrompt
+          childName={form.watch('name') || 'Your child'}
+          childId={newChildId}
+          isOpen={showSubscriptionPrompt}
+          onClose={() => {
+            setShowSubscriptionPrompt(false);
+            setNewChildId(null);
+            onSuccess(); // Close the parent form
+          }}
+          onUpgrade={handleSubscriptionUpgrade}
+        />
+      )}
     </Form>
   );
 }
