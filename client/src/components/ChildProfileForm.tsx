@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { X, Sparkles, Heart, Rocket, Star, Zap, Music } from 'lucide-react';
+import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
@@ -72,6 +72,8 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const { toast } = useToast();
   const [selectedInterests, setSelectedInterests] = useState<string[]>(child?.interests || []);
   const [newInterest, setNewInterest] = useState('');
+  const [uploadedAvatar, setUploadedAvatar] = useState<string | null>(child?.avatarUrl || null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const form = useForm<ChildProfileFormData>({
     resolver: zodResolver(childProfileSchema),
@@ -92,15 +94,72 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     },
   });
 
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !child?.id) return;
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: 'Error',
+        description: 'File size must be less than 5MB',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: 'Error',
+        description: 'Only image files (JPEG, PNG, GIF, WebP) are allowed',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const response = await fetch(`/api/children/${child.id}/avatar`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUploadedAvatar(data.avatarUrl);
+        toast({
+          title: '✓ Success',
+          description: 'Avatar uploaded successfully!',
+        });
+      } else {
+        throw new Error('Failed to upload avatar');
+      }
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to upload avatar. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   const createMutation = useMutation({
     mutationFn: async (data: ChildProfileFormData) => {
+      const profileData = { ...data, avatarUrl: uploadedAvatar };
       if (child) {
-        return await apiRequest('PATCH', `/api/children/${child.id}`, data);
+        return await apiRequest('PATCH', `/api/children/${child.id}`, profileData);
       } else {
-        return await apiRequest('POST', '/api/children', data);
+        return await apiRequest('POST', '/api/children', profileData);
       }
     },
-    onSuccess: (response) => {
+    onSuccess: (response: any) => {
       toast({
         title: '✓ Success',
         description: `Profile ${child ? 'updated' : 'created'} successfully!${response?.message ? ` (${response.message})` : ''}`,
@@ -313,6 +372,61 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                 </FormItem>
               )}
             />
+          </CardContent>
+        </Card>
+
+        {/* Child Avatar Upload */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Camera className="w-5 h-5 text-blue-500" />
+              Child Avatar
+            </CardTitle>
+            <CardDescription>
+              Upload a photo or choose from our avatar collection
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-6">
+              <Avatar className="w-24 h-24 border-2 border-primary/20">
+                {uploadedAvatar ? (
+                  <AvatarImage src={uploadedAvatar} alt="Child avatar" />
+                ) : (
+                  <AvatarFallback className="bg-gradient-to-br from-purple-100 to-pink-100">
+                    {(form.watch('name') || child?.name || 'C').charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                )}
+              </Avatar>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="avatar-upload" className="cursor-pointer">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isUploadingAvatar || !child}
+                    asChild
+                  >
+                    <span>
+                      <Upload className="w-4 h-4 mr-2" />
+                      {isUploadingAvatar ? 'Uploading...' : 'Upload Photo'}
+                    </span>
+                  </Button>
+                </label>
+                <input
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleAvatarUpload}
+                  disabled={isUploadingAvatar || !child}
+                />
+                {!child && (
+                  <p className="text-xs text-muted-foreground">
+                    Save the profile first to upload a photo
+                  </p>
+                )}
+              </div>
+            </div>
           </CardContent>
         </Card>
 

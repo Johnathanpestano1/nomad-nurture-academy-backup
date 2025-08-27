@@ -2,6 +2,43 @@ import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../replitAuth";
 import { z } from "zod";
+import { demoStorage } from "../demoStorage";
+import multer from "multer";
+import { v4 as uuidv4 } from "uuid";
+import fs from "fs";
+import path from "path";
+
+// Configure multer for image uploads
+const uploadDir = path.join(process.cwd(), 'uploads', 'avatars');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, uploadDir);
+    },
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      cb(null, `avatar-${uuidv4()}${ext}`);
+    }
+  }),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'));
+    }
+  }
+});
 
 // Validation schemas
 const createChildProfileSchema = z.object({
@@ -77,78 +114,7 @@ export function registerChildProfileRoutes(app: Express) {
         // If database is disabled, return demo children
         if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
           console.log('Database unavailable, returning demo children');
-          
-          const demoChildren = [
-            {
-              id: "demo-child-1",
-              parentId: userId,
-              name: "Alex",
-              age: 7,
-              gradeLevel: "2nd Grade",
-              learningStyle: "visual",
-              interests: ["science", "art", "reading"],
-              aiPreferences: {
-                companion: {
-                  name: "Mia",
-                  personality: "friendly",
-                  avatar: "default",
-                  backstory: "Mia is from England; she loves Harry Potter and travelling to fun and exciting places."
-                },
-                voiceSettings: {
-                  gender: "female",
-                  style: "warm",
-                  accent: "british",
-                  speed: 1.0,
-                  pitch: 1.0,
-                  enabled: true
-                },
-                learningPreferences: {
-                  explanationDepth: "simple",
-                  encouragementLevel: "high",
-                  challengeLevel: "medium",
-                  preferredSubjects: ["math", "science"],
-                  interests: ["space", "dinosaurs", "robots"]
-                }
-              },
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "demo-child-2",
-              parentId: userId,
-              name: "Emma",
-              age: 5,
-              gradeLevel: "Kindergarten",
-              learningStyle: "kinesthetic",
-              interests: ["animals", "music", "art"],
-              aiPreferences: {
-                companion: {
-                  name: "Sam",
-                  personality: "playful",
-                  avatar: "default",
-                  backstory: "Sam loves adventures and making new friends!"
-                },
-                voiceSettings: {
-                  gender: "male",
-                  style: "cheerful",
-                  accent: "american",
-                  speed: 0.9,
-                  pitch: 1.1,
-                  enabled: true
-                },
-                learningPreferences: {
-                  explanationDepth: "simple",
-                  encouragementLevel: "high",
-                  challengeLevel: "easy",
-                  preferredSubjects: ["reading", "art"],
-                  interests: ["animals", "nature", "music"]
-                }
-              },
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }
-          ];
-          
+          const demoChildren = demoStorage.getChildren(userId);
           return res.json(demoChildren);
         }
         throw dbError;
@@ -167,45 +133,11 @@ export function registerChildProfileRoutes(app: Express) {
       
       // Handle demo children
       if (childId.startsWith('demo-')) {
-        const demoChild = {
-          id: childId,
-          parentId: userId,
-          name: childId === 'demo-child-1' ? "Alex" : "Emma",
-          age: childId === 'demo-child-1' ? 7 : 5,
-          gradeLevel: childId === 'demo-child-1' ? "2nd Grade" : "Kindergarten",
-          learningStyle: childId === 'demo-child-1' ? "visual" : "kinesthetic",
-          interests: childId === 'demo-child-1' ? ["science", "art", "reading"] : ["animals", "music", "art"],
-          aiPreferences: {
-            companion: {
-              name: childId === 'demo-child-1' ? "Mia" : "Sam",
-              personality: childId === 'demo-child-1' ? "friendly" : "playful",
-              avatar: "default",
-              backstory: childId === 'demo-child-1' 
-                ? "Mia is from England; she loves Harry Potter and travelling to fun and exciting places."
-                : "Sam loves adventures and making new friends!"
-            },
-            voiceSettings: {
-              gender: childId === 'demo-child-1' ? "female" : "male",
-              style: childId === 'demo-child-1' ? "warm" : "cheerful",
-              accent: childId === 'demo-child-1' ? "british" : "american",
-              speed: childId === 'demo-child-1' ? 1.0 : 0.9,
-              pitch: childId === 'demo-child-1' ? 1.0 : 1.1,
-              enabled: true
-            },
-            learningPreferences: {
-              explanationDepth: "simple",
-              encouragementLevel: "high",
-              challengeLevel: childId === 'demo-child-1' ? "medium" : "easy",
-              preferredSubjects: childId === 'demo-child-1' ? ["math", "science"] : ["reading", "art"],
-              interests: childId === 'demo-child-1' 
-                ? ["space", "dinosaurs", "robots"] 
-                : ["animals", "nature", "music"]
-            }
-          },
-          createdAt: new Date(),
-          updatedAt: new Date()
-        };
-        return res.json(demoChild);
+        const demoChild = demoStorage.getChild(childId);
+        if (demoChild) {
+          return res.json({ ...demoChild, parentId: userId });
+        }
+        return res.status(404).json({ message: "Child not found" });
       }
       
       // Try database operation
@@ -218,19 +150,69 @@ export function registerChildProfileRoutes(app: Express) {
         
         res.json(child);
       } catch (dbError: any) {
-        // If database is disabled, return helpful message
+        // If database is disabled, check demo storage
         if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
-          console.log('Database unavailable, cannot fetch child profile');
-          return res.status(503).json({ 
-            message: "Database temporarily unavailable. Demo profiles only.",
-            isDemoMode: true 
-          });
+          console.log('Database unavailable, checking demo storage');
+          const demoChild = demoStorage.getChild(childId);
+          if (demoChild) {
+            return res.json({ ...demoChild, parentId: userId });
+          }
+          return res.status(404).json({ message: "Child not found" });
         }
         throw dbError;
       }
     } catch (error) {
       console.error("Error fetching child:", error);
       res.status(500).json({ message: "Failed to fetch child profile" });
+    }
+  });
+
+  // Upload avatar image
+  app.post("/api/children/:childId/avatar", isAuthenticated, upload.single('avatar'), async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      // Create the public URL for the uploaded file
+      const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+      
+      // Handle demo mode
+      if (childId.startsWith('demo-')) {
+        const updatedChild = demoStorage.updateChild(childId, { avatarUrl });
+        if (!updatedChild) {
+          return res.status(404).json({ message: "Child not found" });
+        }
+        return res.json({ avatarUrl, message: "Avatar updated successfully (Demo mode)" });
+      }
+      
+      // Try database operation
+      try {
+        const child = await storage.getChild(childId);
+        
+        if (!child || child.parentId !== userId) {
+          return res.status(404).json({ message: "Child not found" });
+        }
+        
+        const updatedChild = await storage.updateChild(childId, { avatarUrl });
+        res.json({ avatarUrl, message: "Avatar updated successfully" });
+      } catch (dbError: any) {
+        // If database is disabled, update demo storage
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          const updatedChild = demoStorage.updateChild(childId, { avatarUrl });
+          if (!updatedChild) {
+            return res.status(404).json({ message: "Child not found" });
+          }
+          return res.json({ avatarUrl, message: "Avatar updated successfully (Demo mode)" });
+        }
+        throw dbError;
+      }
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ message: "Failed to upload avatar" });
     }
   });
 
@@ -288,43 +270,13 @@ export function registerChildProfileRoutes(app: Express) {
           });
         }
         
-        // Return updated demo child with the new data
-        const demoChild = {
-          id: childId,
-          parentId: userId,
-          name: validation.data.name || "Demo Child",
-          age: validation.data.age || 7,
-          gradeLevel: validation.data.gradeLevel || "2nd Grade",
-          learningStyle: validation.data.learningStyle || "visual",
-          interests: validation.data.interests || ["science", "art"],
-          aiPreferences: validation.data.aiPreferences || {
-            companion: {
-              name: "Mia",
-              personality: "friendly" as const,
-              avatar: "default",
-              backstory: "A friendly companion who loves learning!"
-            },
-            voiceSettings: {
-              gender: "female" as const,
-              style: "warm" as const,
-              accent: "american" as const,
-              speed: 1.0,
-              pitch: 1.0,
-              enabled: true
-            },
-            learningPreferences: {
-              explanationDepth: "simple" as const,
-              encouragementLevel: "moderate" as const,
-              challengeLevel: "medium" as const,
-              preferredSubjects: ["math", "science"],
-              interests: ["space", "dinosaurs"]
-            }
-          },
-          createdAt: new Date(),
-          updatedAt: new Date()
-        };
+        // Update demo child in storage
+        const updatedChild = demoStorage.updateChild(childId, validation.data);
+        if (!updatedChild) {
+          return res.status(404).json({ message: "Child not found" });
+        }
         
-        return res.json(demoChild);
+        return res.json({ ...updatedChild, parentId: userId });
       }
       
       // Try database operation
