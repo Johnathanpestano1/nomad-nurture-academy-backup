@@ -29,6 +29,7 @@ import OnboardingSampleActivities from "@/pages/OnboardingSampleActivities";
 import OnboardingEmailCapture from "@/pages/OnboardingEmailCapture";
 import { FreemiumProvider } from "@/components/freemium/FreemiumProvider";
 import { AICompanionPage } from "@/pages/AICompanionPage";
+import { ImprovedAICompanionPage } from "@/pages/ImprovedAICompanionPage";
 import { AICompanionDemo } from "@/components/demo/AICompanionDemo";
 
 function Router() {
@@ -55,7 +56,7 @@ function Router() {
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/ai-companion-demo" component={AICompanionDemo} />
-      <Route path="/ai-companion" component={() => <AICompanionPage childId="demo-child-1" childName="Alex" />} />
+      <Route path="/ai-companion" component={() => <ImprovedAICompanionPage childId="demo-child-1" childName="Alex" />} />
       <Route path="/success" component={Success} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />

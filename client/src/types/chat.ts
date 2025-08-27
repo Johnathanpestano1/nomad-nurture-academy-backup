@@ -64,3 +64,13 @@ export interface ChatSettings {
     safetyLevel: 'low' | 'medium' | 'high';
   };
 }
+
+export interface ConversationSession {
+  id: string;
+  date: Date;
+  messages: ChatMessage[];
+  educationalContext?: EducationalContext;
+  totalTokens: number;
+  duration: number; // minutes
+  topics: string[];
+}

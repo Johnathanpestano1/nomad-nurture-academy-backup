@@ -17,7 +17,7 @@ interface AICompanionChatProps {
   onSendMessage: (message: string, model?: 'deepseek' | 'openai') => Promise<void>;
   usageStatus: UsageStatus;
   educationalContext?: EducationalContext;
-  selectedPersonality?: AIPersonality;
+  selectedPersonality?: AIPersonality | null;
   onPersonalityChange: (personality: AIPersonality | null) => void;
   isTyping: boolean;
   isLoading: boolean;

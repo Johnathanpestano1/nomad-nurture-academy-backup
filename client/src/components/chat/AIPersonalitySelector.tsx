@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,13 +17,17 @@ import {
   Sparkles, 
   Crown,
   Lock,
-  Smile
+  Smile,
+  Volume2,
+  Play,
+  Pause,
+  VolumeX
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AIPersonality } from '@/types/chat';
 
 interface AIPersonalitySelectorProps {
-  selectedPersonality?: AIPersonality;
+  selectedPersonality?: AIPersonality | null;
   onPersonalityChange: (personality: AIPersonality | null) => void;
   userTier: string;
   disabled?: boolean;
@@ -120,8 +124,23 @@ const PersonalityCard: React.FC<{
   selected: boolean;
   available: boolean;
   onClick: () => void;
-}> = ({ personality, selected, available, onClick }) => {
+  onPlayVoiceDemo?: (personality: AIPersonality) => void;
+}> = ({ personality, selected, available, onClick, onPlayVoiceDemo }) => {
   const tierInfo = tierConfig[personality.requiredTier as keyof typeof tierConfig];
+  const [isPlayingDemo, setIsPlayingDemo] = useState(false);
+
+  const handleVoiceDemo = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!available || !onPlayVoiceDemo) return;
+    
+    setIsPlayingDemo(true);
+    onPlayVoiceDemo(personality);
+    
+    // Simulate voice demo duration
+    setTimeout(() => {
+      setIsPlayingDemo(false);
+    }, 3000);
+  }, [available, onPlayVoiceDemo, personality]);
 
   return (
     <motion.div
@@ -175,11 +194,35 @@ const PersonalityCard: React.FC<{
             ))}
           </div>
           
-          <div className="flex items-center gap-1">
-            {tierInfo.icon && <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />}
-            <span className={`text-xs ${tierInfo.color} font-medium`}>
-              {tierInfo.name} {!available && '(Upgrade Required)'}
-            </span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              {tierInfo.icon && <tierInfo.icon className={`w-3 h-3 ${tierInfo.color}`} />}
+              <span className={`text-xs ${tierInfo.color} font-medium`}>
+                {tierInfo.name} {!available && '(Upgrade Required)'}
+              </span>
+            </div>
+            
+            {/* Voice Demo Button */}
+            {available && onPlayVoiceDemo && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleVoiceDemo}
+                className="h-6 w-6 p-0 hover:bg-blue-100"
+                disabled={isPlayingDemo}
+              >
+                {isPlayingDemo ? (
+                  <motion.div
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ duration: 0.5, repeat: Infinity }}
+                  >
+                    <Volume2 className="w-3 h-3 text-blue-600" />
+                  </motion.div>
+                ) : (
+                  <Play className="w-3 h-3 text-gray-500 hover:text-blue-600" />
+                )}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -238,6 +281,7 @@ export const AIPersonalitySelector: React.FC<AIPersonalitySelectorProps> = ({
             onPersonalitySelect={handlePersonalitySelect}
             onClearSelection={handleClearSelection}
             userTier={userTier}
+            onPlayVoiceDemo={(personality) => console.log('Playing voice demo for:', personality.name)}
           />
         </PopoverContent>
       </Popover>
@@ -271,6 +315,7 @@ export const AIPersonalitySelector: React.FC<AIPersonalitySelectorProps> = ({
           onPersonalitySelect={handlePersonalitySelect}
           onClearSelection={handleClearSelection}
           userTier={userTier}
+          onPlayVoiceDemo={(personality) => console.log('Playing voice demo for:', personality.name)}
         />
       </CardContent>
     </Card>
@@ -280,19 +325,83 @@ export const AIPersonalitySelector: React.FC<AIPersonalitySelectorProps> = ({
 const PersonalitySelectorContent: React.FC<{
   personalities: AIPersonality[];
   availablePersonalities: AIPersonality[];
-  selectedPersonality?: AIPersonality;
+  selectedPersonality?: AIPersonality | null;
   onPersonalitySelect: (personality: AIPersonality) => void;
   onClearSelection: () => void;
   userTier: string;
+  onPlayVoiceDemo?: (personality: AIPersonality) => void;
 }> = ({
   personalities,
   availablePersonalities,
   selectedPersonality,
   onPersonalitySelect,
   onClearSelection,
-  userTier
+  userTier,
+  onPlayVoiceDemo
 }) => {
   const userTierIndex = tierOrder.indexOf(userTier);
+
+  // Voice demo messages for each personality
+  const voiceDemoMessages = {
+    friendly_tutor: "Hi there! I'm so excited to learn with you today! 🌟",
+    wise_mentor: "Greetings, young scholar. What mysteries shall we explore together?",
+    playful_companion: "Hey buddy! Want to turn learning into the most fun game ever? 🎈",
+    curious_explorer: "Fascinating! There's so much to discover. What catches your curiosity? 🔍",
+    creative_artist: "Welcome to our creative space! Let's paint the world with imagination! 🎨",
+    science_detective: "Excellent! Let's investigate this mystery using the scientific method. 🔬",
+    cultural_ambassador: "Hello, global citizen! Ready to explore cultures around the world? 🌍",
+    nature_guide: "Welcome to nature's classroom! The earth has so many secrets to share. 🌿"
+  };
+
+  const playVoiceDemo = useCallback((personality: AIPersonality) => {
+    if (!onPlayVoiceDemo) return;
+    
+    const message = voiceDemoMessages[personality.id as keyof typeof voiceDemoMessages] || 
+                   "Hello! I'm your AI learning companion.";
+    
+    // Use Speech Synthesis API if available
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(message);
+      
+      // Configure voice based on personality
+      const voices = speechSynthesis.getVoices();
+      let selectedVoice = voices.find(voice => voice.lang.includes('en'));
+      
+      // Try to match personality with voice characteristics
+      switch (personality.id) {
+        case 'friendly_tutor':
+          selectedVoice = voices.find(voice => 
+            voice.name.includes('Female') || voice.name.includes('Samantha')
+          ) || selectedVoice;
+          utterance.pitch = 1.2;
+          utterance.rate = 1.0;
+          break;
+        case 'wise_mentor':
+          selectedVoice = voices.find(voice => 
+            voice.name.includes('Male') || voice.name.includes('Daniel')
+          ) || selectedVoice;
+          utterance.pitch = 0.8;
+          utterance.rate = 0.9;
+          break;
+        case 'playful_companion':
+          utterance.pitch = 1.3;
+          utterance.rate = 1.1;
+          break;
+        default:
+          utterance.pitch = 1.0;
+          utterance.rate = 1.0;
+      }
+      
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+      
+      speechSynthesis.cancel(); // Stop any current speech
+      speechSynthesis.speak(utterance);
+    }
+    
+    onPlayVoiceDemo(personality);
+  }, [onPlayVoiceDemo]);
   
   if (availablePersonalities.length === 0) {
     return (
@@ -326,6 +435,7 @@ const PersonalitySelectorContent: React.FC<{
         selected={!selectedPersonality}
         available={true}
         onClick={onClearSelection}
+        onPlayVoiceDemo={playVoiceDemo}
       />
 
       {/* Available personalities */}
@@ -340,6 +450,7 @@ const PersonalitySelectorContent: React.FC<{
             selected={selectedPersonality?.id === personality.id}
             available={available}
             onClick={() => onPersonalitySelect(personality)}
+            onPlayVoiceDemo={playVoiceDemo}
           />
         );
       })}
