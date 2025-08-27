@@ -2,6 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import aiHealthRouter from "./routes/ai-health";
+import { createAIRateLimiter, globalAIRateLimiter } from "./middleware/ai-rate-limiter";
+import { aiClient } from "./services/ai-client";
+import { tokenTracker } from "./services/token-tracker";
+import { AIProvider, getRecommendedProvider } from "./config/ai-config";
 import { contentIngestion } from "./contentIngestion";
 import { 
   insertChildProfileSchema,
@@ -53,6 +58,7 @@ import demoDualAiRoutes from './routes/demo-dual-ai';
 import curriculumRoutes from './routes/curriculum';
 import enhancedDualAiRoutes from './routes/enhanced-dual-ai';
 import demoAuthRoutes from './routes/demo-auth';
+import aiChatRoutes from './routes/ai-chat';
 
 const router = Router();
 
@@ -62,6 +68,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // AI Management and Health Check Routes
+  app.use('/api/ai', aiHealthRouter);
+  
+  // Global AI rate limiting middleware
+  app.use('/api/ai-chat', globalAIRateLimiter);
+  
   // Content management routes removed for now
 
   // Auth routes
@@ -1147,6 +1159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai', aiDemoRoutes);
   app.use('/api/ai', dualAiRoutes); // New dual AI routes with conversation-based limits
   app.use('/api/ai', demoDualAiRoutes); // Demo dual AI routes (no auth required)
+  app.use('/api/ai-chat', aiChatRoutes); // Secure AI chat with dual provider support
   app.use('/api/curriculum', curriculumRoutes); // Curriculum structure and adaptive learning
   app.use('/api/ai', enhancedDualAiRoutes); // Enhanced dual AI with curriculum integration
   app.use('/api/auth', demoAuthRoutes); // Demo authentication for development
