@@ -962,6 +962,193 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Usage Analytics routes
+  app.get('/api/ai-usage/analytics/:childId/:timeRange', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId, timeRange } = req.params;
+      const userId = req.user.claims.sub;
+
+      // Calculate date range
+      const now = new Date();
+      const daysBack = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
+      const startDate = new Date(now.getTime() - (daysBack * 24 * 60 * 60 * 1000));
+
+      // Get AI usage data
+      const usageData = await db.select()
+        .from(aiUsage)
+        .where(and(
+          eq(aiUsage.childId, childId),
+          gte(aiUsage.createdAt, startDate)
+        ))
+        .orderBy(desc(aiUsage.createdAt));
+
+      // Get conversation data
+      const conversations = await db.select()
+        .from(aiConversations)
+        .where(and(
+          eq(aiConversations.childId, childId),
+          gte(aiConversations.createdAt, startDate)
+        ))
+        .orderBy(desc(aiConversations.lastMessageAt));
+
+      // Process analytics
+      const analytics = {
+        childId,
+        thisMonth: {
+          totalConversations: conversations.length,
+          totalTokens: usageData.reduce((sum, usage) => sum + usage.tokensUsed, 0),
+          totalCostCents: usageData.reduce((sum, usage) => sum + usage.costCents, 0),
+          deepseekUsage: {
+            conversations: usageData.filter(u => u.modelUsed === 'deepseek').length,
+            tokens: usageData.filter(u => u.modelUsed === 'deepseek').reduce((sum, u) => sum + u.tokensUsed, 0),
+            costCents: usageData.filter(u => u.modelUsed === 'deepseek').reduce((sum, u) => sum + u.costCents, 0)
+          },
+          openaiUsage: {
+            conversations: usageData.filter(u => u.modelUsed === 'openai').length,
+            tokens: usageData.filter(u => u.modelUsed === 'openai').reduce((sum, u) => sum + u.tokensUsed, 0),
+            costCents: usageData.filter(u => u.modelUsed === 'openai').reduce((sum, u) => sum + u.costCents, 0)
+          },
+          dailyUsage: [] // Could calculate daily breakdown here
+        },
+        limits: {
+          dailyTokenLimit: null,
+          dailyRequestLimit: 20, // Default for Explorer
+          monthlyBudgetCents: null
+        },
+        recentInteractions: conversations.slice(0, 10).map(conv => ({
+          id: conv.id,
+          type: conv.type,
+          subject: conv.subjectArea || 'General',
+          duration: 15, // Mock duration
+          timestamp: conv.lastMessageAt?.toISOString() || conv.createdAt.toISOString(),
+          model: conv.primaryProvider || 'deepseek',
+          tokens: conv.totalTokens,
+          costCents: Math.round(parseFloat(conv.totalCost.toString()) * 100)
+        }))
+      };
+
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching AI usage analytics:', error);
+      res.status(500).json({ message: 'Failed to fetch AI usage analytics' });
+    }
+  });
+
+  app.get('/api/children', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get children for the authenticated user
+      const userChildren = await db.select()
+        .from(children)
+        .where(eq(children.parentId, userId))
+        .orderBy(children.createdAt);
+
+      res.json(userChildren);
+    } catch (error) {
+      console.error('Error fetching children:', error);
+      res.status(500).json({ message: 'Failed to fetch children' });
+    }
+  });
+
+  app.get('/api/learning/progress/:childId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      
+      // Get learning progress data
+      const progressData = await db.select()
+        .from(activityProgress)
+        .where(eq(activityProgress.childId, childId))
+        .orderBy(desc(activityProgress.completedAt));
+
+      // Calculate overall progress
+      const totalActivities = progressData.length;
+      const completedActivities = progressData.filter(p => p.status === 'completed').length;
+      const overallProgress = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
+
+      // Calculate subject progress
+      const subjectMap = new Map();
+      progressData.forEach(progress => {
+        const subject = progress.subjectArea || 'General';
+        if (!subjectMap.has(subject)) {
+          subjectMap.set(subject, { total: 0, completed: 0 });
+        }
+        const data = subjectMap.get(subject);
+        data.total++;
+        if (progress.status === 'completed') data.completed++;
+      });
+
+      const subjectProgress = Array.from(subjectMap.entries()).map(([subject, data]) => ({
+        subject,
+        progress: data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0,
+        lessonsCompleted: data.completed,
+        totalLessons: data.total
+      }));
+
+      const learningProgress = {
+        childId,
+        overallProgress,
+        lessonsCompleted: completedActivities,
+        totalLessons: totalActivities,
+        timeSpentMinutes: progressData.reduce((sum, p) => sum + (p.timeSpentMinutes || 0), 0),
+        averageScore: progressData.length > 0 
+          ? Math.round(progressData.reduce((sum, p) => sum + (p.score || 0), 0) / progressData.length)
+          : 0,
+        subjectProgress
+      };
+
+      res.json(learningProgress);
+    } catch (error) {
+      console.error('Error fetching learning progress:', error);
+      res.status(500).json({ message: 'Failed to fetch learning progress' });
+    }
+  });
+
+  app.get('/api/ai-usage/export', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId, timeRange } = req.query;
+      const userId = req.user.claims.sub;
+
+      // Calculate date range
+      const now = new Date();
+      const daysBack = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
+      const startDate = new Date(now.getTime() - (daysBack * 24 * 60 * 60 * 1000));
+
+      // Get detailed usage data
+      const usageData = await db.select()
+        .from(aiUsage)
+        .where(and(
+          eq(aiUsage.childId, childId),
+          gte(aiUsage.createdAt, startDate)
+        ))
+        .orderBy(desc(aiUsage.createdAt));
+
+      // Generate CSV
+      const csvHeaders = 'Date,Time,Model,Interaction Type,Tokens Used,Cost (USD),Subject\n';
+      const csvRows = usageData.map(usage => {
+        const date = new Date(usage.createdAt);
+        return [
+          date.toLocaleDateString(),
+          date.toLocaleTimeString(),
+          usage.modelUsed,
+          usage.interactionType,
+          usage.tokensUsed,
+          (usage.costCents / 100).toFixed(4),
+          (usage.educationalContext as any)?.subject || 'General'
+        ].join(',');
+      }).join('\n');
+
+      const csvContent = csvHeaders + csvRows;
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename=ai-usage-${childId}-${timeRange}.csv`);
+      res.send(csvContent);
+    } catch (error) {
+      console.error('Error exporting usage report:', error);
+      res.status(500).json({ message: 'Failed to export usage report' });
+    }
+  });
+
   // Assessment routes
   app.get('/api/assessments/:childId', isAuthenticated, async (req, res) => {
     try {
