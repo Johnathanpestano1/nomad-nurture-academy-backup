@@ -663,6 +663,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Pricing checkout route - creates Stripe checkout session
+  app.post('/api/pricing/create-checkout', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { planName, childrenCount, billingPeriod } = req.body;
+
+      if (!planName || !childrenCount || !billingPeriod) {
+        return res.status(400).json({ error: 'Missing required parameters' });
+      }
+
+      // Get user info
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      // Calculate pricing
+      const plans = [
+        {
+          id: 'explorer',
+          name: 'explorer',
+          displayName: 'Explorer',
+          description: 'Perfect for getting started',
+          pricePerChildUsd: '0.00',
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: 'global-citizen',
+          name: 'global-citizen',
+          displayName: 'Global Citizen',
+          description: 'Complete worldschooling solution',
+          pricePerChildUsd: '16.00',
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      ];
+
+      const discounts = [
+        {
+          id: 'sibling-discount',
+          discountType: 'sibling',
+          discountValue: 5,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: 'quarterly-discount',
+          discountType: 'upfront',
+          billingPeriod: 'quarter',
+          discountValue: 5,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: 'semi-annual-discount',
+          discountType: 'upfront',
+          billingPeriod: 'semi-annual',
+          discountValue: 10,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: 'annual-discount',
+          discountType: 'upfront',
+          billingPeriod: 'annual',
+          discountValue: 20,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      ];
+
+      const calculator = new PricingCalculator(plans, discounts);
+      const pricing = calculator.calculate({
+        planName,
+        childrenCount: parseInt(childrenCount),
+        billingPeriod
+      });
+
+      // For free plan, redirect to onboarding
+      if (planName === 'explorer') {
+        return res.json({ 
+          sessionUrl: '/onboarding',
+          planName: 'explorer',
+          amount: 0
+        });
+      }
+
+      // Create Stripe checkout session for paid plans
+      const successUrl = `${req.protocol}://${req.get('host')}/success?session_id={CHECKOUT_SESSION_ID}`;
+      const cancelUrl = `${req.protocol}://${req.get('host')}/pricing`;
+
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: `Nomad Nurture Academy - ${pricing.planName}`,
+              description: `${childrenCount} ${childrenCount === 1 ? 'child' : 'children'}, ${billingPeriod} billing`,
+            },
+            unit_amount: pricing.finalAmount,
+            recurring: {
+              interval: billingPeriod === 'month' ? 'month' : 
+                       billingPeriod === 'quarter' ? 'month' :
+                       billingPeriod === 'semi-annual' ? 'month' : 'year',
+              interval_count: billingPeriod === 'month' ? 1 : 
+                             billingPeriod === 'quarter' ? 3 :
+                             billingPeriod === 'semi-annual' ? 6 : 1
+            }
+          },
+          quantity: 1,
+        }],
+        mode: 'subscription',
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        customer_email: user.email || undefined,
+        metadata: {
+          userId,
+          planName,
+          childrenCount: childrenCount.toString(),
+          billingPeriod
+        },
+        subscription_data: {
+          trial_period_days: 14,
+          metadata: {
+            userId,
+            planName,
+            childrenCount: childrenCount.toString(),
+            billingPeriod
+          }
+        }
+      });
+
+      res.json({ 
+        sessionUrl: session.url,
+        sessionId: session.id,
+        planName,
+        amount: pricing.finalAmount
+      });
+
+    } catch (error) {
+      console.error('Error creating checkout session:', error);
+      res.status(500).json({ error: 'Failed to create checkout session' });
+    }
+  });
+
   // Subscription management routes
   app.post('/api/subscriptions/create', isAuthenticated, async (req: any, res) => {
     try {

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
+import Success from "@/pages/Success";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import About from "@/pages/about";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/success" component={Success} />
       <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>
