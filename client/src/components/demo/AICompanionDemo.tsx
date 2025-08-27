@@ -223,49 +223,47 @@ export const AICompanionDemo: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Technical Implementation */}
+        {/* Benefits for Learning */}
         <Card className="mb-12">
           <CardHeader>
-            <CardTitle className="text-xl">Technical Implementation</CardTitle>
+            <CardTitle className="text-xl flex items-center gap-2">
+              <User className="w-6 h-6 text-green-500" />
+              How It Helps Your Child Learn
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div>
-                <h4 className="font-semibold text-sm text-gray-900 mb-3">Component Architecture</h4>
-                <div className="bg-gray-50 rounded-lg p-4 text-xs font-mono">
-                  <div className="text-blue-600">client/src/components/chat/</div>
-                  <div className="ml-2 space-y-1 text-gray-700">
-                    <div>├── AICompanionChat.tsx</div>
-                    <div>├── ModelIndicator.tsx</div>
-                    <div>├── UsageMeter.tsx</div>
-                    <div>├── VoiceControls.tsx</div>
-                    <div>├── ConversationHistory.tsx</div>
-                    <div>├── AIPersonalitySelector.tsx</div>
-                    <div>└── index.ts</div>
-                  </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <MessageSquare className="w-8 h-8 text-blue-600" />
                 </div>
+                <h4 className="font-semibold text-sm text-gray-900 mb-2">Engaging Conversations</h4>
+                <p className="text-sm text-gray-600">
+                  AI companions make learning feel like chatting with a smart friend. 
+                  Children stay engaged longer and ask more questions naturally.
+                </p>
               </div>
               
-              <div>
-                <h4 className="font-semibold text-sm text-gray-900 mb-3">Technology Stack</h4>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">React + TypeScript</Badge>
-                    <span className="text-xs text-gray-600">Component framework</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">shadcn/ui + Tailwind</Badge>
-                    <span className="text-xs text-gray-600">Design system</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">Framer Motion</Badge>
-                    <span className="text-xs text-gray-600">Animations</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">Web Audio API</Badge>
-                    <span className="text-xs text-gray-600">Voice controls</span>
-                  </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Sparkles className="w-8 h-8 text-purple-600" />
                 </div>
+                <h4 className="font-semibold text-sm text-gray-900 mb-2">Personalized Learning</h4>
+                <p className="text-sm text-gray-600">
+                  Different AI personalities adapt to your child's learning style. 
+                  From playful to methodical, find the perfect teaching companion.
+                </p>
+              </div>
+              
+              <div className="text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <History className="w-8 h-8 text-green-600" />
+                </div>
+                <h4 className="font-semibold text-sm text-gray-900 mb-2">Track Progress</h4>
+                <p className="text-sm text-gray-600">
+                  Parents can see learning conversations, track topics explored, 
+                  and understand their child's interests and progress.
+                </p>
               </div>
             </div>
           </CardContent>
@@ -284,10 +282,12 @@ export const AICompanionDemo: React.FC = () => {
                 <ExternalLink className="w-4 h-4 mr-2" />
                 View Live Demo
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-purple-600">
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Try Interactive Chat
-              </Button>
+              <Link href="/ai-companion">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white border-0">
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  Try Interactive Chat
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
