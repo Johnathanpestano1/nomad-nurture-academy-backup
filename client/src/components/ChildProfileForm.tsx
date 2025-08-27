@@ -143,70 +143,116 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   useEffect(() => {
     // Only detect location for new profiles (not editing existing ones)
     if (!child?.id) {
-      // Use client-side IP detection to get the actual user's IP (not Replit server IP)
-      fetch('https://ipapi.co/json/')
-        .then(res => res.json())
-        .then(data => {
-          if (data.country_code) {
-            // Map the country code to our supported list
-            const countryCodeMap: Record<string, string> = {
-              'US': 'US', 'USA': 'US', 
-              'GB': 'GB', 'UK': 'GB',
-              'AU': 'AU', 'AUS': 'AU',
-              'CA': 'CA', 'CAN': 'CA',
-              'NZ': 'NZ', 'NZL': 'NZ',
-              'IE': 'IE', 'IRL': 'IE',
-              'DE': 'DE', 'DEU': 'DE',
-              'FR': 'FR', 'FRA': 'FR',
-              'ES': 'ES', 'ESP': 'ES',
-              'IT': 'IT', 'ITA': 'IT',
-              'NL': 'NL', 'NLD': 'NL',
-              'SE': 'SE', 'SWE': 'SE',
-              'NO': 'NO', 'NOR': 'NO',
-              'DK': 'DK', 'DNK': 'DK',
-              'FI': 'FI', 'FIN': 'FI',
-              'JP': 'JP', 'JPN': 'JP',
-              'KR': 'KR', 'KOR': 'KR',
-              'SG': 'SG', 'SGP': 'SG',
-              'HK': 'HK', 'HKG': 'HK',
-              'CN': 'CN', 'CHN': 'CN',
-              'IN': 'IN', 'IND': 'IN',
-              'TH': 'TH', 'THA': 'TH',
-              'MY': 'MY', 'MYS': 'MY',
-              'ID': 'ID', 'IDN': 'ID',
-              'PH': 'PH', 'PHL': 'PH',
-              'MX': 'MX', 'MEX': 'MX',
-              'BR': 'BR', 'BRA': 'BR',
-              'AR': 'AR', 'ARG': 'AR',
-              'CL': 'CL', 'CHL': 'CL',
-              'CO': 'CO', 'COL': 'CO',
-              'ZA': 'ZA', 'ZAF': 'ZA',
-              'EG': 'EG', 'EGY': 'EG',
-              'AE': 'AE', 'ARE': 'AE',
-              'IL': 'IL', 'ISR': 'IL',
-              'TR': 'TR', 'TUR': 'TR',
-            };
-            
-            const mappedCountry = countryCodeMap[data.country_code] || data.country_code;
-            
-            // Check if the detected country is in our supported list
-            if (countryOptions.some(c => c.code === mappedCountry)) {
-              // Set the detected location as the current location
-              form.setValue('currentLocation', mappedCountry);
+      const detectLocation = async () => {
+        try {
+          // Try multiple IP detection services in order
+          const services = [
+            'https://ipapi.co/json/',
+            'https://api.ipify.org?format=json',
+            'https://api.country.is/'
+          ];
+
+          for (const service of services) {
+            try {
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
               
-              // Show a notification that location was detected
-              toast({
-                title: 'Location detected',
-                description: `Current location set to ${data.country_name || countryOptions.find(c => c.code === mappedCountry)?.name || mappedCountry}. You can change this if needed.`,
-                duration: 4000,
+              const response = await fetch(service, {
+                signal: controller.signal,
+                mode: 'cors',
+                headers: {
+                  'Accept': 'application/json',
+                }
               });
+              
+              clearTimeout(timeoutId);
+              
+              if (!response.ok) continue;
+              
+              const data = await response.json();
+              
+              // Handle different response formats
+              let detectedCountryCode = null;
+              if (data.country_code) {
+                detectedCountryCode = data.country_code;
+              } else if (data.country) {
+                detectedCountryCode = data.country;
+              }
+              
+              if (detectedCountryCode) {
+                // Map the country code to our supported list
+                const countryCodeMap: Record<string, string> = {
+                  'US': 'US', 'USA': 'US', 
+                  'GB': 'GB', 'UK': 'GB',
+                  'AU': 'AU', 'AUS': 'AU',
+                  'CA': 'CA', 'CAN': 'CA',
+                  'NZ': 'NZ', 'NZL': 'NZ',
+                  'IE': 'IE', 'IRL': 'IE',
+                  'DE': 'DE', 'DEU': 'DE',
+                  'FR': 'FR', 'FRA': 'FR',
+                  'ES': 'ES', 'ESP': 'ES',
+                  'IT': 'IT', 'ITA': 'IT',
+                  'NL': 'NL', 'NLD': 'NL',
+                  'SE': 'SE', 'SWE': 'SE',
+                  'NO': 'NO', 'NOR': 'NO',
+                  'DK': 'DK', 'DNK': 'DK',
+                  'FI': 'FI', 'FIN': 'FI',
+                  'JP': 'JP', 'JPN': 'JP',
+                  'KR': 'KR', 'KOR': 'KR',
+                  'SG': 'SG', 'SGP': 'SG',
+                  'HK': 'HK', 'HKG': 'HK',
+                  'CN': 'CN', 'CHN': 'CN',
+                  'IN': 'IN', 'IND': 'IN',
+                  'TH': 'TH', 'THA': 'TH',
+                  'MY': 'MY', 'MYS': 'MY',
+                  'ID': 'ID', 'IDN': 'ID',
+                  'PH': 'PH', 'PHL': 'PH',
+                  'MX': 'MX', 'MEX': 'MX',
+                  'BR': 'BR', 'BRA': 'BR',
+                  'AR': 'AR', 'ARG': 'AR',
+                  'CL': 'CL', 'CHL': 'CL',
+                  'CO': 'CO', 'COL': 'CO',
+                  'ZA': 'ZA', 'ZAF': 'ZA',
+                  'EG': 'EG', 'EGY': 'EG',
+                  'AE': 'AE', 'ARE': 'AE',
+                  'IL': 'IL', 'ISR': 'IL',
+                  'TR': 'TR', 'TUR': 'TR',
+                };
+                
+                const mappedCountry = countryCodeMap[detectedCountryCode.toUpperCase()] || detectedCountryCode.toUpperCase();
+                
+                // Check if the detected country is in our supported list
+                if (countryOptions.some(c => c.code === mappedCountry)) {
+                  // Set the detected location as the current location
+                  form.setValue('currentLocation', mappedCountry);
+                  
+                  // Show a notification that location was detected
+                  const countryName = countryOptions.find(c => c.code === mappedCountry)?.name || mappedCountry;
+                  toast({
+                    title: 'Location detected',
+                    description: `Current location set to ${countryName}. You can change this if needed.`,
+                    duration: 4000,
+                  });
+                  
+                  // Successfully detected, exit the loop
+                  return;
+                }
+              }
+            } catch (serviceError) {
+              // Try next service
+              continue;
             }
           }
-        })
-        .catch(err => {
-          console.log('Location detection failed, using default:', err);
+          
+          // If all services fail, just use default (already set in form defaults)
+          console.log('Could not detect location automatically. Using default.');
+        } catch (error) {
           // Silently fail - user can still select manually
-        });
+          console.log('Location detection error:', error);
+        }
+      };
+      
+      detectLocation();
     }
   }, [child?.id, form, toast]);
 
