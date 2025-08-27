@@ -1446,7 +1446,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/curriculum', curriculumRoutes); // Curriculum structure and adaptive learning
   app.use('/api/ai', enhancedDualAiRoutes); // Enhanced dual AI with curriculum integration
   app.use('/api/auth', demoAuthRoutes); // Demo authentication for development
-  app.use('/api/children', childAiPreferencesRoutes);
+  // Commenting out conflicting route - child routes are handled by child-profiles.ts
+  // app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
   app.use('/api/assessment-engine', assessmentEngineRoutes);
 
