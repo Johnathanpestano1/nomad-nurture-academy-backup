@@ -272,7 +272,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
         </ScrollArea>
 
         {/* Input Area */}
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-3 mb-8">
           {/* Model Selection */}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-gray-600">AI Model:</span>
@@ -304,7 +304,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
           </div>
 
           {/* Input Row */}
-          <div className="flex gap-2 items-end">
+          <div className="flex gap-2 items-end mb-6">
             <div className="flex-1">
               <Input
                 ref={inputRef}
@@ -339,7 +339,7 @@ export const AICompanionChat: React.FC<AICompanionChatProps> = ({
           </div>
 
           {usageStatus.isAtLimit && (
-            <div className="text-center text-sm text-gray-500 py-2">
+            <div className="text-center text-sm text-gray-500 py-2 mb-4">
               <Button variant="link" size="sm" className="text-blue-500">
                 Upgrade your plan for unlimited conversations
               </Button>
