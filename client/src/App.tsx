@@ -12,7 +12,7 @@ import About from "@/pages/about";
 import ChildLearning from "@/pages/child-learning";
 import ChildDashboard from "@/pages/ChildDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
-import EnhancedParentDashboard from "@/pages/EnhancedParentDashboard";
+import OptimizedEnhancedParentDashboard from "@/pages/OptimizedEnhancedParentDashboard";
 import ParentAiDashboard from "@/pages/ParentAiDashboard";
 import AiTestingDemo from "@/pages/AiTestingDemo";
 import ChildAiPreferences from "@/pages/ChildAiPreferences";
@@ -36,7 +36,7 @@ function Router() {
     <Switch>
       <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
       <Route path="/dashboard" component={Home} />
-      <Route path="/parent-dashboard" component={EnhancedParentDashboard} />
+      <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/analytics" component={ParentAnalyticsDashboard} />
       <Route path="/assessment-grading" component={AssessmentGrading} />
