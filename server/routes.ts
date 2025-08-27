@@ -69,7 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // AI Management and Health Check Routes
-  app.use('/api/ai', aiHealthRouter);
+  app.use('/api/ai-health', aiHealthRouter);
   
   // Global AI rate limiting middleware
   app.use('/api/ai-chat', globalAIRateLimiter);
