@@ -73,10 +73,11 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
 
   // Child operations (new primary table)
-  getChildren(parentId: string): Promise<Child[]>;
+  getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]>;
   createChild(parentId: string, child: InsertChild): Promise<Child>;
   updateChild(childId: string, updates: Partial<InsertChild>): Promise<Child | undefined>;
   getChild(childId: string): Promise<Child | undefined>;
+  deleteChild(childId: string): Promise<void>;
   updateChildAIPreferences(childId: string, preferences: any): Promise<Child | undefined>;
 
   // AI Usage Tracking operations (new tables)
@@ -215,8 +216,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Child operations (new primary table)
-  async getChildren(parentId: string): Promise<Child[]> {
-    return db.select().from(children).where(eq(children.parentId, parentId));
+  async getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]> {
+    if (includeArchived) {
+      return db.select().from(children).where(eq(children.parentId, parentId));
+    }
+    
+    return db.select().from(children).where(
+      and(
+        eq(children.parentId, parentId),
+        eq(children.archived, false)
+      )
+    );
   }
 
   async createChild(parentId: string, child: InsertChild): Promise<Child> {
@@ -239,6 +249,10 @@ export class DatabaseStorage implements IStorage {
   async getChild(childId: string): Promise<Child | undefined> {
     const [child] = await db.select().from(children).where(eq(children.id, childId));
     return child;
+  }
+
+  async deleteChild(childId: string): Promise<void> {
+    await db.delete(children).where(eq(children.id, childId));
   }
 
   // Legacy Child Profile operations (for backward compatibility)

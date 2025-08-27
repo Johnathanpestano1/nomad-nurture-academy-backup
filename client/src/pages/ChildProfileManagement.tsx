@@ -5,7 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,6 +29,8 @@ import {
   BarChart3,
   AlertCircle,
   Edit,
+  Archive,
+  ArchiveRestore,
   Trash2,
   LogIn,
   ArrowLeft
@@ -36,13 +48,64 @@ export default function ChildProfileManagement() {
   const [selectedChild, setSelectedChild] = useState<Child | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   // Fetch children profiles
-  const { data: children = [], isLoading } = useQuery({
+  const { data: allChildren = [], isLoading } = useQuery<Child[]>({
     queryKey: ['/api/children'],
     enabled: isAuthenticated,
     retry: false,
+  });
+
+  // Filter children based on archive status
+  const children = allChildren.filter(child => !child.archived);
+  const archivedChildren = allChildren.filter(child => child.archived);
+
+  // Archive mutation
+  const archiveMutation = useMutation({
+    mutationFn: async (childId: string) => {
+      return await apiRequest('PATCH', `/api/children/${childId}/archive`);
+    },
+    onSuccess: (_, childId) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/children'] });
+      toast({
+        title: "Profile Archived",
+        description: "The child profile has been moved to the archive.",
+      });
+      if (selectedChild?.id === childId) {
+        setSelectedChild(null);
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Archive Failed",
+        description: "Failed to archive the child profile.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Restore mutation
+  const restoreMutation = useMutation({
+    mutationFn: async (childId: string) => {
+      return await apiRequest('PATCH', `/api/children/${childId}/restore`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/children'] });
+      toast({
+        title: "Profile Restored",
+        description: "The child profile has been restored from the archive.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Restore Failed",
+        description: "Failed to restore the child profile.",
+        variant: "destructive",
+      });
+    },
   });
 
   // Delete mutation
@@ -54,16 +117,20 @@ export default function ChildProfileManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/children'] });
       toast({
         title: "Profile Deleted",
-        description: "The child profile has been removed.",
+        description: "The child profile has been permanently deleted.",
       });
-      setSelectedChild(null);
+      setDeleteConfirmId(null);
+      if (selectedChild?.id === deleteConfirmId) {
+        setSelectedChild(null);
+      }
     },
-    onError: (error) => {
+    onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete profile. Please try again.",
+        title: "Delete Failed",
+        description: "Failed to delete the child profile.",
         variant: "destructive",
       });
+      setDeleteConfirmId(null);
     },
   });
 
@@ -72,11 +139,18 @@ export default function ChildProfileManagement() {
     setActiveTab('overview');
   };
 
-  const handleDeleteChild = (childId: string, event: React.MouseEvent) => {
+  const handleArchiveChild = (childId: string, event: React.MouseEvent) => {
     event.stopPropagation();
-    if (confirm('Are you sure you want to delete this profile? This action cannot be undone.')) {
-      deleteMutation.mutate(childId);
-    }
+    archiveMutation.mutate(childId);
+  };
+
+  const handleRestoreChild = (childId: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    restoreMutation.mutate(childId);
+  };
+
+  const handleDeleteChild = (childId: string) => {
+    deleteMutation.mutate(childId);
   };
 
   const getAvatarUrl = (avatar?: string) => {
@@ -214,10 +288,11 @@ export default function ChildProfileManagement() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={(e) => handleDeleteChild(child.id, e)}
-                            data-testid={`button-delete-child-${child.id}`}
+                            onClick={(e) => handleArchiveChild(child.id, e)}
+                            data-testid={`button-archive-child-${child.id}`}
+                            title="Archive profile"
                           >
-                            <Trash2 className="w-4 h-4 text-destructive" />
+                            <Archive className="w-4 h-4 text-muted-foreground" />
                           </Button>
                         </div>
                       </div>
@@ -229,6 +304,78 @@ export default function ChildProfileManagement() {
                     </div>
                   ))}
                 </div>
+              )}
+
+              {/* Archive Section */}
+              {showArchived && archivedChildren.length > 0 && (
+                <div className="mt-6 pt-6 border-t">
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3">Archived Profiles</h3>
+                  <div className="space-y-3">
+                    {archivedChildren.map((child) => (
+                      <div 
+                        key={child.id} 
+                        className="p-3 rounded-lg border bg-muted/50"
+                        data-testid={`archived-child-${child.id}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage 
+                                src={getAvatarUrl(child.aiPreferences?.companion?.avatar)} 
+                                alt={child.name} 
+                              />
+                              <AvatarFallback>
+                                {child.name.substring(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium">{child.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                Age {child.age} • Archived
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => handleRestoreChild(child.id, e)}
+                              data-testid={`button-restore-child-${child.id}`}
+                              title="Restore profile"
+                            >
+                              <ArchiveRestore className="w-4 h-4 text-primary" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteConfirmId(child.id);
+                              }}
+                              data-testid={`button-delete-child-${child.id}`}
+                              title="Delete permanently"
+                            >
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Toggle Archive View */}
+              {(archivedChildren.length > 0 || showArchived) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-4 w-full"
+                  onClick={() => setShowArchived(!showArchived)}
+                  data-testid="button-toggle-archive"
+                >
+                  {showArchived ? 'Hide Archived' : `Show Archived (${archivedChildren.length})`}
+                </Button>
               )}
             </CardContent>
           </Card>
@@ -399,6 +546,28 @@ export default function ChildProfileManagement() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the child profile
+              and remove all associated data from our servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteConfirmId && handleDeleteChild(deleteConfirmId)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete Permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

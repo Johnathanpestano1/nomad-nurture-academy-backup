@@ -20,6 +20,8 @@ interface DemoChild {
     voiceSettings?: any;
     learningPreferences?: any;
   };
+  archived?: boolean;
+  archivedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -66,6 +68,8 @@ class DemoStorage {
           interests: ["space", "dinosaurs", "robots"]
         }
       },
+      archived: false,
+      archivedAt: null,
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -103,6 +107,8 @@ class DemoStorage {
           interests: ["animals", "nature", "music"]
         }
       },
+      archived: false,
+      archivedAt: null,
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -111,13 +117,15 @@ class DemoStorage {
     this.children.set("demo-child-2", demoChild2);
   }
   
-  getChildren(parentId: string): DemoChild[] {
+  getChildren(parentId: string, includeArchived?: boolean): DemoChild[] {
     const children = Array.from(this.children.values());
-    // Return all demo children with updated parentId
-    return children.map(child => ({
-      ...child,
-      parentId
-    }));
+    // Return children based on archive status
+    return children
+      .filter(child => includeArchived || !child.archived)
+      .map(child => ({
+        ...child,
+        parentId
+      }));
   }
   
   getChild(childId: string): DemoChild | undefined {

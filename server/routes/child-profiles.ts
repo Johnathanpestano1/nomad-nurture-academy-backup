@@ -101,14 +101,15 @@ const parentControlsSchema = z.object({
 });
 
 export function registerChildProfileRoutes(app: Express) {
-  // Get all children for a parent
+  // Get all children for a parent (including archived)
   app.get("/api/children", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const includeArchived = req.query.includeArchived === 'true';
       
       // Try database first
       try {
-        const children = await storage.getChildren(userId);
+        const children = await storage.getChildren(userId, includeArchived);
         res.json(children);
       } catch (dbError: any) {
         // If database is disabled, return demo children
@@ -617,6 +618,145 @@ export function registerChildProfileRoutes(app: Express) {
     } catch (error) {
       console.error("Error activating emergency stop:", error);
       res.status(500).json({ message: "Failed to activate emergency stop" });
+    }
+  });
+
+  // Archive a child profile
+  app.patch("/api/children/:childId/archive", isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Handle demo mode
+      if (childId.startsWith('demo-')) {
+        return res.json({ 
+          id: childId,
+          archived: true,
+          archivedAt: new Date(),
+          message: "Profile archived (demo mode)" 
+        });
+      }
+      
+      // Try database operation
+      try {
+        const child = await storage.getChild(childId);
+        
+        if (!child || child.parentId !== userId) {
+          return res.status(404).json({ message: "Child not found" });
+        }
+        
+        const updatedChild = await storage.updateChild(childId, { 
+          archived: true,
+          archivedAt: new Date()
+        });
+        res.json(updatedChild);
+      } catch (dbError: any) {
+        // If database is disabled, provide demo response
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          return res.json({
+            id: childId,
+            archived: true,
+            archivedAt: new Date(),
+            message: "Profile archived (demo mode)"
+          });
+        }
+        throw dbError;
+      }
+    } catch (error) {
+      console.error("Error archiving child profile:", error);
+      res.status(500).json({ message: "Failed to archive child profile" });
+    }
+  });
+
+  // Restore an archived child profile
+  app.patch("/api/children/:childId/restore", isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Handle demo mode
+      if (childId.startsWith('demo-')) {
+        return res.json({ 
+          id: childId,
+          archived: false,
+          archivedAt: null,
+          message: "Profile restored (demo mode)" 
+        });
+      }
+      
+      // Try database operation
+      try {
+        const child = await storage.getChild(childId);
+        
+        if (!child || child.parentId !== userId) {
+          return res.status(404).json({ message: "Child not found" });
+        }
+        
+        const updatedChild = await storage.updateChild(childId, { 
+          archived: false,
+          archivedAt: null
+        });
+        res.json(updatedChild);
+      } catch (dbError: any) {
+        // If database is disabled, provide demo response
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          return res.json({
+            id: childId,
+            archived: false,
+            archivedAt: null,
+            message: "Profile restored (demo mode)"
+          });
+        }
+        throw dbError;
+      }
+    } catch (error) {
+      console.error("Error restoring child profile:", error);
+      res.status(500).json({ message: "Failed to restore child profile" });
+    }
+  });
+
+  // Permanently delete a child profile
+  app.delete("/api/children/:childId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Handle demo mode
+      if (childId.startsWith('demo-')) {
+        return res.json({ 
+          message: "Profile permanently deleted (demo mode)" 
+        });
+      }
+      
+      // Try database operation
+      try {
+        const child = await storage.getChild(childId);
+        
+        if (!child || child.parentId !== userId) {
+          return res.status(404).json({ message: "Child not found" });
+        }
+        
+        // Only allow deletion if the child is already archived
+        if (!child.archived) {
+          return res.status(400).json({ 
+            message: "Please archive the profile before permanently deleting it" 
+          });
+        }
+        
+        await storage.deleteChild(childId);
+        res.json({ message: "Child profile permanently deleted" });
+      } catch (dbError: any) {
+        // If database is disabled, provide demo response
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          return res.json({
+            message: "Profile permanently deleted (demo mode)"
+          });
+        }
+        throw dbError;
+      }
+    } catch (error) {
+      console.error("Error deleting child profile:", error);
+      res.status(500).json({ message: "Failed to delete child profile" });
     }
   });
 

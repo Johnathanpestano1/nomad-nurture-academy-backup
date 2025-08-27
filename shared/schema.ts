@@ -95,6 +95,8 @@ export const children = pgTable("children", {
       approvedTopics?: string[];
     };
   }>().default({}),
+  archived: boolean("archived").default(false).notNull(),
+  archivedAt: timestamp("archived_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
