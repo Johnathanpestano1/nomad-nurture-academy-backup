@@ -992,22 +992,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/children', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      
-      // Get children for the authenticated user
-      const userChildren = await db.select()
-        .from(children)
-        .where(eq(children.parentId, userId))
-        .orderBy(children.createdAt);
-
-      res.json(userChildren);
-    } catch (error) {
-      console.error('Error fetching children:', error);
-      res.status(500).json({ message: 'Failed to fetch children' });
-    }
-  });
+  // The /api/children route is handled by child-profiles.ts
 
   app.get('/api/learning/progress/:childId', isAuthenticated, async (req: any, res) => {
     try {

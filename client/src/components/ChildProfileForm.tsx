@@ -167,6 +167,12 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         // New child created - show subscription selection
         setNewChildId(response.id || response.childId);
         setShowSubscriptionPrompt(true);
+        // Immediately refresh the list and show success
+        onSuccess();
+        toast({
+          title: '✓ Success',
+          description: 'Profile created successfully!',
+        });
       } else {
         // Existing child updated
         toast({
@@ -592,7 +598,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
           onClose={() => {
             setShowSubscriptionPrompt(false);
             setNewChildId(null);
-            onSuccess(); // Close the parent form
+            // Don't call onSuccess here, already called when profile was created
           }}
           onUpgrade={handleSubscriptionUpgrade}
         />
