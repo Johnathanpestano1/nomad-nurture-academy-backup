@@ -204,12 +204,12 @@ export default function OptimizedEnhancedParentDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" data-testid="enhanced-parent-dashboard">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6" data-testid="enhanced-parent-dashboard">
       {/* Optimized Header */}
-      <div className="max-w-7xl mx-auto mb-8">
+      <div className="max-w-7xl mx-auto mb-6 sm:mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
               Enhanced Parent Dashboard
             </h1>
             <p className="text-gray-600">
@@ -217,10 +217,10 @@ export default function OptimizedEnhancedParentDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
             {/* Time Range Selector */}
             <Select value={timeRange} onValueChange={handleTimeRangeChange}>
-              <SelectTrigger className="w-32" data-testid="select-time-range">
+              <SelectTrigger className="w-full sm:w-32" data-testid="select-time-range">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -233,29 +233,37 @@ export default function OptimizedEnhancedParentDashboard() {
             {/* AI Usage Analytics */}
             <Button 
               variant="outline"
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 w-full sm:w-auto"
               onClick={() => window.location.href = '/ai-usage'}
               data-testid="button-ai-usage"
             >
               <Brain className="w-4 h-4" />
-              AI Usage Analytics
+              <span className="hidden sm:inline">AI Usage Analytics</span>
+              <span className="sm:hidden">AI Analytics</span>
             </Button>
 
             {/* Export Report */}
             <Button 
               variant="outline" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 w-full sm:w-auto"
               onClick={exportUsageReport}
               disabled={!selectedChild}
               data-testid="button-export-report"
             >
               <Download className="w-4 h-4" />
-              Export Report
+              <span className="hidden sm:inline">Export Report</span>
+              <span className="sm:hidden">Export</span>
             </Button>
 
             {/* Settings */}
-            <Button variant="ghost" size="icon" data-testid="button-settings">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="w-full sm:w-auto"
+              data-testid="button-settings"
+            >
               <Settings className="w-4 h-4" />
+              <span className="sr-only">Settings</span>
             </Button>
           </div>
         </div>

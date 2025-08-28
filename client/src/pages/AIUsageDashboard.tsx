@@ -147,7 +147,7 @@ export default function AIUsageDashboard() {
       
       toast({
         title: 'Report Generated',
-        description: data.data.message,
+        description: data.message || 'Report generated successfully',
       });
       
       // Refresh reports list
@@ -178,7 +178,7 @@ export default function AIUsageDashboard() {
         window.URL.revokeObjectURL(url);
       } else {
         const data = await response.json();
-        const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -223,30 +223,30 @@ export default function AIUsageDashboard() {
   };
 
   // Prepare chart data
-  const modelUsageData = realtimeUsage?.data ? [
-    { name: 'DeepSeek V3', value: realtimeUsage.data.modelBreakdown.deepseek.costCents / 100, tokens: realtimeUsage.data.modelBreakdown.deepseek.tokenCount },
-    { name: 'GPT-4o', value: realtimeUsage.data.modelBreakdown.openai.costCents / 100, tokens: realtimeUsage.data.modelBreakdown.openai.tokenCount },
+  const modelUsageData = realtimeUsage ? [
+    { name: 'DeepSeek V3', value: (realtimeUsage as any).modelBreakdown?.deepseek?.costCents / 100, tokens: (realtimeUsage as any).modelBreakdown?.deepseek?.tokenCount },
+    { name: 'GPT-4o', value: (realtimeUsage as any).modelBreakdown?.openai?.costCents / 100, tokens: (realtimeUsage as any).modelBreakdown?.openai?.tokenCount },
   ].filter(item => item.value > 0) : [];
 
-  const interactionTypeData = realtimeUsage?.data ? [
-    { name: 'Tutoring', value: realtimeUsage.data.interactionTypeBreakdown.tutoring },
-    { name: 'Assessment', value: realtimeUsage.data.interactionTypeBreakdown.assessment },
-    { name: 'Voice', value: realtimeUsage.data.interactionTypeBreakdown.voice },
-    { name: 'Chat', value: realtimeUsage.data.interactionTypeBreakdown.chat },
-    { name: 'Lesson', value: realtimeUsage.data.interactionTypeBreakdown.lesson },
+  const interactionTypeData = realtimeUsage ? [
+    { name: 'Tutoring', value: (realtimeUsage as any).interactionTypeBreakdown?.tutoring },
+    { name: 'Assessment', value: (realtimeUsage as any).interactionTypeBreakdown?.assessment },
+    { name: 'Voice', value: (realtimeUsage as any).interactionTypeBreakdown?.voice },
+    { name: 'Chat', value: (realtimeUsage as any).interactionTypeBreakdown?.chat },
+    { name: 'Lesson', value: (realtimeUsage as any).interactionTypeBreakdown?.lesson },
   ].filter(item => item.value > 0) : [];
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">AI Usage Analytics</h1>
-          <p className="text-gray-600 mt-1">Monitor AI usage, costs, and educational effectiveness</p>
+    <div className="container mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6 max-w-7xl">
+      {/* Header - Mobile Optimized */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <div className="flex-1">
+          <h1 className="text-2xl sm:text-3xl font-bold">AI Usage Analytics</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1">Monitor AI usage, costs, and educational effectiveness</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
           <Select value={timeframe} onValueChange={(value: any) => setTimeframe(value)}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-full sm:w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -256,12 +256,12 @@ export default function AIUsageDashboard() {
             </SelectContent>
           </Select>
           <Select value={selectedChild} onValueChange={setSelectedChild}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue placeholder="All Children" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Children</SelectItem>
-              {children?.map((child: any) => (
+              {(children as any[])?.map((child: any) => (
                 <SelectItem key={child.id} value={child.id}>
                   {child.name}
                 </SelectItem>
@@ -271,18 +271,18 @@ export default function AIUsageDashboard() {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      {dashboardSummary?.data && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {/* Summary Cards - Mobile Optimized Grid */}
+      {dashboardSummary && (
+        <div className="grid gap-4 grid-cols-1 xs:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Today's Usage</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardSummary.data.todayUsage.cost}</div>
+              <div className="text-xl sm:text-2xl font-bold">{(dashboardSummary as any)?.todayUsage?.cost}</div>
               <p className="text-xs text-muted-foreground">
-                {dashboardSummary.data.todayUsage.interactions} interactions
+                {(dashboardSummary as any)?.todayUsage?.interactions} interactions
               </p>
               <Progress value={30} className="mt-2" />
             </CardContent>
@@ -294,9 +294,9 @@ export default function AIUsageDashboard() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardSummary.data.monthUsage.cost}</div>
+              <div className="text-xl sm:text-2xl font-bold">{(dashboardSummary as any)?.monthUsage?.cost}</div>
               <p className="text-xs text-muted-foreground">
-                {dashboardSummary.data.monthUsage.tokens.toLocaleString()} tokens
+                {(dashboardSummary as any)?.monthUsage?.tokens?.toLocaleString()} tokens
               </p>
             </CardContent>
           </Card>
@@ -307,7 +307,7 @@ export default function AIUsageDashboard() {
               <Brain className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardSummary.data.topModel}</div>
+              <div className="text-xl sm:text-2xl font-bold">{(dashboardSummary as any)?.topModel}</div>
               <p className="text-xs text-muted-foreground">Most used this month</p>
             </CardContent>
           </Card>
@@ -318,7 +318,7 @@ export default function AIUsageDashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{dashboardSummary.data.totalChildren}</div>
+              <div className="text-xl sm:text-2xl font-bold">{(dashboardSummary as any)?.totalChildren}</div>
               <p className="text-xs text-muted-foreground">Using AI features</p>
             </CardContent>
           </Card>
@@ -326,20 +326,20 @@ export default function AIUsageDashboard() {
       )}
 
       {/* Cost Projections Alert */}
-      {costProjections?.data && costProjections.data.trend === 'increasing' && (
+      {costProjections && (costProjections as any).trend === 'increasing' && (
         <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Cost Trend Alert</AlertTitle>
           <AlertDescription>
-            Your AI usage costs are trending {costProjections.data.trendPercentage}% higher. 
-            Projected monthly cost: {costProjections.data.projectedMonthlyCost}
+            Your AI usage costs are trending {(costProjections as any).trendPercentage}% higher. 
+            Projected monthly cost: {(costProjections as any).projectedMonthlyCost}
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Main Content Tabs */}
+      {/* Main Content Tabs - Mobile Scrollable */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="patterns">Usage Patterns</TabsTrigger>
           <TabsTrigger value="effectiveness">Educational Impact</TabsTrigger>
@@ -348,7 +348,7 @@ export default function AIUsageDashboard() {
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
             {/* Model Usage Chart */}
             <Card>
               <CardHeader>
@@ -357,7 +357,7 @@ export default function AIUsageDashboard() {
               </CardHeader>
               <CardContent>
                 {modelUsageData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={250}>
+                  <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
                       <Pie
                         data={modelUsageData}
@@ -377,7 +377,7 @@ export default function AIUsageDashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="flex items-center justify-center h-[250px] text-gray-500">
+                  <div className="flex items-center justify-center h-[200px] text-gray-500 text-sm">
                     No usage data available
                   </div>
                 )}
@@ -392,7 +392,7 @@ export default function AIUsageDashboard() {
               </CardHeader>
               <CardContent>
                 {interactionTypeData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={250}>
+                  <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={interactionTypeData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
@@ -402,7 +402,7 @@ export default function AIUsageDashboard() {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="flex items-center justify-center h-[250px] text-gray-500">
+                  <div className="flex items-center justify-center h-[200px] text-gray-500 text-sm">
                     Select a child to view interaction data
                   </div>
                 )}
@@ -417,35 +417,35 @@ export default function AIUsageDashboard() {
               <CardDescription>Monitor spending and set budget alerts</CardDescription>
             </CardHeader>
             <CardContent>
-              {costProjections?.data && (
+              {costProjections && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <p className="text-sm text-gray-600">Current Daily</p>
-                      <p className="text-xl font-semibold">{costProjections.data.currentDailyCost}</p>
+                      <p className="text-xl font-semibold">{(costProjections as any)?.currentDailyCost}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Current Monthly</p>
-                      <p className="text-xl font-semibold">{costProjections.data.currentMonthlyCost}</p>
+                      <p className="text-xl font-semibold">{(costProjections as any)?.currentMonthlyCost}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Projected Monthly</p>
                       <p className="text-xl font-semibold flex items-center gap-2">
-                        {costProjections.data.projectedMonthlyCost}
-                        {costProjections.data.trend === 'increasing' && (
+                        {(costProjections as any)?.projectedMonthlyCost}
+                        {(costProjections as any)?.trend === 'increasing' && (
                           <TrendingUp className="h-4 w-4 text-red-500" />
                         )}
-                        {costProjections.data.trend === 'decreasing' && (
+                        {(costProjections as any)?.trend === 'decreasing' && (
                           <TrendingDown className="h-4 w-4 text-green-500" />
                         )}
                       </p>
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div className="flex-1 w-full">
                       <label className="text-sm text-gray-600">Budget Alert Threshold</label>
-                      <div className="flex gap-2 mt-1">
+                      <div className="flex flex-col sm:flex-row gap-2 mt-1">
                         <input
                           type="number"
                           value={budgetThreshold}
@@ -453,7 +453,7 @@ export default function AIUsageDashboard() {
                           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           placeholder="50"
                         />
-                        <Button onClick={setBudgetAlert}>Set Alert</Button>
+                        <Button onClick={setBudgetAlert} className="w-full sm:w-auto">Set Alert</Button>
                       </div>
                     </div>
                   </div>
@@ -471,9 +471,9 @@ export default function AIUsageDashboard() {
               <CardDescription>Daily interactions and costs over time</CardDescription>
             </CardHeader>
             <CardContent>
-              {usagePatterns?.data?.dailyPatterns && (
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={usagePatterns.data.dailyPatterns}>
+              {(usagePatterns as any)?.dailyPatterns && (
+                <ResponsiveContainer width="100%" height={250}>
+                  <AreaChart data={(usagePatterns as any).dailyPatterns}>
                     <defs>
                       <linearGradient id="colorCost" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
@@ -513,16 +513,16 @@ export default function AIUsageDashboard() {
             </CardContent>
           </Card>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Peak Usage Hours</CardTitle>
                 <CardDescription>Most active learning times</CardDescription>
               </CardHeader>
               <CardContent>
-                {usagePatterns?.data?.peakHours && (
+                {(usagePatterns as any)?.peakHours && (
                   <div className="space-y-2">
-                    {usagePatterns.data.peakHours.map((hour: number) => (
+                    {(usagePatterns as any).peakHours.map((hour: number) => (
                       <div key={hour} className="flex items-center justify-between">
                         <span className="text-sm">{hour}:00 - {hour + 1}:00</span>
                         <Badge variant="secondary">High Activity</Badge>
@@ -539,9 +539,9 @@ export default function AIUsageDashboard() {
                 <CardDescription>AI model usage distribution</CardDescription>
               </CardHeader>
               <CardContent>
-                {usagePatterns?.data?.preferredModels && (
+                {(usagePatterns as any)?.preferredModels && (
                   <div className="space-y-3">
-                    {Object.entries(usagePatterns.data.preferredModels).map(([model, percentage]) => (
+                    {Object.entries((usagePatterns as any).preferredModels).map(([model, percentage]) => (
                       <div key={model}>
                         <div className="flex justify-between text-sm mb-1">
                           <span>{model === 'deepseek' ? 'DeepSeek V3' : 'GPT-4o'}</span>
@@ -565,7 +565,7 @@ export default function AIUsageDashboard() {
               <CardDescription>AI impact on educational outcomes</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4 text-purple-500" />
@@ -618,14 +618,14 @@ export default function AIUsageDashboard() {
         {/* Reports Tab */}
         <TabsContent value="reports" className="space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <CardTitle>Usage Reports</CardTitle>
                 <CardDescription>Generate and export detailed reports</CardDescription>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <Select value={reportPeriod} onValueChange={(value: any) => setReportPeriod(value)}>
-                  <SelectTrigger className="w-32">
+                  <SelectTrigger className="w-full sm:w-32">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -634,16 +634,16 @@ export default function AIUsageDashboard() {
                     <SelectItem value="monthly">Monthly</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button onClick={generateReport}>
+                <Button onClick={generateReport} className="w-full sm:w-auto">
                   <Download className="h-4 w-4 mr-2" />
-                  Generate Report
+                  <span>Generate Report</span>
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {reports?.data?.map((report: any) => (
-                  <div key={report.id} className="flex items-center justify-between p-3 border rounded-lg">
+                {(reports as any[])?.map((report: any) => (
+                  <div key={report.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 border rounded-lg">
                     <div>
                       <p className="font-medium">
                         {report.period.charAt(0).toUpperCase() + report.period.slice(1)} Report
@@ -652,16 +652,17 @@ export default function AIUsageDashboard() {
                         {report.startDate} - {report.endDate}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+                      <div className="text-left sm:text-right">
                         <p className="text-sm font-medium">{report.totalCost}</p>
                         <p className="text-xs text-gray-500">{report.totalInteractions} interactions</p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 w-full sm:w-auto">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => exportReport(report.id, 'json')}
+                          className="flex-1 sm:flex-none"
                         >
                           JSON
                         </Button>
@@ -669,6 +670,7 @@ export default function AIUsageDashboard() {
                           variant="outline"
                           size="sm"
                           onClick={() => exportReport(report.id, 'csv')}
+                          className="flex-1 sm:flex-none"
                         >
                           CSV
                         </Button>
@@ -676,7 +678,7 @@ export default function AIUsageDashboard() {
                     </div>
                   </div>
                 ))}
-                {(!reports?.data || reports.data.length === 0) && (
+                {(!reports || (reports as any[])?.length === 0) && (
                   <div className="text-center py-8 text-gray-500">
                     No reports generated yet. Generate your first report to see usage insights.
                   </div>
