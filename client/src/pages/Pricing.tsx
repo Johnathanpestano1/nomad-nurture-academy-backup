@@ -151,23 +151,19 @@ export default function Pricing() {
       return;
     }
 
-    // For Global Citizen plan, initiate Stripe checkout
-    setSelectedPlan(planName);
-    try {
-      const response = await apiRequest('POST', '/api/pricing/create-checkout', {
-        planName,
-        childrenCount,
-        billingPeriod
-      });
-      const data = await response.json();
-      
-      if (data.sessionUrl) {
-        window.location.href = data.sessionUrl;
-      }
-    } catch (error) {
-      console.error('Failed to create checkout session:', error);
-      setSelectedPlan(null);
-    }
+    // For Global Citizen plan, redirect to Subscribe page with billing options
+    // Convert billing period format for the Subscribe page
+    const billingCycleMap: Record<string, string> = {
+      'month': 'monthly',
+      'quarter': 'quarterly',
+      'semi-annual': 'biannual',
+      'annual': 'annual'
+    };
+    
+    const billingCycle = billingCycleMap[billingPeriod] || 'annual';
+    
+    // Redirect to the Subscribe page with plan and billing cycle
+    window.location.href = `/subscribe?plan=global-citizen&billing=${billingCycle}`;
   };
 
   const explorerPricing = pricingData['explorer'];
@@ -406,21 +402,12 @@ export default function Pricing() {
               <div className="mt-8">
                 <Button 
                   onClick={() => handlePlanSelect('global-citizen')}
-                  disabled={loading || selectedPlan === 'global-citizen'}
+                  disabled={loading}
                   className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-3"
                   data-testid="button-select-global-citizen"
                 >
-                  {selectedPlan === 'global-citizen' ? (
-                    <>
-                      <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                      Creating checkout...
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="mr-2 w-4 h-4" />
-                      Go Premium
-                    </>
-                  )}
+                  <Zap className="mr-2 w-4 h-4" />
+                  Go Premium
                 </Button>
               </div>
             </CardContent>

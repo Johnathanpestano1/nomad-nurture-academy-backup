@@ -123,19 +123,28 @@ export default function Subscribe() {
     setIsProcessing(true);
     
     try {
-      // Check for Stripe secret key in environment
-      const hasStripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+      // Create Stripe checkout session
+      const response = await apiRequest('POST', '/api/stripe/create-checkout-session', {
+        billingCycle: selectedBilling.id,
+        childrenCount
+      });
       
-      if (!hasStripeKey) {
-        // Demo mode - create mock subscription
+      // Check if this is demo mode
+      if (response.demo) {
+        toast({
+          title: 'Demo Mode Active',
+          description: 'This is a test checkout. No real payment will be processed.',
+        });
+        
+        // Create demo subscription
         await apiRequest('POST', '/api/stripe/confirm-subscription', {
           billingCycle: selectedBilling.id,
           childrenCount
         });
         
         toast({
-          title: 'Demo Subscription Created',
-          description: 'Your demo Global Citizen subscription is active!',
+          title: 'Demo Subscription Created!',
+          description: 'Your Global Citizen subscription is now active in demo mode.',
         });
         
         setTimeout(() => {
@@ -143,12 +152,6 @@ export default function Subscribe() {
         }, 2000);
         return;
       }
-      
-      // Create Stripe checkout session
-      const response = await apiRequest('POST', '/api/stripe/create-checkout-session', {
-        billingCycle: selectedBilling.id,
-        childrenCount
-      });
       
       if (response.url) {
         // Redirect to Stripe Checkout

@@ -76,6 +76,17 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
     const userEmail = req.user.claims.email;
     const { billingCycle = 'annual', childrenCount = 1 } = req.body;
     
+    // Handle demo mode for when database is down
+    if (userId === 'demo-user-123') {
+      // In demo mode, return a mock checkout URL
+      return res.json({
+        sessionId: 'demo_session_' + Date.now(),
+        url: `/subscribe?demo=true&billing=${billingCycle}&success=pending`,
+        pricing: calculatePrice(billingCycle, childrenCount),
+        demo: true
+      });
+    }
+    
     // Validate billing cycle
     if (!BILLING_CYCLES[billingCycle as keyof typeof BILLING_CYCLES]) {
       return res.status(400).json({ error: 'Invalid billing cycle' });
