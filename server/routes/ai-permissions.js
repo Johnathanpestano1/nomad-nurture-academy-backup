@@ -27,6 +27,8 @@ router.get("/subscription-info", async (req, res) => {
       tier,
       features: {
         conversationsPerMonth: features.conversationsPerMonth,
+        dailyTokenLimit: features.dailyTokenLimit,
+        dailyRequestLimit: features.dailyRequestLimit,
         allowedModels: features.allowedModels,
         hasUnlimitedConversations: features.hasUnlimitedConversations,
         canAccessGPT4o: features.canAccessGPT4o,

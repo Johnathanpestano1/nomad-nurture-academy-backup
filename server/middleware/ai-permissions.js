@@ -137,12 +137,38 @@ export async function getMonthlyUsage(childId) {
 }
 
 /**
+ * Get daily token usage for a child
+ */
+export async function getDailyTokenUsage(childId) {
+  try {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const result = await db
+      .select({
+        totalTokens: sql`sum(${aiUsage.tokensUsed})`
+      })
+      .from(aiUsage)
+      .where(and(
+        eq(aiUsage.childId, childId),
+        gte(aiUsage.createdAt, startOfDay)
+      ));
+
+    return parseInt(result[0]?.totalTokens || 0);
+  } catch (error) {
+    console.error('Error getting daily token usage:', error);
+    return 0;
+  }
+}
+
+/**
  * Check usage limits and return enforcement result
  */
 export async function checkUsageLimits(userId, childId, requestedModel = 'deepseek') {
   const tier = await getUserSubscriptionTier(userId);
   const features = TIER_FEATURES[tier];
   const monthlyUsage = await getMonthlyUsage(childId);
+  const dailyTokenUsage = await getDailyTokenUsage(childId);
 
   const result = {
     canProceed: true,
@@ -151,6 +177,8 @@ export async function checkUsageLimits(userId, childId, requestedModel = 'deepse
     currentUsage: monthlyUsage,
     limit: features.conversationsPerMonth,
     percentUsed: features.conversationsPerMonth ? Math.round((monthlyUsage / features.conversationsPerMonth) * 100) : 0,
+    dailyTokenUsage,
+    dailyTokenLimit: features.dailyTokenLimit,
     shouldShowUpgradePrompt: false,
     shouldNotifyParent: false,
     suggestedUpgrade: null,
@@ -164,6 +192,29 @@ export async function checkUsageLimits(userId, childId, requestedModel = 'deepse
     result.suggestedUpgrade = tier === SUBSCRIPTION_TIERS.EXPLORER ? SUBSCRIPTION_TIERS.GLOBAL_CITIZEN : null;
     result.shouldShowUpgradePrompt = true;
     return result;
+  }
+
+  // Check daily token limits FIRST (more restrictive for Explorer tier)
+  if (features.dailyTokenLimit && dailyTokenUsage >= features.dailyTokenLimit) {
+    result.canProceed = false;
+    result.reason = `Daily limit of ${features.dailyTokenLimit.toLocaleString()} tokens reached. Your Explorer plan provides ${features.dailyTokenLimit.toLocaleString()} tokens per day per child`;
+    result.suggestedUpgrade = SUBSCRIPTION_TIERS.GLOBAL_CITIZEN;
+    result.shouldShowUpgradePrompt = true;
+    result.shouldNotifyParent = true;
+    return result;
+  }
+
+  // Check if approaching daily token limit (80% and 90% thresholds)
+  if (features.dailyTokenLimit) {
+    const tokenPercentUsed = (dailyTokenUsage / features.dailyTokenLimit) * 100;
+    
+    if (tokenPercentUsed >= 90) {
+      result.shouldNotifyParent = true;
+      result.shouldShowUpgradePrompt = true;
+      result.suggestedUpgrade = SUBSCRIPTION_TIERS.GLOBAL_CITIZEN;
+    } else if (tokenPercentUsed >= 80) {
+      result.shouldNotifyParent = true;
+    }
   }
 
   // Check conversation limits
@@ -235,14 +286,24 @@ export function requireAIAccess(options = {}) {
       const usageCheck = await checkUsageLimits(userId, childId, model);
       
       if (!usageCheck.canProceed) {
+        // Determine limit type for better messaging
+        let limitType = 'general';
+        if (usageCheck.reason?.includes('Daily limit') && usageCheck.reason?.includes('tokens')) {
+          limitType = 'daily_tokens';
+        } else if (usageCheck.reason?.includes('Monthly limit') && usageCheck.reason?.includes('conversations')) {
+          limitType = 'monthly_conversations';
+        }
+        
         return res.status(403).json({
           error: usageCheck.reason,
           tier: usageCheck.tier,
           currentUsage: usageCheck.currentUsage,
           limit: usageCheck.limit,
+          dailyTokenUsage: usageCheck.dailyTokenUsage,
+          dailyTokenLimit: usageCheck.dailyTokenLimit,
           upgradeRequired: true,
           suggestedUpgrade: usageCheck.suggestedUpgrade,
-          upgradePrompt: getUpgradePrompt(usageCheck.tier, usageCheck.suggestedUpgrade)
+          upgradePrompt: getUpgradePrompt(usageCheck.tier, usageCheck.suggestedUpgrade, limitType)
         });
       }
 
@@ -291,7 +352,7 @@ export function requireAIAccess(options = {}) {
 /**
  * Get upgrade prompt message
  */
-function getUpgradePrompt(currentTier, suggestedTier) {
+function getUpgradePrompt(currentTier, suggestedTier, limitType = 'general') {
   const tierDisplayNames = {
     [SUBSCRIPTION_TIERS.EXPLORER]: 'Explorer (Free)',
     [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'Global Citizen'
@@ -304,13 +365,22 @@ function getUpgradePrompt(currentTier, suggestedTier) {
     [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'unlimited AI usage, voice tutoring, all curricula (AU/UK/US), adaptive assessments, full offline mode, and priority support'
   };
 
+  let message = `Your ${currentDisplay} plan has reached its limits.`;
+  
+  if (limitType === 'daily_tokens') {
+    message = `You've reached your daily limit of 2,000 AI tokens on the ${currentDisplay} plan. Upgrade to ${suggestedDisplay} for unlimited daily usage!`;
+  } else if (limitType === 'monthly_conversations') {
+    message = `You've reached your monthly conversation limit on the ${currentDisplay} plan. Upgrade to ${suggestedDisplay} for unlimited conversations!`;
+  }
+
   return {
     title: `Upgrade to ${suggestedDisplay}`,
-    message: `Your ${currentDisplay} plan has reached its limits. Upgrade to ${suggestedDisplay} for ${benefits[suggestedTier]}.`,
+    message: `${message} Get ${benefits[suggestedTier]}.`,
     benefits: benefits[suggestedTier],
     upgradeUrl: '/pricing',
     currentTier,
-    suggestedTier
+    suggestedTier,
+    limitReached: limitType
   };
 }
 
