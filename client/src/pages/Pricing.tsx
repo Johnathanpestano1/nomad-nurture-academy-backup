@@ -185,7 +185,8 @@ export default function Pricing() {
 
         {/* Dynamic Pricing Calculator */}
         <div className="bg-white rounded-2xl shadow-lg p-8 mb-12 max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center mb-8">Your Custom Pricing</h2>
+          <h2 className="text-2xl font-bold text-center mb-2">Your Custom Pricing</h2>
+          <p className="text-sm text-gray-500 text-center mb-6">All prices in USD</p>
           
           {/* Controls */}
           <div className="grid md:grid-cols-2 gap-8 mb-8">

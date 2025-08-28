@@ -284,6 +284,7 @@ export default function Subscribe() {
                 <span className="text-3xl font-bold">{selectedPlan.price}</span>
                 <div className="text-sm text-muted-foreground mt-1">{selectedPlan.period}</div>
                 <div className="text-sm font-medium mt-2">{selectedPlan.totalBill}</div>
+                <div className="text-xs text-muted-foreground mt-1">All prices in USD</div>
                 {selectedPlan.savings && (
                   <div className="text-sm text-green-600 mt-1">{selectedPlan.savings}</div>
                 )}
