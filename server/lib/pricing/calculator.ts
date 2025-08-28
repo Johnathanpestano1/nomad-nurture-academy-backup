@@ -173,11 +173,11 @@ export function getPlanFeatures(planName: string): {
   switch (planName) {
     case 'explorer':
       return {
-        dailyTokenLimit: 10000,
-        dailyRequestLimit: 20,
+        dailyTokenLimit: 2000,
+        dailyRequestLimit: 5,
         features: [
-          'Text-based AI tutoring only',
-          'Single country curriculum (parent chooses)',
+          'Basic text tutoring only',
+          'Single country curriculum (parent chooses)', 
           'Basic assessments and weekly summary',
           'Community support',
           'Limited offline packs'

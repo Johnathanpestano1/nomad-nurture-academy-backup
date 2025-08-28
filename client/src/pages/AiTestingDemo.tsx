@@ -442,14 +442,18 @@ export default function AiTestingDemo() {
 
               <div className="grid gap-4 md:grid-cols-3">
                 <Card className="p-4">
-                  <h4 className="font-medium mb-2">Freemium Tier (Current)</h4>
+                  <h4 className="font-medium mb-2">Explorer (Free)</h4>
                   <ul className="text-sm space-y-1">
-                    <li>✓ 10K daily tokens</li>
-                    <li>✓ 20 daily requests</li>
-                    <li>✓ Text tutoring</li>
+                    <li>✓ 2K daily tokens</li>
+                    <li>✓ 5 daily requests</li>
+                    <li>✓ Basic text tutoring</li>
                     <li>✗ Voice interactions</li>
                     <li>✗ Advanced analytics</li>
+                    <li>✗ Multiple curricula</li>
                   </ul>
+                  <div className="mt-2 text-xs text-orange-600">
+                    Limited features - upgrade for full experience
+                  </div>
                 </Card>
 
                 <Card className="p-4 border-blue-200">

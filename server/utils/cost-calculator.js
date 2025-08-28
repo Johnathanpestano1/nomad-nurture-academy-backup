@@ -47,9 +47,9 @@ const API_PRICING = {
 // Subscription tier limits and multipliers
 const SUBSCRIPTION_TIERS = {
   explorer: {
-    monthly_limit: 300, // requests
+    monthly_limit: 150, // requests (5 per day * 30 days)
     cost_multiplier: 0, // Free tier
-    features: ['deepseek_only', 'text_only'],
+    features: ['deepseek_only', 'text_only', 'basic_tutoring'],
     overage_rate: null // No overage, hard limit
   },
   global_citizen: {

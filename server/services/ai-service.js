@@ -3,11 +3,11 @@ import { storage } from "../storage.js";
 // Pricing tiers and limits
 const TIER_LIMITS = {
   freemium: {
-    dailyTokens: 10000,
-    monthlyTokens: 100000,
-    dailyRequests: 20,
-    monthlyRequests: 200,
-    features: ['text_tutoring', 'basic_assessments']
+    dailyTokens: 2000,
+    monthlyTokens: 60000, // 2000 * 30 days
+    dailyRequests: 5,
+    monthlyRequests: 150, // 5 * 30 days
+    features: ['text_tutoring'] // Remove basic_assessments to keep it minimal
   },
   basic: {
     dailyTokens: 50000,

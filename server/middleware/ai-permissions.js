@@ -11,22 +11,22 @@ export const SUBSCRIPTION_TIERS = {
 // Tier features and limits (based on pricing page)
 export const TIER_FEATURES = {
   [SUBSCRIPTION_TIERS.EXPLORER]: {
-    // Free tier limits
-    dailyTokenLimit: 10000, // 10,000 tokens per day per child
-    dailyRequestLimit: 20, // 20 AI requests per day per child
-    conversationsPerMonth: 600, // ~20 per day x 30 days
+    // Free tier limits - reduced to encourage upgrades
+    dailyTokenLimit: 2000, // 2,000 tokens per day per child
+    dailyRequestLimit: 5, // 5 AI requests per day per child
+    conversationsPerMonth: 150, // ~5 per day x 30 days
     allowedModels: ['deepseek'], // Text-only with DeepSeek
     hasUnlimitedConversations: false,
     canAccessGPT4o: false,
     hasAdvancedFeatures: false,
     hasPrioritySupport: false,
-    hasVoiceEnabled: true, // Voice AI tutoring included
+    hasVoiceEnabled: false, // Voice AI removed from free tier
     curriculumAccess: 'single', // Single country curriculum
     assessmentType: 'basic', // Basic assessments
-    analyticsLevel: 'advanced', // Advanced analytics included
+    analyticsLevel: 'basic', // Basic analytics only
     offlineMode: 'limited', // Limited offline packs
-    portfolioExports: true, // Progress exports included
-    supportLevel: 'email' // Email support
+    portfolioExports: false, // Remove from free tier
+    supportLevel: 'community' // Community support only
   },
   [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: {
     // Paid tier ($12.80/month)

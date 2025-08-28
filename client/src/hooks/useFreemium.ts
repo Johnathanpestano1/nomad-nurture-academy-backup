@@ -33,9 +33,9 @@ interface SubscriptionInfo {
 
 export const FREEMIUM_LIMITS: Record<string, FreemiumLimits> = {
   free: {
-    activitiesPerDay: 3,
-    activitiesPerWeek: 15,
-    activitiesPerMonth: 50,
+    activitiesPerDay: 2, // Reduced from 3
+    activitiesPerWeek: 10, // Reduced from 15
+    activitiesPerMonth: 30, // Reduced from 50
     childrenMax: 1,
     parentDashboardAccess: false,
     advancedAnalytics: false,
