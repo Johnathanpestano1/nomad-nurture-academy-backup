@@ -45,7 +45,7 @@ const SubscriptionStatus = React.memo<SubscriptionStatusProps>(({ subscriptionIn
             </h3>
             <p className="text-blue-700 text-sm">
               {subscriptionInfo.plan === 'explorer' 
-                ? `${subscriptionInfo.features.dailyTokenLimit?.toLocaleString() || '10,000'} tokens/day • ${subscriptionInfo.features.dailyRequestLimit || 20} AI requests/day`
+                ? `${subscriptionInfo.features.dailyTokenLimit?.toLocaleString() || '2,000'} tokens/day • ${subscriptionInfo.features.dailyRequestLimit || 5} AI requests/day`
                 : 'Unlimited AI usage • All features unlocked'
               }
             </p>

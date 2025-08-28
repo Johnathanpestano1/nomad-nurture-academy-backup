@@ -1001,8 +1001,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           dailyUsage: [] // Could calculate daily breakdown here
         },
         limits: {
-          dailyTokenLimit: 10000, // 10,000 tokens for Explorer
-          dailyRequestLimit: 20, // 20 requests for Explorer
+          dailyTokenLimit: 2000, // 2,000 tokens for Explorer
+          dailyRequestLimit: 5, // 5 requests for Explorer
           monthlyBudgetCents: null
         },
         recentInteractions: conversations.slice(0, 10).map(conv => ({
