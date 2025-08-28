@@ -1233,19 +1233,17 @@ export const seedDataConfig = {
   subscriptionTiers: [
     {
       tierName: "explorer" as const,
-      dailyTokenLimit: 10000, // 10,000 tokens per day per child
-      dailyRequestLimit: 20, // 20 AI requests per day per child
+      dailyTokenLimit: 2000, // 2,000 tokens per day per child
+      dailyRequestLimit: null, // Track by tokens, not requests
       features: [
-        "10,000 tokens per day per child",
-        "20 AI requests per day per child",
-        "First lesson AI tutoring daily",
+        "2,000 tokens per day per child",
+        "Text-based AI learning only",
         "Single country curriculum",
         "Basic assessments & weekly summaries",
         "Community support",
         "Limited offline packs",
-        "Voice AI tutoring",
+        "Voice AI training",
         "Advanced analytics",
-        "Progress exports",
         "Email support"
       ],
       priceCents: 0, // Free tier
