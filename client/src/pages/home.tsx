@@ -18,7 +18,8 @@ import {
   Users,
   Settings,
   Plane,
-  UserPlus
+  UserPlus,
+  BarChart3
 } from "lucide-react";
 
 export default function Home() {
@@ -135,6 +136,14 @@ export default function Home() {
                         >
                           <UserPlus className="mr-2 w-4 h-4" />
                           Manage Child Profiles
+                        </Button>
+                        <Button 
+                          onClick={() => setLocation('/comprehensive-analytics')}
+                          className="w-full bg-violet-600 hover:bg-violet-700 text-white"
+                          data-testid="button-comprehensive-analytics"
+                        >
+                          <BarChart3 className="mr-2 w-4 h-4" />
+                          Comprehensive Analytics
                         </Button>
                         <Button 
                           onClick={handleCustomizeCurriculum}

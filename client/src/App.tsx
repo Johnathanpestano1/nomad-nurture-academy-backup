@@ -41,6 +41,7 @@ import AssessmentTake from './pages/AssessmentTake';
 import AssessmentResults from './pages/AssessmentResults';
 import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
+import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
+      <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/child-profiles" component={ChildProfileManagement} />
       <Route path="/enhanced-dashboard" component={OptimizedEnhancedParentDashboard} />

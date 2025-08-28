@@ -1703,6 +1703,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Usage Analytics Routes
   app.use('/api/ai-analytics', aiUsageAnalyticsRoutes);
   
+  // Parent Analytics Dashboard Routes
+  const parentAnalyticsRoutes = await import('./routes/parent-analytics');
+  app.use('/api/parent-analytics', parentAnalyticsRoutes.default);
+  
   // Content Management System
   app.use('/api/cms', cmsRoutes);
   
