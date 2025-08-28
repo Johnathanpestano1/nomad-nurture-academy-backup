@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, memo, lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,28 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  Area,
-  AreaChart,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar
-} from 'recharts';
 import {
   Brain,
   TrendingUp,
@@ -56,8 +34,37 @@ import {
   School
 } from 'lucide-react';
 
+// Lazy load heavy chart components
+const BarChart = lazy(() => import('recharts').then(module => ({ default: module.BarChart })));
+const Bar = lazy(() => import('recharts').then(module => ({ default: module.Bar })));
+const LineChart = lazy(() => import('recharts').then(module => ({ default: module.LineChart })));
+const Line = lazy(() => import('recharts').then(module => ({ default: module.Line })));
+const PieChart = lazy(() => import('recharts').then(module => ({ default: module.PieChart })));
+const Pie = lazy(() => import('recharts').then(module => ({ default: module.Pie })));
+const Cell = lazy(() => import('recharts').then(module => ({ default: module.Cell })));
+const XAxis = lazy(() => import('recharts').then(module => ({ default: module.XAxis })));
+const YAxis = lazy(() => import('recharts').then(module => ({ default: module.YAxis })));
+const CartesianGrid = lazy(() => import('recharts').then(module => ({ default: module.CartesianGrid })));
+const Tooltip = lazy(() => import('recharts').then(module => ({ default: module.Tooltip })));
+const Legend = lazy(() => import('recharts').then(module => ({ default: module.Legend })));
+const ResponsiveContainer = lazy(() => import('recharts').then(module => ({ default: module.ResponsiveContainer })));
+const Area = lazy(() => import('recharts').then(module => ({ default: module.Area })));
+const AreaChart = lazy(() => import('recharts').then(module => ({ default: module.AreaChart })));
+const RadarChart = lazy(() => import('recharts').then(module => ({ default: module.RadarChart })));
+const PolarGrid = lazy(() => import('recharts').then(module => ({ default: module.PolarGrid })));
+const PolarAngleAxis = lazy(() => import('recharts').then(module => ({ default: module.PolarAngleAxis })));
+const PolarRadiusAxis = lazy(() => import('recharts').then(module => ({ default: module.PolarRadiusAxis })));
+const Radar = lazy(() => import('recharts').then(module => ({ default: module.Radar })));
+
 // Color palette for charts
 const COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'];
+
+// Chart loading component
+const ChartLoader = () => (
+  <div className="flex items-center justify-center h-[300px]">
+    <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+  </div>
+);
 
 interface ComprehensiveAnalytics {
   overview: {
@@ -181,6 +188,111 @@ interface ComprehensiveAnalytics {
   };
 }
 
+// Memoized Overview Cards Component
+const OverviewCards = memo(({ overview }: { overview: ComprehensiveAnalytics['overview'] }) => {
+  const formatCurrency = useCallback((cents: number) => `$${(cents / 100).toFixed(2)}`, []);
+  
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <Users className="w-8 h-8 text-blue-500" />
+            <span className="text-2xl font-bold">{overview.totalChildren}</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Total Children</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <School className="w-8 h-8 text-green-500" />
+            <span className="text-2xl font-bold">{overview.activeLearners}</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Active Learners</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <Clock className="w-8 h-8 text-purple-500" />
+            <span className="text-2xl font-bold">{overview.totalLearningHours}h</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Learning Hours</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <Activity className="w-8 h-8 text-orange-500" />
+            <span className="text-2xl font-bold">{overview.averageEngagement}%</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Engagement</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <DollarSign className="w-8 h-8 text-red-500" />
+            <span className="text-2xl font-bold">{formatCurrency(overview.monthlySpend)}</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Monthly Spend</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <TrendingUp className="w-8 h-8 text-emerald-500" />
+            <span className="text-2xl font-bold">{formatCurrency(overview.projectedSpend)}</span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">Projected</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+});
+
+OverviewCards.displayName = 'OverviewCards';
+
+// Memoized Child Usage Card Component
+const ChildUsageCard = memo(({ child, formatCurrency }: { 
+  child: ComprehensiveAnalytics['aiUsage']['byChild'][0];
+  formatCurrency: (cents: number) => string;
+}) => {
+  const formatNumber = useCallback((num: number) => num.toLocaleString(), []);
+  
+  return (
+    <div className="flex items-center justify-between p-3 border rounded-lg">
+      <div className="flex-1">
+        <div className="flex items-center gap-2">
+          <span className="font-medium">{child.childName}</span>
+          <Badge variant="outline">{child.age}y</Badge>
+          <Badge variant={
+            child.engagementLevel === 'High' ? 'default' : 
+            child.engagementLevel === 'Medium' ? 'secondary' : 'outline'
+          }>
+            {child.engagementLevel} Engagement
+          </Badge>
+        </div>
+        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+          <span>{formatNumber(child.totalTokens)} tokens</span>
+          <span>{formatCurrency(child.totalCost)}</span>
+          <span>{child.conversationCount} conversations</span>
+          <span>{child.averageScore}% avg score</span>
+        </div>
+      </div>
+      <Progress value={child.learningProgress} className="w-24" />
+    </div>
+  );
+});
+
+ChildUsageCard.displayName = 'ChildUsageCard';
+
 export default function ComprehensiveAnalytics() {
   const { toast } = useToast();
   const [selectedChild, setSelectedChild] = useState<string>('all');
@@ -197,7 +309,12 @@ export default function ComprehensiveAnalytics() {
     queryKey: ['/api/children'],
   });
 
-  const exportAnalytics = async () => {
+  // Memoized formatters
+  const formatCurrency = useCallback((cents: number) => `$${(cents / 100).toFixed(2)}`, []);
+  const formatNumber = useCallback((num: number) => num.toLocaleString(), []);
+
+  // Memoized export function
+  const exportAnalytics = useCallback(async () => {
     try {
       const params = new URLSearchParams({
         format: exportFormat,
@@ -242,10 +359,36 @@ export default function ComprehensiveAnalytics() {
         variant: "destructive",
       });
     }
-  };
+  }, [exportFormat, timeRange, selectedChild, toast]);
 
-  const formatCurrency = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-  const formatNumber = (num: number) => num.toLocaleString();
+  // Memoized chart data transformations
+  const modelDistributionData = useMemo(() => {
+    if (!analytics) return [];
+    return [
+      { name: 'DeepSeek', value: analytics.aiUsage.byModel.deepseek.tokens },
+      { name: 'OpenAI', value: analytics.aiUsage.byModel.openai.tokens }
+    ];
+  }, [analytics?.aiUsage.byModel]);
+
+  const dailyTrendsData = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.aiUsage.dailyTrends;
+  }, [analytics?.aiUsage.dailyTrends]);
+
+  const topicAnalysisData = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.aiUsage.topicAnalysis;
+  }, [analytics?.aiUsage.topicAnalysis]);
+
+  const subjectMasteryData = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.educational.subjectMastery;
+  }, [analytics?.educational.subjectMastery]);
+
+  const learningVelocityData = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.educational.learningVelocity;
+  }, [analytics?.educational.learningVelocity]);
 
   if (isLoading) {
     return (
@@ -310,68 +453,8 @@ export default function ComprehensiveAnalytics() {
         </div>
       </div>
 
-      {/* Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <Users className="w-8 h-8 text-blue-500" />
-              <span className="text-2xl font-bold">{analytics.overview.totalChildren}</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Total Children</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <School className="w-8 h-8 text-green-500" />
-              <span className="text-2xl font-bold">{analytics.overview.activeLearners}</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Active Learners</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <Clock className="w-8 h-8 text-purple-500" />
-              <span className="text-2xl font-bold">{analytics.overview.totalLearningHours}h</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Learning Hours</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <Activity className="w-8 h-8 text-orange-500" />
-              <span className="text-2xl font-bold">{analytics.overview.averageEngagement}%</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Engagement</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <DollarSign className="w-8 h-8 text-red-500" />
-              <span className="text-2xl font-bold">{formatCurrency(analytics.overview.monthlySpend)}</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Monthly Spend</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <TrendingUp className="w-8 h-8 text-emerald-500" />
-              <span className="text-2xl font-bold">{formatCurrency(analytics.overview.projectedSpend)}</span>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">Projected</p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Overview Cards - Memoized Component */}
+      <OverviewCards overview={analytics.overview} />
 
       {/* Main Analytics Tabs */}
       <Tabs defaultValue="ai-usage" className="space-y-4">
@@ -392,18 +475,20 @@ export default function ComprehensiveAnalytics() {
                 <CardDescription>Tokens, costs, and conversations over time</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={analytics.aiUsage.dailyTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis yAxisId="left" />
-                    <YAxis yAxisId="right" orientation="right" />
-                    <Tooltip />
-                    <Legend />
-                    <Line yAxisId="left" type="monotone" dataKey="tokens" stroke="#8b5cf6" name="Tokens" />
-                    <Line yAxisId="right" type="monotone" dataKey="conversations" stroke="#10b981" name="Conversations" />
-                  </LineChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartLoader />}>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={dailyTrendsData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis yAxisId="left" />
+                      <YAxis yAxisId="right" orientation="right" />
+                      <Tooltip />
+                      <Legend />
+                      <Line yAxisId="left" type="monotone" dataKey="tokens" stroke="#8b5cf6" name="Tokens" />
+                      <Line yAxisId="right" type="monotone" dataKey="conversations" stroke="#10b981" name="Conversations" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </Suspense>
               </CardContent>
             </Card>
 
@@ -414,27 +499,26 @@ export default function ComprehensiveAnalytics() {
                 <CardDescription>DeepSeek vs OpenAI usage</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={[
-                        { name: 'DeepSeek', value: analytics.aiUsage.byModel.deepseek.tokens },
-                        { name: 'OpenAI', value: analytics.aiUsage.byModel.openai.tokens }
-                      ]}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      <Cell fill="#8b5cf6" />
-                      <Cell fill="#3b82f6" />
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartLoader />}>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={modelDistributionData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        <Cell fill="#8b5cf6" />
+                        <Cell fill="#3b82f6" />
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Suspense>
               </CardContent>
             </Card>
           </div>
@@ -446,17 +530,19 @@ export default function ComprehensiveAnalytics() {
               <CardDescription>AI usage by learning topic and effectiveness</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={analytics.aiUsage.topicAnalysis}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="topic" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="conversations" fill="#8b5cf6" name="Conversations" />
-                  <Bar dataKey="avgEffectiveness" fill="#10b981" name="Effectiveness %" />
-                </BarChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<ChartLoader />}>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={topicAnalysisData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="topic" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="conversations" fill="#8b5cf6" name="Conversations" />
+                    <Bar dataKey="avgEffectiveness" fill="#10b981" name="Effectiveness %" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Suspense>
             </CardContent>
           </Card>
 
@@ -469,27 +555,11 @@ export default function ComprehensiveAnalytics() {
             <CardContent>
               <div className="space-y-4">
                 {analytics.aiUsage.byChild.map((child) => (
-                  <div key={child.childId} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{child.childName}</span>
-                        <Badge variant="outline">{child.age}y</Badge>
-                        <Badge variant={
-                          child.engagementLevel === 'High' ? 'default' : 
-                          child.engagementLevel === 'Medium' ? 'secondary' : 'outline'
-                        }>
-                          {child.engagementLevel} Engagement
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                        <span>{formatNumber(child.totalTokens)} tokens</span>
-                        <span>{formatCurrency(child.totalCost)}</span>
-                        <span>{child.conversationCount} conversations</span>
-                        <span>{child.averageScore}% avg score</span>
-                      </div>
-                    </div>
-                    <Progress value={child.learningProgress} className="w-24" />
-                  </div>
+                  <ChildUsageCard 
+                    key={child.childId} 
+                    child={child} 
+                    formatCurrency={formatCurrency}
+                  />
                 ))}
               </div>
             </CardContent>
@@ -506,16 +576,18 @@ export default function ComprehensiveAnalytics() {
                 <CardDescription>Progress and AI assistance by subject</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <RadarChart data={analytics.educational.subjectMastery}>
-                    <PolarGrid />
-                    <PolarAngleAxis dataKey="subject" />
-                    <PolarRadiusAxis angle={90} domain={[0, 100]} />
-                    <Radar name="Mastery %" dataKey="mastery" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} />
-                    <Radar name="Average Score" dataKey="averageScore" stroke="#10b981" fill="#10b981" fillOpacity={0.6} />
-                    <Legend />
-                  </RadarChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartLoader />}>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <RadarChart data={subjectMasteryData}>
+                      <PolarGrid />
+                      <PolarAngleAxis dataKey="subject" />
+                      <PolarRadiusAxis angle={90} domain={[0, 100]} />
+                      <Radar name="Mastery %" dataKey="mastery" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} />
+                      <Radar name="Average Score" dataKey="averageScore" stroke="#10b981" fill="#10b981" fillOpacity={0.6} />
+                      <Legend />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                </Suspense>
               </CardContent>
             </Card>
 
@@ -526,17 +598,19 @@ export default function ComprehensiveAnalytics() {
                 <CardDescription>Progress with and without AI assistance</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={analytics.educational.learningVelocity}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Area type="monotone" dataKey="withAI" stackId="1" stroke="#8b5cf6" fill="#8b5cf6" name="With AI" />
-                    <Area type="monotone" dataKey="withoutAI" stackId="2" stroke="#ec4899" fill="#ec4899" name="Without AI" />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartLoader />}>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <AreaChart data={learningVelocityData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Area type="monotone" dataKey="withAI" stackId="1" stroke="#8b5cf6" fill="#8b5cf6" name="With AI" />
+                      <Area type="monotone" dataKey="withoutAI" stackId="2" stroke="#ec4899" fill="#ec4899" name="Without AI" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </Suspense>
               </CardContent>
             </Card>
           </div>
