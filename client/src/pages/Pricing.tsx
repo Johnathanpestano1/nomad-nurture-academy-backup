@@ -46,30 +46,36 @@ const formatPrice = (cents: number): string => {
 };
 
 const explorerFeatures: PlanFeature[] = [
-  { text: "10,000 tokens per day per child", included: true },
-  { text: "20 AI requests per day per child", included: true },
-  { text: "Text-based AI tutoring only", included: true },
-  { text: "Single country curriculum (parent chooses)", included: true },
-  { text: "Basic assessments and weekly summary", included: true },
-  { text: "Community support", included: true },
-  { text: "Limited offline packs", included: true },
-  { text: "Voice AI tutoring", included: false },
-  { text: "All curricula (AU/UK/US)", included: false },
-  { text: "Advanced analytics", included: false },
-  { text: "Portfolio exports", included: false },
-  { text: "Email support", included: false },
+  { text: "✨ 10,000 tokens per day per child", included: true, highlight: true },
+  { text: "🤖 20 AI requests per day per child", included: true, highlight: true },
+  { text: "🗣️ Voice AI tutoring included", included: true },
+  { text: "📚 First lesson AI tutoring daily", included: true },
+  { text: "🌍 Single country curriculum", included: true },
+  { text: "📊 Advanced analytics", included: true },
+  { text: "📁 Progress exports", included: true },
+  { text: "✉️ Email support", included: true },
+  { text: "📝 Basic assessments & weekly summaries", included: true },
+  { text: "📥 Limited offline packs", included: true },
+  { text: "💬 Community support", included: true },
+  { text: "🌐 All curricula (AU/UK/US)", included: false },
+  { text: "🎯 Adaptive assessments", included: false },
+  { text: "🌙 Full offline mode", included: false },
+  { text: "⚡ Priority support", included: false },
 ];
 
 const globalCitizenFeatures: PlanFeature[] = [
-  { text: "Unlimited AI use (fair use policy)", included: true, highlight: true },
-  { text: "Text + Voice AI tutoring", included: true, highlight: true },
-  { text: "All curricula (AU/UK/US)", included: true, highlight: true },
-  { text: "Adaptive assessments", included: true },
-  { text: "Advanced analytics", included: true },
-  { text: "Full offline mode", included: true },
-  { text: "Portfolio exports", included: true },
-  { text: "Email support", included: true },
-  { text: "Priority support", included: true, highlight: true },
+  { text: "🚀 Unlimited AI use (fair use policy)", included: true, highlight: true },
+  { text: "🎤 Text + Voice AI tutoring", included: true, highlight: true },
+  { text: "🌐 All curricula (AU/UK/US)", included: true, highlight: true },
+  { text: "⚡ Priority support", included: true, highlight: true },
+  { text: "🎯 Adaptive assessments", included: true },
+  { text: "📊 Advanced analytics", included: true },
+  { text: "🌙 Full offline mode", included: true },
+  { text: "📁 Portfolio exports", included: true },
+  { text: "✉️ Email + Priority support", included: true },
+  { text: "🤖 Access to GPT-4o & DeepSeek models", included: true, highlight: true },
+  { text: "👨‍👩‍👧‍👦 Perfect for multi-child families", included: true },
+  { text: "🎓 Professional learning reports", included: true },
 ];
 
 export default function Pricing() {
@@ -108,14 +114,14 @@ export default function Pricing() {
             planName: plan,
             childrenCount,
             billingPeriod,
-            baseCostPerChild: plan === 'explorer' ? 0 : 1600,
-            baseCostTotal: plan === 'explorer' ? 0 : 1600 * childrenCount,
-            subtotal: plan === 'explorer' ? 0 : 1600 * childrenCount * (billingPeriod === 'month' ? 1 : billingPeriod === 'quarter' ? 3 : billingPeriod === 'semi-annual' ? 6 : 12),
+            baseCostPerChild: plan === 'explorer' ? 0 : 1280,
+            baseCostTotal: plan === 'explorer' ? 0 : 1280 * childrenCount,
+            subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * (billingPeriod === 'month' ? 1 : billingPeriod === 'quarter' ? 3 : billingPeriod === 'semi-annual' ? 6 : 12),
             siblingDiscount: { percentage: 0, amount: 0 },
             termDiscount: { percentage: 0, amount: 0 },
             totalDiscount: 0,
-            finalAmount: plan === 'explorer' ? 0 : 1600 * childrenCount,
-            effectiveMonthlyRate: plan === 'explorer' ? 0 : 1600 * childrenCount,
+            finalAmount: plan === 'explorer' ? 0 : 1280 * childrenCount,
+            effectiveMonthlyRate: plan === 'explorer' ? 0 : 1280 * childrenCount,
             appliedDiscounts: []
           };
         }
@@ -227,12 +233,16 @@ export default function Pricing() {
       <div className="container mx-auto px-4 py-16">
         {/* Header */}
         <div className="text-center mb-16">
+          <Badge className="inline-flex items-center gap-1 mb-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-1">
+            <Sparkles className="w-4 h-4" />
+            Simplified Pricing - Only 2 Plans!
+          </Badge>
           <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent leading-tight py-2">
-            Choose Your Learning Adventure
+            Simple, Transparent Pricing
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            World-class multicultural education that adapts to your family's journey. 
-            Start free or unlock the full experience with our family-friendly plans.
+            Start free with Explorer or unlock unlimited AI-powered learning with Global Citizen.
+            No hidden fees, no surprises - just world-class education for your worldschooling family.
           </p>
         </div>
 
@@ -278,7 +288,7 @@ export default function Pricing() {
                   const calculateTotalForPeriod = () => {
                     if (!globalCitizenPricing || option.value === 'month') return null;
                     
-                    const basePricePerChild = 1600; // $16.00 in cents
+                    const basePricePerChild = 1280; // $12.80 in cents
                     const periodMultiplier = option.value === 'quarter' ? 3 : 
                                            option.value === 'semi-annual' ? 6 : 12;
                     const baseCostTotal = basePricePerChild * childrenCount * periodMultiplier;
@@ -354,11 +364,14 @@ export default function Pricing() {
               <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-8 h-8 text-green-600" />
               </div>
-              <CardTitle className="text-2xl font-bold">Explorer</CardTitle>
-              <p className="text-gray-600">Perfect for getting started</p>
+              <CardTitle className="text-3xl font-bold">Explorer</CardTitle>
+              <p className="text-gray-600 font-medium">Perfect for getting started</p>
               <div className="mt-6">
-                <div className="text-4xl font-bold text-green-600">FREE</div>
-                <div className="text-sm text-gray-500">Forever</div>
+                <div className="text-5xl font-bold text-green-600">FREE</div>
+                <div className="text-sm text-gray-500 font-medium">Forever • No credit card required</div>
+                <div className="mt-2 text-xs bg-green-100 text-green-800 px-3 py-1 rounded-full inline-block font-medium">
+                  10,000 tokens/day • 20 AI requests/day
+                </div>
               </div>
             </CardHeader>
             <CardContent className="pt-0 flex flex-col flex-1">
@@ -412,8 +425,8 @@ export default function Pricing() {
               <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-purple-200 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Globe className="w-8 h-8 text-blue-600" />
               </div>
-              <CardTitle className="text-2xl font-bold">Global Citizen</CardTitle>
-              <p className="text-gray-600">Complete worldschooling solution</p>
+              <CardTitle className="text-3xl font-bold">Global Citizen</CardTitle>
+              <p className="text-gray-600 font-medium">Unlimited AI-powered learning</p>
               <div className="mt-6">
                 {loading ? (
                   <div className="animate-pulse">
@@ -427,6 +440,9 @@ export default function Pricing() {
                     <div className="text-sm text-gray-500">
                       per month • {childrenCount} {childrenCount === 1 ? 'child' : 'children'}
                     </div>
+                    <div className="mt-2 text-xs bg-blue-100 text-blue-800 px-3 py-1 rounded-full inline-block font-medium">
+                      Unlimited AI • All features unlocked
+                    </div>
                     {globalCitizenPricing.totalDiscount > 0 && (
                       <div className="text-sm text-green-600 font-medium mt-1">
                         Save {formatPrice(globalCitizenPricing.totalDiscount)} {billingPeriod === 'annual' ? 'per year' : billingPeriod !== 'month' ? `per ${getBillingPeriodLabel(billingPeriod).toLowerCase()}` : 'monthly'}
@@ -434,7 +450,7 @@ export default function Pricing() {
                     )}
                   </>
                 ) : (
-                  <div className="text-4xl font-bold text-blue-600">$16</div>
+                  <div className="text-4xl font-bold text-blue-600">$12.80</div>
                 )}
               </div>
             </CardHeader>

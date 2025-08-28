@@ -513,26 +513,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Pricing API routes
   app.get('/api/pricing/plans', async (req, res) => {
     try {
-      // Use in-memory pricing plans
+      // Use simplified two-tier pricing plans
       const plans = [
         {
-          id: 'free',
-          name: 'free',
-          displayName: 'Free Tier',
-          description: 'Perfect for getting started',
+          id: 'explorer',
+          name: 'explorer',
+          displayName: 'Explorer',
+          description: 'Perfect for getting started - FREE forever',
           basePriceUsd: 0,
           includedChildren: 1,
           additionalChildPriceUsd: 0,
+          dailyTokenLimit: 10000,
+          dailyRequestLimit: 20,
+          features: [
+            '10,000 tokens per day per child',
+            '20 AI requests per day per child',
+            'Voice AI tutoring',
+            'Single country curriculum',
+            'Advanced analytics',
+            'Progress exports',
+            'Email support'
+          ],
           isActive: true
         },
         {
-          id: 'pro',
-          name: 'pro',
-          displayName: 'Pro Plan',
-          description: 'Complete per-child subscription',
+          id: 'global-citizen',
+          name: 'global-citizen',
+          displayName: 'Global Citizen',
+          description: 'Unlimited AI-powered learning',
           basePriceUsd: 1280, // $12.80 per month per child
           includedChildren: 1,
           additionalChildPriceUsd: 0,
+          dailyTokenLimit: null, // unlimited
+          dailyRequestLimit: null, // unlimited
+          features: [
+            'Unlimited AI use (fair use policy)',
+            'Text + Voice AI tutoring',
+            'All curricula (AU/UK/US)',
+            'Adaptive assessments',
+            'Advanced analytics',
+            'Full offline mode',
+            'Portfolio exports',
+            'Priority support'
+          ],
           isActive: true
         }
       ];

@@ -13,6 +13,8 @@ interface SubscriptionInfo {
     dailyRequestLimit: number | null;
     modelAccess: string[];
     voiceEnabled: boolean;
+    curriculumAccess?: string;
+    supportLevel?: string;
   };
 }
 
@@ -30,13 +32,21 @@ const SubscriptionStatus = React.memo<SubscriptionStatusProps>(({ subscriptionIn
       <CardContent className="pt-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-blue-900 mb-1">
-              {subscriptionInfo.plan === 'explorer' ? 'Explorer Plan' : 'Global Citizen Plan'}
+            <h3 className="font-semibold text-blue-900 mb-1 flex items-center gap-2">
+              {subscriptionInfo.plan === 'explorer' ? (
+                <>
+                  <span className="text-green-600">✨</span> Explorer Plan
+                </>
+              ) : (
+                <>
+                  <span className="text-blue-600">🌐</span> Global Citizen Plan
+                </>
+              )}
             </h3>
             <p className="text-blue-700 text-sm">
               {subscriptionInfo.plan === 'explorer' 
-                ? `${subscriptionInfo.features.dailyRequestLimit || 0} daily AI requests • Text-only`
-                : 'Unlimited AI usage • Voice + Text'
+                ? `${subscriptionInfo.features.dailyTokenLimit?.toLocaleString() || '10,000'} tokens/day • ${subscriptionInfo.features.dailyRequestLimit || 20} AI requests/day`
+                : 'Unlimited AI usage • All features unlocked'
               }
             </p>
           </div>
