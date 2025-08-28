@@ -10,6 +10,7 @@ import { aiClient } from "./services/ai-client";
 import { tokenTracker } from "./services/token-tracker";
 import { AIProvider, getRecommendedProvider } from "./config/ai-config";
 import { contentIngestion } from "./contentIngestion";
+import { AssessmentService } from "./services/assessment-service";
 import { 
   insertChildProfileSchema,
   insertCurriculumModuleSchema,
@@ -25,15 +26,18 @@ import {
   activities, 
   activityProgress,
   assessments,
+  assessmentAttempts,
+  children,
   achievements,
   pricingPlans,
   subscriptionDiscounts,
   userSubscriptions,
   billingTransactions
 } from "@shared/schema";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, sql, desc, gte } from "drizzle-orm";
 import { z } from "zod";
 import Stripe from "stripe";
+import { nanoid } from "nanoid";
 import { PricingCalculator, type PricingInput } from "./lib/pricing/calculator";
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -1143,6 +1147,210 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating assessment result:', error);
       res.status(500).json({ message: 'Failed to update assessment result' });
+    }
+  });
+
+  // Assessment Generation Route
+  app.post('/api/assessments/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const { subject, childId, difficulty, concepts, questionCount } = req.body;
+      
+      // Get child info for age band
+      const [child] = await db.select().from(children).where(eq(children.id, childId));
+      if (!child) {
+        return res.status(404).json({ message: 'Child not found' });
+      }
+      
+      const assessmentService = new AssessmentService();
+      const ageBand = child.age <= 4 ? '2-4' : child.age <= 7 ? '5-7' : child.age <= 10 ? '8-10' : '11-12';
+      const curriculum = (child.learningPreferences as any)?.preferredCurriculum || 'US';
+      
+      const questions = await assessmentService.generateAssessmentQuestions(
+        subject,
+        ageBand,
+        curriculum,
+        difficulty || 'medium',
+        concepts || [],
+        questionCount || 10
+      );
+      
+      res.json({ questions });
+    } catch (error) {
+      console.error('Error generating assessment:', error);
+      res.status(500).json({ message: 'Failed to generate assessment questions' });
+    }
+  });
+
+  // Assessment Grading Route
+  app.post('/api/assessments/grade', isAuthenticated, async (req: any, res) => {
+    try {
+      const { questions, responses, childId } = req.body;
+      
+      // Get child age
+      const [child] = await db.select().from(children).where(eq(children.id, childId));
+      if (!child) {
+        return res.status(404).json({ message: 'Child not found' });
+      }
+      
+      const assessmentService = new AssessmentService();
+      const gradingResult = await assessmentService.gradeAssessment(
+        questions,
+        responses,
+        child.age,
+        childId
+      );
+      
+      // Save assessment attempt if assessment ID provided
+      if (req.body.assessmentId) {
+        const attemptId = nanoid();
+        await db.insert(assessmentAttempts).values({
+          id: attemptId,
+          childId,
+          assessmentId: req.body.assessmentId,
+          responses,
+          aiGrading: gradingResult.gradingResults,
+          score: gradingResult.totalScore.toString(),
+          percentage: gradingResult.percentage.toString(),
+          grade: gradingResult.grade,
+          timeSpent: req.body.timeSpent || 0,
+          feedback: gradingResult.feedback,
+          strengths: gradingResult.analytics?.strengths || [],
+          weaknesses: gradingResult.analytics?.weaknesses || [],
+          recommendations: gradingResult.analytics?.recommendations || [],
+          learningGaps: gradingResult.analytics?.learningGaps || [],
+          conceptMastery: gradingResult.analytics?.conceptMastery || {},
+          startedAt: new Date(req.body.startedAt || Date.now()),
+          completedAt: new Date()
+        });
+        
+        gradingResult.attemptId = attemptId;
+      }
+      
+      res.json(gradingResult);
+    } catch (error) {
+      console.error('Error grading assessment:', error);
+      res.status(500).json({ message: 'Failed to grade assessment' });
+    }
+  });
+
+  // Assessment Analytics Route
+  app.get('/api/assessments/analytics/:childId', isAuthenticated, async (req, res) => {
+    try {
+      const { childId } = req.params;
+      const { subject, daysBack } = req.query;
+      
+      const assessmentService = new AssessmentService();
+      
+      // Get progress over time
+      const progress = subject ? 
+        await assessmentService.trackProgressOverTime(
+          childId, 
+          subject as string,
+          parseInt(daysBack as string) || 30
+        ) : null;
+      
+      // Get recent assessment history
+      const history = await assessmentService.getChildAssessmentHistory(childId, subject as string);
+      
+      // Get concept mastery from recent attempts
+      const recentAttempt = await db
+        .select()
+        .from(assessmentAttempts)
+        .where(eq(assessmentAttempts.childId, childId))
+        .orderBy(desc(assessmentAttempts.completedAt))
+        .limit(1);
+      
+      const analytics = {
+        progress,
+        history,
+        recentPerformance: recentAttempt[0] ? {
+          score: recentAttempt[0].score,
+          percentage: recentAttempt[0].percentage,
+          grade: recentAttempt[0].grade,
+          strengths: recentAttempt[0].strengths,
+          weaknesses: recentAttempt[0].weaknesses,
+          recommendations: recentAttempt[0].recommendations,
+          conceptMastery: recentAttempt[0].conceptMastery
+        } : null
+      };
+      
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching assessment analytics:', error);
+      res.status(500).json({ message: 'Failed to fetch assessment analytics' });
+    }
+  });
+
+  // Adaptive Assessment Generation Route
+  app.post('/api/assessments/adaptive', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId, subject } = req.body;
+      
+      const assessmentService = new AssessmentService();
+      const assessmentId = await assessmentService.createAdaptiveAssessment(childId, subject);
+      
+      // Fetch the created assessment
+      const [assessment] = await db
+        .select()
+        .from(assessments)
+        .where(eq(assessments.id, assessmentId));
+      
+      res.json(assessment);
+    } catch (error) {
+      console.error('Error creating adaptive assessment:', error);
+      res.status(500).json({ message: 'Failed to create adaptive assessment' });
+    }
+  });
+
+  // Learning Gap Analysis Route
+  app.get('/api/assessments/learning-gaps/:childId', isAuthenticated, async (req, res) => {
+    try {
+      const { childId } = req.params;
+      
+      // Get all assessment attempts for analysis
+      const attempts = await db
+        .select()
+        .from(assessmentAttempts)
+        .where(eq(assessmentAttempts.childId, childId))
+        .orderBy(desc(assessmentAttempts.completedAt))
+        .limit(10);
+      
+      // Aggregate learning gaps
+      const gapsMap = new Map<string, { mastery: number; count: number; activities: Set<string> }>();
+      
+      for (const attempt of attempts) {
+        if (attempt.learningGaps) {
+          for (const gap of attempt.learningGaps as any[]) {
+            const existing = gapsMap.get(gap.concept);
+            if (existing) {
+              existing.mastery = (existing.mastery * existing.count + gap.mastery) / (existing.count + 1);
+              existing.count++;
+              gap.suggestedActivities?.forEach((a: string) => existing.activities.add(a));
+            } else {
+              gapsMap.set(gap.concept, {
+                mastery: gap.mastery,
+                count: 1,
+                activities: new Set(gap.suggestedActivities || [])
+              });
+            }
+          }
+        }
+      }
+      
+      // Convert to array and sort by mastery (lowest first)
+      const learningGaps = Array.from(gapsMap.entries())
+        .map(([concept, data]) => ({
+          concept,
+          mastery: Math.round(data.mastery),
+          frequency: data.count,
+          suggestedActivities: Array.from(data.activities)
+        }))
+        .sort((a, b) => a.mastery - b.mastery);
+      
+      res.json({ learningGaps });
+    } catch (error) {
+      console.error('Error analyzing learning gaps:', error);
+      res.status(500).json({ message: 'Failed to analyze learning gaps' });
     }
   });
 

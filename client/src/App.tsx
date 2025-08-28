@@ -39,6 +39,7 @@ import AIUsageDashboard from './pages/AIUsageDashboard';
 import AssessmentList from './pages/AssessmentList';
 import AssessmentTake from './pages/AssessmentTake';
 import AssessmentResults from './pages/AssessmentResults';
+import AssessmentAnalytics from './pages/AssessmentAnalytics';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -67,6 +68,7 @@ function Router() {
       <Route path="/assessments" component={AssessmentList} />
       <Route path="/assessments/take/:id" component={AssessmentTake} />
       <Route path="/assessments/results/:id" component={AssessmentResults} />
+      <Route path="/assessments/analytics/:childId" component={AssessmentAnalytics} />
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />

@@ -53,7 +53,7 @@ export class AssessmentService {
   }
 
   /**
-   * Generate age-appropriate assessment questions using DeepSeek
+   * Generate age-appropriate assessment questions using DeepSeek with curriculum alignment
    */
   async generateAssessmentQuestions(
     subject: string,
@@ -61,52 +61,109 @@ export class AssessmentService {
     curriculum: string,
     difficulty: string,
     conceptsToAssess: string[],
-    questionCount: number = 10
+    questionCount: number = 10,
+    childProgress?: any
   ): Promise<AssessmentQuestion[]> {
+    // Curriculum-specific standards mapping
+    const curriculumStandards = {
+      'AU': 'Australian Curriculum (ACARA) standards',
+      'UK': 'UK National Curriculum Key Stage standards',
+      'US': 'Common Core State Standards (CCSS)',
+    };
+
+    // Age-based cognitive levels
+    const cognitiveLevels = this.getCognitiveLevelsForAge(ageBand);
+
+    // Build comprehensive prompt
     const prompt = `Generate ${questionCount} assessment questions for:
 Subject: ${subject}
 Age Group: ${ageBand}
-Curriculum: ${curriculum} standards
-Difficulty: ${difficulty}
+Curriculum: ${curriculumStandards[curriculum as keyof typeof curriculumStandards] || curriculum}
+Difficulty Level: ${difficulty}
 Concepts to assess: ${conceptsToAssess.join(', ')}
+Cognitive Levels: ${cognitiveLevels.join(', ')}
+${childProgress ? `Previous Performance: ${JSON.stringify(childProgress)}` : ''}
 
 Requirements:
-1. Mix of question types (MCQ, short answer, true/false, creative)
-2. Age-appropriate language and content
-3. Clear, unambiguous questions
-4. Progressive difficulty within the assessment
-5. Include hints and explanations for learning
+1. CURRICULUM ALIGNMENT:
+   - Strictly follow ${curriculum} standards for ${ageBand}
+   - Include standard codes/references where applicable
+   - Match grade-level expectations
 
-Return as JSON array with structure:
+2. QUESTION DISTRIBUTION:
+   - 30% Multiple Choice (testing knowledge/comprehension)
+   - 25% Short Answer (testing application/analysis)
+   - 20% True/False (quick concept checks)
+   - 15% Creative/Open-ended (testing synthesis/evaluation)
+   - 10% Fill-in-the-blanks (testing recall)
+
+3. DIFFICULTY SCALING:
+   - Start with ${difficulty === 'adaptive' ? 'medium' : difficulty} questions
+   - Include 1-2 challenge questions if student shows mastery
+   - Provide scaffolding for struggling areas
+
+4. EDUCATIONAL BEST PRACTICES:
+   - Clear, unambiguous language appropriate for age ${ageBand}
+   - Avoid cultural bias or assumptions
+   - Include visual descriptions where helpful
+   - Progressive complexity throughout assessment
+
+5. FEEDBACK & LEARNING:
+   - Detailed explanations for correct answers
+   - Common misconceptions addressed
+   - Hints that guide without giving away answer
+   - Learning objectives mapped to each question
+
+Return as JSON with this exact structure:
 {
   "questions": [
     {
-      "id": "unique_id",
+      "id": "q1_${nanoid(6)}",
       "type": "mcq|shortAnswer|trueFalse|creative|fillInTheBlanks",
-      "question": "question text",
-      "options": ["option1", "option2", ...] (for MCQ),
-      "correctAnswer": "answer or array of answers",
+      "question": "Clear question text",
+      "options": ["option1", "option2", "option3", "option4"] (for MCQ only),
+      "correctAnswer": "answer or array of acceptable answers",
       "rubric": {
-        "criteria": ["criterion1", "criterion2"],
+        "criteria": ["accuracy", "reasoning", "communication"],
         "points": 10,
-        "partialCredit": true
+        "partialCredit": true,
+        "gradingGuidelines": "specific guidance for grading"
       },
-      "hint": "helpful hint",
-      "explanation": "why this answer is correct",
+      "hint": "Helpful hint that doesn't give away answer",
+      "explanation": "Detailed explanation of concept and why answer is correct",
       "difficulty": 1-10,
-      "concepts": ["concept1", "concept2"],
-      "timeEstimate": seconds
+      "concepts": ["primary_concept", "secondary_concept"],
+      "learningObjective": "What student should learn from this question",
+      "commonMisconceptions": ["misconception1", "misconception2"],
+      "timeEstimate": seconds,
+      "curriculumAlignment": "Standard code or reference"
     }
-  ]
+  ],
+  "metadata": {
+    "totalPoints": 100,
+    "estimatedTime": "minutes",
+    "curriculum": "${curriculum}",
+    "gradeLevel": "${ageBand}"
+  }
 }`;
 
     try {
       const response = await this.aiService.generateWithDeepSeek(prompt, 'assessment_generation');
       const data = JSON.parse(response);
-      return data.questions.map((q: any) => ({
+      
+      // Validate and enrich questions
+      const validatedQuestions = data.questions.map((q: any) => ({
         ...q,
-        id: q.id || nanoid(),
+        id: q.id || `q_${nanoid(8)}`,
+        difficulty: Math.max(1, Math.min(10, q.difficulty || 5)),
+        timeEstimate: q.timeEstimate || this.estimateQuestionTime(q.type),
+        concepts: q.concepts || conceptsToAssess.slice(0, 2),
       }));
+
+      // Sort by difficulty for better flow
+      validatedQuestions.sort((a: any, b: any) => a.difficulty - b.difficulty);
+
+      return validatedQuestions;
     } catch (error) {
       console.error('Error generating assessment questions:', error);
       throw new Error('Failed to generate assessment questions');
@@ -114,22 +171,52 @@ Return as JSON array with structure:
   }
 
   /**
-   * Grade student responses using AI
+   * Get cognitive levels based on age band
+   */
+  private getCognitiveLevelsForAge(ageBand: string): string[] {
+    const levels: Record<string, string[]> = {
+      '2-4': ['Remember', 'Understand', 'Apply'],
+      '5-7': ['Remember', 'Understand', 'Apply', 'Analyze'],
+      '8-10': ['Understand', 'Apply', 'Analyze', 'Evaluate'],
+      '11-12': ['Apply', 'Analyze', 'Evaluate', 'Create'],
+    };
+    return levels[ageBand] || ['Remember', 'Understand', 'Apply'];
+  }
+
+  /**
+   * Estimate time for question based on type
+   */
+  private estimateQuestionTime(type: string): number {
+    const times: Record<string, number> = {
+      'mcq': 60,
+      'trueFalse': 30,
+      'fillInTheBlanks': 45,
+      'shortAnswer': 120,
+      'creative': 300,
+    };
+    return times[type] || 60;
+  }
+
+  /**
+   * Grade student responses using AI with detailed feedback and partial credit
    */
   async gradeAssessment(
     questions: AssessmentQuestion[],
-    responses: Array<{ questionId: string; answer: string | string[] }>,
-    childAge: number
+    responses: Array<{ questionId: string; answer: string | string[]; timeSpent?: number; hintsUsed?: number }>,
+    childAge: number,
+    childId?: string
   ): Promise<{
     gradingResults: GradingResult[];
     totalScore: number;
     percentage: number;
     grade: string;
     feedback: string;
+    analytics?: AssessmentAnalytics;
   }> {
     const gradingResults: GradingResult[] = [];
     let totalScore = 0;
     let maxPossibleScore = 0;
+    const conceptScores: Record<string, { correct: number; total: number }> = {};
 
     for (const response of responses) {
       const question = questions.find(q => q.id === response.questionId);
@@ -138,41 +225,85 @@ Return as JSON array with structure:
       const questionMaxScore = question.rubric?.points || 10;
       maxPossibleScore += questionMaxScore;
 
+      // Track concepts
+      question.concepts?.forEach(concept => {
+        if (!conceptScores[concept]) {
+          conceptScores[concept] = { correct: 0, total: 0 };
+        }
+        conceptScores[concept].total++;
+      });
+
       // Grade based on question type
       let gradingResult: GradingResult;
 
-      if (question.type === 'mcq' || question.type === 'trueFalse') {
-        // Direct comparison for objective questions
-        const isCorrect = response.answer === question.correctAnswer;
+      if (question.type === 'mcq' || question.type === 'trueFalse' || question.type === 'fillInTheBlanks') {
+        // Objective grading with enhanced feedback
+        const isCorrect = this.checkObjectiveAnswer(response.answer, question.correctAnswer);
+        const partialScore = this.calculatePartialScore(response, question, isCorrect);
+        
         gradingResult = {
           questionId: question.id,
-          score: isCorrect ? questionMaxScore : 0,
+          score: partialScore,
           maxScore: questionMaxScore,
-          feedback: isCorrect ? 'Correct! Well done.' : `Not quite. ${question.explanation || ''}`,
+          feedback: this.generateObjectiveFeedback(isCorrect, question, response.hintsUsed || 0),
           correctAnswer: question.correctAnswer || '',
           explanation: question.explanation,
+          improvements: !isCorrect ? this.suggestImprovements(question.concepts) : undefined,
         };
+
+        // Update concept scores
+        question.concepts?.forEach(concept => {
+          conceptScores[concept].correct += partialScore / questionMaxScore;
+        });
       } else {
-        // Use AI for subjective grading
-        const gradingPrompt = `Grade this student response:
+        // Enhanced AI grading for subjective questions
+        const gradingPrompt = `You are grading a student's assessment response. Be encouraging, specific, and educational.
+
+QUESTION DETAILS:
 Question: ${question.question}
-Student Answer: ${response.answer}
-Expected Answer/Rubric: ${JSON.stringify(question.correctAnswer || question.rubric)}
-Student Age: ${childAge}
+Question Type: ${question.type}
+Concepts Tested: ${question.concepts?.join(', ')}
+Max Points: ${questionMaxScore}
 
-Provide:
-1. Score out of ${questionMaxScore} points
-2. Specific, encouraging feedback
-3. Explanation of correct answer
-4. Suggestions for improvement (if applicable)
+STUDENT DETAILS:
+Age: ${childAge} years old
+Answer: ${response.answer}
+Time Spent: ${response.timeSpent ? `${response.timeSpent} seconds` : 'unknown'}
+Hints Used: ${response.hintsUsed || 0}
 
-Consider partial credit where appropriate.
-Return as JSON: {
-  "score": number,
-  "feedback": "string",
-  "explanation": "string",
-  "partialCredit": number (optional),
-  "improvements": ["improvement1", "improvement2"]
+EXPECTED ANSWER/RUBRIC:
+${JSON.stringify(question.correctAnswer || question.rubric, null, 2)}
+
+GRADING CRITERIA:
+1. ACCURACY (40%): How correct is the answer?
+2. REASONING (30%): Is the logic/thought process sound?
+3. COMMUNICATION (20%): Is the answer clearly expressed?
+4. EFFORT (10%): Consider age, time spent, and attempt quality
+
+PARTIAL CREDIT GUIDELINES:
+- 90-100%: Excellent understanding with minor issues
+- 70-89%: Good understanding with some gaps
+- 50-69%: Partial understanding, needs improvement
+- 30-49%: Limited understanding, significant gaps
+- 10-29%: Minimal understanding, major misconceptions
+- 0-9%: No understanding demonstrated
+
+Provide detailed, constructive feedback that:
+- Acknowledges what the student did well
+- Explains any errors without being discouraging
+- Provides specific steps for improvement
+- Relates to real-world applications when possible
+
+Return as JSON:
+{
+  "score": number (0 to ${questionMaxScore}),
+  "feedback": "Detailed, encouraging feedback paragraph",
+  "explanation": "Clear explanation of the correct answer",
+  "partialCredit": number (if applicable),
+  "improvements": ["specific improvement 1", "specific improvement 2"],
+  "strengths": ["what student did well"],
+  "conceptsMastered": ["concepts shown understanding of"],
+  "conceptsToReview": ["concepts needing more work"]
 }`;
 
         try {
@@ -181,7 +312,7 @@ Return as JSON: {
           
           gradingResult = {
             questionId: question.id,
-            score: Math.min(grading.score, questionMaxScore),
+            score: Math.min(Math.max(0, grading.score), questionMaxScore),
             maxScore: questionMaxScore,
             feedback: grading.feedback,
             correctAnswer: question.correctAnswer || '',
@@ -189,13 +320,20 @@ Return as JSON: {
             explanation: grading.explanation,
             improvements: grading.improvements,
           };
+
+          // Update concept mastery
+          grading.conceptsMastered?.forEach((concept: string) => {
+            if (conceptScores[concept]) {
+              conceptScores[concept].correct += 1;
+            }
+          });
         } catch (error) {
           console.error('Error grading question:', error);
           gradingResult = {
             questionId: question.id,
             score: 0,
             maxScore: questionMaxScore,
-            feedback: 'Unable to grade this response automatically.',
+            feedback: 'Unable to grade this response automatically. Please review with your teacher.',
             correctAnswer: question.correctAnswer || '',
           };
         }
@@ -435,10 +573,13 @@ Return as JSON: {
     }
 
     // Generate adaptive questions
+    const ageBand = this.getAgeBandFromAge(child.age);
+    const curriculum = (child.learningPreferences as any)?.preferredCurriculum || 'US';
+    
     const questions = await this.generateAssessmentQuestions(
       subject,
-      child.ageGroup,
-      child.preferredCurriculum || 'US',
+      ageBand,
+      curriculum,
       targetDifficulty > 7 ? 'hard' : targetDifficulty > 4 ? 'medium' : 'easy',
       Array.from(weakConcepts).slice(0, 5),
       10
@@ -446,15 +587,18 @@ Return as JSON: {
 
     // Create assessment
     const assessmentId = nanoid();
+    const ageBandForStorage = this.getAgeBandFromAge(child.age);
+    const curriculumForStorage = (child.learningPreferences as any)?.preferredCurriculum || 'US';
+    
     await db.insert(assessments).values({
       id: assessmentId,
       title: `Adaptive ${subject} Assessment`,
       description: `Personalized assessment based on your learning progress`,
       type: 'adaptive',
-      ageBand: child.ageGroup,
+      ageBand: ageBandForStorage,
       domain: subject,
       subject,
-      curriculum: child.preferredCurriculum || 'US',
+      curriculum: curriculumForStorage,
       difficulty: targetDifficulty.toString(),
       questions,
       maxScore: questions.reduce((sum, q) => sum + (q.rubric?.points || 10), 0),
@@ -470,8 +614,101 @@ Return as JSON: {
   }
 
   /**
+   * Get age band from numeric age
+   */
+  private getAgeBandFromAge(age: number): string {
+    if (age <= 4) return '2-4';
+    if (age <= 7) return '5-7';
+    if (age <= 10) return '8-10';
+    return '11-12';
+  }
+
+  /**
    * Private helper methods
    */
+  /**
+   * Check objective answers with flexibility
+   */
+  private checkObjectiveAnswer(studentAnswer: string | string[], correctAnswer?: string | string[]): boolean {
+    if (!correctAnswer) return false;
+    
+    // Normalize answers
+    const normalize = (ans: string) => ans.toString().toLowerCase().trim();
+    
+    if (Array.isArray(studentAnswer) && Array.isArray(correctAnswer)) {
+      return studentAnswer.every(sa => 
+        correctAnswer.some(ca => normalize(sa) === normalize(ca))
+      );
+    }
+    
+    if (Array.isArray(correctAnswer)) {
+      return correctAnswer.some(ca => normalize(String(studentAnswer)) === normalize(ca));
+    }
+    
+    return normalize(String(studentAnswer)) === normalize(String(correctAnswer));
+  }
+
+  /**
+   * Calculate partial score based on various factors
+   */
+  private calculatePartialScore(
+    response: { hintsUsed?: number; timeSpent?: number },
+    question: AssessmentQuestion,
+    isCorrect: boolean
+  ): number {
+    const maxScore = question.rubric?.points || 10;
+    
+    if (isCorrect) {
+      let score = maxScore;
+      // Deduct for hints used (10% per hint, max 30%)
+      if (response.hintsUsed) {
+        score *= Math.max(0.7, 1 - (response.hintsUsed * 0.1));
+      }
+      return Math.round(score * 10) / 10;
+    }
+    
+    return 0;
+  }
+
+  /**
+   * Generate feedback for objective questions
+   */
+  private generateObjectiveFeedback(isCorrect: boolean, question: AssessmentQuestion, hintsUsed: number): string {
+    if (isCorrect) {
+      const encouragements = [
+        'Excellent work!',
+        'Great job!',
+        'Well done!',
+        'Fantastic!',
+        'Outstanding!'
+      ];
+      const base = encouragements[Math.floor(Math.random() * encouragements.length)];
+      
+      if (hintsUsed === 0) {
+        return `${base} You got it right without any hints. ${question.explanation || ''}`;
+      } else if (hintsUsed === 1) {
+        return `${base} You used the hint wisely to find the answer. ${question.explanation || ''}`;
+      } else {
+        return `Good effort! You found the answer with some help. ${question.explanation || ''}`;
+      }
+    } else {
+      return `Not quite right, but don't give up! ${question.explanation || 'Review this concept and try again.'}`;
+    }
+  }
+
+  /**
+   * Suggest improvements based on concepts
+   */
+  private suggestImprovements(concepts?: string[]): string[] {
+    if (!concepts || concepts.length === 0) {
+      return ['Review the lesson material', 'Practice similar problems'];
+    }
+    
+    return concepts.map(concept => 
+      `Review ${concept} through interactive activities`
+    );
+  }
+
   private calculateGrade(percentage: number): string {
     if (percentage >= 97) return 'A+';
     if (percentage >= 93) return 'A';
@@ -514,13 +751,39 @@ Keep it brief (2-3 sentences), warm, and motivating.`;
   }
 
   private async getSuggestedActivities(concept: string, childId: string): Promise<string[]> {
-    // In a real implementation, this would query the activities/lessons database
-    // For now, return placeholder suggestions
-    return [
-      `Practice ${concept} with interactive exercises`,
-      `Watch video lesson on ${concept}`,
-      `Complete worksheet for ${concept} mastery`,
-    ];
+    try {
+      // Query lessons database for relevant activities
+      const lessons = await db
+        .select()
+        .from(lessonProgress)
+        .where(eq(lessonProgress.childId, childId))
+        .limit(5);
+
+      // Generate personalized activity suggestions using AI
+      const prompt = `Suggest 3-5 specific learning activities for a child who needs help with "${concept}".
+
+Provide varied activity types:
+- Interactive games or simulations
+- Hands-on projects
+- Video lessons
+- Reading materials
+- Practice exercises
+
+Make suggestions specific, engaging, and actionable.
+Return as JSON array of strings.`;
+
+      const suggestions = await this.aiService.generateWithDeepSeek(prompt, 'activity_suggestions');
+      return JSON.parse(suggestions);
+    } catch (error) {
+      // Fallback suggestions
+      return [
+        `Practice ${concept} with interactive exercises`,
+        `Watch educational video about ${concept}`,
+        `Complete hands-on activity for ${concept}`,
+        `Read story or article related to ${concept}`,
+        `Play learning game focused on ${concept}`
+      ];
+    }
   }
 
   private async generateRecommendations(
@@ -529,27 +792,73 @@ Keep it brief (2-3 sentences), warm, and motivating.`;
     conceptMastery: Record<string, number>,
     childId: string
   ): Promise<string[]> {
-    const recommendations: string[] = [];
+    const prompt = `Generate 5 personalized, actionable learning recommendations for a child based on:
 
-    if (strengths.length > 0) {
-      recommendations.push(`Excellent mastery of: ${strengths.join(', ')}`);
-      recommendations.push('Consider advancing to more challenging material in these areas');
-    }
+STRENGTHS (concepts mastered):
+${strengths.join('\n')}
 
-    if (weaknesses.length > 0) {
-      recommendations.push(`Focus on improving: ${weaknesses.join(', ')}`);
-      recommendations.push('Spend extra time with practice exercises in these topics');
-    }
+WEAKNESSES (needs improvement):
+${weaknesses.join('\n')}
 
-    // Add specific recommendations based on mastery levels
-    for (const [concept, mastery] of Object.entries(conceptMastery)) {
-      if (mastery < 50) {
-        recommendations.push(`Review fundamentals of ${concept}`);
-      } else if (mastery > 90) {
-        recommendations.push(`Ready for advanced ${concept} challenges`);
+CONCEPT MASTERY SCORES:
+${Object.entries(conceptMastery).map(([c, m]) => `${c}: ${m}%`).join('\n')}
+
+Provide recommendations that:
+1. Build on strengths to maintain confidence
+2. Address weaknesses with specific strategies
+3. Suggest varied learning activities (not just "practice more")
+4. Include both remedial and enrichment suggestions
+5. Are encouraging and specific
+
+Return as JSON array of recommendation strings.`;
+
+    try {
+      const response = await this.aiService.generateWithDeepSeek(prompt, 'recommendations');
+      const aiRecommendations = JSON.parse(response);
+      
+      // Add performance-based recommendations
+      const performanceRecs: string[] = [];
+      const avgMastery = Object.values(conceptMastery).reduce((a, b) => a + b, 0) / Object.values(conceptMastery).length;
+      
+      if (avgMastery >= 85) {
+        performanceRecs.push('🌟 Outstanding performance! Ready for advanced challenges');
+      } else if (avgMastery >= 70) {
+        performanceRecs.push('📈 Good progress! Keep up the excellent work');
+      } else if (avgMastery >= 50) {
+        performanceRecs.push('💪 Making progress! Focus on consistent practice');
+      } else {
+        performanceRecs.push('🎯 Let\'s work together to strengthen fundamentals');
       }
-    }
+      
+      return [...performanceRecs, ...aiRecommendations];
+    } catch (error) {
+      console.error('Error generating AI recommendations:', error);
+      
+      // Fallback recommendations
+      const recommendations: string[] = [];
 
-    return recommendations;
+      if (strengths.length > 0) {
+        recommendations.push(`Excellent mastery shown in: ${strengths.join(', ')}`);
+        recommendations.push('Consider exploring advanced topics in your strong areas');
+      }
+
+      if (weaknesses.length > 0) {
+        recommendations.push(`Areas for improvement: ${weaknesses.join(', ')}`);
+        recommendations.push('Try different learning approaches - videos, games, or hands-on activities');
+      }
+
+      // Specific mastery-based recommendations
+      for (const [concept, mastery] of Object.entries(conceptMastery)) {
+        if (mastery < 40) {
+          recommendations.push(`Start with basics of ${concept} using visual aids and simple examples`);
+        } else if (mastery < 70) {
+          recommendations.push(`Practice ${concept} with guided exercises and immediate feedback`);
+        } else if (mastery > 90) {
+          recommendations.push(`Challenge yourself with real-world applications of ${concept}`);
+        }
+      }
+
+      return recommendations.slice(0, 5); // Return top 5
+    }
   }
 }
