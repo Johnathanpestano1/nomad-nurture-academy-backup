@@ -1617,3 +1617,213 @@ export type InsertParentAIReports = typeof parentAiReports.$inferInsert;
 export type EducationalEffectiveness = typeof educationalEffectiveness.$inferSelect;
 export type InsertEducationalEffectiveness = typeof educationalEffectiveness.$inferInsert;
 
+// ========================= CMS TABLES =========================
+// Content Management System for AI-powered curriculum creation
+
+// Content Templates - Reusable templates for content generation
+export const contentTemplates = pgTable("content_templates", {
+  id: serial("id").primaryKey(),
+  name: varchar("name").notNull(),
+  type: varchar("type").notNull(), // 'lesson', 'assessment', 'activity', 'explanation'
+  subject: varchar("subject"),
+  ageGroup: varchar("age_group"),
+  countryCurriculum: varchar("country_curriculum"),
+  
+  // Template structure
+  structure: json("structure").$type<{
+    sections: Array<{
+      title: string;
+      prompt: string;
+      required: boolean;
+      maxTokens?: number;
+    }>;
+    variables?: Record<string, any>;
+    constraints?: string[];
+  }>().notNull(),
+  
+  // Metadata
+  isActive: boolean("is_active").default(true),
+  usageCount: integer("usage_count").default(0),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  typeIdx: index("content_templates_type_idx").on(table.type),
+  subjectIdx: index("content_templates_subject_idx").on(table.subject),
+}));
+
+// Content Drafts - AI-generated content pending approval
+export const contentDrafts = pgTable("content_drafts", {
+  id: serial("id").primaryKey(),
+  type: varchar("type").notNull(), // 'lesson', 'assessment', 'activity'
+  title: varchar("title").notNull(),
+  subject: varchar("subject").notNull(),
+  ageGroup: varchar("age_group").notNull(),
+  countryCurriculum: varchar("country_curriculum").notNull(),
+  
+  // Content data
+  content: json("content").$type<any>().notNull(),
+  metadata: json("metadata").$type<{
+    templateId?: number;
+    generationModel: string;
+    generationPrompt?: string;
+    tokensUsed: number;
+    costCents: number;
+    generationTime: number;
+    qualityScores?: {
+      accuracy?: number;
+      ageAppropriate?: number;
+      curriculumAlignment?: number;
+      engagement?: number;
+    };
+    validationResults?: {
+      errors: string[];
+      warnings: string[];
+      suggestions: string[];
+    };
+  }>().notNull(),
+  
+  // Review status
+  status: varchar("status").notNull().default("draft"), // 'draft', 'review', 'approved', 'rejected', 'published'
+  reviewNotes: text("review_notes"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  
+  // Versioning
+  version: integer("version").default(1),
+  parentId: integer("parent_id"), // Reference to original if this is an update
+  publishedLessonId: varchar("published_lesson_id").references(() => lessons.id),
+  
+  // Batch operation tracking
+  batchId: varchar("batch_id"), // For bulk operations
+  
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  statusIdx: index("content_drafts_status_idx").on(table.status),
+  typeIdx: index("content_drafts_type_idx").on(table.type),
+  subjectIdx: index("content_drafts_subject_idx").on(table.subject),
+  batchIdIdx: index("content_drafts_batch_id_idx").on(table.batchId),
+}));
+
+// Approval Workflows - Track approval process for content
+export const approvalWorkflows = pgTable("approval_workflows", {
+  id: serial("id").primaryKey(),
+  contentDraftId: integer("content_draft_id").references(() => contentDrafts.id).notNull(),
+  
+  // Workflow stages
+  currentStage: varchar("current_stage").notNull().default("quality_check"), // 'quality_check', 'educational_review', 'final_approval'
+  stages: json("stages").$type<Array<{
+    stage: string;
+    status: 'pending' | 'approved' | 'rejected' | 'skipped';
+    reviewer?: string;
+    reviewedAt?: string;
+    comments?: string;
+  }>>().notNull().default([]),
+  
+  // Quality checks
+  qualityChecks: json("quality_checks").$type<{
+    factAccuracy: { passed: boolean; notes?: string };
+    ageAppropriate: { passed: boolean; notes?: string };
+    curriculumAlignment: { passed: boolean; notes?: string };
+    grammarSpelling: { passed: boolean; notes?: string };
+    culturalSensitivity: { passed: boolean; notes?: string };
+    educationalValue: { passed: boolean; notes?: string };
+  }>(),
+  
+  // Priority and deadlines
+  priority: varchar("priority").default("normal"), // 'low', 'normal', 'high', 'urgent'
+  deadline: timestamp("deadline"),
+  
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  contentDraftIdIdx: index("approval_workflows_content_draft_id_idx").on(table.contentDraftId),
+  currentStageIdx: index("approval_workflows_current_stage_idx").on(table.currentStage),
+  priorityIdx: index("approval_workflows_priority_idx").on(table.priority),
+}));
+
+// Content Generation Jobs - Track bulk generation operations
+export const contentGenerationJobs = pgTable("content_generation_jobs", {
+  id: serial("id").primaryKey(),
+  batchId: varchar("batch_id").notNull().unique(),
+  type: varchar("type").notNull(), // 'bulk_lessons', 'curriculum_module', 'assessment_bank'
+  
+  // Job configuration
+  config: json("config").$type<{
+    subjects?: string[];
+    ageGroups?: string[];
+    countries?: string[];
+    count?: number;
+    templateId?: number;
+    localization?: boolean;
+  }>().notNull(),
+  
+  // Progress tracking
+  status: varchar("status").notNull().default("queued"), // 'queued', 'processing', 'completed', 'failed', 'cancelled'
+  totalItems: integer("total_items").notNull(),
+  processedItems: integer("processed_items").default(0),
+  successfulItems: integer("successful_items").default(0),
+  failedItems: integer("failed_items").default(0),
+  
+  // Cost tracking
+  totalTokensUsed: integer("total_tokens_used").default(0),
+  totalCostCents: integer("total_cost_cents").default(0),
+  
+  // Results
+  results: json("results").$type<{
+    generatedDraftIds?: number[];
+    errors?: Array<{ item: any; error: string }>;
+    summary?: string;
+  }>(),
+  
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  batchIdIdx: index("content_generation_jobs_batch_id_idx").on(table.batchId),
+  statusIdx: index("content_generation_jobs_status_idx").on(table.status),
+  createdByIdx: index("content_generation_jobs_created_by_idx").on(table.createdBy),
+}));
+
+// Content Localization - Track content adaptations for different countries
+export const contentLocalizations = pgTable("content_localizations", {
+  id: serial("id").primaryKey(),
+  sourceDraftId: integer("source_draft_id").references(() => contentDrafts.id).notNull(),
+  targetCountry: varchar("target_country").notNull(),
+  
+  // Localized content
+  localizedContent: json("localized_content").$type<any>().notNull(),
+  localizationChanges: json("localization_changes").$type<{
+    curriculumAdaptations?: string[];
+    culturalAdaptations?: string[];
+    languageVariations?: string[];
+    unitConversions?: string[];
+    exampleReplacements?: string[];
+  }>(),
+  
+  status: varchar("status").notNull().default("draft"), // 'draft', 'review', 'approved', 'published'
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  sourceDraftIdIdx: index("content_localizations_source_draft_id_idx").on(table.sourceDraftId),
+  targetCountryIdx: index("content_localizations_target_country_idx").on(table.targetCountry),
+  statusIdx: index("content_localizations_status_idx").on(table.status),
+}));
+
+// Export CMS types
+export type ContentTemplate = typeof contentTemplates.$inferSelect;
+export type InsertContentTemplate = typeof contentTemplates.$inferInsert;
+export type ContentDraft = typeof contentDrafts.$inferSelect;
+export type InsertContentDraft = typeof contentDrafts.$inferInsert;
+export type ApprovalWorkflow = typeof approvalWorkflows.$inferSelect;
+export type InsertApprovalWorkflow = typeof approvalWorkflows.$inferInsert;
+export type ContentGenerationJob = typeof contentGenerationJobs.$inferSelect;
+export type InsertContentGenerationJob = typeof contentGenerationJobs.$inferInsert;
+export type ContentLocalization = typeof contentLocalizations.$inferSelect;
+export type InsertContentLocalization = typeof contentLocalizations.$inferInsert;
+

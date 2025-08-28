@@ -73,6 +73,7 @@ import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
 import lessonDeliveryRoutes from './routes/lesson-routes';
 import aiLessonHelpRoutes from './routes/ai-lesson-help';
 import aiUsageAnalyticsRoutes from './routes/ai-usage-analytics';
+import cmsRoutes from './routes/cms';
 import assessmentRoutes from './routes/assessment-routes';
 import { registerChildProfileRoutes } from "./routes/child-profiles";
 import { sendErrorResponse, AppError } from "./utils/error-handler";
@@ -1701,6 +1702,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // AI Usage Analytics Routes
   app.use('/api/ai-analytics', aiUsageAnalyticsRoutes);
+  
+  // Content Management System
+  app.use('/api/cms', cmsRoutes);
   
   // Register child profile routes
   registerChildProfileRoutes(app);
