@@ -2,32 +2,106 @@ import { useEffect, useState } from 'react';
 import { useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check, ArrowLeft, Globe2, CreditCard } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Check, ArrowLeft, Globe2, CreditCard, Calendar, TrendingDown } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+
+type BillingCycle = 'monthly' | 'quarterly' | 'biannual' | 'annual';
+
+interface BillingOption {
+  id: BillingCycle;
+  label: string;
+  months: number;
+  pricePerMonth: number;
+  discount: number;
+  description: string;
+  stripePriceId?: string; // Will be set when Stripe is fully integrated
+}
 
 export default function Subscribe() {
   const [, params] = useRoute('/subscribe');
   const searchParams = new URLSearchParams(window.location.search);
   const plan = searchParams.get('plan') || 'global-citizen';
+  const billingParam = searchParams.get('billing') as BillingCycle || 'annual';
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const basePricePerMonth = 16; // Base price without any discounts
+
+  const billingOptions: Record<BillingCycle, BillingOption> = {
+    monthly: {
+      id: 'monthly',
+      label: 'Monthly',
+      months: 1,
+      pricePerMonth: basePricePerMonth,
+      discount: 0,
+      description: 'Pay as you go',
+      stripePriceId: 'price_monthly' // Replace with actual Stripe price ID
+    },
+    quarterly: {
+      id: 'quarterly',
+      label: '3 Months',
+      months: 3,
+      pricePerMonth: basePricePerMonth * 0.95,
+      discount: 5,
+      description: 'Save 5%',
+      stripePriceId: 'price_quarterly' // Replace with actual Stripe price ID
+    },
+    biannual: {
+      id: 'biannual',
+      label: '6 Months',
+      months: 6,
+      pricePerMonth: basePricePerMonth * 0.90,
+      discount: 10,
+      description: 'Save 10%',
+      stripePriceId: 'price_biannual' // Replace with actual Stripe price ID
+    },
+    annual: {
+      id: 'annual',
+      label: '12 Months',
+      months: 12,
+      pricePerMonth: basePricePerMonth * 0.80,
+      discount: 20,
+      description: 'Best value - Save 20%',
+      stripePriceId: 'price_annual' // Replace with actual Stripe price ID
+    }
+  };
+
+  const selectedBilling = billingOptions[billingParam] || billingOptions.annual;
+  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months;
+  const savings = (basePricePerMonth * selectedBilling.months) - totalAmount;
+
   const handleSubscribe = async () => {
     setIsProcessing(true);
-    // Simulate subscription processing
-    setTimeout(() => {
+    
+    try {
+      // TODO: Integrate with Stripe
+      // const response = await apiRequest('POST', '/api/create-subscription', {
+      //   planId: plan,
+      //   billingCycle: selectedBilling.id,
+      //   priceId: selectedBilling.stripePriceId,
+      //   children: 1, // Get actual children count
+      // });
+      
+      // Simulate subscription processing for now
+      setTimeout(() => {
+        setIsProcessing(false);
+        setLocation('/dashboard');
+      }, 2000);
+    } catch (error) {
+      console.error('Subscription error:', error);
       setIsProcessing(false);
-      setLocation('/dashboard');
-    }, 2000);
+    }
   };
 
   const planDetails = {
     'global-citizen': {
       name: 'Global Citizen',
-      price: '$12.80',
-      period: 'per month • 1 child',
-      savings: 'Save $38.40 per year',
+      price: `$${selectedBilling.pricePerMonth.toFixed(2)}`,
+      period: `per month • ${selectedBilling.label} billing`,
+      totalBill: `Total: $${totalAmount.toFixed(2)} every ${selectedBilling.months} month${selectedBilling.months > 1 ? 's' : ''}`,
+      savings: savings > 0 ? `You save $${savings.toFixed(2)} with ${selectedBilling.label.toLowerCase()} billing` : null,
       icon: Globe2,
       features: [
         'Unlimited AI use (fair use policy)',
@@ -44,6 +118,10 @@ export default function Subscribe() {
   };
 
   const selectedPlan = planDetails['global-citizen'];
+
+  const handleChangeBilling = () => {
+    setLocation('/pricing');
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6">
@@ -77,11 +155,43 @@ export default function Subscribe() {
                   <CardDescription>Complete worldschooling solution</CardDescription>
                 </div>
               </div>
+
+              {/* Billing Cycle Display */}
+              <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-medium text-sm">Billing Cycle</span>
+                  </div>
+                  {selectedBilling.discount > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      <TrendingDown className="w-3 h-3 mr-1" />
+                      Save {selectedBilling.discount}%
+                    </Badge>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <p className="font-bold text-lg">{selectedBilling.label}</p>
+                  <p className="text-sm text-muted-foreground">{selectedBilling.description}</p>
+                </div>
+              </div>
+
               <div className="mt-4">
                 <span className="text-3xl font-bold">{selectedPlan.price}</span>
                 <div className="text-sm text-muted-foreground mt-1">{selectedPlan.period}</div>
-                <div className="text-sm text-green-600 mt-1">{selectedPlan.savings}</div>
+                <div className="text-sm font-medium mt-2">{selectedPlan.totalBill}</div>
+                {selectedPlan.savings && (
+                  <div className="text-sm text-green-600 mt-1">{selectedPlan.savings}</div>
+                )}
               </div>
+
+              <Button 
+                variant="link" 
+                className="mt-2 p-0 h-auto text-sm"
+                onClick={handleChangeBilling}
+              >
+                Change billing cycle
+              </Button>
             </CardHeader>
             <CardContent>
               <h3 className="font-medium mb-3">What's included:</h3>
@@ -118,6 +228,30 @@ export default function Subscribe() {
                   </p>
                 </div>
 
+                {/* Billing Summary */}
+                <div className="p-3 bg-primary/5 rounded-lg space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Base price ({selectedBilling.label})</span>
+                    <span>${(basePricePerMonth * selectedBilling.months).toFixed(2)}</span>
+                  </div>
+                  {selectedBilling.discount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Discount ({selectedBilling.discount}% off)</span>
+                      <span>-${savings.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="border-t pt-2 flex justify-between font-bold">
+                    <span>Total due today</span>
+                    <span>${totalAmount.toFixed(2)}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {selectedBilling.months > 1 
+                      ? `You'll be charged $${totalAmount.toFixed(2)} every ${selectedBilling.months} months`
+                      : `You'll be charged $${totalAmount.toFixed(2)} monthly`
+                    }
+                  </p>
+                </div>
+
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <p>• Cancel anytime with no penalties</p>
                   <p>• Automatic sibling discounts applied</p>
@@ -133,7 +267,7 @@ export default function Subscribe() {
                   {isProcessing ? (
                     <>Processing...</>
                   ) : (
-                    <>Subscribe to Global Citizen</>
+                    <>Subscribe - ${totalAmount.toFixed(2)} for {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}</>
                   )}
                 </Button>
 
@@ -152,17 +286,17 @@ export default function Subscribe() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="font-medium">Can I change or cancel my subscription?</p>
+              <p className="font-medium">Can I change my billing cycle?</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Yes! You can upgrade, downgrade, or cancel your subscription anytime from your account settings. 
-                Changes take effect at your next billing cycle.
+                Yes! You can switch between monthly, quarterly, bi-annual, or annual billing at any time. 
+                Changes take effect at your next renewal date. Switching to a longer billing cycle may qualify you for additional discounts.
               </p>
             </div>
             <div>
               <p className="font-medium">How do sibling discounts work?</p>
               <p className="text-sm text-muted-foreground mt-1">
                 You automatically get 5% off for each additional child, up to 20% off for 4+ children. 
-                The discount is applied automatically to your subscription.
+                This discount stacks with billing cycle discounts for maximum savings.
               </p>
             </div>
             <div>
@@ -170,6 +304,13 @@ export default function Subscribe() {
               <p className="text-sm text-muted-foreground mt-1">
                 We accept all major credit cards, debit cards, and PayPal. 
                 All payments are processed securely through Stripe.
+              </p>
+            </div>
+            <div>
+              <p className="font-medium">When will I be charged?</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                You'll be charged ${totalAmount.toFixed(2)} today for your {selectedBilling.label.toLowerCase()} subscription. 
+                Your next charge will be in {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}.
               </p>
             </div>
           </CardContent>

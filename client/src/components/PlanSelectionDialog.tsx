@@ -9,7 +9,9 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Check, Sparkles, Globe2 } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Check, Sparkles, Globe2, Calendar, TrendingDown } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 interface PlanSelectionDialogProps {
@@ -18,9 +20,62 @@ interface PlanSelectionDialogProps {
   childName: string;
 }
 
+type BillingCycle = 'monthly' | 'quarterly' | 'biannual' | 'annual';
+
+interface BillingOption {
+  id: BillingCycle;
+  label: string;
+  months: number;
+  pricePerMonth: number;
+  discount: number;
+  description: string;
+}
+
 export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectionDialogProps) {
   const [selectedPlan, setSelectedPlan] = useState<'explorer' | 'global-citizen' | null>(null);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [, setLocation] = useLocation();
+
+  const basePricePerMonth = 16; // Base price without any discounts
+
+  const billingOptions: BillingOption[] = [
+    {
+      id: 'monthly',
+      label: 'Monthly',
+      months: 1,
+      pricePerMonth: basePricePerMonth,
+      discount: 0,
+      description: 'Pay as you go'
+    },
+    {
+      id: 'quarterly',
+      label: '3 Months',
+      months: 3,
+      pricePerMonth: basePricePerMonth * 0.95, // 5% discount
+      discount: 5,
+      description: 'Save 5%'
+    },
+    {
+      id: 'biannual',
+      label: '6 Months',
+      months: 6,
+      pricePerMonth: basePricePerMonth * 0.90, // 10% discount
+      discount: 10,
+      description: 'Save 10%'
+    },
+    {
+      id: 'annual',
+      label: '12 Months',
+      months: 12,
+      pricePerMonth: basePricePerMonth * 0.80, // 20% discount (matches the $12.80 shown)
+      discount: 20,
+      description: 'Best value - Save 20%'
+    }
+  ];
+
+  const selectedBilling = billingOptions.find(opt => opt.id === billingCycle)!;
+  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months;
+  const savings = (basePricePerMonth * selectedBilling.months) - totalAmount;
 
   const plans = [
     {
@@ -48,9 +103,9 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
     {
       id: 'global-citizen',
       name: 'Global Citizen',
-      price: '$12.80',
+      price: `$${selectedBilling.pricePerMonth.toFixed(2)}`,
       period: 'per month • 1 child',
-      subPrice: 'Save $38.40 per year',
+      subPrice: savings > 0 ? `Save $${savings.toFixed(2)} per ${selectedBilling.months === 1 ? 'month' : 'period'}` : null,
       icon: Globe2,
       popular: true,
       color: 'border-primary',
@@ -78,10 +133,10 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
         setLocation('/dashboard');
       }, 500);
     } else {
-      // Redirect to subscription page for paid plan
+      // Redirect to subscription page with billing cycle
       setTimeout(() => {
         onClose();
-        setLocation(`/subscribe?plan=${planId}`);
+        setLocation(`/subscribe?plan=${planId}&billing=${billingCycle}`);
       }, 500);
     }
   };
@@ -93,13 +148,70 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center">Choose Your Learning Adventure</DialogTitle>
           <DialogDescription className="text-base mt-2 text-center">
             World-class multicultural education that adapts to your family's journey. Start free or unlock the full experience with our family-friendly plans.
           </DialogDescription>
         </DialogHeader>
+
+        {/* Billing Cycle Selector - Only show when Global Citizen is selected or being hovered */}
+        {(selectedPlan === 'global-citizen' || !selectedPlan) && (
+          <div className="bg-muted/50 p-4 rounded-lg">
+            <div className="flex items-center gap-2 mb-3">
+              <Calendar className="w-4 h-4 text-muted-foreground" />
+              <span className="font-medium text-sm">Select Billing Cycle for Global Citizen</span>
+              {selectedBilling.discount > 0 && (
+                <Badge variant="secondary" className="ml-auto">
+                  <TrendingDown className="w-3 h-3 mr-1" />
+                  Save {selectedBilling.discount}%
+                </Badge>
+              )}
+            </div>
+            
+            <RadioGroup value={billingCycle} onValueChange={(value) => setBillingCycle(value as BillingCycle)}>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {billingOptions.map((option) => (
+                  <div key={option.id} className="relative">
+                    <RadioGroupItem
+                      value={option.id}
+                      id={option.id}
+                      className="peer sr-only"
+                    />
+                    <Label
+                      htmlFor={option.id}
+                      className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
+                    >
+                      <span className="font-semibold text-sm">{option.label}</span>
+                      <span className="text-xs text-muted-foreground mt-1">{option.description}</span>
+                      <span className="font-bold text-sm mt-2">
+                        ${option.pricePerMonth.toFixed(2)}/mo
+                      </span>
+                      {option.discount > 0 && (
+                        <span className="text-xs line-through text-muted-foreground">
+                          ${basePricePerMonth}/mo
+                        </span>
+                      )}
+                    </Label>
+                    {option.id === 'annual' && (
+                      <Badge className="absolute -top-2 -right-2 text-xs" variant="default">
+                        BEST VALUE
+                      </Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </RadioGroup>
+
+            {selectedBilling.months > 1 && (
+              <div className="mt-3 p-2 bg-primary/10 rounded text-sm text-center">
+                Total: <span className="font-bold">${totalAmount.toFixed(2)}</span> for {selectedBilling.months} months
+                {savings > 0 && <span className="text-green-600 ml-2">(You save ${savings.toFixed(2)})</span>}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="grid md:grid-cols-2 gap-6 mt-6">
           {plans.map((plan) => {
@@ -140,7 +252,9 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                     ) : (
                       <>
                         <div className="text-muted-foreground text-sm mt-1">{plan.period}</div>
-                        <div className="text-green-600 text-xs mt-1">{plan.subPrice}</div>
+                        {plan.subPrice && (
+                          <div className="text-green-600 text-xs mt-1">{plan.subPrice}</div>
+                        )}
                       </>
                     )}
                   </div>
@@ -164,7 +278,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                       handlePlanSelection(plan.id);
                     }}
                   >
-                    {plan.id === 'explorer' ? 'Get Started Free' : 'Go Premium'}
+                    {plan.id === 'explorer' ? 'Get Started Free' : `Go Premium - ${selectedBilling.label}`}
                   </Button>
                 </CardContent>
               </Card>
@@ -177,9 +291,16 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
           
           <div className="space-y-4 text-sm">
             <div>
+              <p className="font-medium">How do billing cycles work?</p>
+              <p className="text-muted-foreground">
+                Choose your preferred billing cycle - pay monthly or save up to 20% with annual billing. You can change your billing cycle at any time, with changes taking effect at your next renewal.
+              </p>
+            </div>
+
+            <div>
               <p className="font-medium">How do sibling discounts work?</p>
               <p className="text-muted-foreground">
-                You get 5% off for each additional child, up to a maximum of 20% off (4+ children). The discount applies to your total subscription cost.
+                You get 5% off for each additional child, up to a maximum of 20% off (4+ children). The discount applies to your total subscription cost on top of any billing cycle discounts.
               </p>
             </div>
             
