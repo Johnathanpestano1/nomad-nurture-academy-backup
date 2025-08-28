@@ -68,6 +68,7 @@ import aiVoiceRoutes from './routes/ai-voice-routes.js';
 import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
 import lessonDeliveryRoutes from './routes/lesson-routes';
 import aiLessonHelpRoutes from './routes/ai-lesson-help';
+import aiUsageAnalyticsRoutes from './routes/ai-usage-analytics';
 import { registerChildProfileRoutes } from "./routes/child-profiles";
 import { sendErrorResponse, AppError } from "./utils/error-handler";
 
@@ -1464,6 +1465,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Monitoring Dashboard Routes
   app.use('/api/monitoring', monitoringDashboardRoutes);
+  
+  // AI Usage Analytics Routes
+  app.use('/api/ai-analytics', aiUsageAnalyticsRoutes);
   
   // Register child profile routes
   registerChildProfileRoutes(app);

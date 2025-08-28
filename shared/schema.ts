@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, text, boolean, timestamp, integer, numeric, json, unique, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, text, boolean, timestamp, integer, numeric, json, unique, index, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -1355,4 +1355,192 @@ export type ParentAIControls = typeof parentAIControls.$inferSelect;
 export type InsertParentAIControls = typeof parentAIControls.$inferInsert;
 export type AIConversation = typeof aiConversations.$inferSelect;
 export type InsertAIConversation = typeof aiConversations.$inferInsert;
+
+// AI Usage Analytics Aggregation table - Daily rollups for reporting
+export const aiUsageAnalytics = pgTable("ai_usage_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  date: date("date").notNull(),
+  
+  // Aggregated metrics by model
+  deepseekTokens: integer("deepseek_tokens").default(0),
+  deepseekCostCents: integer("deepseek_cost_cents").default(0),
+  deepseekInteractions: integer("deepseek_interactions").default(0),
+  
+  openaiTokens: integer("openai_tokens").default(0),
+  openaiCostCents: integer("openai_cost_cents").default(0),
+  openaiInteractions: integer("openai_interactions").default(0),
+  
+  // Aggregated by interaction type
+  tutoringInteractions: integer("tutoring_interactions").default(0),
+  assessmentInteractions: integer("assessment_interactions").default(0),
+  voiceInteractions: integer("voice_interactions").default(0),
+  chatInteractions: integer("chat_interactions").default(0),
+  
+  // Educational metrics
+  totalSessionMinutes: integer("total_session_minutes").default(0),
+  uniqueSubjectsEngaged: json("unique_subjects_engaged").$type<string[]>().default([]),
+  averageEngagementScore: numeric("average_engagement_score"),
+  learningObjectivesMet: integer("learning_objectives_met").default(0),
+  
+  // Effectiveness metrics
+  misconceptionsCorrected: integer("misconceptions_corrected").default(0),
+  conceptsReinforced: integer("concepts_reinforced").default(0),
+  averageHelpfulness: numeric("average_helpfulness"), // 1-5 scale
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  childDateIdx: unique().on(table.childId, table.date),
+  dateIdx: index("ai_usage_analytics_date_idx").on(table.date),
+  childIdIdx: index("ai_usage_analytics_child_id_idx").on(table.childId),
+}));
+
+// Cost Projections table - For budget alerts and predictions
+export const aiCostProjections = pgTable("ai_cost_projections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  projectionPeriod: varchar("projection_period").notNull(), // 'daily', 'weekly', 'monthly'
+  
+  // Current usage patterns
+  currentDailyCostCents: integer("current_daily_cost_cents").default(0),
+  currentWeeklyCostCents: integer("current_weekly_cost_cents").default(0),
+  currentMonthlyCostCents: integer("current_monthly_cost_cents").default(0),
+  
+  // Projected costs based on usage trends
+  projectedDailyCostCents: integer("projected_daily_cost_cents").default(0),
+  projectedWeeklyCostCents: integer("projected_weekly_cost_cents").default(0),
+  projectedMonthlyCostCents: integer("projected_monthly_cost_cents").default(0),
+  
+  // Usage trends
+  trendDirection: varchar("trend_direction"), // 'increasing', 'stable', 'decreasing'
+  trendPercentage: numeric("trend_percentage"), // percentage change
+  
+  // Budget alerts
+  budgetThresholdCents: integer("budget_threshold_cents"),
+  budgetAlertSent: boolean("budget_alert_sent").default(false),
+  budgetAlertSentAt: timestamp("budget_alert_sent_at"),
+  
+  // Model usage breakdown
+  modelCostBreakdown: json("model_cost_breakdown").$type<{
+    deepseek: { costCents: number; percentage: number };
+    openai: { costCents: number; percentage: number };
+  }>(),
+  
+  calculatedAt: timestamp("calculated_at").defaultNow().notNull(),
+}, (table) => ({
+  userIdIdx: index("ai_cost_projections_user_id_idx").on(table.userId),
+  calculatedAtIdx: index("ai_cost_projections_calculated_at_idx").on(table.calculatedAt),
+}));
+
+// Parent Reports table - Aggregated reports for parents
+export const parentAiReports = pgTable("parent_ai_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  parentId: varchar("parent_id").references(() => users.id).notNull(),
+  reportPeriod: varchar("report_period").notNull(), // 'daily', 'weekly', 'monthly'
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  
+  // Summary statistics
+  totalInteractions: integer("total_interactions").default(0),
+  totalTokensUsed: integer("total_tokens_used").default(0),
+  totalCostCents: integer("total_cost_cents").default(0),
+  
+  // Per-child breakdown
+  childrenAnalytics: json("children_analytics").$type<Array<{
+    childId: string;
+    childName: string;
+    interactions: number;
+    tokenUsage: number;
+    costCents: number;
+    topSubjects: string[];
+    engagementScore: number;
+    learningInsights: string[];
+  }>>().default([]),
+  
+  // Educational insights
+  learningHighlights: json("learning_highlights").$type<Array<{
+    childId: string;
+    highlight: string;
+    subject: string;
+    achievement: string;
+  }>>().default([]),
+  
+  // AI interaction summaries
+  conversationSummaries: json("conversation_summaries").$type<Array<{
+    childId: string;
+    subject: string;
+    keyTopics: string[];
+    misconceptionsAddressed: string[];
+    strengthsIdentified: string[];
+  }>>().default([]),
+  
+  // Cost breakdown and projections
+  costByModel: json("cost_by_model").$type<Record<string, number>>(),
+  costByInteractionType: json("cost_by_interaction_type").$type<Record<string, number>>(),
+  projectedNextPeriodCost: integer("projected_next_period_cost"),
+  
+  // Report metadata
+  generatedAt: timestamp("generated_at").defaultNow().notNull(),
+  viewedAt: timestamp("viewed_at"),
+  exportedAt: timestamp("exported_at"),
+}, (table) => ({
+  parentIdIdx: index("parent_ai_reports_parent_id_idx").on(table.parentId),
+  reportPeriodIdx: index("parent_ai_reports_period_idx").on(table.reportPeriod),
+  startDateIdx: index("parent_ai_reports_start_date_idx").on(table.startDate),
+  parentPeriodIdx: unique().on(table.parentId, table.reportPeriod, table.startDate),
+}));
+
+// Educational Effectiveness Metrics table
+export const educationalEffectiveness = pgTable("educational_effectiveness", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id),
+  assessmentId: varchar("assessment_id").references(() => assessments.id),
+  
+  // Interaction metrics
+  aiInteractionId: varchar("ai_interaction_id").references(() => aiInteractions.id),
+  interactionType: varchar("interaction_type").notNull(),
+  
+  // Effectiveness measurements
+  preInteractionScore: numeric("pre_interaction_score"),
+  postInteractionScore: numeric("post_interaction_score"),
+  improvementPercentage: numeric("improvement_percentage"),
+  
+  // Understanding metrics
+  conceptsExplained: json("concepts_explained").$type<string[]>().default([]),
+  conceptsUnderstood: json("concepts_understood").$type<string[]>().default([]),
+  misconceptionsIdentified: json("misconceptions_identified").$type<string[]>().default([]),
+  misconceptionsCorrected: json("misconceptions_corrected").$type<string[]>().default([]),
+  
+  // Engagement metrics
+  engagementLevel: integer("engagement_level"), // 1-10 scale
+  responseTime: integer("response_time"), // seconds
+  followUpQuestions: integer("follow_up_questions").default(0),
+  
+  // Learning outcome
+  learningObjectiveMet: boolean("learning_objective_met"),
+  masteryLevel: varchar("mastery_level"), // 'novice', 'developing', 'proficient', 'advanced'
+  
+  // AI quality metrics
+  responseRelevance: integer("response_relevance"), // 1-5 scale
+  responseClarity: integer("response_clarity"), // 1-5 scale
+  ageAppropriateness: integer("age_appropriateness"), // 1-5 scale
+  
+  measuredAt: timestamp("measured_at").defaultNow().notNull(),
+}, (table) => ({
+  childIdIdx: index("educational_effectiveness_child_id_idx").on(table.childId),
+  lessonIdIdx: index("educational_effectiveness_lesson_id_idx").on(table.lessonId),
+  measuredAtIdx: index("educational_effectiveness_measured_at_idx").on(table.measuredAt),
+}));
+
+// Export types for analytics tables
+export type AIUsageAnalytics = typeof aiUsageAnalytics.$inferSelect;
+export type InsertAIUsageAnalytics = typeof aiUsageAnalytics.$inferInsert;
+export type AICostProjections = typeof aiCostProjections.$inferSelect;
+export type InsertAICostProjections = typeof aiCostProjections.$inferInsert;
+export type ParentAIReports = typeof parentAiReports.$inferSelect;
+export type InsertParentAIReports = typeof parentAiReports.$inferInsert;
+export type EducationalEffectiveness = typeof educationalEffectiveness.$inferSelect;
+export type InsertEducationalEffectiveness = typeof educationalEffectiveness.$inferInsert;
 

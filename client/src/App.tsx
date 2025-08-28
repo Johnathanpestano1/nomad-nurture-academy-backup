@@ -35,6 +35,7 @@ import { AICompanionDemo } from "@/components/demo/AICompanionDemo";
 import MonitoringDashboard from './pages/MonitoringDashboard';
 import ChildProfileManagement from './pages/ChildProfileManagement';
 import LessonDelivery from './pages/LessonDelivery';
+import AIUsageDashboard from './pages/AIUsageDashboard';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/enhanced-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/optimized-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/monitoring" component={MonitoringDashboard} />
+      <Route path="/ai-usage" component={AIUsageDashboard} />
       <Route path="/assessment-grading" component={AssessmentGrading} />
       <Route path="/ai-demo" component={AiTestingDemo} />
       <Route path="/child-ai-preferences" component={ChildAiPreferences} />

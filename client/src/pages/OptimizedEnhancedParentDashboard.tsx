@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Download, Settings } from 'lucide-react';
+import { Users, Download, Settings, Brain } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -229,6 +229,17 @@ export default function OptimizedEnhancedParentDashboard() {
                 <SelectItem value="90d">Last 90 days</SelectItem>
               </SelectContent>
             </Select>
+
+            {/* AI Usage Analytics */}
+            <Button 
+              variant="outline"
+              className="flex items-center gap-2"
+              onClick={() => window.location.href = '/ai-usage'}
+              data-testid="button-ai-usage"
+            >
+              <Brain className="w-4 h-4" />
+              AI Usage Analytics
+            </Button>
 
             {/* Export Report */}
             <Button 
