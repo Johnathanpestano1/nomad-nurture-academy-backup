@@ -109,7 +109,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
             return (
               <Card 
                 key={plan.id} 
-                className={`relative cursor-pointer transition-all ${
+                className={`relative cursor-pointer transition-all flex flex-col h-full ${
                   isSelected ? plan.color + ' border-2' : 'hover:shadow-lg'
                 } ${plan.popular ? 'ring-2 ring-primary ring-offset-2' : ''}`}
                 onClick={() => handlePlanSelection(plan.id)}
@@ -146,8 +146,8 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                   </div>
                 </CardHeader>
                 
-                <CardContent>
-                  <ul className="space-y-2">
+                <CardContent className="flex flex-col h-full">
+                  <ul className="space-y-2 flex-grow">
                     {plan.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <Check className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
