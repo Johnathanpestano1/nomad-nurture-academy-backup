@@ -223,8 +223,8 @@ export default function Subscribe() {
   const selectedPlan = planDetails['global-citizen'];
 
   const handleChangeBilling = () => {
-    // Go back to plan selection with billing options
-    setLocation('/dashboard');
+    // Go back to pricing page to select different billing cycle
+    setLocation('/pricing');
   };
 
   return (
