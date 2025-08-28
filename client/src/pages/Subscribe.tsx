@@ -29,10 +29,26 @@ export default function Subscribe() {
   const subscriptionSuccess = searchParams.get('subscription') === 'success';
   
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const [childrenCount, setChildrenCount] = useState(1); // TODO: Get actual children count
+  
+  // Redirect to sign in if not authenticated
+  useEffect(() => {
+    if (!authLoading && !user) {
+      toast({
+        title: 'Sign In Required',
+        description: 'Please sign in to complete your subscription.',
+        variant: 'default'
+      });
+      // Save the subscription params in session storage to return after login
+      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingParam }));
+      setTimeout(() => {
+        window.location.href = '/api/login';
+      }, 1000);
+    }
+  }, [user, authLoading, plan, billingParam, toast]);
 
   const basePricePerMonth = 16; // Base price without any discounts
 
@@ -120,6 +136,20 @@ export default function Subscribe() {
   };
 
   const handleSubscribe = async () => {
+    // Double-check authentication before subscribing
+    if (!user) {
+      toast({
+        title: 'Sign In Required',
+        description: 'Please sign in to complete your subscription.',
+        variant: 'default'
+      });
+      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: selectedBilling.id }));
+      setTimeout(() => {
+        window.location.href = '/api/login';
+      }, 1000);
+      return;
+    }
+    
     setIsProcessing(true);
     
     try {
@@ -227,6 +257,18 @@ export default function Subscribe() {
     setLocation('/pricing');
   };
 
+  // Show loading state while checking authentication
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading subscription details...</p>
+        </div>
+      </div>
+    );
+  }
+  
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6">
       <div className="max-w-4xl mx-auto">
