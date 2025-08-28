@@ -28,10 +28,43 @@ interface DemoChild {
 
 class DemoStorage {
   private children: Map<string, DemoChild> = new Map();
+  private storageKey = 'demo-children';
   
   constructor() {
-    // Initialize with default demo children
-    this.initializeDemoChildren();
+    // Try to load from localStorage if available
+    this.loadFromStorage();
+    
+    // If no stored data, initialize with default demo children
+    if (this.children.size === 0) {
+      this.initializeDemoChildren();
+    }
+  }
+  
+  private loadFromStorage() {
+    try {
+      if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+        const stored = globalThis.localStorage.getItem(this.storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          this.children = new Map(Object.entries(parsed));
+        }
+      }
+    } catch (error) {
+      // localStorage might not be available in server context
+      console.log('Could not load from localStorage:', error);
+    }
+  }
+  
+  private saveToStorage() {
+    try {
+      if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+        const data = Object.fromEntries(this.children.entries());
+        globalThis.localStorage.setItem(this.storageKey, JSON.stringify(data));
+      }
+    } catch (error) {
+      // localStorage might not be available in server context
+      console.log('Could not save to localStorage:', error);
+    }
   }
   
   private initializeDemoChildren() {
@@ -115,6 +148,7 @@ class DemoStorage {
     
     this.children.set("demo-child-1", demoChild1);
     this.children.set("demo-child-2", demoChild2);
+    this.saveToStorage();
   }
   
   getChildren(parentId: string, includeArchived?: boolean): DemoChild[] {
@@ -170,6 +204,7 @@ class DemoStorage {
     }
     
     this.children.set(childId, updatedChild);
+    this.saveToStorage();
     console.log(`Updated demo child ${childId}:`, updatedChild);
     return updatedChild;
   }
@@ -201,6 +236,8 @@ class DemoStorage {
     };
     
     this.children.set(childId, newChild);
+    this.saveToStorage();
+    console.log(`Created demo child ${childId}:`, newChild);
     return newChild;
   }
 }

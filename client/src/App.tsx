@@ -23,6 +23,7 @@ import ParentAnalyticsDashboard from "@/pages/ParentAnalyticsDashboard";
 import AssessmentGrading from "@/pages/AssessmentGrading";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
+import Subscribe from "@/pages/Subscribe";
 import OnboardingLanding from "@/pages/OnboardingLanding";
 import OnboardingAgeSelection from "@/pages/OnboardingAgeSelection";
 import OnboardingSampleActivities from "@/pages/OnboardingSampleActivities";
@@ -61,6 +62,7 @@ function Router() {
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/subscribe" component={Subscribe} />
       <Route path="/ai-companion-demo" component={AICompanionDemo} />
       <Route path="/ai-companion" component={() => <ImprovedAICompanionPage childId="demo-child-1" childName="Alex" />} />
       <Route path="/success" component={Success} />

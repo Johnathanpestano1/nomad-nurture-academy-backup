@@ -111,11 +111,11 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                 key={plan.id} 
                 className={`relative cursor-pointer transition-all flex flex-col h-full ${
                   isSelected ? plan.color + ' border-2' : 'hover:shadow-lg'
-                } ${plan.popular ? 'ring-2 ring-primary ring-offset-2' : ''}`}
+                }`}
                 onClick={() => handlePlanSelection(plan.id)}
               >
                 {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1 whitespace-nowrap">
                     Complete worldschooling solution
                   </Badge>
                 )}
