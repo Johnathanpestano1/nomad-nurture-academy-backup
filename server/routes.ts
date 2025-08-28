@@ -66,6 +66,8 @@ import aiChatRoutes from './routes/ai-chat';
 import aiEducationRoutes from './routes/ai-education';
 import aiVoiceRoutes from './routes/ai-voice-routes.js';
 import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
+import lessonDeliveryRoutes from './routes/lesson-routes';
+import aiLessonHelpRoutes from './routes/ai-lesson-help';
 import { registerChildProfileRoutes } from "./routes/child-profiles";
 import { sendErrorResponse, AppError } from "./utils/error-handler";
 
@@ -1451,6 +1453,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Commenting out conflicting route - child routes are handled by child-profiles.ts
   // app.use('/api/children', childAiPreferencesRoutes);
   app.use('/api/lessons', lessonsRoutes);
+  app.use('/api/lessons', lessonDeliveryRoutes); // Enhanced lesson delivery with AI context
+  app.use('/api/lessons', aiLessonHelpRoutes); // AI help within lessons
   app.use('/api/assessment-engine', assessmentEngineRoutes);
 
   // AI permissions and enhanced AI routes

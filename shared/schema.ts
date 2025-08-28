@@ -106,7 +106,7 @@ export const children = pgTable("children", {
   createdAtIdx: index("children_created_at_idx").on(table.createdAt),
 }));
 
-// Lessons table - User requested lesson structure  
+// Lessons table - Enhanced with AI integration points
 export const lessons = pgTable("lessons", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title").notNull(),
@@ -118,11 +118,35 @@ export const lessons = pgTable("lessons", {
     instructions?: string[];
     activities?: any[];
     resources?: string[];
+    sections?: Array<{
+      id: string;
+      title: string;
+      content: string;
+      type: "instruction" | "activity" | "assessment" | "discussion";
+      aiHelpEnabled?: boolean;
+      vocabulary?: string[];
+      concepts?: string[];
+    }>;
   }>().notNull(),
   objectives: json("objectives").$type<string[]>().default([]),
   difficulty: integer("difficulty").default(1), // 1-5 scale
   estimatedDuration: integer("estimated_duration"), // in minutes
   prerequisites: json("prerequisites").$type<string[]>().default([]),
+  // AI Integration Fields
+  aiContext: json("ai_context").$type<{
+    vocabulary: string[];
+    keyConcepts: string[];
+    commonMisconceptions: string[];
+    teachingStrategies: string[];
+    realWorldApplications: string[];
+    culturalContext?: string[];
+  }>(),
+  learningFramework: json("learning_framework").$type<{
+    bloomsLevel: string[]; // remember, understand, apply, analyze, evaluate, create
+    learningStyles: string[]; // visual, auditory, kinesthetic, reading/writing
+    engagementStrategies: string[];
+    assessmentTypes: string[];
+  }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
@@ -210,6 +234,124 @@ export const activityProgress = pgTable("activity_progress", {
   completionStatusIdx: index("progress_completion_status_idx").on(table.completionStatus),
   completedAtIdx: index("progress_completed_at_idx").on(table.completedAt),
   createdAtIdx: index("progress_created_at_idx").on(table.createdAt),
+}));
+
+// Learning Context table - Tracks child's learning state and patterns
+export const learningContext = pgTable("learning_context", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull().unique(),
+  currentLessonId: varchar("current_lesson_id").references(() => lessons.id),
+  currentSectionIndex: integer("current_section_index").default(0),
+  learningPatterns: json("learning_patterns").$type<{
+    preferredTimeOfDay?: string;
+    averageSessionLength?: number;
+    strongSubjects?: string[];
+    challengingSubjects?: string[];
+    preferredDifficulty?: number;
+    engagementLevel?: number; // 1-10
+    focusDuration?: number; // minutes
+    breakFrequency?: number; // per hour
+  }>(),
+  recentProgress: json("recent_progress").$type<Array<{
+    lessonId: string;
+    subject: string;
+    completionRate: number;
+    performance: number;
+    timestamp: string;
+    misconceptions?: string[];
+    masteredConcepts?: string[];
+  }>>().default([]),
+  skillLevels: json("skill_levels").$type<Record<string, {
+    level: number; // 1-10
+    lastAssessed: string;
+    trend: "improving" | "stable" | "declining";
+    confidence: number; // 0-1
+  }>>(),
+  adaptiveSettings: json("adaptive_settings").$type<{
+    difficultyAdjustment: "auto" | "manual";
+    currentDifficulty: number;
+    scaffoldingLevel: "high" | "medium" | "low";
+    hintFrequency: "always" | "onRequest" | "adaptive";
+    explanationDepth: "simple" | "detailed" | "comprehensive";
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  childIdIdx: index("learning_context_child_id_idx").on(table.childId),
+  currentLessonIdIdx: index("learning_context_current_lesson_id_idx").on(table.currentLessonId),
+}));
+
+// AI Interactions table - Tracks AI help requests and responses
+export const aiInteractions = pgTable("ai_interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id),
+  sectionId: varchar("section_id"),
+  interactionType: varchar("interaction_type").notNull(), // help, hint, explanation, encouragement, assessment
+  context: json("context").$type<{
+    currentContent?: string;
+    currentQuestion?: string;
+    previousAttempts?: any[];
+    learningObjective?: string;
+    difficultyLevel?: number;
+    vocabulary?: string[];
+    concepts?: string[];
+  }>(),
+  request: text("request").notNull(),
+  response: text("response").notNull(),
+  model: varchar("model").notNull(), // deepseek, openai
+  effectiveness: json("effectiveness").$type<{
+    understood: boolean;
+    helpfulness: number; // 1-5
+    followUpNeeded: boolean;
+    misconceptionsCorrected?: string[];
+    conceptsReinforced?: string[];
+  }>(),
+  tokensUsed: integer("tokens_used"),
+  responseTimeMs: integer("response_time_ms"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  childIdIdx: index("ai_interactions_child_id_idx").on(table.childId),
+  lessonIdIdx: index("ai_interactions_lesson_id_idx").on(table.lessonId),
+  interactionTypeIdx: index("ai_interactions_type_idx").on(table.interactionType),
+  createdAtIdx: index("ai_interactions_created_at_idx").on(table.createdAt),
+}));
+
+// Lesson Sessions table - Tracks individual lesson sessions
+export const lessonSessions = pgTable("lesson_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
+  sessionState: json("session_state").$type<{
+    currentSectionId?: string;
+    completedSections?: string[];
+    sectionScores?: Record<string, number>;
+    incorrectAttempts?: Array<{
+      sectionId: string;
+      question: string;
+      answer: string;
+      timestamp: string;
+    }>;
+    hintsUsed?: number;
+    aiHelpsRequested?: number;
+  }>(),
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  lastActiveAt: timestamp("last_active_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+  totalTimeSpent: integer("total_time_spent").default(0), // in seconds
+  activeTimeSpent: integer("active_time_spent").default(0), // in seconds
+  pauseCount: integer("pause_count").default(0),
+  performanceMetrics: json("performance_metrics").$type<{
+    accuracy?: number;
+    speed?: number;
+    consistency?: number;
+    improvement?: number;
+    engagement?: number;
+  }>(),
+}, (table) => ({
+  childIdIdx: index("lesson_sessions_child_id_idx").on(table.childId),
+  lessonIdIdx: index("lesson_sessions_lesson_id_idx").on(table.lessonId),
+  startedAtIdx: index("lesson_sessions_started_at_idx").on(table.startedAt),
 }));
 
 // Achievements table
@@ -506,6 +648,14 @@ export type UserSubscription = typeof userSubscriptions.$inferSelect;
 export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;
 export type BillingTransaction = typeof billingTransactions.$inferSelect;
 export type InsertBillingTransaction = typeof billingTransactions.$inferInsert;
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = typeof lessons.$inferInsert;
+export type LearningContext = typeof learningContext.$inferSelect;
+export type InsertLearningContext = typeof learningContext.$inferInsert;
+export type AIInteraction = typeof aiInteractions.$inferSelect;
+export type InsertAIInteraction = typeof aiInteractions.$inferInsert;
+export type LessonSession = typeof lessonSessions.$inferSelect;
+export type InsertLessonSession = typeof lessonSessions.$inferInsert;
 
 // Enhanced insert schemas using drizzle-zod
 export const insertChildProfileSchema = createInsertSchema(childProfiles).omit({ id: true, createdAt: true, updatedAt: true });
