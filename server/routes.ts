@@ -45,6 +45,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 import { Router } from 'express';
 import { CurriculumImporter } from './contentImporter';
 import { assessmentEngine } from './assessmentEngine';
+import stripeRoutes from './routes/stripe';
 import { voiceRoutes } from './routes/voice';
 import { nluRoutes } from './routes/nlu';
 import { parentalPoliciesRoutes } from './routes/parental-policies';
@@ -1432,6 +1433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   */
 
   // Mount route handlers directly on app
+  app.use('/api/stripe', stripeRoutes); // Stripe payment processing
   app.use('/api/voice', voiceRoutes); // Voice integration for OpenAI TTS/STT
   app.use('/api/nlu', nluRoutes);
   app.use('/api/parental-policies', parentalPoliciesRoutes);

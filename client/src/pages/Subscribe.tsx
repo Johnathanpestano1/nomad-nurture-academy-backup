@@ -3,8 +3,10 @@ import { useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Check, ArrowLeft, Globe2, CreditCard, Calendar, TrendingDown } from 'lucide-react';
+import { Check, ArrowLeft, Globe2, CreditCard, Calendar, TrendingDown, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 
 type BillingCycle = 'monthly' | 'quarterly' | 'biannual' | 'annual';
 
@@ -15,7 +17,6 @@ interface BillingOption {
   pricePerMonth: number;
   discount: number;
   description: string;
-  stripePriceId?: string; // Will be set when Stripe is fully integrated
 }
 
 export default function Subscribe() {
@@ -23,9 +24,15 @@ export default function Subscribe() {
   const searchParams = new URLSearchParams(window.location.search);
   const plan = searchParams.get('plan') || 'global-citizen';
   const billingParam = searchParams.get('billing') as BillingCycle || 'annual';
+  const canceled = searchParams.get('canceled') === 'true';
+  const sessionId = searchParams.get('session_id');
+  const subscriptionSuccess = searchParams.get('subscription') === 'success';
+  
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [childrenCount, setChildrenCount] = useState(1); // TODO: Get actual children count
 
   const basePricePerMonth = 16; // Base price without any discounts
 
@@ -36,8 +43,7 @@ export default function Subscribe() {
       months: 1,
       pricePerMonth: basePricePerMonth,
       discount: 0,
-      description: 'Pay as you go',
-      stripePriceId: 'price_monthly' // Replace with actual Stripe price ID
+      description: 'Pay as you go'
     },
     quarterly: {
       id: 'quarterly',
@@ -45,8 +51,7 @@ export default function Subscribe() {
       months: 3,
       pricePerMonth: basePricePerMonth * 0.95,
       discount: 5,
-      description: 'Save 5%',
-      stripePriceId: 'price_quarterly' // Replace with actual Stripe price ID
+      description: 'Save 5%'
     },
     biannual: {
       id: 'biannual',
@@ -54,8 +59,7 @@ export default function Subscribe() {
       months: 6,
       pricePerMonth: basePricePerMonth * 0.90,
       discount: 10,
-      description: 'Save 10%',
-      stripePriceId: 'price_biannual' // Replace with actual Stripe price ID
+      description: 'Save 10%'
     },
     annual: {
       id: 'annual',
@@ -63,34 +67,130 @@ export default function Subscribe() {
       months: 12,
       pricePerMonth: basePricePerMonth * 0.80,
       discount: 20,
-      description: 'Best value - Save 20%',
-      stripePriceId: 'price_annual' // Replace with actual Stripe price ID
+      description: 'Best value - Save 20%'
     }
   };
 
   const selectedBilling = billingOptions[billingParam] || billingOptions.annual;
-  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months;
-  const savings = (basePricePerMonth * selectedBilling.months) - totalAmount;
+  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months * childrenCount;
+  const savings = (basePricePerMonth * selectedBilling.months * childrenCount) - totalAmount;
+
+  // Handle successful subscription confirmation
+  useEffect(() => {
+    if (subscriptionSuccess && sessionId) {
+      handleSubscriptionConfirmation(sessionId);
+    }
+  }, [subscriptionSuccess, sessionId]);
+
+  // Show cancellation message
+  useEffect(() => {
+    if (canceled) {
+      toast({
+        title: 'Subscription Canceled',
+        description: 'Your subscription process was canceled. You can try again when you\'re ready.',
+        variant: 'default'
+      });
+    }
+  }, [canceled]);
+
+  const handleSubscriptionConfirmation = async (sessionId: string) => {
+    try {
+      const response = await apiRequest('POST', '/api/stripe/confirm-subscription', {
+        sessionId
+      });
+      
+      toast({
+        title: 'Subscription Activated!',
+        description: 'Welcome to Global Citizen! Your subscription is now active.',
+        variant: 'default'
+      });
+      
+      // Redirect to dashboard after short delay
+      setTimeout(() => {
+        setLocation('/dashboard');
+      }, 2000);
+    } catch (error) {
+      console.error('Error confirming subscription:', error);
+      toast({
+        title: 'Subscription Pending',
+        description: 'Your payment was successful but activation is pending. Please contact support if issues persist.',
+        variant: 'default'
+      });
+    }
+  };
 
   const handleSubscribe = async () => {
     setIsProcessing(true);
     
     try {
-      // TODO: Integrate with Stripe
-      // const response = await apiRequest('POST', '/api/create-subscription', {
-      //   planId: plan,
-      //   billingCycle: selectedBilling.id,
-      //   priceId: selectedBilling.stripePriceId,
-      //   children: 1, // Get actual children count
-      // });
+      // Check for Stripe secret key in environment
+      const hasStripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
       
-      // Simulate subscription processing for now
-      setTimeout(() => {
-        setIsProcessing(false);
-        setLocation('/dashboard');
-      }, 2000);
-    } catch (error) {
+      if (!hasStripeKey) {
+        // Demo mode - create mock subscription
+        await apiRequest('POST', '/api/stripe/confirm-subscription', {
+          billingCycle: selectedBilling.id,
+          childrenCount
+        });
+        
+        toast({
+          title: 'Demo Subscription Created',
+          description: 'Your demo Global Citizen subscription is active!',
+        });
+        
+        setTimeout(() => {
+          setLocation('/dashboard');
+        }, 2000);
+        return;
+      }
+      
+      // Create Stripe checkout session
+      const response = await apiRequest('POST', '/api/stripe/create-checkout-session', {
+        billingCycle: selectedBilling.id,
+        childrenCount
+      });
+      
+      if (response.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = response.url;
+      } else {
+        throw new Error('No checkout URL received');
+      }
+    } catch (error: any) {
       console.error('Subscription error:', error);
+      
+      // Check if it's because Stripe is not configured
+      if (error?.message?.includes('Payment processing not configured')) {
+        // Create demo subscription
+        try {
+          await apiRequest('POST', '/api/stripe/confirm-subscription', {
+            billingCycle: selectedBilling.id,
+            childrenCount
+          });
+          
+          toast({
+            title: 'Demo Subscription Created',
+            description: 'Your demo Global Citizen subscription is active! (Payment processing not configured)',
+          });
+          
+          setTimeout(() => {
+            setLocation('/dashboard');
+          }, 2000);
+        } catch (demoError) {
+          toast({
+            title: 'Error',
+            description: 'Failed to create subscription. Please try again.',
+            variant: 'destructive'
+          });
+        }
+      } else {
+        toast({
+          title: 'Subscription Error',
+          description: error?.message || 'Failed to start subscription process. Please try again.',
+          variant: 'destructive'
+        });
+      }
+    } finally {
       setIsProcessing(false);
     }
   };
@@ -120,7 +220,8 @@ export default function Subscribe() {
   const selectedPlan = planDetails['global-citizen'];
 
   const handleChangeBilling = () => {
-    setLocation('/pricing');
+    // Go back to plan selection with billing options
+    setLocation('/dashboard');
   };
 
   return (
@@ -219,12 +320,14 @@ export default function Subscribe() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {/* Mock payment form */}
+                {/* Payment notice */}
                 <div className="p-4 border rounded-lg bg-muted/50">
                   <p className="text-sm text-muted-foreground text-center">
-                    Payment processing will be integrated here.
+                    {import.meta.env.VITE_STRIPE_PUBLIC_KEY 
+                      ? 'You will be redirected to secure Stripe checkout.'
+                      : 'Demo mode: Click Subscribe to activate your trial.'}
                     <br />
-                    For demo purposes, click Subscribe to continue.
+                    No payment will be processed in demo mode.
                   </p>
                 </div>
 
@@ -232,12 +335,18 @@ export default function Subscribe() {
                 <div className="p-3 bg-primary/5 rounded-lg space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Base price ({selectedBilling.label})</span>
-                    <span>${(basePricePerMonth * selectedBilling.months).toFixed(2)}</span>
+                    <span>${(basePricePerMonth * selectedBilling.months * childrenCount).toFixed(2)}</span>
                   </div>
                   {selectedBilling.discount > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
                       <span>Discount ({selectedBilling.discount}% off)</span>
                       <span>-${savings.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {childrenCount > 1 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Sibling discount ({Math.min((childrenCount - 1) * 5, 20)}%)</span>
+                      <span>-${((childrenCount - 1) * 5 * totalAmount / 100).toFixed(2)}</span>
                     </div>
                   )}
                   <div className="border-t pt-2 flex justify-between font-bold">
@@ -265,7 +374,10 @@ export default function Subscribe() {
                   disabled={isProcessing}
                 >
                   {isProcessing ? (
-                    <>Processing...</>
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Processing...
+                    </>
                   ) : (
                     <>Subscribe - ${totalAmount.toFixed(2)} for {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}</>
                   )}
@@ -302,8 +414,8 @@ export default function Subscribe() {
             <div>
               <p className="font-medium">What payment methods do you accept?</p>
               <p className="text-sm text-muted-foreground mt-1">
-                We accept all major credit cards, debit cards, and PayPal. 
-                All payments are processed securely through Stripe.
+                We accept all major credit cards, debit cards, and PayPal through Stripe's secure payment processing.
+                All payment information is encrypted and never stored on our servers.
               </p>
             </div>
             <div>
@@ -311,6 +423,13 @@ export default function Subscribe() {
               <p className="text-sm text-muted-foreground mt-1">
                 You'll be charged ${totalAmount.toFixed(2)} today for your {selectedBilling.label.toLowerCase()} subscription. 
                 Your next charge will be in {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}.
+              </p>
+            </div>
+            <div>
+              <p className="font-medium">How does the 7-day guarantee work?</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                If you're not completely satisfied within the first 7 days, contact our support team for a full refund. 
+                No questions asked. We want you to be confident in your subscription.
               </p>
             </div>
           </CardContent>
