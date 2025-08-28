@@ -69,6 +69,7 @@ import monitoringDashboardRoutes from './routes/monitoring-dashboard.js';
 import lessonDeliveryRoutes from './routes/lesson-routes';
 import aiLessonHelpRoutes from './routes/ai-lesson-help';
 import aiUsageAnalyticsRoutes from './routes/ai-usage-analytics';
+import assessmentRoutes from './routes/assessment-routes';
 import { registerChildProfileRoutes } from "./routes/child-profiles";
 import { sendErrorResponse, AppError } from "./utils/error-handler";
 
@@ -1457,6 +1458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/lessons', lessonDeliveryRoutes); // Enhanced lesson delivery with AI context
   app.use('/api/lessons', aiLessonHelpRoutes); // AI help within lessons
   app.use('/api/assessment-engine', assessmentEngineRoutes);
+  app.use('/api/assessments', assessmentRoutes); // Intelligent assessment system with DeepSeek
 
   // AI permissions and enhanced AI routes
   app.use('/api/ai-permissions', aiPermissionsRouter);

@@ -384,36 +384,95 @@ export const childAchievements = pgTable("child_achievements", {
   unique: unique().on(table.childId, table.achievementId),
 }));
 
-// Assessments table
+// Assessments table - Enhanced for intelligent assessment system
 export const assessments = pgTable("assessments", {
   id: varchar("id").primaryKey(),
   title: varchar("title").notNull(),
   description: text("description"),
-  type: varchar("type").notNull(), // diagnostic, formative, summative
+  type: varchar("type").notNull(), // diagnostic, formative, summative, quiz, test
   ageBand: varchar("age_band").notNull(),
   domain: varchar("domain").notNull(),
   subject: varchar("subject"),
-  questions: json("questions"),
+  curriculum: varchar("curriculum"), // AU, UK, US
+  difficulty: varchar("difficulty"), // easy, medium, hard, adaptive
+  questions: json("questions").$type<Array<{
+    id: string;
+    type: 'mcq' | 'shortAnswer' | 'creative' | 'trueFalse' | 'fillInTheBlanks';
+    question: string;
+    options?: string[];
+    correctAnswer?: string | string[];
+    rubric?: {
+      criteria: string[];
+      points: number;
+      partialCredit: boolean;
+    };
+    hint?: string;
+    explanation?: string;
+    difficulty: number; // 1-10 scale
+    concepts: string[];
+    timeEstimate?: number; // in seconds
+  }>>(),
   items: json("items"),
   adaptiveBranching: json("adaptive_branching"),
   scoringRubric: json("scoring_rubric"),
   result: json("result"),
   recommendedPath: json("recommended_path"),
   maxScore: integer("max_score"),
+  timeLimit: integer("time_limit"), // in minutes
+  passingScore: integer("passing_score"),
+  metadata: json("metadata").$type<{
+    concepts?: string[];
+    learningObjectives?: string[];
+    prerequisites?: string[];
+    nextAssessments?: string[];
+  }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Assessment attempts table
+// Assessment attempts table - Enhanced with AI grading
 export const assessmentAttempts = pgTable("assessment_attempts", {
   id: varchar("id").primaryKey(),
   childId: varchar("child_id").references(() => children.id).notNull(),
   assessmentId: varchar("assessment_id").references(() => assessments.id).notNull(),
-  responses: json("responses"),
+  responses: json("responses").$type<Array<{
+    questionId: string;
+    answer: string | string[];
+    timeSpent: number;
+    hintsUsed: number;
+    attempts: number;
+  }>>(),
+  aiGrading: json("ai_grading").$type<Array<{
+    questionId: string;
+    score: number;
+    maxScore: number;
+    feedback: string;
+    correctAnswer: string | string[];
+    partialCredit?: number;
+    explanation?: string;
+    improvements?: string[];
+  }>>(),
   score: numeric("score"),
+  percentage: numeric("percentage"),
+  grade: varchar("grade"), // A+, A, B+, etc.
+  timeSpent: integer("time_spent"), // in seconds
+  feedback: text("feedback"), // Overall AI-generated feedback
+  strengths: json("strengths").$type<string[]>(),
+  weaknesses: json("weaknesses").$type<string[]>(),
+  recommendations: json("recommendations").$type<string[]>(),
+  learningGaps: json("learning_gaps").$type<Array<{
+    concept: string;
+    mastery: number; // 0-100
+    suggestedActivities: string[];
+  }>>(),
+  conceptMastery: json("concept_mastery").$type<Record<string, number>>(),
   startedAt: timestamp("started_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
-});
+}, (table) => ({
+  childIdIdx: index("assessment_attempts_child_id_idx").on(table.childId),
+  assessmentIdIdx: index("assessment_attempts_assessment_id_idx").on(table.assessmentId),
+  completedAtIdx: index("assessment_attempts_completed_at_idx").on(table.completedAt),
+}));
 
 // Portfolios table
 export const portfolios = pgTable("portfolios", {
