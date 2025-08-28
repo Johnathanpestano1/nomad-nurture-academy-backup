@@ -134,11 +134,12 @@ class TokenTracker {
       endDate: now,
     });
     
-    // Define limits (these would come from subscription tiers in production)
+    // Define limits based on subscription tiers
+    // Explorer: 10,000 tokens/day, Global Citizen: unlimited
     const limits = {
       hour: { deepseek: 1000, openai: 500 },
-      day: { deepseek: 10000, openai: 2000 },
-      month: { deepseek: 100000, openai: 20000 },
+      day: { deepseek: 10000, openai: 10000 }, // 10,000 for Explorer, unlimited for Global Citizen
+      month: { deepseek: 300000, openai: 300000 }, // ~10,000/day x 30 days
     };
     
     return summaries.map(summary => {

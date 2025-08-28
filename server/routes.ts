@@ -530,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'pro',
           displayName: 'Pro Plan',
           description: 'Complete per-child subscription',
-          basePriceUsd: 1600, // $16.00 per month per child
+          basePriceUsd: 1280, // $12.80 per month per child
           includedChildren: 1,
           additionalChildPriceUsd: 0,
           isActive: true
@@ -568,7 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'global-citizen',
           displayName: 'Global Citizen',
           description: 'Complete worldschooling solution',
-          pricePerChildUsd: '16.00', // $16.00 per month per child
+          pricePerChildUsd: '12.80', // $12.80 per month per child
           isActive: true,
           createdAt: new Date(),
           updatedAt: new Date()
@@ -663,7 +663,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'global-citizen',
           displayName: 'Global Citizen',
           description: 'Complete worldschooling solution',
-          pricePerChildUsd: '16.00',
+          pricePerChildUsd: '12.80',
           isActive: true,
           createdAt: new Date(),
           updatedAt: new Date()
@@ -978,8 +978,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           dailyUsage: [] // Could calculate daily breakdown here
         },
         limits: {
-          dailyTokenLimit: null,
-          dailyRequestLimit: 20, // Default for Explorer
+          dailyTokenLimit: 10000, // 10,000 tokens for Explorer
+          dailyRequestLimit: 20, // 20 requests for Explorer
           monthlyBudgetCents: null
         },
         recentInteractions: conversations.slice(0, 10).map(conv => ({

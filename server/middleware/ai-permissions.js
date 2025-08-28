@@ -2,55 +2,49 @@ import { db } from "../db.js";
 import { users, children, aiUsage } from "@shared/schema";
 import { eq, and, sql, gte } from "drizzle-orm";
 
-// Subscription tier definitions
+// Subscription tier definitions (simplified two-tier system)
 export const SUBSCRIPTION_TIERS = {
   EXPLORER: 'explorer',
-  GLOBAL_CITIZEN: 'global_citizen',
-  ACADEMIC_EXCELLENCE: 'academic_excellence',
-  EDUCATIONAL_PIONEER: 'educational_pioneer'
+  GLOBAL_CITIZEN: 'global_citizen'
 };
 
-// Tier features and limits
+// Tier features and limits (based on pricing page)
 export const TIER_FEATURES = {
   [SUBSCRIPTION_TIERS.EXPLORER]: {
-    conversationsPerMonth: 200,
-    allowedModels: ['deepseek'],
+    // Free tier limits
+    dailyTokenLimit: 10000, // 10,000 tokens per day per child
+    dailyRequestLimit: 20, // 20 AI requests per day per child
+    conversationsPerMonth: 600, // ~20 per day x 30 days
+    allowedModels: ['deepseek'], // Text-only with DeepSeek
     hasUnlimitedConversations: false,
     canAccessGPT4o: false,
     hasAdvancedFeatures: false,
-    hasPriorityRouting: false,
-    hasCustomPersonalities: false,
-    dailyLimit: Math.ceil(200 / 30) // ~7 per day
+    hasPrioritySupport: false,
+    hasVoiceEnabled: true, // Voice AI tutoring included
+    curriculumAccess: 'single', // Single country curriculum
+    assessmentType: 'basic', // Basic assessments
+    analyticsLevel: 'advanced', // Advanced analytics included
+    offlineMode: 'limited', // Limited offline packs
+    portfolioExports: true, // Progress exports included
+    supportLevel: 'email' // Email support
   },
   [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: {
+    // Paid tier ($12.80/month)
+    dailyTokenLimit: null, // Unlimited (fair use policy)
+    dailyRequestLimit: null, // Unlimited AI requests
     conversationsPerMonth: null, // unlimited
-    allowedModels: ['deepseek', 'openai'],
-    hasUnlimitedConversations: true,
-    canAccessGPT4o: true,
-    hasAdvancedFeatures: false,
-    hasPriorityRouting: false,
-    hasCustomPersonalities: false,
-    dailyLimit: null
-  },
-  [SUBSCRIPTION_TIERS.ACADEMIC_EXCELLENCE]: {
-    conversationsPerMonth: null, // unlimited
-    allowedModels: ['deepseek', 'openai'],
+    allowedModels: ['deepseek', 'openai'], // Both models available
     hasUnlimitedConversations: true,
     canAccessGPT4o: true,
     hasAdvancedFeatures: true,
-    hasPriorityRouting: true,
-    hasCustomPersonalities: false,
-    dailyLimit: null
-  },
-  [SUBSCRIPTION_TIERS.EDUCATIONAL_PIONEER]: {
-    conversationsPerMonth: null, // unlimited
-    allowedModels: ['deepseek', 'openai'],
-    hasUnlimitedConversations: true,
-    canAccessGPT4o: true,
-    hasAdvancedFeatures: true,
-    hasPriorityRouting: true,
-    hasCustomPersonalities: true,
-    dailyLimit: null
+    hasPrioritySupport: true,
+    hasVoiceEnabled: true, // Text + Voice AI tutoring
+    curriculumAccess: 'all', // All curricula (AU/UK/US)
+    assessmentType: 'adaptive', // Adaptive assessments
+    analyticsLevel: 'advanced', // Advanced analytics
+    offlineMode: 'full', // Full offline mode
+    portfolioExports: true, // Portfolio exports
+    supportLevel: 'priority' // Email + Priority support
   }
 };
 
@@ -255,22 +249,22 @@ export function requireAIAccess(options = {}) {
       // Check advanced features requirement
       if (requireAdvancedFeatures && !await canAccessAdvancedFeatures(userId)) {
         return res.status(403).json({
-          error: 'Advanced features require Academic Excellence or Educational Pioneer plan',
+          error: 'Advanced features require Global Citizen plan',
           tier: usageCheck.tier,
           upgradeRequired: true,
-          suggestedUpgrade: SUBSCRIPTION_TIERS.ACADEMIC_EXCELLENCE,
-          upgradePrompt: getUpgradePrompt(usageCheck.tier, SUBSCRIPTION_TIERS.ACADEMIC_EXCELLENCE)
+          suggestedUpgrade: SUBSCRIPTION_TIERS.GLOBAL_CITIZEN,
+          upgradePrompt: getUpgradePrompt(usageCheck.tier, SUBSCRIPTION_TIERS.GLOBAL_CITIZEN)
         });
       }
 
-      // Check custom personalities requirement
-      if (requireCustomPersonalities && !await canAccessCustomPersonalities(userId)) {
+      // Custom personalities are now included in Global Citizen
+      if (requireCustomPersonalities && !await canAccessAdvancedFeatures(userId)) {
         return res.status(403).json({
-          error: 'Custom AI personalities require Educational Pioneer plan',
+          error: 'Custom AI features require Global Citizen plan',
           tier: usageCheck.tier,
           upgradeRequired: true,
-          suggestedUpgrade: SUBSCRIPTION_TIERS.EDUCATIONAL_PIONEER,
-          upgradePrompt: getUpgradePrompt(usageCheck.tier, SUBSCRIPTION_TIERS.EDUCATIONAL_PIONEER)
+          suggestedUpgrade: SUBSCRIPTION_TIERS.GLOBAL_CITIZEN,
+          upgradePrompt: getUpgradePrompt(usageCheck.tier, SUBSCRIPTION_TIERS.GLOBAL_CITIZEN)
         });
       }
 
@@ -299,19 +293,15 @@ export function requireAIAccess(options = {}) {
  */
 function getUpgradePrompt(currentTier, suggestedTier) {
   const tierDisplayNames = {
-    [SUBSCRIPTION_TIERS.EXPLORER]: 'Explorer',
-    [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'Global Citizen',
-    [SUBSCRIPTION_TIERS.ACADEMIC_EXCELLENCE]: 'Academic Excellence',
-    [SUBSCRIPTION_TIERS.EDUCATIONAL_PIONEER]: 'Educational Pioneer'
+    [SUBSCRIPTION_TIERS.EXPLORER]: 'Explorer (Free)',
+    [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'Global Citizen'
   };
 
   const currentDisplay = tierDisplayNames[currentTier];
   const suggestedDisplay = tierDisplayNames[suggestedTier];
 
   const benefits = {
-    [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'unlimited conversations and GPT-4o access',
-    [SUBSCRIPTION_TIERS.ACADEMIC_EXCELLENCE]: 'unlimited conversations, both AI models, and advanced features',
-    [SUBSCRIPTION_TIERS.EDUCATIONAL_PIONEER]: 'unlimited conversations, both AI models, advanced features, and custom AI personalities'
+    [SUBSCRIPTION_TIERS.GLOBAL_CITIZEN]: 'unlimited AI usage, voice tutoring, all curricula (AU/UK/US), adaptive assessments, full offline mode, and priority support'
   };
 
   return {

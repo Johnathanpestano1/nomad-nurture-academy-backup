@@ -1,5 +1,5 @@
 export interface PricingInput {
-  planName: 'free' | 'pro' | 'pro_plus';
+  planName: 'explorer' | 'global-citizen';
   childrenCount: number;
   billingPeriod: 'monthly' | 'quarterly' | 'semi_annual' | 'annual';
 }
@@ -52,7 +52,22 @@ export class PricingCalculator {
     const plan = this.plans.get(input.planName);
     if (!plan) throw new Error(`Plan ${input.planName} not found`);
 
-    // Step 1: Calculate per-child cost (each plan is for 1 child)
+    // For Explorer (free) plan, return 0 cost
+    if (input.planName === 'explorer') {
+      return {
+        baseCost: 0,
+        additionalChildrenCost: 0,
+        subtotal: 0,
+        siblingDiscount: 0,
+        upfrontDiscount: 0,
+        totalDiscount: 0,
+        finalAmount: 0,
+        monthlyEquivalent: 0,
+        appliedDiscounts: []
+      };
+    }
+
+    // Step 1: Calculate per-child cost ($12.80 per child for Global Citizen)
     const perChildCost = plan.basePriceUsd;
     const baseCost = perChildCost * input.childrenCount;
     

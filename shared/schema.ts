@@ -31,7 +31,7 @@ export const users = pgTable("users", {
     invoiceEmail?: string;
     billingCycle?: "monthly" | "quarterly" | "annual";
     nextBillingDate?: string;
-    subscriptionTier?: "explorer" | "global_citizen" | "academic_excellence" | "educational_pioneer";
+    subscriptionTier?: "explorer" | "global_citizen";
   }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -823,8 +823,8 @@ export const aiUsage = pgTable("ai_usage", {
 export const subscriptionTiers = pgTable("subscription_tiers", {
   id: serial("id").primaryKey(),
   childId: varchar("child_id").references(() => children.id).notNull(),
-  tierName: varchar("tier_name", { length: 50 }).notNull(), // 'explorer', 'global_citizen'
-  aiConversationLimit: integer("ai_conversation_limit"), // Daily limit: 20 for explorer, -1 for unlimited
+  tierName: varchar("tier_name", { length: 50 }).notNull(), // 'explorer' (free) or 'global_citizen' (paid)
+  aiConversationLimit: integer("ai_conversation_limit"), // Daily limit: 20 requests for explorer, null for unlimited
   features: json("features").$type<string[]>().default([]), // Core features list as requested
   // Extended features for comprehensive tracking
   advancedFeatures: json("advanced_features").$type<{
@@ -1170,10 +1170,11 @@ export const aiUsageRecordSchema = z.object({
 
 export type AIUsageRecord = z.infer<typeof aiUsageRecordSchema>;
 
-// SubscriptionTier interface and schema
+// SubscriptionTier interface and schema (simplified two-tier)
 export const subscriptionTierRecordSchema = z.object({
   tierName: z.enum(["explorer", "global_citizen"]),
-  aiConversationLimit: z.number().nullable(), // null = unlimited
+  dailyTokenLimit: z.number().nullable(), // 10000 for explorer, null for unlimited
+  dailyRequestLimit: z.number().nullable(), // 20 for explorer, null for unlimited
   features: z.array(z.string()),
   priceCents: z.number().min(0),
   billingCycle: z.enum(["monthly", "quarterly", "annual"]),
@@ -1184,10 +1185,9 @@ export const subscriptionTierRecordSchema = z.object({
     portfolioExports: z.boolean().optional(),
     prioritySupport: z.boolean().optional(),
     offlineMode: z.boolean().optional(),
-    analyticsLevel: z.enum(["basic", "detailed", "advanced"]).optional(),
+    analyticsLevel: z.enum(["basic", "advanced"]).optional(),
     modelAccess: z.array(z.string()).optional(),
     voiceEnabled: z.boolean().optional(),
-    dailyTokenLimit: z.number().optional(),
     supportLevel: z.string().optional(),
   }).optional(),
   expiresAt: z.date().optional(),
@@ -1233,47 +1233,61 @@ export const seedDataConfig = {
   subscriptionTiers: [
     {
       tierName: "explorer" as const,
-      aiConversationLimit: 20,
-      features: ["Basic AI Tutoring", "Voice Interactions", "Single Curriculum", "Basic Analytics"],
+      dailyTokenLimit: 10000, // 10,000 tokens per day per child
+      dailyRequestLimit: 20, // 20 AI requests per day per child
+      features: [
+        "10,000 tokens per day per child",
+        "20 AI requests per day per child",
+        "First lesson AI tutoring daily",
+        "Single country curriculum",
+        "Basic assessments & weekly summaries",
+        "Community support",
+        "Limited offline packs",
+        "Voice AI tutoring",
+        "Advanced analytics",
+        "Progress exports",
+        "Email support"
+      ],
       priceCents: 0, // Free tier
       billingCycle: "monthly" as const,
       advancedFeatures: {
         adaptiveAssessments: false,
-        multiCurriculumAccess: false,
-        portfolioExports: false,
+        multiCurriculumAccess: false, // Single curriculum only
+        portfolioExports: true,
         prioritySupport: false,
-        offlineMode: false,
-        analyticsLevel: "basic" as const,
+        offlineMode: false, // Limited offline packs
+        analyticsLevel: "advanced" as const, // Advanced analytics included
         modelAccess: ["deepseek"],
         voiceEnabled: true,
-        dailyTokenLimit: 5000,
-        supportLevel: "community",
+        supportLevel: "email",
       },
     },
     {
       tierName: "global_citizen" as const,
-      aiConversationLimit: null, // unlimited
+      dailyTokenLimit: null, // Unlimited (fair use policy)
+      dailyRequestLimit: null, // Unlimited AI requests
       features: [
-        "Advanced AI Tutoring",
-        "Voice Interactions",
-        "Multi-Curriculum Access",
-        "Advanced Analytics",
-        "Portfolio Exports",
-        "Priority Support",
-        "Offline Mode",
+        "Unlimited AI use (fair use policy)",
+        "Text + Voice AI tutoring",
+        "All curricula (AU/UK/US)",
+        "Adaptive assessments",
+        "Advanced analytics",
+        "Full offline mode",
+        "Portfolio exports",
+        "Email support",
+        "Priority support"
       ],
-      priceCents: 1600, // $16/month
+      priceCents: 1280, // $12.80/month + 1 child
       billingCycle: "monthly" as const,
       advancedFeatures: {
         adaptiveAssessments: true,
-        multiCurriculumAccess: true,
+        multiCurriculumAccess: true, // All curricula
         portfolioExports: true,
         prioritySupport: true,
-        offlineMode: true,
+        offlineMode: true, // Full offline mode
         analyticsLevel: "advanced" as const,
         modelAccess: ["deepseek", "openai"],
         voiceEnabled: true,
-        dailyTokenLimit: null, // unlimited
         supportLevel: "priority",
       },
     },
