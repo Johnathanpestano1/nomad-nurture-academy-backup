@@ -189,7 +189,7 @@ export function AIPreferencesForm({ childId, currentPreferences }: AIPreferences
           
           toast({
             title: 'Playing Voice Test',
-            description: 'Listen to how the AI companion will sound...',
+            description: 'Listen to how the AI companion will sound. Note: Accent variations are limited with current technology.',
           });
           
           // Play the audio
@@ -330,7 +330,7 @@ export function AIPreferencesForm({ childId, currentPreferences }: AIPreferences
                   name="voiceSettings.accent"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Accent</FormLabel>
+                      <FormLabel>Accent Preference</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-voice-accent">
@@ -344,6 +344,9 @@ export function AIPreferencesForm({ childId, currentPreferences }: AIPreferences
                           <SelectItem value="neutral">Neutral</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormDescription className="text-amber-600 dark:text-amber-400">
+                        Note: Current voice technology has limited accent variations. We save your preference for when more options become available.
+                      </FormDescription>
                     </FormItem>
                   )}
                 />

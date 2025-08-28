@@ -29,15 +29,42 @@ router.post('/test-voice', async (req, res) => {
     const testText = text || "Hello! I'm excited to learn with you today. Let's have fun exploring new things together!";
     
     // Map voice settings to OpenAI voice
+    // Note: OpenAI TTS has limited voice options with fixed characteristics
+    // Accent variations are not directly supported by the API
     const voiceMapping = {
-      male: { warm: 'onyx', friendly: 'echo', cheerful: 'fable' },
-      female: { warm: 'nova', friendly: 'alloy', cheerful: 'shimmer' },
-      neutral: { warm: 'nova', friendly: 'alloy', cheerful: 'echo' }
+      male: { 
+        warm: 'onyx',      // Deep, warm male voice
+        friendly: 'echo',   // Conversational male voice
+        cheerful: 'fable',  // Engaging male voice
+        calm: 'onyx',       // Soothing male voice
+        energetic: 'echo'   // Energetic male voice
+      },
+      female: { 
+        warm: 'nova',       // Friendly female voice
+        friendly: 'alloy',  // Versatile female voice  
+        cheerful: 'shimmer',// Expressive female voice
+        calm: 'nova',       // Soothing female voice
+        energetic: 'shimmer'// Energetic female voice
+      },
+      neutral: { 
+        warm: 'nova',       // Warm neutral voice
+        friendly: 'alloy',  // Friendly neutral voice
+        cheerful: 'echo',   // Cheerful neutral voice
+        calm: 'nova',       // Calm neutral voice
+        energetic: 'echo'   // Energetic neutral voice
+      }
     };
     
     const gender = settings?.gender || 'female';
     const style = settings?.style || 'friendly';
+    const accent = settings?.accent || 'american';
+    
+    // Get the base voice based on gender and style
     const voice = voiceMapping[gender]?.[style] || 'alloy';
+    
+    // Log accent preference (for future implementation when more TTS options are available)
+    console.log(`Voice settings: ${gender}/${style}/${accent} -> Using voice: ${voice}`);
+    console.log('Note: Accent variations not supported by current TTS provider');
     
     // Generate speech using OpenAI TTS
     const speechResponse = await openai.audio.speech.create({
