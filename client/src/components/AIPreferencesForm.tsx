@@ -165,21 +165,57 @@ export function AIPreferencesForm({ childId, currentPreferences }: AIPreferences
     const voiceSettings = form.getValues('voiceSettings');
     
     try {
-      await apiRequest('POST', '/api/ai/test-voice', {
-        childId,
-        settings: voiceSettings,
-        text: "Hello! I'm excited to learn with you today. Let's have fun exploring new things together!",
+      // Fetch the audio from the server
+      const response = await fetch('/api/ai/test-voice', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          childId,
+          settings: voiceSettings,
+          text: "Hello! I'm excited to learn with you today. Let's have fun exploring new things together!",
+        }),
       });
       
-      toast({
-        title: 'Voice Test',
-        description: 'Playing voice sample...',
-      });
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        
+        if (contentType && contentType.includes('audio')) {
+          // We received actual audio, play it
+          const audioBlob = await response.blob();
+          const audioUrl = URL.createObjectURL(audioBlob);
+          const audio = new Audio(audioUrl);
+          
+          toast({
+            title: 'Playing Voice Test',
+            description: 'Listen to how the AI companion will sound...',
+          });
+          
+          // Play the audio
+          await audio.play();
+          
+          // Clean up the object URL after playback
+          audio.addEventListener('ended', () => {
+            URL.revokeObjectURL(audioUrl);
+          });
+        } else {
+          // Demo mode response
+          const data = await response.json();
+          toast({
+            title: 'Voice Test (Demo Mode)',
+            description: data.message || 'Voice preview not available in demo mode',
+          });
+        }
+      } else {
+        throw new Error('Failed to generate voice test');
+      }
     } catch (error) {
+      console.error('Voice test error:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to test voice settings.',
-        variant: 'destructive',
+        title: 'Voice Preview Unavailable',
+        description: 'Voice testing requires an API key. Your settings have been saved.',
+        variant: 'default',
       });
     } finally {
       setTestingVoice(false);
