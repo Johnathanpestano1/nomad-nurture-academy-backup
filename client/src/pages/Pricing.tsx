@@ -171,8 +171,36 @@ export default function Pricing() {
     }
     
     if (planName === 'explorer') {
-      // For Explorer plan, redirect to onboarding for free signup
-      window.location.href = '/onboarding';
+      // For Explorer plan, create free subscription directly
+      try {
+        setLoading(true);
+        const response = await apiRequest('POST', '/api/stripe/create-free-subscription');
+        const data = await response.json();
+        
+        if (data.success) {
+          toast({
+            title: 'Welcome to Explorer!',
+            description: data.message || 'Your free Explorer subscription is now active. Let\'s get started!',
+            variant: 'default'
+          });
+          
+          // Redirect to dashboard after successful signup
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1500);
+        } else {
+          throw new Error(data.error || 'Failed to create subscription');
+        }
+      } catch (error: any) {
+        console.error('Error creating free subscription:', error);
+        toast({
+          title: 'Sign Up Error',
+          description: error.message || 'Unable to create your free subscription. Please try again.',
+          variant: 'destructive'
+        });
+      } finally {
+        setLoading(false);
+      }
       return;
     }
 
@@ -354,11 +382,21 @@ export default function Pricing() {
               <div className="mt-8">
                 <Button 
                   onClick={() => handlePlanSelect('explorer')}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
+                  disabled={loading}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white py-3 disabled:opacity-50"
                   data-testid="button-select-explorer"
                 >
-                  <Sparkles className="mr-2 w-4 h-4" />
-                  Get Started Free
+                  {loading ? (
+                    <>
+                      <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                      Creating Account...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 w-4 h-4" />
+                      Get Started Free
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>

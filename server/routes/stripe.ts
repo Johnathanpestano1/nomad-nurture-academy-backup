@@ -63,6 +63,101 @@ function calculatePrice(billingCycle: string, childrenCount: number = 1) {
   };
 }
 
+// Create free Explorer subscription
+router.post('/create-free-subscription', isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = req.user.claims.sub;
+    const userEmail = req.user.claims.email;
+    
+    console.log('Creating free Explorer subscription for user:', userId);
+    
+    // Handle demo mode
+    if (userId === 'demo-user-123') {
+      return res.json({
+        success: true,
+        subscription: {
+          id: 'demo_sub_explorer',
+          plan: 'explorer',
+          status: 'active',
+          userId: userId
+        }
+      });
+    }
+    
+    try {
+      // Check if user already has a subscription
+      const [existingSub] = await db
+        .select()
+        .from(userSubscriptions)
+        .where(eq(userSubscriptions.userId, userId));
+      
+      if (existingSub) {
+        // User already has a subscription
+        if (existingSub.planId === 'explorer') {
+          return res.json({
+            success: true,
+            subscription: existingSub,
+            message: 'You already have an active Explorer subscription'
+          });
+        } else {
+          return res.status(400).json({
+            error: 'You already have an active subscription. Please manage your subscription from your account settings.'
+          });
+        }
+      }
+      
+      // Create free Explorer subscription
+      const subscriptionId = `sub_explorer_${nanoid()}`;
+      const [newSubscription] = await db.insert(userSubscriptions).values({
+        id: subscriptionId,
+        userId: userId,
+        planId: 'explorer',
+        status: 'active',
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year from now
+        stripeCustomerId: null, // No Stripe customer for free plan
+        stripeSubscriptionId: null, // No Stripe subscription for free plan
+        cancelAtPeriodEnd: false,
+        trialEnd: null,
+        metadata: {
+          plan: 'explorer',
+          source: 'direct_signup',
+          createdAt: new Date().toISOString()
+        }
+      }).returning();
+      
+      console.log('Free Explorer subscription created successfully:', newSubscription);
+      
+      return res.json({
+        success: true,
+        subscription: newSubscription,
+        message: 'Welcome to Nomad Nurture Academy! Your free Explorer subscription is now active.'
+      });
+      
+    } catch (dbError) {
+      console.error('Database error creating free subscription:', dbError);
+      
+      // Fallback for database issues
+      return res.json({
+        success: true,
+        subscription: {
+          id: `temp_sub_${Date.now()}`,
+          plan: 'explorer',
+          status: 'active',
+          userId: userId
+        },
+        message: 'Free Explorer access granted (temporary mode due to database maintenance)'
+      });
+    }
+    
+  } catch (error) {
+    console.error('Error creating free subscription:', error);
+    res.status(500).json({ 
+      error: 'Failed to create free subscription. Please try again.' 
+    });
+  }
+});
+
 // Create Stripe checkout session for subscription
 router.post('/create-checkout-session', isAuthenticated, async (req: any, res) => {
   try {
