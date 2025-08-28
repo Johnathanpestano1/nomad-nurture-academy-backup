@@ -6,6 +6,8 @@ import { Slider } from '@/components/ui/slider';
 import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 interface PricingResult {
   planName: string;
@@ -71,6 +73,8 @@ const globalCitizenFeatures: PlanFeature[] = [
 ];
 
 export default function Pricing() {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [childrenCount, setChildrenCount] = useState(1);
   const [billingPeriod, setBillingPeriod] = useState<'month' | 'quarter' | 'semi-annual' | 'annual'>('annual');
   const [pricingData, setPricingData] = useState<Record<string, PricingResult>>({});
@@ -145,8 +149,29 @@ export default function Pricing() {
   };
 
   const handlePlanSelect = async (planName: 'explorer' | 'global-citizen') => {
+    // Check if user is signed in first
+    if (!user) {
+      toast({
+        title: 'Sign In Required',
+        description: 'Please sign in to select a plan and get started.',
+        variant: 'default'
+      });
+      
+      // Save the selected plan in session storage to return after login
+      sessionStorage.setItem('selectedPlan', JSON.stringify({ 
+        plan: planName, 
+        billing: billingPeriod 
+      }));
+      
+      // Redirect to sign in
+      setTimeout(() => {
+        window.location.href = '/api/login';
+      }, 1000);
+      return;
+    }
+    
     if (planName === 'explorer') {
-      // For Explorer plan, redirect directly to signup/onboarding
+      // For Explorer plan, redirect to onboarding for free signup
       window.location.href = '/onboarding';
       return;
     }
