@@ -166,33 +166,6 @@ export default function Header({ activeView, onViewChange }: {
                 <span>🔥</span>
                 <span>Pricing</span>
               </Link>
-              <Link
-                href="/child-profiles"
-                data-testid="link-mobile-child-profiles"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>👨‍👩‍👧‍👦</span>
-                <span>Child Profiles</span>
-              </Link>
-              <Link
-                href="/ai-dashboard"
-                data-testid="link-mobile-ai-dashboard"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>🤖</span>
-                <span>AI Dashboard</span>
-              </Link>
-              <Link
-                href="/monitoring"
-                data-testid="link-mobile-monitoring"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>📈</span>
-                <span>Monitoring</span>
-              </Link>
 
               {/* Mobile Auth Section */}
               <div className="px-4 py-2 border-t border-gray-200 mt-4 pt-4">
