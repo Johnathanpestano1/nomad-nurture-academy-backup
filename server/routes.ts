@@ -90,6 +90,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Master AI Routes - Intelligent Dual AI System
+  const aiMasterRoutes = (await import('./routes/ai-master')).default;
+  app.use('/api/ai', aiMasterRoutes);
+  
   // AI Management and Health Check Routes
   app.use('/api/ai-health', aiHealthRouter);
   
