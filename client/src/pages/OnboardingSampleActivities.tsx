@@ -87,10 +87,8 @@ export default function OnboardingSampleActivities() {
       const country = activity.content.countries[currentCountryIndex];
       
       if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
-        // If country has a counting question, include it in the success message
-        const successMessage = country.items && country.question 
-          ? `Fantastic! You said ${country.greeting} perfectly! Now let's count together. ${country.question}`
-          : `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
+        // Success message for greeting
+        const successMessage = `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
         
         speak(successMessage, 'celebration');
         
@@ -232,11 +230,8 @@ export default function OnboardingSampleActivities() {
             { 
               name: "Japan", 
               greeting: "Konnichiwa!",
-              items: "🍣🍣🍣",
-              question: "Look at the yummy sushi rolls! Can you count them with me? Touch each one!",
-              answer: 3,
               funFact: "In Japan, children take off their shoes when they go inside!",
-              celebration: "Amazing! You counted perfectly! Japanese children love sushi for lunch!"
+              celebration: "Wonderful! You said Konnichiwa perfectly! Japanese children are very polite and respectful!"
             },
             { 
               name: "Brazil", 
@@ -563,7 +558,7 @@ export default function OnboardingSampleActivities() {
     setTimeout(() => {
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. Some countries have a green 'I Practiced It!' button to get your stamp, and others have fun counting games where you pick the right number. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
+          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. Click the blue voice button to practice saying the greetings with me, or click the green 'I Practiced It!' button when you're ready to get your stamp. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
         } else if (ageBand === "junior_5_7") {
           speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right. Some countries have a green 'Get Stamp' button, while others have counting challenges where you pick the correct number. Remember, you can always click the bright orange 'Hear the question' button if you need me to repeat anything.", 'instruction');
         } else if (ageBand === "tween_8_12") {
