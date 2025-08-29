@@ -32,7 +32,11 @@ import {
   pricingPlans,
   subscriptionDiscounts,
   userSubscriptions,
-  billingTransactions
+  billingTransactions,
+  childProfiles,
+  aiInteractions,
+  aiUsage,
+  aiConversations
 } from "@shared/schema";
 import { eq, and, sql, desc, gte } from "drizzle-orm";
 import { z } from "zod";
@@ -44,7 +48,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2024-12-18.acacia",
 });
 import { Router } from 'express';
 import { CurriculumImporter } from './contentImporter';
@@ -1045,7 +1049,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate subject progress
       const subjectMap = new Map();
       progressData.forEach(progress => {
-        const subject = progress.subjectArea || 'General';
+        const subject = 'General'; // activityProgress doesn't have subjectArea
         if (!subjectMap.has(subject)) {
           subjectMap.set(subject, { total: 0, completed: 0 });
         }
@@ -1066,7 +1070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         overallProgress,
         lessonsCompleted: completedActivities,
         totalLessons: totalActivities,
-        timeSpentMinutes: progressData.reduce((sum, p) => sum + (p.timeSpentMinutes || 0), 0),
+        timeSpentMinutes: progressData.reduce((sum, p) => sum + (p.timeSpent || 0), 0),
         averageScore: progressData.length > 0 
           ? Math.round(progressData.reduce((sum, p) => sum + (p.score || 0), 0) / progressData.length)
           : 0,
