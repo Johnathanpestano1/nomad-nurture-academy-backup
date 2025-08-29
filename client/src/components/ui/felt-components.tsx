@@ -37,21 +37,17 @@ export interface FeltButtonProps
     VariantProps<typeof feltButtonVariants> {}
 
 // Felt Button Component
-export const FeltButton = React.forwardRef<
-  HTMLButtonElement,
-  ButtonProps & { feltColor?: FeltColor; depth?: FeltDepth }
->(({ className, variant, size, feltColor = 'warm', depth = 'raised', ...props }, ref) => {
-  // Remove custom props before passing to Button
-  const { feltColor: _, depth: __, ...buttonProps } = props;
-
-  return (
-    <Button
-      className={cn(feltButtonVariants({ variant, size, feltColor, depth }), className)}
-      ref={ref}
-      {...buttonProps}
-    />
-  )
-})
+const FeltButton = React.forwardRef<HTMLButtonElement, FeltButtonProps>(
+  ({ className, variant, size, ...props }, ref) => {
+    return (
+      <button
+        className={cn(feltButtonVariants({ variant, size }), className)}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
 FeltButton.displayName = "FeltButton"
 
 // Felt Card Component
