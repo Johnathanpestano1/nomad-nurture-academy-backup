@@ -517,7 +517,10 @@ export default function AIChat() {
           <Button 
             size="sm" 
             variant="outline" 
-            onClick={() => setUsageExpanded(!usageExpanded)}
+            onClick={() => {
+              console.log('Settings clicked!');
+              setUsageExpanded(!usageExpanded);
+            }}
             data-testid="chat-settings-button"
           >
             <Settings className="w-4 h-4" />
@@ -526,12 +529,31 @@ export default function AIChat() {
       </div>
 
       {/* Usage Statistics */}
-      {usageStats && (
-        <UsageWidget 
-          stats={usageStats} 
-          isExpanded={usageExpanded} 
-          onToggle={() => setUsageExpanded(!usageExpanded)} 
-        />
+      {usageExpanded && (
+        <div className="bg-card border-b p-4">
+          <div className="text-sm font-medium mb-2">AI Usage Settings</div>
+          {usageStats ? (
+            <UsageWidget 
+              stats={usageStats} 
+              isExpanded={true} 
+              onToggle={() => setUsageExpanded(false)} 
+            />
+          ) : (
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs">
+                <span>Daily Token Limit:</span>
+                <span className="text-muted-foreground">Demo Mode</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span>Current Usage:</span>
+                <span className="text-muted-foreground">Not tracked in demo</span>
+              </div>
+              <div className="mt-3 pt-3 border-t text-xs text-muted-foreground">
+                In production, this panel shows real-time AI usage statistics, token consumption, and tier limits.
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Messages Container */}
