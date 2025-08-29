@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from './button';
 import { Card, CardContent } from './card';
@@ -12,7 +11,7 @@ const feltButtonVariants = cva(
     variants: {
       variant: {
         primary: "bg-felt-sky text-white hover:bg-blue-400",
-        secondary: "bg-felt-sage text-white hover:bg-green-400", 
+        secondary: "bg-felt-sage text-white hover:bg-green-400",
         warm: "bg-felt-warm text-felt-earth hover:bg-amber-100",
         sunset: "bg-felt-sunset text-white hover:bg-orange-400",
         coral: "bg-felt-coral text-white hover:bg-pink-400",
@@ -37,18 +36,23 @@ export interface FeltButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof feltButtonVariants> {}
 
-const FeltButton = React.forwardRef<HTMLButtonElement, FeltButtonProps>(
-  ({ className, variant, size, ...props }, ref) => {
-    return (
-      <button
-        className={cn(feltButtonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
-);
-FeltButton.displayName = "FeltButton";
+// Felt Button Component
+export const FeltButton = React.forwardRef<
+  HTMLButtonElement,
+  ButtonProps & { feltColor?: FeltColor; depth?: FeltDepth }
+>(({ className, variant, size, feltColor = 'warm', depth = 'raised', ...props }, ref) => {
+  // Remove custom props before passing to Button
+  const { feltColor: _, depth: __, ...buttonProps } = props;
+
+  return (
+    <Button
+      className={cn(feltButtonVariants({ variant, size, feltColor, depth }), className)}
+      ref={ref}
+      {...buttonProps}
+    />
+  )
+})
+FeltButton.displayName = "FeltButton"
 
 // Felt Card Component
 interface FeltCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -121,10 +125,10 @@ interface FeltProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 const FeltProgress = React.forwardRef<HTMLDivElement, FeltProgressProps>(
   ({ className, value = 0, max = 100, color = 'sky', ...props }, ref) => {
     const percentage = Math.min(100, Math.max(0, (value / max) * 100));
-    
+
     const colorClass = {
       sky: 'bg-felt-sky',
-      sage: 'bg-felt-sage', 
+      sage: 'bg-felt-sage',
       sunset: 'bg-felt-sunset',
       coral: 'bg-felt-coral'
     }[color];

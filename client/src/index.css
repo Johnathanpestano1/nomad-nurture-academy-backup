@@ -54,7 +54,7 @@
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373%, 0.00);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
-  
+
   /* Nomad Nurture Academy Brand Colors - From Brand Guidelines */
   --primary-purple: hsl(264, 78%, 52%); /* Nomad Purple #6B46C1 */
   --primary-blue: hsl(220, 87%, 64%);
@@ -66,6 +66,18 @@
   --mint-fresh: hsl(160, 50%, 82%);
   --warm-orange: hsl(25, 95%, 65%);
   --sky-blue: hsl(200, 93%, 57%); /* Sky Blue #0EA5E9 */
+
+  /* Felt CSS Variables */
+  --felt-shadow: 0 4px 6px -1px rgba(139, 115, 85, 0.1), 0 2px 4px -1px rgba(139, 115, 85, 0.06);
+  --felt-shadow-pressed: inset 0 2px 4px 0 rgba(139, 115, 85, 0.06);
+  --felt-shadow-soft: 0 1px 3px 0 rgba(139, 115, 85, 0.1), 0 1px 2px 0 rgba(139, 115, 85, 0.06);
+  --felt-shadow-medium: 0 4px 6px -1px rgba(139, 115, 85, 0.1), 0 2px 4px -1px rgba(139, 115, 85, 0.06);
+  --felt-shadow-strong: 0 10px 15px -3px rgba(139, 115, 85, 0.1), 0 4px 6px -2px rgba(139, 115, 85, 0.05);
+  --felt-shadow-inner: inset 0 2px 4px 0 rgba(139, 115, 85, 0.06);
+
+  /* Felt texture patterns */
+  --felt-texture: radial-gradient(circle at 1px 1px, rgba(139, 115, 85, 0.15) 1px, transparent 0);
+  --patch-texture: repeating-conic-gradient(from 0deg at 50% 50%, rgba(139, 115, 85, 0.1) 0deg, transparent 2deg, rgba(139, 115, 85, 0.05) 4deg);
 }
 
 .dark {
@@ -101,7 +113,7 @@
   --sidebar-accent-foreground: hsl(203.7736, 87.6033%, 52.5490%);
   --sidebar-border: hsl(205.7143, 15.7895%, 26.0784%);
   --sidebar-ring: hsl(202.8169, 89.1213%, 53.1373%);
-  
+
   /* Dark mode brand colors */
   --primary-purple: hsl(264, 78%, 58%); /* Nomad Purple (dark) */
   --primary-blue: hsl(220, 78%, 58%);
@@ -123,74 +135,107 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
-  
+
   .font-nunito {
     font-family: var(--font-nunito);
   }
-  
+
   .font-fredoka {
     font-family: var(--font-fredoka);
   }
-  
+
   /* Mobile responsive text scaling */
   @media (max-width: 640px) {
     html {
       font-size: 14px;
     }
   }
-  
+
   /* Ensure proper touch targets on mobile */
   @media (max-width: 768px) {
     button, a, input, textarea {
       min-height: 44px;
     }
   }
-  
+
   /* Improve mobile scrolling */
   * {
     -webkit-overflow-scrolling: touch;
   }
-  
+
   /* Playful color utilities */
   .bg-primary-purple { background-color: var(--primary-purple); }
   .text-primary-purple { color: var(--primary-purple); }
   .border-primary-purple { border-color: var(--primary-purple); }
-  
+
   .bg-primary-blue { background-color: var(--primary-blue); }
   .text-primary-blue { color: var(--primary-blue); }
   .border-primary-blue { border-color: var(--primary-blue); }
-  
+
   .bg-ocean-teal { background-color: var(--ocean-teal); }
   .text-ocean-teal { color: var(--ocean-teal); }
   .border-ocean-teal { border-color: var(--ocean-teal); }
-  
+
   .bg-forest-green { background-color: var(--forest-green); }
   .text-forest-green { color: var(--forest-green); }
   .border-forest-green { border-color: var(--forest-green); }
-  
+
   .bg-sunshine-yellow { background-color: var(--sunshine-yellow); }
   .text-sunshine-yellow { color: var(--sunshine-yellow); }
   .border-sunshine-yellow { border-color: var(--sunshine-yellow); }
-  
+
   .bg-coral-pink { background-color: var(--coral-pink); }
   .text-coral-pink { color: var(--coral-pink); }
   .border-coral-pink { border-color: var(--coral-pink); }
-  
+
   .bg-lavender { background-color: var(--lavender); }
   .text-lavender { color: var(--lavender); }
   .border-lavender { border-color: var(--lavender); }
-  
+
   .bg-mint-fresh { background-color: var(--mint-fresh); }
   .text-mint-fresh { color: var(--mint-fresh); }
   .border-mint-fresh { border-color: var(--mint-fresh); }
-  
+
   .bg-warm-orange { background-color: var(--warm-orange); }
   .text-warm-orange { color: var(--warm-orange); }
   .border-warm-orange { border-color: var(--warm-orange); }
-  
+
   .bg-sky-blue { background-color: var(--sky-blue); }
   .text-sky-blue { color: var(--sky-blue); }
   .border-sky-blue { border-color: var(--sky-blue); }
+
+  /* Felt UI Utilities */
+  .felt-layer-1 {
+    position: relative;
+    z-index: 1;
+  }
+
+  .felt-layer-2 {
+    position: relative;
+    z-index: 2;
+  }
+
+  .felt-parallax-container {
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  /* Felt texture backgrounds */
+  .bg-felt-texture {
+    background-image: var(--felt-texture);
+    background-size: 20px 20px;
+  }
+
+  /* Felt animations */
+  .felt-pulse {
+    animation: felt-pulse 2s ease-in-out infinite;
+  }
+
+  .felt-float {
+    animation: felt-float 6s ease-in-out infinite;
+  }
 }
 
 /* Custom animations */
@@ -199,6 +244,18 @@
   25% { transform: translateY(-8px) rotate(1deg); }
   50% { transform: translateY(-15px) rotate(0deg); }
   75% { transform: translateY(-8px) rotate(-1deg); }
+}
+
+/* Felt animations keyframes */
+@keyframes felt-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 .animate-float {
