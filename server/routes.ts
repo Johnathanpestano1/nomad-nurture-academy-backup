@@ -903,6 +903,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Send Slack notification for subscription
+      try {
+        const { notifySubscription } = await import('./utils/slack-notifications');
+        const user = await storage.getUser(userId);
+        
+        await notifySubscription({
+          email: user?.email || 'Unknown',
+          username: user?.name || undefined,
+          subscriptionType: planName === 'free' ? 'free' : 'paid',
+          planName: planName,
+          billingPeriod: billingPeriod,
+          amount: pricing.finalAmount,
+          currency: 'usd',
+          stripeCustomerId: customerId,
+          stripeSubscriptionId: subscription.id,
+          trial: {
+            enabled: planName !== 'free',
+            endDate: planName !== 'free' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : undefined,
+          },
+          customerInfo: {
+            name: user?.name || undefined,
+            userId: userId,
+            signupSource: 'subscription_page',
+          },
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack subscription notification:', slackError);
+        // Don't fail the subscription if Slack fails
+      }
+
       res.json({
         subscriptionId: subscription.id,
         clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
@@ -1456,6 +1486,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         onboardingCompleted: true
       });
 
+      // Send Slack notification for free tier signup completion
+      try {
+        const { notifySubscription } = await import('./utils/slack-notifications');
+        const user = await storage.getUser(userId);
+        
+        await notifySubscription({
+          email: user?.email || 'Unknown',
+          username: user?.name || undefined,
+          subscriptionType: 'free',
+          planName: 'free',
+          customerInfo: {
+            name: onboardingData.childName || user?.name || undefined,
+            userId: userId,
+            signupSource: 'onboarding_completion',
+          },
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack free tier notification:', slackError);
+        // Don't fail the onboarding if Slack fails
+      }
+
       // Create initial assessment for personalized path
       const ageBand = onboardingData.childAge >= 8 && onboardingData.childAge <= 12 ? 'tween_8_12' :
                       onboardingData.childAge >= 5 && onboardingData.childAge <= 7 ? 'junior_5_7' : 'toddler_2_4';
@@ -1823,6 +1874,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Content Management System
   app.use('/api/cms', cmsRoutes);
   
+
   // Register child profile routes
   registerChildProfileRoutes(app);
 
