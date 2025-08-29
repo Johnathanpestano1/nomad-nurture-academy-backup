@@ -1520,6 +1520,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ipAddress,
       };
 
+      // Save to waitlist database
       await storage.addToEmailWaitlist(waitlistData);
 
       // Track conversion funnel step
@@ -1535,6 +1536,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
             user_agent: userAgent,
           },
         });
+      }
+
+      // Send Slack notification
+      try {
+        const { notifyEmailCapture } = await import('./utils/slack-notifications');
+        await notifyEmailCapture({
+          email,
+          ageBand,
+          source: source || 'onboarding',
+          sessionId,
+          utmParams,
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack notification:', slackError);
+        // Don't fail the email capture if Slack fails
       }
 
       res.json({ success: true, message: 'Email captured successfully' });
