@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { 
   ArrowLeft, ArrowRight, Mail, Sparkles, CheckCircle, 
-  Shield, Zap, Globe, Users
+  Shield, Zap, Globe, Users, Lock, Eye, EyeOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -16,6 +16,10 @@ export default function OnboardingEmailCapture() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const sessionId = localStorage.getItem("onboarding_session");
 
@@ -31,18 +35,52 @@ export default function OnboardingEmailCapture() {
       return;
     }
 
+    if (!password || password.length < 6) {
+      toast({
+        title: "Password too short",
+        description: "Password must be at least 6 characters long",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: "Passwords don't match",
+        description: "Please make sure both passwords are the same",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      // Track email capture
+      // Create account with password
+      const response = await fetch("/api/auth/create-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password,
+          sessionId
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create account");
+      }
+
+      // Track account creation
       await fetch("/api/onboarding/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId,
-          event: "email_captured",
+          event: "account_created",
           data: {
-            step: "email_capture",
+            step: "account_creation",
             email: email
           }
         })
@@ -53,7 +91,7 @@ export default function OnboardingEmailCapture() {
       
       toast({
         title: "Welcome aboard! 🎉",
-        description: "Your account has been created successfully"
+        description: "Your parent account has been created successfully"
       });
 
       // Navigate to pricing page after successful onboarding
@@ -61,10 +99,10 @@ export default function OnboardingEmailCapture() {
         setLocation("/pricing");
       }, 1500);
     } catch (error) {
-      console.error("Error capturing email:", error);
+      console.error("Error creating account:", error);
       toast({
         title: "Something went wrong",
-        description: "Please try again",
+        description: error instanceof Error ? error.message : "Please try again",
         variant: "destructive"
       });
     } finally {
@@ -139,7 +177,7 @@ export default function OnboardingEmailCapture() {
                   Your child loved the activities! 🌟
                 </CardTitle>
                 <CardDescription className="text-lg">
-                  Create your free account to save their progress and unlock the full experience
+                  Create your parent account to manage their learning and track progress
                 </CardDescription>
               </CardHeader>
               
@@ -163,7 +201,7 @@ export default function OnboardingEmailCapture() {
                   ))}
                 </div>
 
-                {/* Email form */}
+                {/* Account creation form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-base">
@@ -181,8 +219,79 @@ export default function OnboardingEmailCapture() {
                       data-testid="input-email"
                     />
                     <p className="text-xs text-gray-500">
-                      We'll send you login details and learning updates
+                      We'll send you learning updates and account notifications
                     </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password" className="text-base flex items-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      Parent dashboard password
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Create a secure password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="text-lg h-12 pr-10"
+                        disabled={isLoading}
+                        required
+                        minLength={6}
+                        data-testid="input-password"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                        data-testid="button-toggle-password"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-gray-400" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-gray-400" />
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Use this password to access parent settings and analytics
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword" className="text-base">
+                      Confirm password
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Re-enter your password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="text-lg h-12 pr-10"
+                        disabled={isLoading}
+                        required
+                        data-testid="input-confirm-password"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        data-testid="button-toggle-confirm-password"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4 text-gray-400" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-gray-400" />
+                        )}
+                      </Button>
+                    </div>
                   </div>
 
                   <Button
@@ -192,10 +301,10 @@ export default function OnboardingEmailCapture() {
                     data-testid="button-continue"
                   >
                     {isLoading ? (
-                      "Creating account..."
+                      "Creating your account..."
                     ) : (
                       <>
-                        Continue to Sign Up
+                        Create Parent Account
                         <ArrowRight className="ml-2 w-5 h-5" />
                       </>
                     )}

@@ -11,6 +11,10 @@ export const users = pgTable("users", {
   role: varchar("role").notNull().default("parent"), // parent, child, admin
   stripeCustomerId: varchar("stripe_customer_id"),
   familyType: varchar("family_type"),
+  // Password management
+  password: varchar("password"), // Hashed password for parent access
+  passwordResetToken: varchar("password_reset_token"),
+  passwordResetExpires: timestamp("password_reset_expires"),
   // Enhanced subscription management
   subscriptionStatus: varchar("subscription_status").default("trial"), // trial, active, cancelled, past_due, expired
   billingInfo: json("billing_info").$type<{

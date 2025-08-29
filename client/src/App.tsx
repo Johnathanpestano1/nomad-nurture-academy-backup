@@ -45,6 +45,7 @@ import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
 import AIChat from './pages/AIChat';
 import StudentDashboard from './pages/StudentDashboard';
 import ParentLogin from './pages/ParentLogin';
+import PasswordReset from './pages/PasswordReset';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -53,6 +54,7 @@ function Router() {
     <Switch>
       <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : StudentDashboard} />
       <Route path="/parent-login" component={ParentLogin} />
+      <Route path="/password-reset" component={PasswordReset} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
