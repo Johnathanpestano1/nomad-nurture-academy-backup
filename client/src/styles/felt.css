@@ -1,18 +1,43 @@
-
 /* Enhanced 3D Felt Design System */
 
 /* CSS Custom Properties for Felt Design */
 :root {
   /* Primary Felt Colors */
-  --felt-warm: #F4E4C1;
+  --felt-warm: #F5F1E8;
+  --felt-sage: #8FBC8F;
+  --felt-sky: #87CEEB;
+  --felt-sunset: #FF8C69;
+  --felt-coral: #FF7F7F;
+  --felt-lavender: #DDA0DD;
   --felt-earth: #8B7355;
-  --felt-sage: #9CAF88;
-  --felt-sky: #A8C8EC;
-  --felt-sunset: #F4A261;
-  --felt-coffee: #5D4037;
   --felt-cream: #FFF8F0;
   --felt-tan: #E8D7B9;
-  
+
+  /* Felt color utilities */
+.bg-felt-warm { background-color: var(--felt-warm); }
+.bg-felt-sage { background-color: var(--felt-sage); }
+.bg-felt-sky { background-color: var(--felt-sky); }
+.bg-felt-sunset { background-color: var(--felt-sunset); }
+.bg-felt-coral { background-color: var(--felt-coral); }
+.bg-felt-lavender { background-color: var(--felt-lavender); }
+.bg-felt-earth { background-color: var(--felt-earth); }
+
+.text-felt-warm { color: var(--felt-warm); }
+.text-felt-sage { color: var(--felt-sage); }
+.text-felt-sky { color: var(--felt-sky); }
+.text-felt-sunset { color: var(--felt-sunset); }
+.text-felt-coral { color: var(--felt-coral); }
+.text-felt-lavender { color: var(--felt-lavender); }
+.text-felt-earth { color: var(--felt-earth); }
+
+.border-felt-warm { border-color: var(--felt-warm); }
+.border-felt-sage { border-color: var(--felt-sage); }
+.border-felt-sky { border-color: var(--felt-sky); }
+.border-felt-sunset { border-color: var(--felt-sunset); }
+.border-felt-coral { border-color: var(--felt-coral); }
+.border-felt-lavender { border-color: var(--felt-lavender); }
+.border-felt-earth { border-color: var(--felt-earth); }
+
   /* 3D Felt Shadows */
   --felt-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.3);
   --felt-shadow-pressed: 0 4px 16px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -20,12 +45,12 @@
   --felt-shadow-medium: 0 4px 16px rgba(139, 115, 85, 0.15);
   --felt-shadow-strong: 0 8px 32px rgba(139, 115, 85, 0.2);
   --felt-shadow-inner: inset 0 2px 4px rgba(139, 115, 85, 0.1);
-  
+
   /* Stitching Effects */
   --stitch-light: 2px dashed rgba(139, 115, 85, 0.3);
   --stitch-medium: 3px dashed rgba(139, 115, 85, 0.5);
   --stitch-heavy: 4px dashed rgba(139, 115, 85, 0.7);
-  
+
   /* Felt Textures */
   --felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E");
   --patch-texture: radial-gradient(circle at center, rgba(255,255,255,0.1) 1px, transparent 1px);
@@ -212,23 +237,23 @@
   .felt-card {
     border-width: 1px;
   }
-  
+
   .felt-button {
     border-width: 2px;
   }
-  
+
   .felt-parallax-container {
     perspective: 500px;
   }
-  
+
   .felt-layer-1 {
     transform: translateZ(25px);
   }
-  
+
   .felt-layer-2 {
     transform: translateZ(50px);
   }
-  
+
   .felt-layer-3 {
     transform: translateZ(75px);
   }

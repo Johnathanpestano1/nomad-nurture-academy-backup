@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { FeltCard, FeltButton, FeltProgress } from '@/components/ui/felt-components';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +24,11 @@ import {
   BarChart3,
   Brain,
   Target,
-  Users
+  Users,
+  ArrowLeft,
+  GraduationCap,
+  Clock,
+  Activity
 } from 'lucide-react';
 
 interface Child {
@@ -80,6 +85,10 @@ export default function ParentDashboard() {
   const [selectedStandards, setSelectedStandards] = useState<'AU' | 'UK' | 'US'>('AU');
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'term'>('month');
 
+  const handleBackToLearning = () => {
+    window.location.href = '/';
+  };
+
   // Mock data for development - replace with real API calls
   const mockChildren: Child[] = [
     {
@@ -109,12 +118,12 @@ export default function ParentDashboard() {
     modulesCompleted: 8,
     totalModules: 12,
     subjectProgress: [
-      { subject: 'Reading & Language', progress: 85, color: 'bg-blue-100 text-blue-700' },
-      { subject: 'Mathematics', progress: 72, color: 'bg-green-100 text-green-700' },
-      { subject: 'Science Discovery', progress: 68, color: 'bg-purple-100 text-purple-700' },
-      { subject: 'Creative Arts', progress: 90, color: 'bg-pink-100 text-pink-700' },
-      { subject: 'Outdoor Exploration', progress: 75, color: 'bg-emerald-100 text-emerald-700' },
-      { subject: 'Cultural Awareness', progress: 82, color: 'bg-amber-100 text-amber-700' }
+      { subject: 'Reading & Language', progress: 85, color: 'bg-felt-sky' },
+      { subject: 'Mathematics', progress: 72, color: 'bg-felt-sage' },
+      { subject: 'Science Discovery', progress: 68, color: 'bg-felt-lavender' },
+      { subject: 'Creative Arts', progress: 90, color: 'bg-felt-coral' },
+      { subject: 'Outdoor Exploration', progress: 75, color: 'bg-felt-sage' },
+      { subject: 'Cultural Awareness', progress: 82, color: 'bg-felt-sunset' }
     ],
     recentAchievements: [
       { title: 'Reading Champion', earnedAt: '2024-08-18T10:30:00Z', points: 15 },
@@ -130,57 +139,6 @@ export default function ParentDashboard() {
     }
   };
 
-  const mockStandardsMapping: StandardsMapping[] = [
-    {
-      subject: 'Reading & Language',
-      ageGroup: '5-7',
-      standards: {
-        'AU': [
-          {
-            code: 'ACELY1650',
-            description: 'Understand concepts about print and screen, including how books, film and simple digital texts work',
-            progress: 90,
-            activities: ['Story Time Adventures', 'Book Exploration']
-          },
-          {
-            code: 'ACELY1651',
-            description: 'Understand that English is one of many languages spoken in Australia',
-            progress: 75,
-            activities: ['Cultural Stories', 'Language Discovery']
-          }
-        ],
-        'UK': [
-          {
-            code: 'Y1-W1',
-            description: 'Apply phonic knowledge and skills to decode words',
-            progress: 85,
-            activities: ['Phonics Games', 'Word Building']
-          },
-          {
-            code: 'Y1-R1',
-            description: 'Understand both the books they can already read accurately and fluently',
-            progress: 80,
-            activities: ['Reading Practice', 'Comprehension Games']
-          }
-        ],
-        'US': [
-          {
-            code: 'CCSS.ELA-LITERACY.RF.K.1',
-            description: 'Demonstrate understanding of the organization and basic features of print',
-            progress: 88,
-            activities: ['Print Concepts', 'Book Handling']
-          },
-          {
-            code: 'CCSS.ELA-LITERACY.RF.K.3',
-            description: 'Know and apply grade-level phonics and word analysis skills',
-            progress: 78,
-            activities: ['Phonics Practice', 'Word Games']
-          }
-        ]
-      }
-    }
-  ];
-
   useEffect(() => {
     if (mockChildren.length > 0 && !selectedChild) {
       setSelectedChild(mockChildren[0].id);
@@ -189,21 +147,21 @@ export default function ParentDashboard() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen flex items-center justify-center bg-felt-warm/20">
+        <FeltCard className="max-w-md w-full mx-4" texture="raised">
           <CardContent className="pt-6">
             <div className="text-center">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold mb-2">Parent Access Required</h2>
-              <p className="text-gray-600 mb-4">
+              <Users className="w-12 h-12 text-felt-earth mx-auto mb-4" />
+              <h2 className="text-xl font-semibold mb-2 text-felt-earth">Parent Access Required</h2>
+              <p className="text-felt-earth/70 mb-4">
                 Please log in to access your children's learning dashboard.
               </p>
-              <Button onClick={() => window.location.href = '/api/auth/demo-login'}>
+              <FeltButton variant="primary" onClick={() => window.location.href = '/api/auth/demo-login'}>
                 Sign In
-              </Button>
+              </FeltButton>
             </div>
           </CardContent>
-        </Card>
+        </FeltCard>
       </div>
     );
   }
@@ -211,61 +169,76 @@ export default function ParentDashboard() {
   const currentChild = mockChildren.find(child => child.id === selectedChild);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" data-testid="parent-dashboard">
+    <div className="min-h-screen bg-felt-warm/10" data-testid="parent-dashboard">
       {/* Header */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Parent Dashboard
-            </h1>
-            <p className="text-gray-600">
-              Track your child's worldschooling journey and learning progress
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Standards Toggle */}
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-gray-500" />
-              <Select value={selectedStandards} onValueChange={(value: any) => setSelectedStandards(value)}>
-                <SelectTrigger className="w-28" data-testid="select-standards">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="AU">🇦🇺 AU</SelectItem>
-                  <SelectItem value="UK">🇬🇧 UK</SelectItem>
-                  <SelectItem value="US">🇺🇸 US</SelectItem>
-                </SelectContent>
-              </Select>
+      <div className="bg-white border-b border-felt-earth/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex items-center gap-4">
+              <FeltButton
+                variant="earth"
+                size="sm"
+                onClick={handleBackToLearning}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <GraduationCap className="w-4 h-4" />
+                <span className="hidden sm:inline">Back to Learning</span>
+              </FeltButton>
+              <div>
+                <h1 className="text-3xl font-bold text-felt-earth mb-2 font-fredoka">
+                  Parent Dashboard
+                </h1>
+                <p className="text-felt-earth/70">
+                  Track your child's worldschooling journey and learning progress
+                </p>
+              </div>
             </div>
 
-            {/* Export Report */}
-            <Button variant="outline" className="flex items-center gap-2">
-              <Download className="w-4 h-4" />
-              Export Report
-            </Button>
+            <div className="flex items-center gap-4">
+              {/* Standards Toggle */}
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-felt-earth/60" />
+                <Select value={selectedStandards} onValueChange={(value: any) => setSelectedStandards(value)}>
+                  <SelectTrigger className="w-28 rounded-2xl border-felt-earth/20" data-testid="select-standards">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="AU">🇦🇺 AU</SelectItem>
+                    <SelectItem value="UK">🇬🇧 UK</SelectItem>
+                    <SelectItem value="US">🇺🇸 US</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            {/* Settings */}
-            <Button variant="ghost" size="icon">
-              <Settings className="w-4 h-4" />
-            </Button>
+              {/* Export Report */}
+              <FeltButton variant="secondary" size="sm" className="flex items-center gap-2">
+                <Download className="w-4 h-4" />
+                Export Report
+              </FeltButton>
+
+              {/* Settings */}
+              <FeltButton variant="earth" size="icon">
+                <Settings className="w-4 h-4" />
+              </FeltButton>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Child Selection */}
         {mockChildren.length > 1 && (
-          <Card>
+          <FeltCard texture="soft">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-medium text-gray-700">Viewing progress for:</span>
+                <span className="font-medium text-felt-earth">Viewing progress for:</span>
                 <div className="flex gap-2">
                   {mockChildren.map((child) => (
-                    <Button
+                    <FeltButton
                       key={child.id}
-                      variant={selectedChild === child.id ? 'default' : 'outline'}
+                      variant={selectedChild === child.id ? 'primary' : 'warm'}
+                      size="sm"
                       onClick={() => setSelectedChild(child.id)}
                       className="flex items-center gap-2"
                       data-testid={`button-child-${child.name.toLowerCase()}`}
@@ -278,241 +251,205 @@ export default function ParentDashboard() {
                         />
                       )}
                       {child.name} ({child.age})
-                    </Button>
+                    </FeltButton>
                   ))}
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </FeltCard>
         )}
 
         {currentChild && (
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-none">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="standards">Standards</TabsTrigger>
-              <TabsTrigger value="achievements">Achievements</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-none bg-felt-warm/30 rounded-3xl p-1">
+              <TabsTrigger value="overview" className="rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-felt">Overview</TabsTrigger>
+              <TabsTrigger value="standards" className="rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-felt">Standards</TabsTrigger>
+              <TabsTrigger value="achievements" className="rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-felt">Achievements</TabsTrigger>
+              <TabsTrigger value="analytics" className="rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-felt">Analytics</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-6">
-              {/* Progress Tracker */}
-              <ProgressTracker
-                childName={currentChild.name}
-                progressData={mockProgressData}
-                showDetailed={true}
-              />
+              {/* Progress Overview */}
+              <FeltCard texture="raised" color="sky">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <Star className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-white font-fredoka">
+                          {currentChild.name}'s Progress
+                        </h3>
+                        <p className="text-white/80">Level {mockProgressData.currentLevel} Explorer</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-white">{mockProgressData.totalStars}</div>
+                      <div className="text-white/80 text-sm">Stars Earned</div>
+                    </div>
+                  </div>
+                  <FeltProgress value={mockProgressData.overallProgress} color="sky" />
+                  <div className="flex justify-between text-white/80 text-sm mt-2">
+                    <span>Overall Progress</span>
+                    <span>{mockProgressData.overallProgress}%</span>
+                  </div>
+                </CardContent>
+              </FeltCard>
 
               {/* Quick Stats */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card>
+                <FeltCard texture="soft" color="sage">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">This Week</CardTitle>
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium text-white">This Week</CardTitle>
+                    <Calendar className="w-4 h-4 text-white/80" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">12 Activities</div>
-                    <p className="text-xs text-muted-foreground">
+                    <div className="text-2xl font-bold text-white">12 Activities</div>
+                    <p className="text-xs text-white/80">
                       +3 from last week
                     </p>
                   </CardContent>
-                </Card>
+                </FeltCard>
 
-                <Card>
+                <FeltCard texture="soft" color="sunset">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">Learning Time</CardTitle>
-                    <BookOpen className="w-4 h-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium text-white">Learning Time</CardTitle>
+                    <Clock className="w-4 h-4 text-white/80" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">8h 45m</div>
-                    <p className="text-xs text-muted-foreground">
+                    <div className="text-2xl font-bold text-white">8h 45m</div>
+                    <p className="text-xs text-white/80">
                       This month
                     </p>
                   </CardContent>
-                </Card>
+                </FeltCard>
 
-                <Card>
+                <FeltCard texture="soft" color="coral">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-                    <Target className="w-4 h-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium text-white">Average Score</CardTitle>
+                    <Target className="w-4 h-4 text-white/80" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">84%</div>
-                    <p className="text-xs text-muted-foreground">
+                    <div className="text-2xl font-bold text-white">84%</div>
+                    <p className="text-xs text-white/80">
                       Excellent progress
                     </p>
                   </CardContent>
-                </Card>
+                </FeltCard>
               </div>
-            </TabsContent>
 
-            {/* Standards Tab */}
-            <TabsContent value="standards" className="space-y-6">
-              <Card>
+              {/* Subject Progress */}
+              <FeltCard>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-blue-600" />
-                    {selectedStandards === 'AU' ? 'Australian' : selectedStandards === 'UK' ? 'UK' : 'US'} Educational Standards
-                    <Badge className="ml-2">Ages {currentChild.ageGroup}</Badge>
+                  <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                    <BookOpen className="w-5 h-5 text-felt-sky" />
+                    Subject Progress
                   </CardTitle>
-                  <p className="text-gray-600">
-                    Track progress against {selectedStandards === 'AU' ? 'Australian Curriculum' : selectedStandards === 'UK' ? 'UK National Curriculum' : 'Common Core State Standards'}
-                  </p>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-8">
-                    {mockStandardsMapping.map((mapping, index) => (
-                      <div key={index}>
-                        <h3 className="font-semibold text-lg text-gray-800 mb-4">
-                          {mapping.subject}
-                        </h3>
-                        <div className="space-y-4">
-                          {mapping.standards[selectedStandards]?.map((standard, stdIndex) => (
-                            <div key={stdIndex} className="border rounded-lg p-4 bg-gray-50">
-                              <div className="flex items-start justify-between mb-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <Badge variant="outline" className="font-mono text-xs">
-                                      {standard.code}
-                                    </Badge>
-                                    <Badge className="bg-green-100 text-green-700">
-                                      {Math.round(standard.progress)}% Complete
-                                    </Badge>
-                                  </div>
-                                  <p className="text-gray-700 text-sm">
-                                    {standard.description}
-                                  </p>
-                                </div>
-                              </div>
-                              
-                              <Progress 
-                                value={standard.progress} 
-                                className="mb-3"
-                                data-testid={`progress-standard-${stdIndex}`}
-                              />
-                              
-                              <div>
-                                <p className="text-xs text-gray-500 mb-2">Related Activities:</p>
-                                <div className="flex flex-wrap gap-2">
-                                  {standard.activities.map((activity, actIndex) => (
-                                    <Badge key={actIndex} variant="secondary" className="text-xs">
-                                      {activity}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          )) || (
-                            <div className="text-center py-8 text-gray-500">
-                              No standards mapping available for {selectedStandards}
-                            </div>
-                          )}
+                  <div className="space-y-4">
+                    {mockProgressData.subjectProgress.map((subject, index) => (
+                      <div key={index} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-felt-earth">{subject.subject}</span>
+                          <Badge className={`${subject.color} text-white`}>
+                            {subject.progress}%
+                          </Badge>
                         </div>
+                        <FeltProgress value={subject.progress} />
                       </div>
                     ))}
                   </div>
                 </CardContent>
-              </Card>
+              </FeltCard>
+            </TabsContent>
+
+            {/* Standards Tab */}
+            <TabsContent value="standards" className="space-y-6">
+              <FeltCard>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                    <Globe className="w-5 h-5 text-felt-sky" />
+                    {selectedStandards === 'AU' ? 'Australian' : selectedStandards === 'UK' ? 'UK' : 'US'} Educational Standards
+                    <Badge className="ml-2 bg-felt-warm text-felt-earth">Ages {currentChild.ageGroup}</Badge>
+                  </CardTitle>
+                  <p className="text-felt-earth/70">
+                    Track progress against {selectedStandards === 'AU' ? 'Australian Curriculum' : selectedStandards === 'UK' ? 'UK National Curriculum' : 'Common Core State Standards'}
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-felt-earth/60">
+                    Standards mapping will be displayed here based on your child's curriculum progress.
+                  </div>
+                </CardContent>
+              </FeltCard>
             </TabsContent>
 
             {/* Achievements Tab */}
             <TabsContent value="achievements" className="space-y-6">
-              <Card>
+              <FeltCard>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="w-5 h-5 text-yellow-600" />
+                  <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                    <Award className="w-5 h-5 text-felt-sunset" />
                     {currentChild.name}'s Achievements
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {/* Mock achievements data */}
-                    {[
-                      { id: '1', type: 'completion', category: 'reading', title: 'First Book!', earnedAt: '2024-08-15T10:00:00Z', meta: { points: 10 } },
-                      { id: '2', type: 'streak', category: 'milestone', title: '7-Day Streak', earnedAt: '2024-08-16T09:00:00Z', meta: { points: 20 } },
-                      { id: '3', type: 'mastery', category: 'math', title: 'Math Master', earnedAt: '2024-08-17T14:00:00Z', meta: { points: 25 } },
-                      { id: '4', type: 'cultural', category: 'awareness', title: 'World Explorer', earnedAt: '2024-08-18T16:00:00Z', meta: { points: 15 } },
-                      { id: '5', type: 'creativity', category: 'creative', title: 'Artist', earnedAt: '2024-08-19T11:00:00Z', meta: { points: 18 } },
-                      { id: '6', type: 'completion', category: 'outdoor', title: 'Nature Friend', earnedAt: '2024-08-20T08:00:00Z', meta: { points: 12 } }
-                    ].map((achievement) => (
-                      <AchievementBadge
-                        key={achievement.id}
-                        achievement={achievement}
-                        size="medium"
-                        showDetails={true}
-                      />
+                    {mockProgressData.recentAchievements.map((achievement, index) => (
+                      <div key={index} className="text-center">
+                        <FeltCard texture="soft" color="warm" className="p-4">
+                          <div className="w-12 h-12 bg-felt-sunset rounded-full flex items-center justify-center mx-auto mb-2">
+                            <Award className="w-6 h-6 text-white" />
+                          </div>
+                          <h4 className="font-medium text-sm text-felt-earth">{achievement.title}</h4>
+                          <p className="text-xs text-felt-earth/60">{achievement.points} points</p>
+                        </FeltCard>
+                      </div>
                     ))}
                   </div>
-
-                  <Separator className="my-8" />
-
-                  {/* Achievement Categories */}
-                  <div>
-                    <h3 className="font-semibold text-lg mb-4">Achievement Categories</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {[
-                        { category: 'Reading', count: 8, color: 'bg-blue-100 text-blue-700' },
-                        { category: 'Mathematics', count: 5, color: 'bg-green-100 text-green-700' },
-                        { category: 'Science', count: 6, color: 'bg-purple-100 text-purple-700' },
-                        { category: 'Creative Arts', count: 12, color: 'bg-pink-100 text-pink-700' },
-                        { category: 'Outdoor', count: 7, color: 'bg-emerald-100 text-emerald-700' },
-                        { category: 'Cultural', count: 4, color: 'bg-amber-100 text-amber-700' }
-                      ].map((cat, index) => (
-                        <Card key={index}>
-                          <CardContent className="pt-4">
-                            <div className="text-center">
-                              <Badge className={`${cat.color} text-2xl px-3 py-2 mb-2`}>
-                                {cat.count}
-                              </Badge>
-                              <p className="font-medium">{cat.category}</p>
-                              <p className="text-sm text-gray-500">achievements</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
                 </CardContent>
-              </Card>
+              </FeltCard>
             </TabsContent>
 
             {/* Analytics Tab */}
             <TabsContent value="analytics" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+                <FeltCard>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-green-600" />
+                    <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                      <BarChart3 className="w-5 h-5 text-felt-sage" />
                       Learning Patterns
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Most Active Time</span>
-                        <Badge>Morning (9-11 AM)</Badge>
+                        <span className="text-sm text-felt-earth/70">Most Active Time</span>
+                        <Badge className="bg-felt-sage text-white">Morning (9-11 AM)</Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Favorite Subject</span>
-                        <Badge>Creative Arts</Badge>
+                        <span className="text-sm text-felt-earth/70">Favorite Subject</span>
+                        <Badge className="bg-felt-coral text-white">Creative Arts</Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Average Session</span>
-                        <Badge>18 minutes</Badge>
+                        <span className="text-sm text-felt-earth/70">Average Session</span>
+                        <Badge className="bg-felt-sky text-white">18 minutes</Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Learning Style</span>
-                        <Badge>Visual & Kinesthetic</Badge>
+                        <span className="text-sm text-felt-earth/70">Learning Style</span>
+                        <Badge className="bg-felt-lavender text-white">Visual & Kinesthetic</Badge>
                       </div>
                     </div>
                   </CardContent>
-                </Card>
+                </FeltCard>
 
-                <Card>
+                <FeltCard>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Brain className="w-5 h-5 text-purple-600" />
+                    <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                      <Brain className="w-5 h-5 text-felt-lavender" />
                       Skill Development
                     </CardTitle>
                   </CardHeader>
@@ -520,68 +457,68 @@ export default function ParentDashboard() {
                     <div className="space-y-4">
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Problem Solving</span>
-                          <span className="text-sm text-gray-600">Advanced</span>
+                          <span className="text-sm font-medium text-felt-earth">Problem Solving</span>
+                          <span className="text-sm text-felt-earth/70">Advanced</span>
                         </div>
-                        <Progress value={88} />
+                        <FeltProgress value={88} color="sage" />
                       </div>
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Creativity</span>
-                          <span className="text-sm text-gray-600">Excellent</span>
+                          <span className="text-sm font-medium text-felt-earth">Creativity</span>
+                          <span className="text-sm text-felt-earth/70">Excellent</span>
                         </div>
-                        <Progress value={92} />
+                        <FeltProgress value={92} color="coral" />
                       </div>
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Communication</span>
-                          <span className="text-sm text-gray-600">Developing</span>
+                          <span className="text-sm font-medium text-felt-earth">Communication</span>
+                          <span className="text-sm text-felt-earth/70">Developing</span>
                         </div>
-                        <Progress value={72} />
+                        <FeltProgress value={72} color="sky" />
                       </div>
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Cultural Awareness</span>
-                          <span className="text-sm text-gray-600">Good</span>
+                          <span className="text-sm font-medium text-felt-earth">Cultural Awareness</span>
+                          <span className="text-sm text-felt-earth/70">Good</span>
                         </div>
-                        <Progress value={81} />
+                        <FeltProgress value={81} color="sunset" />
                       </div>
                     </div>
                   </CardContent>
-                </Card>
+                </FeltCard>
               </div>
 
               {/* Recommendations */}
-              <Card>
+              <FeltCard>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="w-5 h-5 text-blue-600" />
+                  <CardTitle className="flex items-center gap-2 text-felt-earth font-fredoka">
+                    <Target className="w-5 h-5 text-felt-sky" />
                     Personalized Recommendations
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                      <h4 className="font-semibold text-blue-800 mb-2">📚 Reading Development</h4>
-                      <p className="text-blue-700 text-sm">
+                    <div className="p-4 bg-felt-sky/10 rounded-2xl border-l-4 border-felt-sky">
+                      <h4 className="font-semibold text-felt-sky mb-2">📚 Reading Development</h4>
+                      <p className="text-felt-earth text-sm">
                         {currentChild.name} shows strong comprehension skills. Try introducing longer stories with more complex vocabulary to continue challenging their reading ability.
                       </p>
                     </div>
-                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
-                      <h4 className="font-semibold text-green-800 mb-2">🎨 Creative Expression</h4>
-                      <p className="text-green-700 text-sm">
+                    <div className="p-4 bg-felt-sage/10 rounded-2xl border-l-4 border-felt-sage">
+                      <h4 className="font-semibold text-felt-sage mb-2">🎨 Creative Expression</h4>
+                      <p className="text-felt-earth text-sm">
                         Their creative achievements are outstanding! Consider introducing storytelling activities or collaborative art projects to further develop their creative confidence.
                       </p>
                     </div>
-                    <div className="p-4 bg-orange-50 rounded-lg border-l-4 border-orange-400">
-                      <h4 className="font-semibold text-orange-800 mb-2">🌍 Cultural Exploration</h4>
-                      <p className="text-orange-700 text-sm">
+                    <div className="p-4 bg-felt-sunset/10 rounded-2xl border-l-4 border-felt-sunset">
+                      <h4 className="font-semibold text-felt-sunset mb-2">🌍 Cultural Exploration</h4>
+                      <p className="text-felt-earth text-sm">
                         Great progress in cultural awareness! As you travel, encourage {currentChild.name} to compare local customs with other places you've visited to deepen their global perspective.
                       </p>
                     </div>
                   </div>
                 </CardContent>
-              </Card>
+              </FeltCard>
             </TabsContent>
           </Tabs>
         )}
