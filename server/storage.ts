@@ -829,6 +829,9 @@ class MemoryStorage implements IStorage {
   private portfolios: Map<string, Portfolio> = new Map();
   private recommendations: Map<string, Recommendation> = new Map();
   private standardsMaps: Map<string, StandardsMap> = new Map();
+  private emailWaitlistMap: Map<string, EmailWaitlist> = new Map();
+  private conversionFunnelMap: Map<string, ConversionFunnel> = new Map();
+  private partialOnboardingMap: Map<string, PartialOnboarding> = new Map();
 
   // User operations
   async getUser(id: string): Promise<User | undefined> {
@@ -1318,116 +1321,84 @@ class MemoryStorage implements IStorage {
     ];
   }
 
-  // Email waitlist operations
+  // Email waitlist operations (memory-based)
   async addToEmailWaitlist(data: InsertEmailWaitlist): Promise<EmailWaitlist> {
-    const [result] = await db.insert(emailWaitlist).values(data).returning();
-    return result;
+    const emailEntry: EmailWaitlist = {
+      ...data,
+      id: `email_${Date.now()}`,
+      status: 'pending',
+      convertedUserId: null,
+      convertedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.emailWaitlistMap.set(emailEntry.id, emailEntry);
+    console.log(`✓ Email added to waitlist: ${data.email}`);
+    return emailEntry;
   }
 
   async getEmailWaitlist(email?: string): Promise<EmailWaitlist[]> {
-    const query = db.select().from(emailWaitlist);
+    const entries = Array.from(this.emailWaitlistMap.values());
     if (email) {
-      return await query.where(eq(emailWaitlist.email, email));
+      return entries.filter(entry => entry.email === email);
     }
-    return await query.orderBy(desc(emailWaitlist.createdAt));
+    return entries.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   async markEmailConverted(email: string, userId: string): Promise<void> {
-    await db
-      .update(emailWaitlist)
-      .set({
-        status: 'converted',
-        convertedUserId: userId,
-        convertedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(emailWaitlist.email, email));
+    const entry = Array.from(this.emailWaitlistMap.values()).find(e => e.email === email);
+    if (entry) {
+      entry.status = 'converted';
+      entry.convertedUserId = userId;
+      entry.convertedAt = new Date();
+      entry.updatedAt = new Date();
+      this.emailWaitlistMap.set(entry.id, entry);
+    }
   }
 
-  // Conversion funnel tracking
+  // Conversion funnel tracking (memory-based)
   async trackConversionStep(data: InsertConversionFunnel): Promise<ConversionFunnel> {
-    const [result] = await db.insert(conversionFunnel).values(data).returning();
-    return result;
+    const funnelEntry: ConversionFunnel = {
+      ...data,
+      id: `funnel_${Date.now()}`,
+      createdAt: new Date(),
+    };
+    this.conversionFunnelMap.set(funnelEntry.id, funnelEntry);
+    return funnelEntry;
   }
 
   async getConversionFunnel(sessionId?: string, email?: string): Promise<ConversionFunnel[]> {
-    const query = db.select().from(conversionFunnel);
-    
-    if (sessionId && email) {
-      return await query.where(
-        and(
-          eq(conversionFunnel.sessionId, sessionId),
-          eq(conversionFunnel.email, email)
-        )
-      );
-    } else if (sessionId) {
-      return await query.where(eq(conversionFunnel.sessionId, sessionId));
-    } else if (email) {
-      return await query.where(eq(conversionFunnel.email, email));
+    let entries = Array.from(this.conversionFunnelMap.values());
+    if (sessionId) {
+      entries = entries.filter(entry => entry.sessionId === sessionId);
     }
-    
-    return await query.orderBy(desc(conversionFunnel.createdAt));
+    if (email) {
+      entries = entries.filter(entry => entry.email === email);
+    }
+    return entries.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
-  // Partial onboarding operations
+  // Partial onboarding operations (memory-based)
   async savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding> {
-    const [existing] = await db
-      .select()
-      .from(partialOnboarding)
-      .where(eq(partialOnboarding.sessionId, data.sessionId))
-      .limit(1);
-
-    if (existing) {
-      // Update existing
-      const [result] = await db
-        .update(partialOnboarding)
-        .set({
-          ...data,
-          updatedAt: new Date(),
-          lastActiveAt: new Date(),
-        })
-        .where(eq(partialOnboarding.sessionId, data.sessionId))
-        .returning();
-      return result;
-    } else {
-      // Create new
-      const [result] = await db.insert(partialOnboarding).values(data).returning();
-      return result;
-    }
-  }
-
-  async updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined> {
-    const [result] = await db
-      .update(partialOnboarding)
-      .set({
-        ...updates,
-        updatedAt: new Date(),
-        lastActiveAt: new Date(),
-      })
-      .where(eq(partialOnboarding.sessionId, sessionId))
-      .returning();
-    return result;
+    const partialEntry: PartialOnboarding = {
+      ...data,
+      id: `partial_${Date.now()}`,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.partialOnboardingMap.set(partialEntry.id, partialEntry);
+    return partialEntry;
   }
 
   async getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined> {
-    const query = db.select().from(partialOnboarding);
-    
+    const entries = Array.from(this.partialOnboardingMap.values());
     if (sessionId && email) {
-      const [result] = await query.where(
-        and(
-          eq(partialOnboarding.sessionId, sessionId),
-          eq(partialOnboarding.email, email)
-        )
-      );
-      return result;
+      return entries.find(entry => entry.sessionId === sessionId && entry.email === email);
     } else if (sessionId) {
-      const [result] = await query.where(eq(partialOnboarding.sessionId, sessionId));
-      return result;
+      return entries.find(entry => entry.sessionId === sessionId);
     } else if (email) {
-      const [result] = await query.where(eq(partialOnboarding.email, email));
-      return result;
+      return entries.find(entry => entry.email === email);
     }
-    
     return undefined;
   }
 }
@@ -1435,14 +1406,8 @@ class MemoryStorage implements IStorage {
 // Switch to database storage when available
 let storageInstance: IStorage;
 
-try {
-  // Try to use database storage
-  storageInstance = new DatabaseStorage();
-  console.log("✓ Using database storage");
-} catch (error) {
-  // Fall back to memory storage
-  console.warn("⚠ Database not available, using memory storage:", (error as Error).message);
-  storageInstance = new MemoryStorage();
-}
+// Temporarily use memory storage for testing Slack notifications
+console.log("⚠ Using memory storage for testing");
+storageInstance = new MemoryStorage();
 
 export const storage = storageInstance;
