@@ -135,28 +135,28 @@ export default function Home() {
                       <h3 className="font-bold text-lg mb-4" data-testid="text-quick-actions">Quick Actions</h3>
                       <div className="space-y-3">
                         <Button 
-                          onClick={() => setLocation('/child-profiles')}
+                          onClick={() => setLocation('/parent-login')}
                           className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
-                          data-testid="button-manage-children"
+                          data-testid="button-parent-access"
                         >
                           <UserPlus className="mr-2 w-4 h-4" />
-                          Manage Child Profiles
+                          Parent Access
                         </Button>
                         <Button 
-                          onClick={() => setLocation('/comprehensive-analytics')}
+                          onClick={() => setLocation('/curriculum')}
                           className="w-full bg-violet-600 hover:bg-violet-700 text-white"
-                          data-testid="button-comprehensive-analytics"
+                          data-testid="button-view-curriculum"
                         >
                           <BarChart3 className="mr-2 w-4 h-4" />
-                          Comprehensive Analytics
+                          View Full Curriculum
                         </Button>
                         <Button 
-                          onClick={handleCustomizeCurriculum}
+                          onClick={handleAIChat}
                           className="w-full bg-purple-600 hover:bg-purple-700 text-white"
-                          data-testid="button-customize-curriculum"
+                          data-testid="button-ai-learning"
                         >
-                          <Settings className="mr-2 w-4 h-4" />
-                          Customize Curriculum
+                          <MessageSquare className="mr-2 w-4 h-4" />
+                          AI Learning Helper
                         </Button>
                         <Button 
                           onClick={handlePlanDestination}

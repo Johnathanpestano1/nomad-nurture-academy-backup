@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Users, Download, Settings, Brain, ArrowLeft, GraduationCap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
+import { useLocation } from 'wouter';
 import { Card, CardContent } from '@/components/ui/card';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -114,9 +115,9 @@ export default function OptimizedEnhancedParentDashboard() {
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
   
   // Import location hook for navigation
-  const [, setLocation] = useState('');
+  const [, setLocation] = useLocation();
   const handleBackToStudent = () => {
-    window.location.href = '/';
+    setLocation('/');
   };
 
   // Optimized query options using useMemo
@@ -252,7 +253,7 @@ export default function OptimizedEnhancedParentDashboard() {
             <Button 
               variant="outline"
               className="flex items-center gap-2 w-full sm:w-auto"
-              onClick={() => window.location.href = '/ai-usage'}
+              onClick={() => setLocation('/parent-analytics')}
               data-testid="button-ai-usage"
             >
               <Brain className="w-4 h-4" />

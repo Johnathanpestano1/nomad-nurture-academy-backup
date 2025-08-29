@@ -56,7 +56,7 @@ function Router() {
       <Route path="/parent-login" component={ParentLogin} />
       <Route path="/password-reset" component={PasswordReset} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
-      <Route path="/dashboard" component={Home} />
+      <Route path="/dashboard" component={StudentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
