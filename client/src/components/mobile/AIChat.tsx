@@ -288,6 +288,7 @@ export default function AIChat() {
   const animationFrameRef = useRef<number | null>(null);
   const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const voiceDetectionRef = useRef<NodeJS.Timeout | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
@@ -357,13 +358,25 @@ export default function AIChat() {
       model: 'deepseek' | 'openai'; 
       isVoice?: boolean;
     }) => {
-      const response = await apiRequest('POST', '/api/enhanced-ai/chat', {
-        childId: 'current-child', // This would come from auth context
-        message,
-        model,
-        context: isVoice ? 'voice-interaction' : 'text-tutoring'
-      });
-      return response.json();
+      try {
+        const response = await apiRequest('POST', '/api/enhanced-ai/chat', {
+          childId: 'current-child', // This would come from auth context
+          message,
+          model,
+          context: isVoice ? 'voice-interaction' : 'text-tutoring'
+        });
+        
+        // Check if response is actually JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          throw new Error('Server returned non-JSON response');
+        }
+        
+        return response.json();
+      } catch (error) {
+        console.error('Chat API error:', error);
+        throw error;
+      }
     },
     onSuccess: (data, variables) => {
       const assistantMessage: Message = {
@@ -392,9 +405,10 @@ export default function AIChat() {
     onError: (error: any) => {
       toast({
         title: "AI Chat Error",
-        description: error.message || "Failed to get AI response",
+        description: "AI service is temporarily unavailable. Please try again in a moment.",
         variant: "destructive",
       });
+      console.error('Chat mutation error:', error);
     }
   });
 
@@ -485,7 +499,7 @@ export default function AIChat() {
     if (isListening) {
       setIsListening(false);
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current.getTracks().forEach((track: MediaStreamTrack) => track.stop());
       }
       toast({
         title: "Voice Mode Off",
