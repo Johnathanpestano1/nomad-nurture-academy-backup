@@ -464,7 +464,7 @@ export default function AIChat() {
       
       // Audio level monitoring
       const updateAudioLevel = () => {
-        if (analyserRef.current && voiceState?.isRecording) {
+        if (analyserRef.current && voiceState.isRecording) {
           const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
           analyserRef.current.getByteFrequencyData(dataArray);
           const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
@@ -496,25 +496,138 @@ export default function AIChat() {
 
   // Toggle listening for voice activity detection
   const toggleListening = useCallback(async () => {
-    if (isListening) {
+    console.log('Voice button clicked - Current state:', { isListening, isRecording: voiceState.isRecording });
+    
+    if (isListening || voiceState.isRecording) {
+      // Stop recording
+      console.log('Stopping recording...');
       setIsListening(false);
+      setVoiceState(prev => ({ ...prev, isRecording: false }));
+      
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+      }
+      
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track: MediaStreamTrack) => track.stop());
+        streamRef.current = null;
       }
+      
+      // Clear timers
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      if (silenceTimeoutRef.current) {
+        clearTimeout(silenceTimeoutRef.current);
+      }
+      
       toast({
-        title: "Voice Mode Off",
-        description: "Voice detection stopped.",
+        title: "Recording Stopped",
+        description: "Processing your message...",
       });
     } else {
+      // Start recording
+      console.log('Starting recording...');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streamRef.current = stream;
-        setIsListening(true);
-        toast({
-          title: "Voice Mode Active",
-          description: "Speak to send messages. Tap the button again to stop listening.",
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          } 
         });
+        
+        streamRef.current = stream;
+        
+        // Set up MediaRecorder
+        const mediaRecorder = new MediaRecorder(stream, {
+          mimeType: 'audio/webm;codecs=opus'
+        });
+        mediaRecorderRef.current = mediaRecorder;
+        
+        const audioChunks: Blob[] = [];
+        
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data);
+            console.log('Audio chunk received:', event.data.size);
+          }
+        };
+        
+        mediaRecorder.onstop = async () => {
+          console.log('MediaRecorder stopped, chunks:', audioChunks.length);
+          if (audioChunks.length > 0) {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm;codecs=opus' });
+            console.log('Audio blob created, size:', audioBlob.size);
+            
+            // Convert to text and send
+            try {
+              const text = await convertSpeechToText(audioBlob);
+              if (text && text.trim()) {
+                console.log('Transcribed text:', text);
+                await sendMessage(text, true);
+              } else {
+                toast({
+                  title: "No Speech Detected",
+                  description: "Please try speaking more clearly.",
+                  variant: "destructive"
+                });
+              }
+            } catch (error) {
+              console.error('Speech-to-text error:', error);
+              toast({
+                title: "Transcription Error",
+                description: "Failed to process speech. Please try again.",
+                variant: "destructive"
+              });
+            }
+          }
+        };
+        
+        // Set up audio analysis for visual feedback
+        audioContextRef.current = new AudioContext();
+        const analyser = audioContextRef.current.createAnalyser();
+        const source = audioContextRef.current.createMediaStreamSource(stream);
+        source.connect(analyser);
+        analyser.fftSize = 256;
+        analyserRef.current = analyser;
+        
+        // Start recording
+        mediaRecorder.start(1000); // Collect data every second
+        setIsListening(true);
+        setVoiceState(prev => ({ ...prev, isRecording: true }));
+        
+        // Start audio level monitoring
+        const monitorAudio = () => {
+          if (analyserRef.current && voiceState.isRecording) {
+            const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+            analyserRef.current.getByteFrequencyData(dataArray);
+            const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+            const level = average / 255;
+            setVoiceState(prev => ({ ...prev, audioLevel: level }));
+            
+            // Auto-stop after 30 seconds
+            if (Date.now() - startTime > 30000) {
+              toggleListening();
+              return;
+            }
+          }
+          
+          if (isListening) {
+            animationFrameRef.current = requestAnimationFrame(monitorAudio);
+          }
+        };
+        
+        const startTime = Date.now();
+        monitorAudio();
+        
+        toast({
+          title: "Recording Started",
+          description: "Speak your message now. Tap again to stop.",
+        });
+        
       } catch (error) {
+        console.error('Microphone access error:', error);
         toast({
           title: "Microphone Error",
           description: "Could not access microphone. Please check permissions.",
@@ -522,7 +635,30 @@ export default function AIChat() {
         });
       }
     }
-  }, [isListening, toast]);
+  }, [isListening, voiceState.isRecording, sendMessage, toast]);
+
+  // Convert speech to text using Web Speech API or fallback
+  const convertSpeechToText = useCallback(async (audioBlob: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      // For now, we'll use a simple mock since Web Speech API has limitations
+      // In a real app, you'd send this to a speech-to-text service
+      console.log('Converting speech to text, blob size:', audioBlob.size);
+      
+      // Simulate processing time
+      setTimeout(() => {
+        // Mock response for testing - in real app this would call an API
+        const mockResponses = [
+          "Hello, how are you?",
+          "What's the weather like today?", 
+          "Can you help me with math?",
+          "Tell me about science",
+          "I need help with homework"
+        ];
+        const randomResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)];
+        resolve(randomResponse);
+      }, 1000);
+    });
+  }, []);
 
   // Audio playback
   const playAudio = useCallback((audioUrl: string) => {
