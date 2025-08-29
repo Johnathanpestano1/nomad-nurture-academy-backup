@@ -41,6 +41,95 @@ export const users = pgTable("users", {
   createdAtIdx: index("users_created_at_idx").on(table.createdAt),
 }));
 
+// Email waitlist - capture leads immediately
+export const emailWaitlist = pgTable("email_waitlist", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").notNull(),
+  source: varchar("source").notNull(), // 'onboarding', 'landing', 'pricing'
+  ageBand: varchar("age_band"), // if captured during onboarding
+  utmSource: varchar("utm_source"),
+  utmMedium: varchar("utm_medium"),
+  utmCampaign: varchar("utm_campaign"),
+  referrer: varchar("referrer"),
+  userAgent: text("user_agent"),
+  ipAddress: varchar("ip_address"),
+  status: varchar("status").default("active").notNull(), // active, converted, unsubscribed
+  convertedUserId: varchar("converted_user_id").references(() => users.id),
+  convertedAt: timestamp("converted_at"),
+  lastEmailSent: timestamp("last_email_sent"),
+  emailsSent: integer("emails_sent").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  emailIdx: index("waitlist_email_idx").on(table.email),
+  sourceIdx: index("waitlist_source_idx").on(table.source),
+  statusIdx: index("waitlist_status_idx").on(table.status),
+  createdAtIdx: index("waitlist_created_at_idx").on(table.createdAt),
+}));
+
+// Conversion funnel tracking
+export const conversionFunnel = pgTable("conversion_funnel", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  email: varchar("email"),
+  step: varchar("step").notNull(), // landing, age_selection, activities, email_capture, pricing, signup_complete
+  ageBand: varchar("age_band"),
+  source: varchar("source"),
+  timeSpent: integer("time_spent_seconds"),
+  data: json("data").$type<{
+    activities_completed?: string[];
+    responses?: any;
+    user_agent?: string;
+    utm_params?: any;
+    pricing_plan_viewed?: string;
+    exit_intent?: boolean;
+  }>().default({}),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  sessionIdx: index("funnel_session_idx").on(table.sessionId),
+  emailIdx: index("funnel_email_idx").on(table.email),
+  stepIdx: index("funnel_step_idx").on(table.step),
+  createdAtIdx: index("funnel_created_at_idx").on(table.createdAt),
+}));
+
+// Partial onboarding data - save incrementally
+export const partialOnboarding = pgTable("partial_onboarding", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  email: varchar("email"),
+  currentStep: varchar("current_step").notNull(),
+  ageBand: varchar("age_band"),
+  data: json("data").$type<{
+    familyType?: string;
+    travelStyle?: string;
+    location?: string;
+    parentName?: string;
+    childName?: string;
+    childAge?: number;
+    childGender?: string;
+    learningStyle?: string;
+    interests?: string[];
+    educationalStandards?: string;
+    focusAreas?: string[];
+    culturalInterests?: string[];
+    primaryLanguage?: string;
+    additionalLanguages?: string[];
+    learningGoals?: string[];
+    activities_completed?: string[];
+    sample_activity_responses?: any;
+    time_spent_total?: number;
+  }>().default({}),
+  progress: integer("progress").default(0).notNull(), // 0-100 percentage
+  lastActiveAt: timestamp("last_active_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  sessionIdx: index("partial_session_idx").on(table.sessionId),
+  emailIdx: index("partial_email_idx").on(table.email),
+  stepIdx: index("partial_step_idx").on(table.currentStep),
+  lastActiveIdx: index("partial_last_active_idx").on(table.lastActiveAt),
+}));
+
 // Children table - Enhanced with proper indexes and grade_level field
 export const children = pgTable("children", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -715,6 +804,12 @@ export type AIInteraction = typeof aiInteractions.$inferSelect;
 export type InsertAIInteraction = typeof aiInteractions.$inferInsert;
 export type LessonSession = typeof lessonSessions.$inferSelect;
 export type InsertLessonSession = typeof lessonSessions.$inferInsert;
+export type EmailWaitlist = typeof emailWaitlist.$inferSelect;
+export type InsertEmailWaitlist = typeof emailWaitlist.$inferInsert;
+export type ConversionFunnel = typeof conversionFunnel.$inferSelect;
+export type InsertConversionFunnel = typeof conversionFunnel.$inferInsert;
+export type PartialOnboarding = typeof partialOnboarding.$inferSelect;
+export type InsertPartialOnboarding = typeof partialOnboarding.$inferInsert;
 
 // Enhanced insert schemas using drizzle-zod
 export const insertChildProfileSchema = createInsertSchema(childProfiles).omit({ id: true, createdAt: true, updatedAt: true });
@@ -723,6 +818,9 @@ export const insertActivitySchema = createInsertSchema(activities).omit({ id: tr
 export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertChildSchema = createInsertSchema(children).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertEmailWaitlistSchema = createInsertSchema(emailWaitlist).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertConversionFunnelSchema = createInsertSchema(conversionFunnel).omit({ id: true, createdAt: true });
+export const insertPartialOnboardingSchema = createInsertSchema(partialOnboarding).omit({ id: true, createdAt: true, updatedAt: true });
 
 
 // Enhanced insert types

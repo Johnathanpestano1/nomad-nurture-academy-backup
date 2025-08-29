@@ -34,7 +34,27 @@ export default function OnboardingEmailCapture() {
     setIsLoading(true);
 
     try {
-      // Track email capture
+      const ageBand = localStorage.getItem("selectedAgeBand") || undefined;
+      const utmParams = {
+        utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+        utm_medium: new URLSearchParams(window.location.search).get('utm_medium'),
+        utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign'),
+      };
+
+      // Save email to waitlist table immediately
+      await fetch("/api/email-capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          source: "onboarding",
+          ageBand,
+          sessionId,
+          utmParams
+        })
+      });
+
+      // Track email capture event (for analytics)
       await fetch("/api/onboarding/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,17 +63,18 @@ export default function OnboardingEmailCapture() {
           event: "email_captured",
           data: {
             step: "email_capture",
-            email: email
+            email: email,
+            ageBand
           }
         })
       });
 
-      // Save to localStorage for now
+      // Save to localStorage for frontend state
       localStorage.setItem("onboarding_email", email);
       
       toast({
         title: "Welcome aboard! 🎉",
-        description: "Your account has been created successfully"
+        description: "Your progress has been saved. Let's check out our plans!"
       });
 
       // Navigate to pricing page after successful onboarding

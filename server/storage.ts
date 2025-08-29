@@ -22,6 +22,9 @@ import {
   userSubscriptions,
   aiConversations,
   aiMessages,
+  emailWaitlist,
+  conversionFunnel,
+  partialOnboarding,
   type User,
   type UpsertUser,
   type Child,
@@ -60,6 +63,12 @@ import {
   type UsageQuota,
   type AiConversation,
   type AiMessage,
+  type EmailWaitlist,
+  type InsertEmailWaitlist,
+  type ConversionFunnel,
+  type InsertConversionFunnel,
+  type PartialOnboarding,
+  type InsertPartialOnboarding,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gte, lte } from "drizzle-orm";
@@ -178,6 +187,20 @@ export interface IStorage {
   // Legacy operations (for backward compatibility)
   getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]>;
   getLearningModule(id: string): Promise<CurriculumModule | undefined>;
+
+  // Email waitlist operations
+  addToEmailWaitlist(data: InsertEmailWaitlist): Promise<EmailWaitlist>;
+  getEmailWaitlist(email?: string): Promise<EmailWaitlist[]>;
+  markEmailConverted(email: string, userId: string): Promise<void>;
+
+  // Conversion funnel tracking
+  trackConversionStep(data: InsertConversionFunnel): Promise<ConversionFunnel>;
+  getConversionFunnel(sessionId?: string, email?: string): Promise<ConversionFunnel[]>;
+
+  // Partial onboarding operations
+  savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding>;
+  updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined>;
+  getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1293,6 +1316,119 @@ class MemoryStorage implements IStorage {
         totalCost: 0.045,
       }
     ];
+  }
+
+  // Email waitlist operations
+  async addToEmailWaitlist(data: InsertEmailWaitlist): Promise<EmailWaitlist> {
+    const [result] = await db.insert(emailWaitlist).values(data).returning();
+    return result;
+  }
+
+  async getEmailWaitlist(email?: string): Promise<EmailWaitlist[]> {
+    const query = db.select().from(emailWaitlist);
+    if (email) {
+      return await query.where(eq(emailWaitlist.email, email));
+    }
+    return await query.orderBy(desc(emailWaitlist.createdAt));
+  }
+
+  async markEmailConverted(email: string, userId: string): Promise<void> {
+    await db
+      .update(emailWaitlist)
+      .set({
+        status: 'converted',
+        convertedUserId: userId,
+        convertedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(emailWaitlist.email, email));
+  }
+
+  // Conversion funnel tracking
+  async trackConversionStep(data: InsertConversionFunnel): Promise<ConversionFunnel> {
+    const [result] = await db.insert(conversionFunnel).values(data).returning();
+    return result;
+  }
+
+  async getConversionFunnel(sessionId?: string, email?: string): Promise<ConversionFunnel[]> {
+    const query = db.select().from(conversionFunnel);
+    
+    if (sessionId && email) {
+      return await query.where(
+        and(
+          eq(conversionFunnel.sessionId, sessionId),
+          eq(conversionFunnel.email, email)
+        )
+      );
+    } else if (sessionId) {
+      return await query.where(eq(conversionFunnel.sessionId, sessionId));
+    } else if (email) {
+      return await query.where(eq(conversionFunnel.email, email));
+    }
+    
+    return await query.orderBy(desc(conversionFunnel.createdAt));
+  }
+
+  // Partial onboarding operations
+  async savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding> {
+    const [existing] = await db
+      .select()
+      .from(partialOnboarding)
+      .where(eq(partialOnboarding.sessionId, data.sessionId))
+      .limit(1);
+
+    if (existing) {
+      // Update existing
+      const [result] = await db
+        .update(partialOnboarding)
+        .set({
+          ...data,
+          updatedAt: new Date(),
+          lastActiveAt: new Date(),
+        })
+        .where(eq(partialOnboarding.sessionId, data.sessionId))
+        .returning();
+      return result;
+    } else {
+      // Create new
+      const [result] = await db.insert(partialOnboarding).values(data).returning();
+      return result;
+    }
+  }
+
+  async updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined> {
+    const [result] = await db
+      .update(partialOnboarding)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+        lastActiveAt: new Date(),
+      })
+      .where(eq(partialOnboarding.sessionId, sessionId))
+      .returning();
+    return result;
+  }
+
+  async getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined> {
+    const query = db.select().from(partialOnboarding);
+    
+    if (sessionId && email) {
+      const [result] = await query.where(
+        and(
+          eq(partialOnboarding.sessionId, sessionId),
+          eq(partialOnboarding.email, email)
+        )
+      );
+      return result;
+    } else if (sessionId) {
+      const [result] = await query.where(eq(partialOnboarding.sessionId, sessionId));
+      return result;
+    } else if (email) {
+      const [result] = await query.where(eq(partialOnboarding.email, email));
+      return result;
+    }
+    
+    return undefined;
   }
 }
 
