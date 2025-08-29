@@ -3,6 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import Enhanced 3D Felt Design System */
+@import url('./styles/felt.css.ts');
+
 :root {
   --background: hsl(240, 60%, 98%);
   --foreground: hsl(210, 25%, 7.8431%);

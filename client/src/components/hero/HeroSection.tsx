@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from '../ui/button';
-import { ArrowRight, Play, Globe, Users, Star } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Globe, Star, Users, Play } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
+import { trackUserEvent } from '@/lib/analytics';
+import { FeltButton, FeltCard, FeltBadge, FeltContainer } from '@/components/ui/felt-components';
+import BuddyPuppy from '@/components/characters/BuddyPuppy';
+import '../../../styles/felt.css.ts';
 
-// Lazy load heavy components
-const VoiceNavigation = React.lazy(() => import('../../voice/components/VoiceNavigation').then(m => ({ default: m.VoiceNavigation })));
+// Lazy load voice navigation
+const VoiceNavigation = React.lazy(() => import('@/voice/components/VoiceNavigation'));
 
 interface HeroSectionProps {
   onCtaClick?: () => void;
@@ -59,7 +64,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
   };
 
   return (
-    <div className="felt-parallax-container">
+    <FeltContainer className="felt-parallax-container">
       <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-felt-cream to-felt-beige overflow-hidden px-4 sm:px-6 lg:px-8">
         {/* Felt Background Layers */}
         <div className="absolute inset-0">
@@ -79,8 +84,13 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
         {/* Content */}
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
+            {/* Buddy Character */}
+            <div className="absolute bottom-0 right-0 -mb-10 md:-mb-20 lg:-mb-32">
+              <BuddyPuppy className="w-40 h-40 md:w-64 md:h-64 lg:w-96 lg:h-96" />
+            </div>
+
             {/* Badge */}
-            <div className="inline-flex items-center px-3 sm:px-4 lg:px-6 py-2 sm:py-3 felt-badge rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 lg:mb-8 felt-pulse">
+            <FeltBadge className="inline-flex items-center px-3 sm:px-4 lg:px-6 py-2 sm:py-3 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 lg:mb-8 felt-pulse">
               <Globe className="h-4 w-4 mr-2" />
               World-Class Education for Global Families
               <div className="ml-2 flex">
@@ -88,7 +98,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
                   <Star key={i} className="h-3 w-3 text-yellow-400 fill-current" />
                 ))}
               </div>
-            </div>
+            </FeltBadge>
 
             {/* Main Headline with Felt Styling */}
             <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-felt-coffee mb-6 sm:mb-8 leading-tight">
@@ -108,33 +118,33 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
 
             {/* Social Proof with Animation */}
             <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-6 mb-6 sm:mb-8 lg:mb-10 text-xs sm:text-sm text-felt-brown-light flex-wrap">
-              <div className="flex items-center felt-card px-3 py-2 rounded-lg">
+              <FeltCard className="flex items-center px-3 py-2 rounded-lg">
                 <Users className="h-4 w-4 mr-2" />
                 <span className="font-semibold">{socialProofCount}+</span>
                 <span className="ml-1">Families Already Learning</span>
-              </div>
+              </FeltCard>
               <div className="hidden sm:block w-1 h-1 bg-felt-brown rounded-full"></div>
-              <div className="felt-card px-3 py-2 rounded-lg">
+              <FeltCard className="flex items-center px-3 py-2 rounded-lg">
                 <span className="font-semibold">15+</span>
                 <span className="ml-1">Countries</span>
-              </div>
+              </FeltCard>
               <div className="hidden sm:block w-1 h-1 bg-felt-brown rounded-full"></div>
-              <div className="felt-card px-3 py-2 rounded-lg">
+              <FeltCard className="flex items-center px-3 py-2 rounded-lg">
                 <span className="font-semibold">200+</span>
                 <span className="ml-1">Activities</span>
-              </div>
+              </FeltCard>
             </div>
 
             {/* CTA with Felt Design */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-12">
-              <Button 
+              <FeltButton 
                 onClick={handleCtaClick}
                 size="lg" 
                 className="felt-button px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 border-4 border-dashed border-felt-orange-dark"
               >
                 Try 3 Activities Free
                 <ArrowRight className="ml-3 h-6 w-6" />
-              </Button>
+              </FeltButton>
 
               <Button 
                 size="lg" 
@@ -158,35 +168,35 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
 
           {/* Feature Preview Cards */}
           <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <div className="felt-card text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
+            <FeltCard className="text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
               <div className="w-16 h-16 bg-felt-orange rounded-lg flex items-center justify-center mx-auto mb-6 felt-badge">
                 <Globe className="h-8 w-8 text-white" />
               </div>
               <h3 className="font-bold text-felt-coffee text-xl mb-3">Cultural Learning</h3>
               <p className="text-felt-brown text-sm leading-relaxed">Activities designed around your travel destinations and local cultures</p>
               <div className="mt-4 h-1 w-16 bg-felt-orange mx-auto rounded border border-dashed border-felt-orange-dark"></div>
-            </div>
+            </FeltCard>
 
-            <div className="felt-card text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
+            <FeltCard className="text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
               <div className="w-16 h-16 bg-felt-blue rounded-lg flex items-center justify-center mx-auto mb-6 felt-badge">
                 <Users className="h-8 w-8 text-white" />
               </div>
               <h3 className="font-bold text-felt-coffee text-xl mb-3">Age-Appropriate</h3>
               <p className="text-felt-brown text-sm leading-relaxed">Tailored content for ages 2-4, 5-7, and 8-12 with developmental milestones</p>
               <div className="mt-4 h-1 w-16 bg-felt-blue mx-auto rounded border border-dashed border-blue-600"></div>
-            </div>
+            </FeltCard>
 
-            <div className="felt-card text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
+            <FeltCard className="text-center p-8 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300">
               <div className="w-16 h-16 bg-felt-green rounded-lg flex items-center justify-center mx-auto mb-6 felt-badge">
                 <Play className="h-8 w-8 text-white" />
               </div>
               <h3 className="font-bold text-felt-coffee text-xl mb-3">Interactive & Voice</h3>
               <p className="text-felt-brown text-sm leading-relaxed">Hands-on activities with AI voice assistance in multiple languages</p>
               <div className="mt-4 h-1 w-16 bg-felt-green mx-auto rounded border border-dashed border-green-600"></div>
-            </div>
+            </FeltCard>
           </div>
         </div>
       </section>
-    </div>
+    </FeltContainer>
   );
 }
