@@ -322,8 +322,11 @@ export default function VoiceInteractionWidget({
     if (animationRef.current) {
       cancelAnimationFrame(animationRef.current);
     }
-    if (audioContextRef.current) {
-      audioContextRef.current.close();
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close().catch(err => {
+        console.warn('AudioContext already closed or error closing:', err);
+      });
+      audioContextRef.current = null;
     }
   };
 
