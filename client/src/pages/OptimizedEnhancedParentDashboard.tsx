@@ -190,7 +190,7 @@ export default function OptimizedEnhancedParentDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6" data-testid="enhanced-parent-dashboard">
       {/* Optimized Header */}
-      <div className="max-w-7xl mx-auto mb-6 sm:mb-8">
+      <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex items-center gap-4">
             <Button
@@ -242,7 +242,7 @@ export default function OptimizedEnhancedParentDashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-4">
         {/* Lazy-loaded Components with Suspense */}
         <React.Suspense fallback={<div className="h-16 bg-gray-200 animate-pulse rounded"></div>}>
           {subscriptionInfo && <SubscriptionStatus subscriptionInfo={subscriptionInfo} />}

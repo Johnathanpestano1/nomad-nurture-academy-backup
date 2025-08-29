@@ -91,7 +91,7 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
   learningLoading
 }) => {
   return (
-    <Tabs defaultValue="overview" className="space-y-6">
+    <Tabs defaultValue="overview" className="space-y-4">
       <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-none">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="ai-analytics">AI Analytics</TabsTrigger>
@@ -99,8 +99,8 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
       </TabsList>
 
       {/* Overview Tab */}
-      <TabsContent value="overview" className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <TabsContent value="overview" className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           <LearningProgressCard 
             learningProgress={learningProgress}
             isLoading={learningLoading}
