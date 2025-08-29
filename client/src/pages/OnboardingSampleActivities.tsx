@@ -283,20 +283,14 @@ export default function OnboardingSampleActivities() {
             { 
               name: "Brazil", 
               greeting: "Olá!",
-              items: "⚽⚽",
-              question: "Brazilian kids love soccer! How many soccer balls do you see?",
-              answer: 2,
               funFact: "In Brazil, kids play soccer on the beach!",
-              celebration: "Wonderful! You're a star counter! Let's play soccer!"
+              celebration: "Wonderful! You said Olá perfectly! Brazilian children love to play and laugh!"
             },
             { 
               name: "Kenya", 
               greeting: "Jambo!",
-              items: "🦁🦁🦁🦁",
-              question: "Wow, look at the lion family! Can you count all the lions?",
-              answer: 4,
               funFact: "In Kenya, children can see real lions on safari!",
-              celebration: "Perfect! You counted like a real safari guide!"
+              celebration: "Perfect! You said Jambo like a real safari guide!"
             }
           ]
         }
@@ -1207,7 +1201,7 @@ export default function OnboardingSampleActivities() {
               </CardContent>
             </Card>
             <Button
-              onClick={() => speak(`Do you see these colors in the ${colorItem.country} flag? ${colorItem.colors.join(', ')}`)}
+              onClick={() => speak(`Do you see these colors in the ${colorItem.country} flag? ${colorItem.colors.join(', ')}. When you've found all the colors, tap on the 'Yes, I See These Colors!' button!`)}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-colors"
             >
