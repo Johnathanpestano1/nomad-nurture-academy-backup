@@ -56,9 +56,17 @@ export default function ChildProfileManagement() {
   const [newChildName, setNewChildName] = useState('');
 
   // Fetch children profiles (including archived)
-  const { data: allChildren = [], isLoading } = useQuery<Child[]>({
+  const { data: allChildren = [], isLoading, error } = useQuery<Child[]>({
     queryKey: ['/api/children', { includeArchived: true }],
-    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
+    queryFn: async () => {
+      const res = await fetch('/api/children?includeArchived=true');
+      if (!res.ok) {
+        throw new Error(`Failed to fetch children: ${res.status}`);
+      }
+      const data = await res.json();
+      // Ensure we always return an array
+      return Array.isArray(data) ? data : [];
+    },
     enabled: isAuthenticated,
     retry: false,
   });
