@@ -616,6 +616,75 @@ export default function OnboardingSampleActivities() {
     };
   }, [ageBand]);
 
+  // Sync voice AI when activity changes (including when user skips)
+  useEffect(() => {
+    if (activities.length === 0 || currentActivityIndex === 0) return; // Skip initial load and first activity
+    
+    const currentActivity = activities[currentActivityIndex];
+    if (!currentActivity) return;
+
+    // Add delay to allow UI to update, then trigger appropriate voice prompt
+    setTimeout(() => {
+      switch (currentActivity.type) {
+        case 'color_match':
+          const colorIndex = responses[currentActivity.id]?.colorIndex || 0;
+          const colorData = currentActivity.content.items[colorIndex];
+          if (colorData) {
+            speak(`Do you see these colors in the ${colorData.country} flag? ${colorData.colors.join(', ')}. When you've found all the colors, tap on the 'Yes, I See These Colors!' button!`, 'instruction');
+          }
+          break;
+        case 'habitat_match':
+          const animalIndex = responses[currentActivity.id]?.animalIndex || 0;
+          const animalData = currentActivity.content.animals[animalIndex];
+          if (animalData) {
+            speak(`Where does this animal live? Look at the animal and choose its home!`, 'instruction');
+          }
+          break;
+        case 'culture_mystery':
+          const mysteryIndex = responses[currentActivity.id]?.mysteryIndex || 0;
+          const mysteryData = currentActivity.content.mysteries[mysteryIndex];
+          if (mysteryData) {
+            speak(`Time for a mystery! I'll give you clues about a country. Use the clues to solve the mystery! Click 'Next Clue' to reveal more hints, or click 'Hear the question' if you need me to repeat anything.`, 'instruction');
+          }
+          break;
+        case 'market_math':
+          const marketIndex = responses[currentActivity.id]?.marketIndex || 0;
+          const marketData = currentActivity.content.markets[marketIndex];
+          if (marketData) {
+            speak(`Shopping in ${marketData.country}! Add up these prices: ${marketData.prices} ${marketData.currency}. What's the total?`, 'instruction');
+          }
+          break;
+        case 'pattern_flags':
+          const patternIndex = responses[currentActivity.id]?.patternIndex || 0;
+          const patternData = currentActivity.content.patterns[patternIndex];
+          if (patternData) {
+            speak(`Complete the flag pattern! Look at the sequence and figure out what comes next. Use the hint to help you!`, 'instruction');
+          }
+          break;
+        case 'budget_planning':
+          const scenarioIndex = responses[currentActivity.id]?.scenarioIndex || 0;
+          const scenarioData = currentActivity.content.scenarios[scenarioIndex];
+          if (scenarioData) {
+            speak(`They have ${scenarioData.budget} in ${scenarioData.country}. Their costs are: ${scenarioData.costs}. ${scenarioData.question}`, 'instruction');
+          }
+          break;
+        case 'passport_game':
+        case 'passport_easy':
+          const countryIndex = responses[currentActivity.id]?.countryIndex || 0;
+          const countryData = currentActivity.content.countries[countryIndex];
+          if (countryData) {
+            speak(`Now let's visit ${countryData.name}! Listen carefully to how they say hello: ${countryData.greeting}. Can you try saying ${countryData.greeting} just like me?`, 'instruction');
+          }
+          break;
+        default:
+          // Fallback to activity's audio prompt
+          if (currentActivity.content.audioPrompt) {
+            speak(currentActivity.content.audioPrompt, 'instruction');
+          }
+      }
+    }, 500); // Short delay to let UI update
+  }, [currentActivityIndex, activities]);
+
   const handleActivityResponse = (response: any) => {
     const activity = activities[currentActivityIndex];
     
