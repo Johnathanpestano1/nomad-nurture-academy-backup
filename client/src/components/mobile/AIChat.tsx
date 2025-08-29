@@ -28,6 +28,7 @@ import {
   RotateCcw,
   Settings,
   ArrowUp,
+  ArrowLeft,
   Play,
   Pause,
   Square,
@@ -684,6 +685,15 @@ export default function AIChat() {
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b bg-card shadow-sm">
         <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => window.history.back()}
+            className="touch-manipulation"
+            data-testid="back-button"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
           <Brain className="w-6 h-6 text-primary" />
           <div>
             <h1 className="font-semibold text-lg" data-testid="chat-header-title">AI Learning Chat</h1>
