@@ -365,19 +365,7 @@ export default function Pricing() {
                 <Sparkles className="w-8 h-8 text-green-600" />
               </div>
               <CardTitle className="text-3xl font-bold">Explorer</CardTitle>
-              <div className="space-y-2 mb-4">
-              <p className="text-sm text-gray-600">Perfect for trying our platform</p>
-              <ul className="text-sm space-y-1">
-                <li>• 1 child profile</li>
-                <li>• 2,000 tokens/day (5 requests)</li>
-                <li>• Basic text tutoring only</li>
-                <li>• Single curriculum access</li>
-                <li>• Community support</li>
-              </ul>
-              <div className="text-xs text-orange-600 mt-2">
-                No voice AI • Limited daily usage
-              </div>
-            </div>
+              <p className="text-gray-600 font-medium">Perfect for trying our platform</p>
               <div className="mt-6">
                 <div className="text-5xl font-bold text-green-600">FREE</div>
                 <div className="text-sm text-gray-500 font-medium">Forever • No credit card required</div>
