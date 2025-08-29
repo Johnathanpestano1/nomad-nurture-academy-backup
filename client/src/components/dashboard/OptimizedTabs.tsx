@@ -97,11 +97,10 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
 }) => {
   return (
     <Tabs defaultValue="overview" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-none">
+      <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:flex lg:justify-start">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="ai-analytics">AI Analytics</TabsTrigger>
         <TabsTrigger value="learning">Learning Progress</TabsTrigger>
-        <TabsTrigger value="costs">Cost Analysis</TabsTrigger>
       </TabsList>
 
       {/* Overview Tab */}
