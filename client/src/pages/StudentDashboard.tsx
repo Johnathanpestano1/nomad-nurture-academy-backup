@@ -174,7 +174,7 @@ export default function StudentDashboard() {
             <h2 className="text-2xl font-bold text-gray-900">Today's Lessons</h2>
             <Button 
               variant="outline" 
-              onClick={() => setLocation('/curriculum')}
+              onClick={() => setLocation('/student-lessons')}
               data-testid="view-all-lessons"
             >
               View All <ArrowRight className="w-4 h-4 ml-1" />

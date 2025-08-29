@@ -44,6 +44,7 @@ import ContentManagement from './pages/ContentManagement';
 import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
 import AIChat from './pages/AIChat';
 import StudentDashboard from './pages/StudentDashboard';
+import StudentLessons from './pages/StudentLessons';
 import ParentLogin from './pages/ParentLogin';
 import PasswordReset from './pages/PasswordReset';
 
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/password-reset" component={PasswordReset} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/dashboard" component={StudentDashboard} />
+      <Route path="/student-lessons" component={StudentLessons} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
