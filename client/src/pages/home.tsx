@@ -18,9 +18,7 @@ import {
   Users,
   Settings,
   Plane,
-  UserPlus,
-  BarChart3,
-  MessageSquare
+  UserPlus
 } from "lucide-react";
 
 export default function Home() {
@@ -63,10 +61,6 @@ export default function Home() {
     });
     // TODO: Navigate to local opportunities page
     // setLocation('/travel/local-opportunities');
-  };
-
-  const handleAIChat = () => {
-    setLocation('/ai-chat');
   };
 
   if (isLoading) {
@@ -135,28 +129,20 @@ export default function Home() {
                       <h3 className="font-bold text-lg mb-4" data-testid="text-quick-actions">Quick Actions</h3>
                       <div className="space-y-3">
                         <Button 
-                          onClick={() => setLocation('/parent-login')}
+                          onClick={() => setLocation('/child-profiles')}
                           className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
-                          data-testid="button-parent-access"
+                          data-testid="button-manage-children"
                         >
                           <UserPlus className="mr-2 w-4 h-4" />
-                          Parent Access
+                          Manage Child Profiles
                         </Button>
                         <Button 
-                          onClick={() => setLocation('/curriculum')}
-                          className="w-full bg-violet-600 hover:bg-violet-700 text-white"
-                          data-testid="button-view-curriculum"
-                        >
-                          <BarChart3 className="mr-2 w-4 h-4" />
-                          View Full Curriculum
-                        </Button>
-                        <Button 
-                          onClick={handleAIChat}
+                          onClick={handleCustomizeCurriculum}
                           className="w-full bg-purple-600 hover:bg-purple-700 text-white"
-                          data-testid="button-ai-learning"
+                          data-testid="button-customize-curriculum"
                         >
-                          <MessageSquare className="mr-2 w-4 h-4" />
-                          AI Learning Helper
+                          <Settings className="mr-2 w-4 h-4" />
+                          Customize Curriculum
                         </Button>
                         <Button 
                           onClick={handlePlanDestination}
@@ -195,26 +181,6 @@ export default function Home() {
                         data-testid="button-local-opportunities"
                       >
                         View Local Learning Opportunities
-                      </Button>
-                    </CardContent>
-                  </Card>
-
-                  {/* AI Learning Assistant */}
-                  <Card className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
-                    <CardContent className="p-6">
-                      <h3 className="font-bold text-lg mb-4 flex items-center">
-                        <MessageSquare className="w-5 h-5 mr-2" />
-                        AI Learning Chat
-                      </h3>
-                      <p className="text-sm mb-4 opacity-90">
-                        Get instant help with lessons, practice conversations, or explore new topics with our AI tutor.
-                      </p>
-                      <Button
-                        onClick={handleAIChat}
-                        className="bg-white text-purple-600 hover:bg-gray-100 w-full"
-                        data-testid="button-ai-chat"
-                      >
-                        Start AI Chat Session
                       </Button>
                     </CardContent>
                   </Card>

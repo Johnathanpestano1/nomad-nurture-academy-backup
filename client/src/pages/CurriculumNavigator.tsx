@@ -28,11 +28,9 @@ import {
   Lightbulb,
   MessageCircle,
   Mic,
-  BookCheck,
-  ArrowLeft
+  BookCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
 
 interface Child {
   id: string;
@@ -89,7 +87,6 @@ interface EnhancedChatSession {
 export default function CurriculumNavigator() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [location, setLocation] = useLocation();
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [selectedAgeBand, setSelectedAgeBand] = useState<string>("");
   const [selectedSubject, setSelectedSubject] = useState<string>("");
@@ -211,23 +208,10 @@ export default function CurriculumNavigator() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button 
-            variant="outline" 
-            onClick={() => setLocation('/parent-dashboard')}
-            data-testid="back-to-dashboard"
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </Button>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-8 w-8 text-purple-600" />
-            <h1 className="text-3xl font-bold">Curriculum Navigator</h1>
-          </div>
-        </div>
-        <Badge variant="outline">AI-Powered Learning Paths</Badge>
+      <div className="flex items-center gap-2">
+        <MapPin className="h-8 w-8 text-purple-600" />
+        <h1 className="text-3xl font-bold">Curriculum Navigator</h1>
+        <Badge variant="outline" className="ml-auto">AI-Powered Learning Paths</Badge>
       </div>
 
       <Alert className="border-purple-200 bg-purple-50">

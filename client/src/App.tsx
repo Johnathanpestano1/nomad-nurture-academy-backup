@@ -19,6 +19,7 @@ import ChildAiPreferences from "@/pages/ChildAiPreferences";
 import LessonSystem from "@/pages/LessonSystem";
 import DualAITester from "@/pages/DualAITester";
 import CurriculumNavigator from "@/pages/CurriculumNavigator";
+import ParentAnalyticsDashboard from "@/pages/ParentAnalyticsDashboard";
 import AssessmentGrading from "@/pages/AssessmentGrading";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
@@ -40,27 +41,16 @@ import AssessmentTake from './pages/AssessmentTake';
 import AssessmentResults from './pages/AssessmentResults';
 import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
-import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
-import AIChat from './pages/AIChat';
-import StudentDashboard from './pages/StudentDashboard';
-import StudentLessons from './pages/StudentLessons';
-import ParentLogin from './pages/ParentLogin';
-import PasswordReset from './pages/PasswordReset';
-import Settings from './pages/Settings';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
-      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : StudentDashboard} />
-      <Route path="/parent-login" component={ParentLogin} />
-      <Route path="/password-reset" component={PasswordReset} />
-      <Route path="/settings" component={Settings} />
+      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
+      <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
-      <Route path="/dashboard" component={StudentDashboard} />
-      <Route path="/student-lessons" component={StudentLessons} />
-      <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
+      <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/child-profiles" component={ChildProfileManagement} />
       <Route path="/enhanced-dashboard" component={OptimizedEnhancedParentDashboard} />
@@ -81,7 +71,6 @@ function Router() {
       <Route path="/assessments/results/:id" component={AssessmentResults} />
       <Route path="/assessments/analytics/:childId" component={AssessmentAnalytics} />
       <Route path="/content-management" component={ContentManagement} />
-      <Route path="/ai-chat" component={AIChat} />
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />

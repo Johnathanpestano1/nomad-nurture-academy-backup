@@ -54,9 +54,6 @@ import { voiceRoutes } from './routes/voice';
 import { nluRoutes } from './routes/nlu';
 import { parentalPoliciesRoutes } from './routes/parental-policies';
 import { analyticsRoutes } from './routes/analytics';
-import bcrypt from 'bcrypt';
-import { MailService } from '@sendgrid/mail';
-import crypto from 'crypto';
 import aiRoutes from './routes/ai';
 import aiAnalyticsRoutes from './routes/ai-analytics';
 import aiDemoRoutes from './routes/ai-demo';
@@ -64,7 +61,6 @@ import childAiPreferencesRoutes from './routes/child-ai-preferences';
 import lessonsRoutes from './routes/lessons';
 import assessmentEngineRoutes from './routes/assessment-engine';
 import enhancedAiRoutes from './routes/enhanced-ai-routes.js';
-import aiUsageRoutes from './routes/ai-usage';
 import dualAiRoutes from './routes/dual-ai';
 import demoDualAiRoutes from './routes/demo-dual-ai';
 import curriculumRoutes from './routes/curriculum';
@@ -90,10 +86,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // Master AI Routes - Intelligent Dual AI System
-  const aiMasterRoutes = (await import('./routes/ai-master')).default;
-  app.use('/api/ai', aiMasterRoutes);
-  
   // AI Management and Health Check Routes
   app.use('/api/ai-health', aiHealthRouter);
   
@@ -101,247 +93,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/ai-chat', globalAIRateLimiter);
   
   // Content management routes removed for now
-
-  // SendGrid setup for password recovery
-  const mailService = new MailService();
-  if (process.env.SENDGRID_API_KEY) {
-    mailService.setApiKey(process.env.SENDGRID_API_KEY);
-  }
-
-  // Account creation route
-  app.post('/api/auth/create-account', async (req, res) => {
-    try {
-      const { email, password, sessionId } = req.body;
-
-      if (!email || !password) {
-        return res.status(400).json({ message: "Email and password are required" });
-      }
-
-      if (password.length < 6) {
-        return res.status(400).json({ message: "Password must be at least 6 characters long" });
-      }
-
-      // Check if user already exists
-      const existingUser = await storage.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(400).json({ message: "An account with this email already exists" });
-      }
-
-      // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      // Create user account
-      const user = await storage.createUser({
-        email,
-        name: email.split('@')[0], // Use email prefix as default name
-        password: hashedPassword,
-        role: "parent",
-        subscriptionStatus: "trial"
-      });
-
-      res.json({ success: true, message: "Account created successfully" });
-    } catch (error) {
-      console.error("Account creation error:", error);
-      res.status(500).json({ message: "Failed to create account" });
-    }
-  });
-
-  // Password recovery request
-  app.post('/api/auth/forgot-password', async (req, res) => {
-    try {
-      const { email } = req.body;
-
-      if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-      }
-
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        // Don't reveal if email exists for security
-        return res.json({ success: true, message: "If this email exists, you'll receive a password reset link" });
-      }
-
-      // Generate reset token
-      const resetToken = crypto.randomBytes(32).toString('hex');
-      const resetExpires = new Date(Date.now() + 3600000); // 1 hour from now
-
-      // Save reset token to user
-      await storage.updateUserPasswordReset(user.id, resetToken, resetExpires);
-
-      // Send recovery email
-      if (process.env.SENDGRID_API_KEY) {
-        const resetUrl = `${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`;
-        
-        await mailService.send({
-          to: email,
-          from: 'support@nomadnurture.com', // Use your verified sender
-          subject: 'Reset Your Nomad Nurture Academy Password',
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2 style="color: #7c3aed;">Reset Your Password</h2>
-              <p>Hi there,</p>
-              <p>You requested to reset your password for your Nomad Nurture Academy parent account.</p>
-              <p>Click the button below to create a new password:</p>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="${resetUrl}" style="background-color: #7c3aed; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
-              </div>
-              <p>This link will expire in 1 hour.</p>
-              <p>If you didn't request this, you can safely ignore this email.</p>
-              <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
-              <p style="color: #666; font-size: 12px;">
-                Nomad Nurture Academy - Worldschooling Education Platform
-              </p>
-            </div>
-          `
-        });
-      }
-
-      res.json({ success: true, message: "If this email exists, you'll receive a password reset link" });
-    } catch (error) {
-      console.error("Password recovery error:", error);
-      res.status(500).json({ message: "Failed to process password recovery request" });
-    }
-  });
-
-  // Password reset with token
-  app.post('/api/auth/reset-password', async (req, res) => {
-    try {
-      const { token, newPassword } = req.body;
-
-      if (!token || !newPassword) {
-        return res.status(400).json({ message: "Token and new password are required" });
-      }
-
-      if (newPassword.length < 6) {
-        return res.status(400).json({ message: "Password must be at least 6 characters long" });
-      }
-
-      // Find user by reset token
-      const user = await storage.getUserByPasswordResetToken(token);
-      if (!user || !user.passwordResetExpires || user.passwordResetExpires < new Date()) {
-        return res.status(400).json({ message: "Invalid or expired reset token" });
-      }
-
-      // Hash new password
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-      // Update password and clear reset token
-      await storage.updateUserPassword(user.id, hashedPassword);
-
-      res.json({ success: true, message: "Password reset successfully" });
-    } catch (error) {
-      console.error("Password reset error:", error);
-      res.status(500).json({ message: "Failed to reset password" });
-    }
-  });
-
-  // Parent login with email and password
-  app.post('/api/auth/parent-login', async (req, res) => {
-    try {
-      const { email, password } = req.body;
-
-      if (!email || !password) {
-        return res.status(400).json({ message: "Email and password are required" });
-      }
-
-      // Demo/fallback authentication when database is disabled
-      if (password === "demo" || password === "parent123") {
-        console.log("🎭 Demo parent authentication successful");
-        
-        // Set up session similar to demo auth
-        req.login({
-          claims: {
-            sub: "demo-parent-456",
-            email: email,
-            first_name: "Demo",
-            last_name: "Parent",
-            role: "parent"
-          },
-          expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
-        }, (err) => {
-          if (err) {
-            console.error("Session error:", err);
-            return res.status(500).json({ message: "Failed to create session" });
-          }
-          
-          res.json({ 
-            success: true, 
-            message: "Login successful",
-            user: {
-              id: "demo-parent-456",
-              email: email,
-              name: "Demo Parent",
-              role: "parent"
-            }
-          });
-        });
-        return;
-      }
-
-      try {
-        // Find user by email
-        const user = await storage.getUserByEmail(email);
-        if (!user || !user.password) {
-          return res.status(401).json({ message: "Invalid email or password" });
-        }
-
-        // Verify password
-        const isValidPassword = await bcrypt.compare(password, user.password);
-        if (!isValidPassword) {
-          return res.status(401).json({ message: "Invalid email or password" });
-        }
-
-        res.json({ 
-          success: true, 
-          message: "Login successful",
-          user: {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            role: user.role
-          }
-        });
-      } catch (dbError: any) {
-        console.error("Database error during parent login:", dbError);
-        // Fallback when database is unavailable
-        if (dbError.message?.includes("endpoint has been disabled")) {
-          console.log("🎭 Database disabled - using demo parent authentication");
-          
-          req.login({
-            claims: {
-              sub: "demo-parent-456",
-              email: email,
-              first_name: "Demo",
-              last_name: "Parent",
-              role: "parent"
-            },
-            expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60)
-          }, (err) => {
-            if (err) {
-              console.error("Session error:", err);
-              return res.status(500).json({ message: "Failed to create session" });
-            }
-            
-            res.json({ 
-              success: true, 
-              message: "Login successful (demo mode)",
-              user: {
-                id: "demo-parent-456",
-                email: email,
-                name: "Demo Parent",
-                role: "parent"
-              }
-            });
-          });
-        } else {
-          throw dbError;
-        }
-      }
-    } catch (error) {
-      console.error("Parent login error:", error);
-      res.status(500).json({ message: "Failed to authenticate" });
-    }
-  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
@@ -1944,7 +1695,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI permissions and enhanced AI routes
   app.use('/api/ai-permissions', aiPermissionsRouter);
   app.use('/api/ai-enhanced', enhancedAiRoutes);
-  app.use('/api/ai', aiUsageRoutes);
   app.use('/api/ai', aiVoiceRoutes); // OpenAI voice demo routes for AI personalities
 
   // Monitoring Dashboard Routes
@@ -1952,10 +1702,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // AI Usage Analytics Routes
   app.use('/api/ai-analytics', aiUsageAnalyticsRoutes);
-  
-  // Parent Analytics Dashboard Routes
-  const parentAnalyticsRoutes = await import('./routes/parent-analytics');
-  app.use('/api/parent-analytics', parentAnalyticsRoutes.default);
   
   // Content Management System
   app.use('/api/cms', cmsRoutes);

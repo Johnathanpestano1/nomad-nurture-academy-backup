@@ -74,71 +74,39 @@ export default {
         "mint-fresh": "var(--mint-fresh)",
         "warm-orange": "var(--warm-orange)",
         "sky-blue": "var(--sky-blue)",
-
-        // 3D Felt Design System
-        felt: {
-          warm: '#F4E4C1',    // Cream felt
-          earth: '#8B7355',   // Brown felt
-          sage: '#9CAF88',    // Green felt
-          sky: '#A8C8EC',     // Blue felt
-          sunset: '#F4A261',  // Orange felt
-          coffee: '#5D4037',  // Dark brown
-          cream: '#FFF8F0',   // Light cream
-          tan: '#E8D7B9',     // Tan felt
-        },
-      },
-      boxShadow: {
-        'felt': 'var(--felt-shadow)',
-        'felt-pressed': 'var(--felt-shadow-pressed)',
-        'felt-soft': 'var(--felt-shadow-soft)',
-        'felt-medium': 'var(--felt-shadow-medium)',
-        'felt-strong': 'var(--felt-shadow-strong)',
-        'felt-inner': 'var(--felt-shadow-inner)',
       },
       fontFamily: {
-        'child-friendly': ['Fredoka One', 'cursive'],
-        'parent': ['Inter', 'sans-serif'],
+        sans: ["var(--font-sans)"],
+        nunito: ["var(--font-nunito)"],
+        fredoka: ["var(--font-fredoka)"],
+        serif: ["var(--font-serif)"],
+        mono: ["var(--font-mono)"],
       },
-      backgroundImage: {
-        'felt-texture': 'var(--felt-texture)',
-        'patch-texture': 'var(--patch-texture)',
+      spacing: {
+        '18': '4.5rem',
+        '22': '5.5rem'
       },
       keyframes: {
         "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+          from: {
+            height: "0",
+          },
+          to: {
+            height: "var(--radix-accordion-content-height)",
+          },
         },
         "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-        "feltPulse": {
-          '0%, 100%': {
-            boxShadow: 'var(--felt-shadow-soft)',
-            transform: 'translateY(0)',
+          from: {
+            height: "var(--radix-accordion-content-height)",
           },
-          '50%': {
-            boxShadow: 'var(--felt-shadow-medium)',
-            transform: 'translateY(-2px)',
-          },
-        },
-        "feltFloat": {
-          '0%, 100%': {
-            transform: 'translateY(0px) rotate(0deg)',
-          },
-          '33%': {
-            transform: 'translateY(-10px) rotate(1deg)',
-          },
-          '66%': {
-            transform: 'translateY(-5px) rotate(-1deg)',
+          to: {
+            height: "0",
           },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "felt-pulse": "feltPulse 2s ease-in-out infinite",
-        "felt-float": "feltFloat 6s ease-in-out infinite",
       },
     },
   },

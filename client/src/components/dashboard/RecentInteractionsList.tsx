@@ -11,6 +11,7 @@ interface RecentInteraction {
   timestamp: string;
   model: string;
   tokens: number;
+  costCents: number;
 }
 
 interface RecentInteractionsListProps {
@@ -18,6 +19,7 @@ interface RecentInteractionsListProps {
 }
 
 const InteractionItem = React.memo<{ interaction: RecentInteraction }>(({ interaction }) => {
+  const formatCost = React.useCallback((cents: number) => `$${(cents / 100).toFixed(2)}`, []);
   const formatTokens = React.useCallback((tokens: number) => tokens.toLocaleString(), []);
 
   return (
@@ -38,7 +40,7 @@ const InteractionItem = React.memo<{ interaction: RecentInteraction }>(({ intera
           {interaction.model === 'deepseek' ? '🔥 DeepSeek' : '🤖 GPT-4o'}
         </div>
         <div className="text-xs text-gray-500">
-          {formatTokens(interaction.tokens)} tokens
+          {formatTokens(interaction.tokens)} tokens • {formatCost(interaction.costCents)}
         </div>
       </div>
     </div>

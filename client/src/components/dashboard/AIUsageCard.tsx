@@ -8,12 +8,14 @@ interface AIUsageData {
   thisMonth: {
     totalConversations: number;
     totalTokens: number;
-    deepseekUsage: { conversations: number; tokens: number; };
-    openaiUsage: { conversations: number; tokens: number; };
+    totalCostCents: number;
+    deepseekUsage: { conversations: number; tokens: number; costCents: number; };
+    openaiUsage: { conversations: number; tokens: number; costCents: number; };
     dailyUsage: Array<{
       date: string;
       conversations: number;
       tokens: number;
+      costCents: number;
       deepseekTokens: number;
       openaiTokens: number;
     }>;
@@ -21,6 +23,7 @@ interface AIUsageData {
   limits: {
     dailyTokenLimit: number | null;
     dailyRequestLimit: number | null;
+    monthlyBudgetCents: number | null;
   };
   recentInteractions: Array<{
     id: string;
@@ -30,6 +33,7 @@ interface AIUsageData {
     timestamp: string;
     model: string;
     tokens: number;
+    costCents: number;
   }>;
 }
 
@@ -53,8 +57,14 @@ interface AIUsageCardProps {
 }
 
 const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInfo, isLoading }) => {
+  const formatCost = React.useCallback((cents: number) => `$${(cents / 100).toFixed(2)}`, []);
   const formatTokens = React.useCallback((tokens: number) => tokens.toLocaleString(), []);
   
+  const projectedMonthlyCost = React.useMemo(() => {
+    if (!aiUsageData?.thisMonth.totalCostCents) return 0;
+    return Math.round((aiUsageData.thisMonth.totalCostCents / new Date().getDate()) * 30);
+  }, [aiUsageData?.thisMonth.totalCostCents]);
+
   const dailyAverage = React.useMemo(() => {
     if (!aiUsageData?.thisMonth.totalConversations) return 0;
     return Math.round(aiUsageData.thisMonth.totalConversations / new Date().getDate());
@@ -62,7 +72,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
 
   if (isLoading) {
     return (
-      <Card className="h-auto max-h-[160px]">
+      <Card className="h-fit">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="w-5 h-5 text-purple-600" />
@@ -82,7 +92,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
 
   if (!aiUsageData) {
     return (
-      <Card className="h-auto max-h-[160px]">
+      <Card className="h-fit">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="w-5 h-5 text-purple-600" />
@@ -99,7 +109,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
   }
 
   return (
-    <Card className="h-auto max-h-[160px]">
+    <Card className="h-fit">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot className="w-5 h-5 text-purple-600" />
@@ -139,6 +149,17 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
             </div>
           </div>
 
+          <div>
+            <div className="text-sm font-medium mb-2">Cost This Month</div>
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-bold text-green-600">
+                {formatCost(aiUsageData.thisMonth.totalCostCents)}
+              </span>
+              <span className="text-xs text-gray-500">
+                Projected: {formatCost(projectedMonthlyCost)}
+              </span>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

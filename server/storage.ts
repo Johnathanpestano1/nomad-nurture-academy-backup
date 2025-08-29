@@ -71,13 +71,6 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
-  
-  // Password management operations
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(userData: any): Promise<User>;
-  updateUserPasswordReset(userId: string, token: string, expires: Date): Promise<void>;
-  getUserByPasswordResetToken(token: string): Promise<User | undefined>;
-  updateUserPassword(userId: string, hashedPassword: string): Promise<void>;
 
   // Child operations (new primary table)
   getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]>;
@@ -182,18 +175,6 @@ export interface IStorage {
   getStandardsMapping(countryCode: string, ageBand?: string, subject?: string): Promise<StandardsMap[]>;
   createStandardsMapping(mapping: InsertStandardsMap): Promise<StandardsMap>;
 
-  // System analytics operations (missing methods)
-  getSystemTokenUsage(startDate: Date, endDate: Date): Promise<{
-    uniqueUsers: number;
-    totalTokens: number;
-    totalCost: number;
-    totalRequests: number;
-    averageResponseTime: number;
-    topUsers: any[];
-    hourlyUsage: any[];
-    errorRate: number;
-  }>;
-
   // Legacy operations (for backward compatibility)
   getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]>;
   getLearningModule(id: string): Promise<CurriculumModule | undefined>;
@@ -232,53 +213,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
-  }
-
-  // Password management operations
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
-  }
-
-  async createUser(userData: any): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values({
-        ...userData,
-        id: userData.id || sql`gen_random_uuid()`,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      })
-      .returning();
-    return user;
-  }
-
-  async updateUserPasswordReset(userId: string, token: string, expires: Date): Promise<void> {
-    await db
-      .update(users)
-      .set({
-        passwordResetToken: token,
-        passwordResetExpires: expires,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId));
-  }
-
-  async getUserByPasswordResetToken(token: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.passwordResetToken, token));
-    return user;
-  }
-
-  async updateUserPassword(userId: string, hashedPassword: string): Promise<void> {
-    await db
-      .update(users)
-      .set({
-        password: hashedPassword,
-        passwordResetToken: null,
-        passwordResetExpires: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId));
   }
 
   // Child operations (new primary table)
@@ -854,107 +788,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(aiConversations.userId, userId))
       .orderBy(desc(aiConversations.lastMessageAt))
       .limit(limit);
-  }
-
-  // Missing system analytics method
-  async getSystemTokenUsage(startDate: Date, endDate: Date): Promise<{
-    uniqueUsers: number;
-    totalTokens: number;
-    totalCost: number;
-    totalRequests: number;
-    averageResponseTime: number;
-    topUsers: any[];
-    hourlyUsage: any[];
-    errorRate: number;
-  }> {
-    try {
-      // Return mock data for now since the actual analytics tracking is complex
-      return {
-        uniqueUsers: 0,
-        totalTokens: 0,
-        totalCost: 0,
-        totalRequests: 0,
-        averageResponseTime: 0,
-        topUsers: [],
-        hourlyUsage: [],
-        errorRate: 0
-      };
-    } catch (error) {
-      console.error('Error getting system token usage:', error);
-      return {
-        uniqueUsers: 0,
-        totalTokens: 0,
-        totalCost: 0,
-        totalRequests: 0,
-        averageResponseTime: 0,
-        topUsers: [],
-        hourlyUsage: [],
-        errorRate: 0
-      };
-    }
-  }
-
-  // Missing parent controls methods
-  async getParentControls(childId: string): Promise<any | undefined> {
-    try {
-      // Return default controls for now
-      return {
-        childId,
-        contentFiltering: {
-          enabled: true,
-          strictLevel: 'medium',
-          blockedKeywords: [],
-          approvedTopics: [],
-          blockedTopics: []
-        },
-        timeLimits: {
-          dailyMinutes: 60,
-          sessionMaxMinutes: 30,
-          allowedHours: []
-        },
-        interactionControls: {
-          allowVoiceInteractions: true,
-          allowImageGeneration: true,
-          allowCodeExecution: false,
-          emergencyStopEnabled: true,
-          notifyOnSensitiveTopics: true
-        },
-        approvedSubjects: ['math', 'science', 'reading', 'art']
-      };
-    } catch (error) {
-      console.error('Error getting parent controls:', error);
-      return undefined;
-    }
-  }
-
-  async createParentControls(controls: any): Promise<any> {
-    try {
-      // For now, just return the controls as if they were created
-      return {
-        id: `controls_${Date.now()}`,
-        ...controls,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-    } catch (error) {
-      console.error('Error creating parent controls:', error);
-      throw error;
-    }
-  }
-
-  async updateParentControls(childId: string, updates: any): Promise<any | undefined> {
-    try {
-      // Return updated controls
-      const existing = await this.getParentControls(childId);
-      return {
-        ...existing,
-        ...updates,
-        updatedAt: new Date()
-      };
-    } catch (error) {
-      console.error('Error updating parent controls:', error);
-      return undefined;
-    }
   }
 }
 

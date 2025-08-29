@@ -86,14 +86,17 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
       icon: Sparkles,
       color: 'border-green-500',
       features: [
-        '2,000 tokens per day per child',
+        '10,000 tokens per day per child',
+        '50 AI requests per day per child',
         'Text-based AI learning only',
         'Single country curriculum (parent chooses)',
         'Basic assessments and weekly summary',
         'Community support',
         'Limited offline packs',
         'Voice AI training',
+        '50 curricula (GLOBALLY)',
         'Advanced analytics',
+        'Multiple experts',
         'Email support'
       ]
     },

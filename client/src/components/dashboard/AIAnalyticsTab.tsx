@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { 
   MessageSquare,
   Zap,
+  DollarSign,
   Clock,
   PieChart,
   BarChart3,
@@ -18,12 +19,14 @@ interface AIUsageData {
   thisMonth: {
     totalConversations: number;
     totalTokens: number;
-    deepseekUsage: { conversations: number; tokens: number; };
-    openaiUsage: { conversations: number; tokens: number; };
+    totalCostCents: number;
+    deepseekUsage: { conversations: number; tokens: number; costCents: number; };
+    openaiUsage: { conversations: number; tokens: number; costCents: number; };
     dailyUsage: Array<{
       date: string;
       conversations: number;
       tokens: number;
+      costCents: number;
       deepseekTokens: number;
       openaiTokens: number;
     }>;
@@ -31,6 +34,7 @@ interface AIUsageData {
   limits: {
     dailyTokenLimit: number | null;
     dailyRequestLimit: number | null;
+    monthlyBudgetCents: number | null;
   };
   recentInteractions: Array<{
     id: string;
@@ -40,6 +44,7 @@ interface AIUsageData {
     timestamp: string;
     model: string;
     tokens: number;
+    costCents: number;
   }>;
 }
 
@@ -63,6 +68,7 @@ interface AIAnalyticsTabProps {
 }
 
 const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscriptionInfo, isLoading }) => {
+  const formatCost = React.useCallback((cents: number) => `$${(cents / 100).toFixed(2)}`, []);
   const formatTokens = React.useCallback((tokens: number) => tokens.toLocaleString(), []);
 
   const metrics = React.useMemo(() => {
@@ -71,6 +77,7 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
     return {
       totalConversations: aiUsageData.thisMonth.totalConversations,
       totalTokens: aiUsageData.thisMonth.totalTokens,
+      totalCost: aiUsageData.thisMonth.totalCostCents,
       dailyAverage: Math.round(aiUsageData.thisMonth.totalConversations / new Date().getDate()),
       preferredModel: aiUsageData.thisMonth.deepseekUsage.conversations > aiUsageData.thisMonth.openaiUsage.conversations ? 'DeepSeek' : 'GPT-4o'
     };
@@ -106,7 +113,7 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
   return (
     <div className="space-y-6">
       {/* Usage Overview Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <CardTitle className="text-sm font-medium">Total Conversations</CardTitle>
@@ -129,6 +136,16 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-sm font-medium">Cost This Month</CardTitle>
+            <DollarSign className="w-4 h-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCost(metrics.totalCost)}</div>
+            <p className="text-xs text-muted-foreground">Current spend</p>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
@@ -168,7 +185,7 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
                   className="h-3 bg-orange-100"
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  {formatTokens(aiUsageData.thisMonth.deepseekUsage.tokens)} tokens
+                  {formatTokens(aiUsageData.thisMonth.deepseekUsage.tokens)} tokens • {formatCost(aiUsageData.thisMonth.deepseekUsage.costCents)}
                 </div>
               </div>
 
@@ -187,7 +204,7 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
                   className="h-3 bg-blue-100"
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  {formatTokens(aiUsageData.thisMonth.openaiUsage.tokens)} tokens
+                  {formatTokens(aiUsageData.thisMonth.openaiUsage.tokens)} tokens • {formatCost(aiUsageData.thisMonth.openaiUsage.costCents)}
                 </div>
               </div>
             </div>
@@ -259,6 +276,17 @@ const AIAnalyticsTab = React.memo<AIAnalyticsTabProps>(({ aiUsageData, subscript
               </div>
             </div>
 
+            {aiUsageData.thisMonth.deepseekUsage.costCents > aiUsageData.thisMonth.openaiUsage.costCents * 5 && (
+              <div className="flex items-start gap-3 p-3 bg-white rounded-lg">
+                <DollarSign className="w-5 h-5 text-green-600 mt-0.5" />
+                <div>
+                  <div className="font-medium text-gray-900">Cost Optimization</div>
+                  <div className="text-sm text-gray-600">
+                    Great job! Using DeepSeek for most interactions is saving approximately {formatCost(aiUsageData.thisMonth.openaiUsage.costCents * 5 - aiUsageData.thisMonth.deepseekUsage.costCents)} this month.
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

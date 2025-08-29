@@ -3,12 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
-import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap, ArrowLeft } from 'lucide-react';
+import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { Link } from 'wouter';
 
 interface PricingResult {
   planName: string;
@@ -232,18 +231,6 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <div className="container mx-auto px-4 py-16">
-        {/* Back to Homepage Button & Branding */}
-        <div className="flex items-center justify-between mb-8">
-          <Link href="/" className="flex items-center gap-2 text-gray-600 hover:text-primary-purple transition-colors group" data-testid="link-back-home">
-            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-medium">Back to Home</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🌍</span>
-            <span className="font-nunito font-bold text-lg text-primary-purple">Nomad Nurture Academy</span>
-          </div>
-        </div>
-
         {/* Header */}
         <div className="text-center mb-16">
           <Badge className="inline-flex items-center gap-1 mb-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-1">
@@ -378,7 +365,19 @@ export default function Pricing() {
                 <Sparkles className="w-8 h-8 text-green-600" />
               </div>
               <CardTitle className="text-3xl font-bold">Explorer</CardTitle>
-              <p className="text-gray-600 font-medium">Perfect for trying our platform</p>
+              <div className="space-y-2 mb-4">
+              <p className="text-sm text-gray-600">Perfect for trying our platform</p>
+              <ul className="text-sm space-y-1">
+                <li>• 1 child profile</li>
+                <li>• 2,000 tokens/day (5 requests)</li>
+                <li>• Basic text tutoring only</li>
+                <li>• Single curriculum access</li>
+                <li>• Community support</li>
+              </ul>
+              <div className="text-xs text-orange-600 mt-2">
+                No voice AI • Limited daily usage
+              </div>
+            </div>
               <div className="mt-6">
                 <div className="text-5xl font-bold text-green-600">FREE</div>
                 <div className="text-sm text-gray-500 font-medium">Forever • No credit card required</div>

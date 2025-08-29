@@ -1,11 +1,11 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Settings, ArrowLeft, GraduationCap } from 'lucide-react';
+import { Users, Download, Settings, Brain } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { useLocation } from 'wouter';
 import { Card, CardContent } from '@/components/ui/card';
+import { apiRequest } from '@/lib/queryClient';
 
 // Optimized Components (Lazy loaded)
 const SubscriptionStatus = React.lazy(() => import('@/components/dashboard/SubscriptionStatus'));
@@ -26,12 +26,14 @@ interface AIUsageData {
   thisMonth: {
     totalConversations: number;
     totalTokens: number;
-    deepseekUsage: { conversations: number; tokens: number; };
-    openaiUsage: { conversations: number; tokens: number; };
+    totalCostCents: number;
+    deepseekUsage: { conversations: number; tokens: number; costCents: number; };
+    openaiUsage: { conversations: number; tokens: number; costCents: number; };
     dailyUsage: Array<{
       date: string;
       conversations: number;
       tokens: number;
+      costCents: number;
       deepseekTokens: number;
       openaiTokens: number;
     }>;
@@ -39,6 +41,7 @@ interface AIUsageData {
   limits: {
     dailyTokenLimit: number | null;
     dailyRequestLimit: number | null;
+    monthlyBudgetCents: number | null;
   };
   recentInteractions: Array<{
     id: string;
@@ -48,6 +51,7 @@ interface AIUsageData {
     timestamp: string;
     model: string;
     tokens: number;
+    costCents: number;
   }>;
 }
 
@@ -108,12 +112,6 @@ export default function OptimizedEnhancedParentDashboard() {
   const { user, isAuthenticated } = useAuth();
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
-  
-  // Import location hook for navigation
-  const [, setLocation] = useLocation();
-  const handleBackToStudent = () => {
-    setLocation('/');
-  };
 
   // Optimized query options using useMemo
   const childrenQueryOptions = useMemo(() => createChildrenQueryOptions(isAuthenticated), [isAuthenticated]);
@@ -136,6 +134,24 @@ export default function OptimizedEnhancedParentDashboard() {
     setTimeRange(range);
   }, []);
 
+  const exportUsageReport = useCallback(async () => {
+    if (!selectedChild) return;
+    
+    try {
+      const response = await apiRequest('GET', `/api/ai-usage/export?childId=${selectedChild}&timeRange=${timeRange}`);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-usage-report-${selectedChild}-${timeRange}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Export failed:', error);
+    }
+  }, [selectedChild, timeRange]);
 
   // Set default child when data loads (optimized)
   const defaultChild = useMemo(() => children.length > 0 ? children[0].id : '', [children]);
@@ -190,27 +206,15 @@ export default function OptimizedEnhancedParentDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6" data-testid="enhanced-parent-dashboard">
       {/* Optimized Header */}
-      <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+      <div className="max-w-7xl mx-auto mb-6 sm:mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              onClick={handleBackToStudent}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
-              data-testid="back-to-student-button"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <GraduationCap className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to Learning</span>
-            </Button>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-                Parent Dashboard
-              </h1>
-              <p className="text-gray-600">
-                Monitor progress, manage settings, and control your family's learning experience
-              </p>
-            </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+              Enhanced Parent Dashboard
+            </h1>
+            <p className="text-gray-600">
+              Monitor learning progress and AI usage analytics for your family
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
@@ -226,13 +230,36 @@ export default function OptimizedEnhancedParentDashboard() {
               </SelectContent>
             </Select>
 
+            {/* AI Usage Analytics */}
+            <Button 
+              variant="outline"
+              className="flex items-center gap-2 w-full sm:w-auto"
+              onClick={() => window.location.href = '/ai-usage'}
+              data-testid="button-ai-usage"
+            >
+              <Brain className="w-4 h-4" />
+              <span className="hidden sm:inline">AI Usage Analytics</span>
+              <span className="sm:hidden">AI Analytics</span>
+            </Button>
+
+            {/* Export Report */}
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2 w-full sm:w-auto"
+              onClick={exportUsageReport}
+              disabled={!selectedChild}
+              data-testid="button-export-report"
+            >
+              <Download className="w-4 h-4" />
+              <span className="hidden sm:inline">Export Report</span>
+              <span className="sm:hidden">Export</span>
+            </Button>
 
             {/* Settings */}
             <Button 
               variant="ghost" 
               size="icon" 
               className="w-full sm:w-auto"
-              onClick={() => setLocation('/settings')}
               data-testid="button-settings"
             >
               <Settings className="w-4 h-4" />
@@ -242,7 +269,7 @@ export default function OptimizedEnhancedParentDashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-4">
+      <div className="max-w-7xl mx-auto space-y-8">
         {/* Lazy-loaded Components with Suspense */}
         <React.Suspense fallback={<div className="h-16 bg-gray-200 animate-pulse rounded"></div>}>
           {subscriptionInfo && <SubscriptionStatus subscriptionInfo={subscriptionInfo} />}
