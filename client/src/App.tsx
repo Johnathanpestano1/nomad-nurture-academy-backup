@@ -43,15 +43,18 @@ import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
 import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
 import AIChat from './pages/AIChat';
+import StudentDashboard from './pages/StudentDashboard';
+import ParentLogin from './pages/ParentLogin';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
-      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
-      <Route path="/dashboard" component={Home} />
+      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : StudentDashboard} />
+      <Route path="/parent-login" component={ParentLogin} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
+      <Route path="/dashboard" component={Home} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />

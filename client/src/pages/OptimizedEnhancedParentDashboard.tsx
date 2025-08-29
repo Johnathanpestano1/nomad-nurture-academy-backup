@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Download, Settings, Brain } from 'lucide-react';
+import { Users, Download, Settings, Brain, ArrowLeft, GraduationCap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
@@ -112,6 +112,12 @@ export default function OptimizedEnhancedParentDashboard() {
   const { user, isAuthenticated } = useAuth();
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
+  
+  // Import location hook for navigation
+  const [, setLocation] = useState('');
+  const handleBackToStudent = () => {
+    window.location.href = '/';
+  };
 
   // Optimized query options using useMemo
   const childrenQueryOptions = useMemo(() => createChildrenQueryOptions(isAuthenticated), [isAuthenticated]);
@@ -208,13 +214,25 @@ export default function OptimizedEnhancedParentDashboard() {
       {/* Optimized Header */}
       <div className="max-w-7xl mx-auto mb-6 sm:mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-              Enhanced Parent Dashboard
-            </h1>
-            <p className="text-gray-600">
-              Monitor learning progress and AI usage analytics for your family
-            </p>
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              onClick={handleBackToStudent}
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+              data-testid="back-to-student-button"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <GraduationCap className="w-4 h-4" />
+              <span className="hidden sm:inline">Back to Learning</span>
+            </Button>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                Parent Dashboard
+              </h1>
+              <p className="text-gray-600">
+                Monitor progress, manage settings, and control your family's learning experience
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
