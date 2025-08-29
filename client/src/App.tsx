@@ -19,7 +19,6 @@ import ChildAiPreferences from "@/pages/ChildAiPreferences";
 import LessonSystem from "@/pages/LessonSystem";
 import DualAITester from "@/pages/DualAITester";
 import CurriculumNavigator from "@/pages/CurriculumNavigator";
-import ParentAnalyticsDashboard from "@/pages/ParentAnalyticsDashboard";
 import AssessmentGrading from "@/pages/AssessmentGrading";
 import Onboarding from "@/pages/Onboarding";
 import Pricing from "@/pages/Pricing";
@@ -59,7 +58,6 @@ function Router() {
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/dashboard" component={StudentDashboard} />
       <Route path="/student-lessons" component={StudentLessons} />
-      <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/comprehensive-analytics" component={ComprehensiveAnalytics} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/child-profiles" component={ChildProfileManagement} />

@@ -5,7 +5,6 @@ import AIUsageCard from './AIUsageCard';
 import RecentInteractionsList from './RecentInteractionsList';
 const AIAnalyticsTab = React.lazy(() => import('./AIAnalyticsTab'));
 const LearningProgressTab = React.lazy(() => import('./LearningProgressTab'));
-const CostAnalysisTab = React.lazy(() => import('./CostAnalysisTab'));
 
 interface Child {
   id: string;
@@ -21,14 +20,12 @@ interface AIUsageData {
   thisMonth: {
     totalConversations: number;
     totalTokens: number;
-    totalCostCents: number;
-    deepseekUsage: { conversations: number; tokens: number; costCents: number; };
-    openaiUsage: { conversations: number; tokens: number; costCents: number; };
+    deepseekUsage: { conversations: number; tokens: number; };
+    openaiUsage: { conversations: number; tokens: number; };
     dailyUsage: Array<{
       date: string;
       conversations: number;
       tokens: number;
-      costCents: number;
       deepseekTokens: number;
       openaiTokens: number;
     }>;
@@ -36,7 +33,6 @@ interface AIUsageData {
   limits: {
     dailyTokenLimit: number | null;
     dailyRequestLimit: number | null;
-    monthlyBudgetCents: number | null;
   };
   recentInteractions: Array<{
     id: string;
@@ -46,7 +42,6 @@ interface AIUsageData {
     timestamp: string;
     model: string;
     tokens: number;
-    costCents: number;
   }>;
 }
 
@@ -97,11 +92,10 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
 }) => {
   return (
     <Tabs defaultValue="overview" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-none">
+      <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-none">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="ai-analytics">AI Analytics</TabsTrigger>
         <TabsTrigger value="learning">Learning Progress</TabsTrigger>
-        <TabsTrigger value="costs">Cost Analysis</TabsTrigger>
       </TabsList>
 
       {/* Overview Tab */}
@@ -144,15 +138,6 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
         </React.Suspense>
       </TabsContent>
 
-      {/* Cost Analysis Tab */}
-      <TabsContent value="costs" className="space-y-6">
-        <React.Suspense fallback={<div className="animate-pulse h-32 bg-gray-200 rounded"></div>}>
-          <CostAnalysisTab 
-            aiUsageData={aiUsageData}
-            isLoading={aiUsageLoading}
-          />
-        </React.Suspense>
-      </TabsContent>
     </Tabs>
   );
 });

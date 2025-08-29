@@ -1,12 +1,11 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Download, Settings, Brain, ArrowLeft, GraduationCap } from 'lucide-react';
+import { Users, Settings, ArrowLeft, GraduationCap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocation } from 'wouter';
 import { Card, CardContent } from '@/components/ui/card';
-import { apiRequest } from '@/lib/queryClient';
 
 // Optimized Components (Lazy loaded)
 const SubscriptionStatus = React.lazy(() => import('@/components/dashboard/SubscriptionStatus'));
@@ -27,14 +26,12 @@ interface AIUsageData {
   thisMonth: {
     totalConversations: number;
     totalTokens: number;
-    totalCostCents: number;
-    deepseekUsage: { conversations: number; tokens: number; costCents: number; };
-    openaiUsage: { conversations: number; tokens: number; costCents: number; };
+    deepseekUsage: { conversations: number; tokens: number; };
+    openaiUsage: { conversations: number; tokens: number; };
     dailyUsage: Array<{
       date: string;
       conversations: number;
       tokens: number;
-      costCents: number;
       deepseekTokens: number;
       openaiTokens: number;
     }>;
@@ -42,7 +39,6 @@ interface AIUsageData {
   limits: {
     dailyTokenLimit: number | null;
     dailyRequestLimit: number | null;
-    monthlyBudgetCents: number | null;
   };
   recentInteractions: Array<{
     id: string;
@@ -52,7 +48,6 @@ interface AIUsageData {
     timestamp: string;
     model: string;
     tokens: number;
-    costCents: number;
   }>;
 }
 
@@ -141,24 +136,6 @@ export default function OptimizedEnhancedParentDashboard() {
     setTimeRange(range);
   }, []);
 
-  const exportUsageReport = useCallback(async () => {
-    if (!selectedChild) return;
-    
-    try {
-      const response = await apiRequest('GET', `/api/ai-usage/export?childId=${selectedChild}&timeRange=${timeRange}`);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ai-usage-report-${selectedChild}-${timeRange}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error('Export failed:', error);
-    }
-  }, [selectedChild, timeRange]);
 
   // Set default child when data loads (optimized)
   const defaultChild = useMemo(() => children.length > 0 ? children[0].id : '', [children]);
@@ -249,36 +226,13 @@ export default function OptimizedEnhancedParentDashboard() {
               </SelectContent>
             </Select>
 
-            {/* AI Usage Analytics */}
-            <Button 
-              variant="outline"
-              className="flex items-center gap-2 w-full sm:w-auto"
-              onClick={() => setLocation('/parent-analytics')}
-              data-testid="button-ai-usage"
-            >
-              <Brain className="w-4 h-4" />
-              <span className="hidden sm:inline">AI Usage Analytics</span>
-              <span className="sm:hidden">AI Analytics</span>
-            </Button>
-
-            {/* Export Report */}
-            <Button 
-              variant="outline" 
-              className="flex items-center gap-2 w-full sm:w-auto"
-              onClick={exportUsageReport}
-              disabled={!selectedChild}
-              data-testid="button-export-report"
-            >
-              <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Export Report</span>
-              <span className="sm:hidden">Export</span>
-            </Button>
 
             {/* Settings */}
             <Button 
               variant="ghost" 
               size="icon" 
               className="w-full sm:w-auto"
+              onClick={() => setLocation('/settings')}
               data-testid="button-settings"
             >
               <Settings className="w-4 h-4" />
