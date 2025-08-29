@@ -262,7 +262,14 @@ export default function ParentLogin() {
             </form>
           )}
 
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <h4 className="font-medium text-blue-900 mb-2">🚀 Demo Access</h4>
+            <p className="text-sm text-blue-700 mb-2">
+              For demo purposes, use any email and password <strong>"demo"</strong> or <strong>"parent123"</strong>
+            </p>
+          </div>
+
+          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
             <h4 className="font-medium text-gray-900 mb-2">As a Parent/Guardian, you can:</h4>
             <ul className="text-sm text-gray-600 space-y-1">
               <li>• View detailed learning analytics</li>
