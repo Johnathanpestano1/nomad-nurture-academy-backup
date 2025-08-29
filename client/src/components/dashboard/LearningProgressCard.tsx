@@ -30,7 +30,7 @@ const LearningProgressCard = React.memo<LearningProgressCardProps>(({ learningPr
 
   if (isLoading) {
     return (
-      <Card className="h-fit">
+      <Card className="h-full min-h-[280px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-blue-600" />
@@ -50,7 +50,7 @@ const LearningProgressCard = React.memo<LearningProgressCardProps>(({ learningPr
 
   if (!learningProgress) {
     return (
-      <Card className="h-fit">
+      <Card className="h-full min-h-[280px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-blue-600" />

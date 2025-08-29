@@ -62,7 +62,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
 
   if (isLoading) {
     return (
-      <Card className="h-fit">
+      <Card className="h-full min-h-[280px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="w-5 h-5 text-purple-600" />
@@ -82,7 +82,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
 
   if (!aiUsageData) {
     return (
-      <Card className="h-fit">
+      <Card className="h-full min-h-[280px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="w-5 h-5 text-purple-600" />
@@ -99,7 +99,7 @@ const AIUsageCard = React.memo<AIUsageCardProps>(({ aiUsageData, subscriptionInf
   }
 
   return (
-    <Card className="h-fit">
+    <Card className="h-full min-h-[280px]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot className="w-5 h-5 text-purple-600" />
