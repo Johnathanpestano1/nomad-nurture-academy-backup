@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { FeltButton, FeltCard } from "@/components/ui/felt-components";
+import HeroLandscape from "@/components/hero/HeroLandscape";
 import { 
   Globe, 
   GraduationCap, 
@@ -29,68 +31,81 @@ export default function Landing() {
       <Header activeView={activeView} onViewChange={setActiveView} />
 
       {/* Hero Section */}
-      <section className="py-16 lg:py-24">
+      <section className="py-16 lg:py-24 bg-gradient-to-br from-felt-warm/20 via-felt-sky/10 to-felt-lavender/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <Badge className="bg-primary-purple hover:bg-primary-blue text-white mb-6" data-testid="badge-new-platform">
-                ✨ New Platform Launch
+          <div className="text-center mb-12">
+            <Badge className="bg-felt-coral hover:bg-pink-400 text-white mb-6 px-6 py-2 text-lg rounded-full shadow-felt" data-testid="badge-new-platform">
+              ✨ Start Your Child's Global Learning Adventure Today - Free!
+            </Badge>
+            <h1 className="font-child-friendly text-4xl lg:text-7xl leading-tight mb-6 bg-gradient-to-r from-felt-sky to-felt-lavender bg-clip-text text-transparent" data-testid="text-hero-title">
+              Welcome to Nomad Nurture Academy
+            </h1>
+            <p className="text-2xl lg:text-3xl font-nunito font-medium text-felt-earth mb-6" data-testid="text-hero-subtitle">
+              Where the world becomes your child's classroom ✈️🌍
+            </p>
+          </div>
+
+          {/* 3D Felt Landscape */}
+          <div className="mb-12">
+            <HeroLandscape />
+          </div>
+
+          {/* Value Proposition & CTA */}
+          <div className="text-center">
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
+              <Badge className="bg-felt-sage text-white text-lg px-6 py-3 rounded-full shadow-felt" data-testid="badge-child-led">
+                🧒 Child-led Learning
               </Badge>
-              <h1 className="font-nunito font-bold text-4xl lg:text-6xl leading-tight mb-6" data-testid="text-hero-title">
-                Welcome to Nomad Nurture Academy
-              </h1>
-              <p className="text-2xl lg:text-3xl font-medium text-primary-purple mb-4" data-testid="text-hero-subtitle">
-                The world's first school designed for families on the move.
-              </p>
-              <div className="flex flex-wrap gap-3 mb-8">
-                <Badge className="bg-ocean-teal text-white text-lg px-4 py-2" data-testid="badge-child-led">
-                  Child-led
-                </Badge>
-                <Badge className="bg-coral-pink text-white text-lg px-4 py-2" data-testid="badge-globally-connected">
-                  Globally connected
-                </Badge>
-                <Badge className="bg-sunshine-yellow text-white text-lg px-4 py-2" data-testid="badge-wonder-fueled">
-                  Wonder-fueled
-                </Badge>
-              </div>
-              <p className="text-lg sm:text-xl lg:text-2xl mb-6 text-gray-600" data-testid="text-hero-description">
-                Transform any location into a world-class learning environment. 
-                Our comprehensive platform provides curriculum, community, and confidence for families who choose adventure over attendance.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 items-center">
-                <Button 
-                  size="lg" 
-                  className="w-full sm:w-auto bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 sm:px-8 py-4 text-base sm:text-lg rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl"
-                  data-testid="button-get-started"
-                >
-                  <Link href="/onboarding">Start Your Adventure Today</Link>
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="w-full sm:w-auto border-2 border-primary-purple text-primary-purple hover:bg-primary-purple hover:text-white font-semibold px-6 sm:px-8 py-4 text-base sm:text-lg rounded-xl transition-all duration-300"
-                  data-testid="button-learn-more"
-                >
-                  Learn More
-                </Button>
-              </div>
+              <Badge className="bg-felt-sunset text-white text-lg px-6 py-3 rounded-full shadow-felt" data-testid="badge-globally-connected">
+                🌍 Globally Connected
+              </Badge>
+              <Badge className="bg-felt-coral text-white text-lg px-6 py-3 rounded-full shadow-felt" data-testid="badge-wonder-fueled">
+                ✨ Wonder-fueled
+              </Badge>
+            </div>
+            
+            <p className="text-lg sm:text-xl font-parent max-w-4xl mx-auto mb-8 text-felt-earth/80" data-testid="text-hero-description">
+              Transform any location into a world-class learning environment with our AI-powered curriculum, 
+              gamified achievements, and global community of worldschooling families.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6">
+              <FeltButton 
+                variant="primary"
+                size="lg" 
+                className="text-xl px-12 py-4 font-bold"
+                data-testid="button-get-started"
+              >
+                <Link href="/onboarding">Try 3 Activities Free →</Link>
+              </FeltButton>
+              <FeltButton 
+                variant="warm"
+                size="lg"
+                className="text-xl px-8 py-4"
+                data-testid="button-learn-more"
+              >
+                Watch Demo
+              </FeltButton>
             </div>
 
-            <div className="flex justify-center lg:justify-end relative">
-              <img 
-                src={mascotCharacter} 
-                alt="Nomad Nurture Academy Mascot - Your Learning Companion" 
-                className="w-96 h-auto max-w-full drop-shadow-2xl"
-                data-testid="img-mascot-hero"
-              />
+            {/* Trust Indicators */}
+            <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-felt-earth/60">
+              <span className="flex items-center gap-2">
+                ✅ No Credit Card Required
+              </span>
+              <span className="flex items-center gap-2">
+                🔒 COPPA Compliant
+              </span>
+              <span className="flex items-center gap-2">
+                ❌ Cancel Anytime
+              </span>
+            </div>
 
-              {/* Floating achievement elements */}
-              <div className="absolute top-8 right-8 bg-sunshine-yellow p-3 rounded-full shadow-lg animate-bounce">
-                <Star className="w-6 h-6 text-white" />
-              </div>
-              <div className="absolute bottom-12 left-8 bg-ocean-teal p-3 rounded-full shadow-lg animate-pulse">
-                <Trophy className="w-6 h-6 text-white" />
-              </div>
+            {/* Social Proof */}
+            <div className="mt-6">
+              <p className="text-felt-earth/70 font-medium">
+                🌟 Join <span className="text-felt-coral font-bold">247+ families</span> exploring right now
+              </p>
             </div>
           </div>
         </div>
@@ -286,15 +301,15 @@ export default function Landing() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-6 text-center">
-                <div className="w-16 h-16 bg-primary-purple/20 rounded-xl flex items-center justify-center mx-auto mb-6">
-                  <GraduationCap className="text-primary-purple w-8 h-8" />
+            <FeltCard texture="normal" color="white" className="hover:shadow-felt-hover transition-all duration-300 border-felt-earth/10">
+              <CardContent className="p-8 text-center">
+                <div className="w-20 h-20 bg-felt-sky/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-felt-soft">
+                  <GraduationCap className="text-felt-sky w-10 h-10" />
                 </div>
-                <h3 className="font-nunito font-bold text-xl mb-4" data-testid="text-feature-curriculum">Globally Recognized Curriculum</h3>
-                <p className="text-gray-600" data-testid="text-feature-curriculum-desc">Aligned with international standards and easily transferable to traditional schools</p>
+                <h3 className="font-child-friendly text-xl mb-4 text-felt-earth" data-testid="text-feature-curriculum">Globally Recognized Curriculum</h3>
+                <p className="text-felt-earth/70 font-parent" data-testid="text-feature-curriculum-desc">Aligned with international standards and easily transferable to traditional schools</p>
               </CardContent>
-            </Card>
+            </FeltCard>
 
             <Card className="hover:shadow-lg transition-shadow">
               <CardContent className="p-6 text-center">
