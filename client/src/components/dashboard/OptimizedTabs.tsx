@@ -100,7 +100,7 @@ const OptimizedTabs = React.memo<OptimizedTabsProps>(({
 
       {/* Overview Tab */}
       <TabsContent value="overview" className="space-y-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <LearningProgressCard 
             learningProgress={learningProgress}
             isLoading={learningLoading}

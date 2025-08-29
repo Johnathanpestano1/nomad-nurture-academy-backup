@@ -46,6 +46,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import StudentLessons from './pages/StudentLessons';
 import ParentLogin from './pages/ParentLogin';
 import PasswordReset from './pages/PasswordReset';
+import Settings from './pages/Settings';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -55,6 +56,7 @@ function Router() {
       <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : StudentDashboard} />
       <Route path="/parent-login" component={ParentLogin} />
       <Route path="/password-reset" component={PasswordReset} />
+      <Route path="/settings" component={Settings} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/dashboard" component={StudentDashboard} />
       <Route path="/student-lessons" component={StudentLessons} />
