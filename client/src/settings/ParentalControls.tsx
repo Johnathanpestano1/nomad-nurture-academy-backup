@@ -10,7 +10,7 @@ import { Switch } from '../components/ui/switch';
 import { Slider } from '../components/ui/slider';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { Badge } from '../components/ui/badge';
-import { ParentalPolicy } from '../../shared/types';
+import { ParentalPolicy } from '@shared/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 interface ParentalControlsProps {
@@ -29,7 +29,7 @@ export function ParentalControls({ childId }: ParentalControlsProps) {
     queryFn: async () => {
       const response = await fetch(`/api/parental-policies/${childId}`);
       if (!response.ok) throw new Error('Failed to fetch policies');
-      return response.json() as ParentalPolicy;
+      return await response.json() as ParentalPolicy;
     }
   });
 

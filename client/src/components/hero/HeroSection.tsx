@@ -40,8 +40,8 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
 
   const handleCtaClick = () => {
     // Analytics tracking
-    if (typeof window !== 'undefined' && window.gtag) {
-      window.gtag('event', 'hero_cta_click', {
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      (window as any).gtag('event', 'hero_cta_click', {
         event_category: 'engagement',
         event_label: 'try_3_activities_free'
       });
