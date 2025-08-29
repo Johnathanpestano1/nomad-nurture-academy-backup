@@ -360,7 +360,7 @@ export default function AIChat() {
       isVoice?: boolean;
     }) => {
       try {
-        const response = await apiRequest('POST', '/api/enhanced-ai/chat', {
+        const response = await apiRequest('POST', '/api/ai-enhanced/chat', {
           childId: 'current-child', // This would come from auth context
           message,
           model,
@@ -771,7 +771,7 @@ export default function AIChat() {
             key={message.id}
             message={message}
             onPlayAudio={playAudio}
-            isPlaying={voiceState.isPlaying && voiceState.currentAudio?.src.includes(message.audioUrl || '')}
+            isPlaying={Boolean(voiceState.isPlaying && voiceState.currentAudio?.src.includes(message.audioUrl ?? ''))}
           />
         ))}
         
