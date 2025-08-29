@@ -61,6 +61,7 @@ import childAiPreferencesRoutes from './routes/child-ai-preferences';
 import lessonsRoutes from './routes/lessons';
 import assessmentEngineRoutes from './routes/assessment-engine';
 import enhancedAiRoutes from './routes/enhanced-ai-routes.js';
+import aiUsageRoutes from './routes/ai-usage';
 import dualAiRoutes from './routes/dual-ai';
 import demoDualAiRoutes from './routes/demo-dual-ai';
 import curriculumRoutes from './routes/curriculum';
@@ -1695,6 +1696,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI permissions and enhanced AI routes
   app.use('/api/ai-permissions', aiPermissionsRouter);
   app.use('/api/ai-enhanced', enhancedAiRoutes);
+  app.use('/api/ai', aiUsageRoutes);
   app.use('/api/ai', aiVoiceRoutes); // OpenAI voice demo routes for AI personalities
 
   // Monitoring Dashboard Routes

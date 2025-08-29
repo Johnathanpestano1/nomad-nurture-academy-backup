@@ -19,7 +19,8 @@ import {
   Settings,
   Plane,
   UserPlus,
-  BarChart3
+  BarChart3,
+  MessageSquare
 } from "lucide-react";
 
 export default function Home() {
@@ -62,6 +63,10 @@ export default function Home() {
     });
     // TODO: Navigate to local opportunities page
     // setLocation('/travel/local-opportunities');
+  };
+
+  const handleAIChat = () => {
+    setLocation('/ai-chat');
   };
 
   if (isLoading) {
@@ -190,6 +195,26 @@ export default function Home() {
                         data-testid="button-local-opportunities"
                       >
                         View Local Learning Opportunities
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* AI Learning Assistant */}
+                  <Card className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
+                    <CardContent className="p-6">
+                      <h3 className="font-bold text-lg mb-4 flex items-center">
+                        <MessageSquare className="w-5 h-5 mr-2" />
+                        AI Learning Chat
+                      </h3>
+                      <p className="text-sm mb-4 opacity-90">
+                        Get instant help with lessons, practice conversations, or explore new topics with our AI tutor.
+                      </p>
+                      <Button
+                        onClick={handleAIChat}
+                        className="bg-white text-purple-600 hover:bg-gray-100 w-full"
+                        data-testid="button-ai-chat"
+                      >
+                        Start AI Chat Session
                       </Button>
                     </CardContent>
                   </Card>

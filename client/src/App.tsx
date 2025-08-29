@@ -42,6 +42,7 @@ import AssessmentResults from './pages/AssessmentResults';
 import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
 import ComprehensiveAnalytics from './pages/ComprehensiveAnalytics';
+import AIChat from './pages/AIChat';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -73,6 +74,7 @@ function Router() {
       <Route path="/assessments/results/:id" component={AssessmentResults} />
       <Route path="/assessments/analytics/:childId" component={AssessmentAnalytics} />
       <Route path="/content-management" component={ContentManagement} />
+      <Route path="/ai-chat" component={AIChat} />
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
