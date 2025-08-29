@@ -1,10 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fredoka+One:wght@400&display=swap');
+@import './styles/felt.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Import Enhanced 3D Felt Design System */
-@import url('./styles/felt.css.ts');
 
 :root {
   --background: hsl(240, 60%, 98%);
