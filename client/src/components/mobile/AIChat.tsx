@@ -286,6 +286,8 @@ export default function AIChat() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const voiceDetectionRef = useRef<NodeJS.Timeout | null>(null);
   
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
@@ -302,6 +304,7 @@ export default function AIChat() {
     volume: 1,
     audioLevel: 0
   });
+  const [isListening, setIsListening] = useState(false);
 
   // Network monitoring
   useEffect(() => {
@@ -447,7 +450,7 @@ export default function AIChat() {
       
       // Audio level monitoring
       const updateAudioLevel = () => {
-        if (analyserRef.current && voiceState.isRecording) {
+        if (analyserRef.current && voiceState?.isRecording) {
           const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
           analyserRef.current.getByteFrequencyData(dataArray);
           const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
@@ -476,6 +479,36 @@ export default function AIChat() {
       }
     }
   }, [voiceState.isRecording]);
+
+  // Toggle listening for voice activity detection
+  const toggleListening = useCallback(async () => {
+    if (isListening) {
+      setIsListening(false);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+      toast({
+        title: "Voice Mode Off",
+        description: "Voice detection stopped.",
+      });
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        streamRef.current = stream;
+        setIsListening(true);
+        toast({
+          title: "Voice Mode Active",
+          description: "Speak to send messages. Tap the button again to stop listening.",
+        });
+      } catch (error) {
+        toast({
+          title: "Microphone Error",
+          description: "Could not access microphone. Please check permissions.",
+          variant: "destructive"
+        });
+      }
+    }
+  }, [isListening, toast]);
 
   // Audio playback
   const playAudio = useCallback((audioUrl: string) => {
@@ -648,16 +681,13 @@ export default function AIChat() {
             <div className="flex items-center gap-4">
               <Button
                 size="lg"
-                variant={voiceState.isRecording ? "destructive" : "default"}
+                variant={isListening ? "destructive" : "default"}
                 className="rounded-full w-16 h-16 touch-manipulation"
-                onMouseDown={startRecording}
-                onMouseUp={stopRecording}
-                onTouchStart={startRecording}
-                onTouchEnd={stopRecording}
+                onClick={toggleListening}
                 disabled={!isOnline || chatMutation.isPending}
                 data-testid="voice-record-button"
               >
-                {voiceState.isRecording ? (
+                {isListening ? (
                   <Square className="w-6 h-6" />
                 ) : (
                   <Mic className="w-6 h-6" />
@@ -666,10 +696,10 @@ export default function AIChat() {
               
               <div className="text-center">
                 <p className="text-sm font-medium">
-                  {voiceState.isRecording ? 'Recording...' : 'Hold to talk'}
+                  {voiceState.isRecording ? 'Recording...' : isListening ? 'Listening...' : 'Start Listening'}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {voiceState.isRecording ? 'Release to send' : 'Press and hold to record'}
+                  {voiceState.isRecording ? 'Speaking detected' : isListening ? 'Start talking to record' : 'Tap to start voice detection'}
                 </p>
               </div>
             </div>
