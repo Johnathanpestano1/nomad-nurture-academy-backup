@@ -74,7 +74,7 @@ export default {
         "mint-fresh": "var(--mint-fresh)",
         "warm-orange": "var(--warm-orange)",
         "sky-blue": "var(--sky-blue)",
-        
+
         // 3D Felt Design System
         felt: {
           warm: '#F4E4C1',    // Cream felt
@@ -87,50 +87,58 @@ export default {
           tan: '#E8D7B9',     // Tan felt
         },
       },
-      fontFamily: {
-        sans: ["var(--font-sans)"],
-        nunito: ["var(--font-nunito)"],
-        fredoka: ["var(--font-fredoka)"],
-        serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
-      },
-      spacing: {
-        '18': '4.5rem',
-        '22': '5.5rem'
-      },
       boxShadow: {
-        'felt': '0 8px 32px rgba(0, 0, 0, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.3)',
-        'felt-pressed': '0 4px 16px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-        'felt-soft': '0 2px 8px rgba(139, 115, 85, 0.1)',
-        'felt-medium': '0 4px 16px rgba(139, 115, 85, 0.15)',
-        'felt-strong': '0 8px 32px rgba(139, 115, 85, 0.2)',
-        'felt-inner': 'inset 0 2px 4px rgba(139, 115, 85, 0.1)',
+        'felt': 'var(--felt-shadow)',
+        'felt-pressed': 'var(--felt-shadow-pressed)',
+        'felt-soft': 'var(--felt-shadow-soft)',
+        'felt-medium': 'var(--felt-shadow-medium)',
+        'felt-strong': 'var(--felt-shadow-strong)',
+        'felt-inner': 'var(--felt-shadow-inner)',
+      },
+      fontFamily: {
+        'child-friendly': ['Fredoka One', 'cursive'],
+        'parent': ['Inter', 'sans-serif'],
       },
       backgroundImage: {
-        'felt-texture': "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E\")",
-        'patch-texture': 'radial-gradient(circle at center, rgba(255,255,255,0.1) 1px, transparent 1px)',
+        'felt-texture': 'var(--felt-texture)',
+        'patch-texture': 'var(--patch-texture)',
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "feltPulse": {
+          '0%, 100%': {
+            boxShadow: 'var(--felt-shadow-soft)',
+            transform: 'translateY(0)',
           },
-          to: {
-            height: "0",
+          '50%': {
+            boxShadow: 'var(--felt-shadow-medium)',
+            transform: 'translateY(-2px)',
+          },
+        },
+        "feltFloat": {
+          '0%, 100%': {
+            transform: 'translateY(0px) rotate(0deg)',
+          },
+          '33%': {
+            transform: 'translateY(-10px) rotate(1deg)',
+          },
+          '66%': {
+            transform: 'translateY(-5px) rotate(-1deg)',
           },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "felt-pulse": "feltPulse 2s ease-in-out infinite",
+        "felt-float": "feltFloat 6s ease-in-out infinite",
       },
     },
   },
