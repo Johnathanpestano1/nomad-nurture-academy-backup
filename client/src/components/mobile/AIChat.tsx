@@ -514,7 +514,12 @@ export default function AIChat() {
         
         <div className="flex items-center gap-2">
           {!isOnline && <WifiOff className="w-5 h-5 text-red-500" />}
-          <Button size="sm" variant="outline" data-testid="chat-settings-button">
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={() => setUsageExpanded(!usageExpanded)}
+            data-testid="chat-settings-button"
+          >
             <Settings className="w-4 h-4" />
           </Button>
         </div>
