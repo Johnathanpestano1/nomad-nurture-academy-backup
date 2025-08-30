@@ -46,7 +46,7 @@ import BalanceReporting from './components/BalanceReporting';
 import ParentNotifications from './components/ParentNotifications';
 import DataOwnershipCenter from './components/DataOwnershipCenter';
 import OfflineTestingSuite from './components/OfflineTestingSuite';
-import { EnhancedParentControlsForm } from './components/EnhancedParentControlsForm';
+import EnhancedParentControlsForm from './components/EnhancedParentControlsForm';
 import DestinationMode from './components/DestinationMode';
 import SyncQueueManager from './components/SyncQueueManager';
 import FeatureTestingSuite from './pages/FeatureTestingSuite';

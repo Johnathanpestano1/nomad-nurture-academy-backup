@@ -1035,5 +1035,6 @@ function EnhancedParentControlsFormComponent({ childId, onSave }: EnhancedParent
   );
 }
 
-export const EnhancedParentControlsForm = memo(EnhancedParentControlsFormComponent);
+export { EnhancedParentControlsForm };
+export default EnhancedParentControlsForm;
 export type { EnhancedParentControlsFormData };
