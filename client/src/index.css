@@ -189,46 +189,6 @@
   .bg-sky-blue { background-color: var(--sky-blue); }
   .text-sky-blue { color: var(--sky-blue); }
   .border-sky-blue { border-color: var(--sky-blue); }
-  
-  /* Felt Design System Utilities */
-  .felt-texture {
-    background-image: 
-      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0),
-      radial-gradient(circle at 4px 4px, rgba(0,0,0,0.05) 0.5px, transparent 0);
-    background-size: 8px 8px, 16px 16px;
-  }
-  
-  .felt-button {
-    @apply relative overflow-hidden rounded-xl transition-all duration-300 ease-out;
-    @apply shadow-felt active:shadow-felt-pressed transform active:scale-95;
-    background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, transparent 100%);
-  }
-  
-  .felt-button:hover {
-    @apply shadow-felt-float transform scale-105;
-  }
-  
-  .felt-card {
-    @apply relative rounded-2xl p-6 backdrop-blur-felt;
-    @apply shadow-felt-soft border border-white/20;
-    background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
-  }
-  
-  .felt-input {
-    @apply relative rounded-xl px-4 py-3 border border-white/30;
-    @apply shadow-felt-soft backdrop-blur-felt;
-    @apply focus:shadow-felt-float focus:border-white/50 transition-all duration-300;
-    background: linear-gradient(145deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
-  }
-  
-  .felt-warm { @apply bg-felt-warm text-felt-earth; }
-  .felt-earth { @apply bg-felt-earth text-felt-warm; }
-  .felt-sage { @apply bg-felt-sage text-white; }
-  .felt-sky { @apply bg-felt-sky text-felt-earth; }
-  .felt-sunset { @apply bg-felt-sunset text-white; }
-  .felt-berry { @apply bg-felt-berry text-white; }
-  .felt-lavender { @apply bg-felt-lavender text-felt-earth; }
-  .felt-mint { @apply bg-felt-mint text-felt-earth; }
 }
 
 /* Custom animations */
@@ -241,58 +201,4 @@
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
-}
-
-/* Enhanced felt animations */
-@keyframes feltPulse {
-  0%, 100% { 
-    box-shadow: 0 0 20px rgba(244, 228, 193, 0.4);
-    transform: scale(1);
-  }
-  50% { 
-    box-shadow: 0 0 30px rgba(244, 228, 193, 0.6);
-    transform: scale(1.02);
-  }
-}
-
-@keyframes feltSparkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-.animate-felt-pulse {
-  animation: feltPulse 2s ease-in-out infinite;
-}
-
-.animate-felt-sparkle {
-  animation: feltSparkle 1.5s ease-in-out infinite;
-}
-
-/* Child-friendly hover effects */
-.child-hover:hover {
-  @apply animate-felt-bounce cursor-pointer;
-  transform: scale(1.05);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Text effects for felt design */
-.text-felt-shadow {
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.text-felt-glow {
-  text-shadow: 0 0 10px currentColor;
-}
-
-/* Interactive elements */
-.felt-interactive {
-  @apply cursor-pointer transition-all duration-300 ease-out;
-}
-
-.felt-interactive:hover {
-  @apply transform scale-105 shadow-felt-float;
-}
-
-.felt-interactive:active {
-  @apply transform scale-95 shadow-felt-pressed;
 }
