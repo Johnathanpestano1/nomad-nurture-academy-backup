@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
+import { FeltButton, FeltCard } from "@/components/felt";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle, Heart, MapPin, Zap } from "lucide-react";
@@ -92,14 +92,14 @@ export default function OnboardingLanding() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-felt-sky/30 to-felt-warm/10">
       <Header activeView="parent" onViewChange={() => {}} />
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         {/* Subtle background pattern */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-white to-purple-50/60">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,119,198,0.05)_0%,_transparent_50%)]"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(255,184,0,0.05)_0%,_transparent_50%)]"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-felt-sky/20 via-felt-warm/10 to-felt-lavender/20">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(var(--felt-sage-rgb),0.08)_0%,_transparent_50%)]"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(var(--felt-sunset-rgb),0.08)_0%,_transparent_50%)]"></div>
         </div>
         
         <div className="relative container mx-auto px-4 pt-8 sm:pt-12 pb-16 sm:pb-20">
@@ -114,11 +114,11 @@ export default function OnboardingLanding() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-green-200 rounded-full px-4 py-2 mb-8 shadow-sm"
+              className="inline-flex items-center gap-2 bg-felt-warm/90 felt-texture border border-felt-sage/30 rounded-full px-4 py-2 mb-8 shadow-felt-soft"
               data-testid="badge-trust-indicator"
             >
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium text-green-700">Try 3 Activities Free - No Signup Required</span>
+              <div className="w-2 h-2 bg-felt-mint rounded-full animate-felt-pulse"></div>
+              <span className="text-sm font-child-friendly font-medium text-felt-earth">Try 3 Activities Free - No Signup Required</span>
             </motion.div>
 
             {/* Main headline */}
@@ -128,7 +128,7 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-tight"
             >
-              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-felt-earth via-felt-sage to-felt-sky bg-clip-text text-transparent text-felt-shadow">
                 Empowering Worldschooling Families with AI-Powered Global Learning
               </span>
             </motion.h1>
@@ -138,7 +138,7 @@ export default function OnboardingLanding() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-lg md:text-xl lg:text-2xl text-gray-700 mb-12 leading-relaxed max-w-4xl mx-auto font-medium"
+              className="text-lg md:text-xl lg:text-2xl text-felt-earth/80 mb-12 leading-relaxed max-w-4xl mx-auto font-parent"
             >
               The only education platform where children explore the world, master accredited curricula, and unlock personalized adventures—driven by advanced AI, designed for life on the move.
             </motion.h2>
@@ -151,24 +151,24 @@ export default function OnboardingLanding() {
               className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto"
             >
               <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-4">
-                  <Heart className="w-7 h-7 text-blue-600" />
+                <div className="w-14 h-14 bg-gradient-to-br from-felt-sky/30 to-felt-sky/50 felt-texture rounded-full flex items-center justify-center mb-4 shadow-felt-soft">
+                  <Heart className="w-7 h-7 text-felt-sky" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Trusted Community</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">Connect with like-minded families exploring the world together</p>
               </div>
 
               <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full flex items-center justify-center mb-4">
-                  <MapPin className="w-7 h-7 text-purple-600" />
+                <div className="w-14 h-14 bg-gradient-to-br from-felt-lavender/30 to-felt-lavender/50 felt-texture rounded-full flex items-center justify-center mb-4 shadow-felt-soft">
+                  <MapPin className="w-7 h-7 text-felt-lavender" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Learning Journeys</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">Interactive adventures that bring cultures and subjects to life</p>
               </div>
 
               <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
-                <div className="w-14 h-14 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mb-4">
-                  <Zap className="w-7 h-7 text-green-600" />
+                <div className="w-14 h-14 bg-gradient-to-br from-felt-mint/30 to-felt-mint/50 felt-texture rounded-full flex items-center justify-center mb-4 shadow-felt-soft">
+                  <Zap className="w-7 h-7 text-felt-mint" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Global Access</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">Works everywhere you go - online and offline capabilities</p>
@@ -182,15 +182,18 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.7 }}
               className="mb-6"
             >
-              <Button 
+              <FeltButton 
                 onClick={handleStartJourney}
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-6 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+                feltSize="xl"
+                feltColor="sky"
+                childFriendly
+                sparkle
+                className="px-10 py-6 text-lg font-semibold rounded-full"
                 data-testid="button-start-free"
               >
                 <Sparkles className="mr-2 w-5 h-5" />
                 Try for free
-              </Button>
+              </FeltButton>
             </motion.div>
 
             {/* Subtext */}
@@ -214,7 +217,7 @@ export default function OnboardingLanding() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-3xl font-bold text-center mb-12">Why Nomad Families Choose Us</h2>
+          <h2 className="text-3xl font-child-friendly font-bold text-center mb-12 text-felt-earth text-felt-shadow">Why Nomad Families Choose Us</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
@@ -225,7 +228,7 @@ export default function OnboardingLanding() {
                 transition={{ duration: 0.4, delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card className="h-full hover:shadow-lg transition-shadow">
+                <FeltCard interactive childFriendly feltColor="warm" className="h-full">
                   <CardHeader>
                     <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                       {feature.icon}
@@ -235,7 +238,7 @@ export default function OnboardingLanding() {
                   <CardContent>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
-                </Card>
+                </FeltCard>
               </motion.div>
             ))}
           </div>
@@ -252,17 +255,17 @@ export default function OnboardingLanding() {
           className="text-center mb-12"
         >
           {/* Live Activity Counter */}
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-100 to-blue-100 border border-green-300 rounded-full px-4 py-2 mb-6">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          <div className="inline-flex items-center gap-2 bg-felt-mint/40 felt-texture border border-felt-sage/40 rounded-full px-4 py-2 mb-6 shadow-felt-soft">
+            <div className="w-2 h-2 bg-felt-sage rounded-full animate-felt-pulse"></div>
             <span className="text-sm font-semibold text-gray-700">
-              <span className="text-green-600">247 families</span> playing right now
+              <span className="text-felt-sage font-child-friendly">247 families</span> playing right now
             </span>
           </div>
           
-          <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <h2 className="text-4xl font-child-friendly font-bold mb-4 bg-gradient-to-r from-felt-earth to-felt-sage bg-clip-text text-transparent text-felt-shadow">
             3 Free Adventures Await You
           </h2>
-          <p className="text-xl text-gray-600">No signup needed • Instant play • Real rewards</p>
+          <p className="text-xl text-felt-earth/70 font-parent">No signup needed • Instant play • Real rewards</p>
           
           {/* Progress Incentive */}
           <div className="max-w-md mx-auto mt-6">
@@ -290,7 +293,7 @@ export default function OnboardingLanding() {
                 🔥 Most Popular
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <FeltCard interactive childFriendly feltColor="sunset" floatEffect className="cursor-pointer group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-pink-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -324,7 +327,7 @@ export default function OnboardingLanding() {
                   <span className="text-xs font-semibold text-green-600">89% love this!</span>
                 </div>
               </CardContent>
-            </Card>
+            </FeltCard>
           </motion.div>
 
           {/* Activity 2: Time Zone Race */}
@@ -340,7 +343,7 @@ export default function OnboardingLanding() {
                 ⭐ Editor's Choice
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <FeltCard interactive childFriendly feltColor="lavender" floatEffect className="cursor-pointer group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -374,7 +377,7 @@ export default function OnboardingLanding() {
                   <span className="text-xs font-semibold text-green-600">92% complete it!</span>
                 </div>
               </CardContent>
-            </Card>
+            </FeltCard>
           </motion.div>
 
           {/* Activity 3: Culture Detective */}
@@ -390,7 +393,7 @@ export default function OnboardingLanding() {
                 🆕 Just Added
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <FeltCard interactive childFriendly feltColor="mint" floatEffect className="cursor-pointer group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-green-400 via-teal-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -424,12 +427,12 @@ export default function OnboardingLanding() {
                   <span className="text-xs font-semibold text-green-600">95% want more!</span>
                 </div>
               </CardContent>
-            </Card>
+            </FeltCard>
           </motion.div>
         </div>
 
         {/* Social Proof & Urgency */}
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-8">
+        <div className="bg-gradient-to-r from-felt-warm/20 to-felt-lavender/20 felt-texture rounded-2xl p-6 mb-8 shadow-felt-soft">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex -space-x-2">
@@ -439,28 +442,31 @@ export default function OnboardingLanding() {
                 <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-gray-600 font-bold text-xs">+12</div>
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-800">Join 15 families who started today!</p>
-                <p className="text-xs text-gray-600">Average completion: 94% of all activities</p>
+                <p className="text-sm font-child-friendly font-semibold text-felt-earth">Join 15 families who started today!</p>
+                <p className="text-xs text-felt-earth/60 font-parent">Average completion: 94% of all activities</p>
               </div>
             </div>
             <div className="text-center md:text-right">
-              <p className="text-xs text-gray-500 mb-1">After trying activities:</p>
-              <p className="text-sm font-bold text-purple-600">📊 Get personalized learning insights!</p>
+              <p className="text-xs text-felt-earth/50 font-parent mb-1">After trying activities:</p>
+              <p className="text-sm font-child-friendly font-bold text-felt-sage">📊 Get personalized learning insights!</p>
             </div>
           </div>
         </div>
 
         <div className="text-center">
-          <Button 
+          <FeltButton 
             onClick={handleStartJourney}
-            size="lg"
-            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-6 text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+            feltSize="lg"
+            feltColor="sage"
+            childFriendly
+            sparkle
+            className="px-8 py-6 text-lg font-semibold"
             data-testid="button-try-activities"
           >
             <PlayCircle className="mr-2 w-5 h-5" />
             Start Your First Adventure (Free)
-          </Button>
-          <p className="text-xs text-gray-500 mt-2">⚡ Takes just 10 minutes • No email required</p>
+          </FeltButton>
+          <p className="text-xs text-felt-earth/60 font-parent mt-2">⚡ Takes just 10 minutes • No email required</p>
         </div>
       </div>
 
@@ -510,25 +516,27 @@ export default function OnboardingLanding() {
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 md:p-12 text-white text-center"
+          className="bg-gradient-to-r from-felt-sage to-felt-sky felt-texture rounded-2xl p-8 md:p-12 text-white text-center shadow-felt-deep"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-child-friendly font-bold mb-4 text-felt-shadow">
             Ready to Transform Your Child's Learning Journey?
           </h2>
-          <p className="text-xl mb-8 opacity-90">
+          <p className="text-xl mb-8 opacity-90 font-parent">
             Try 3 activities free, then get 14 days free trial when you sign up
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-            <Button 
+            <FeltButton 
               onClick={handleStartJourney}
-              size="lg"
-              className="bg-white text-blue-600 hover:bg-gray-100"
+              feltSize="lg"
+              feltColor="warm"
+              childFriendly
+              className="text-felt-earth"
               data-testid="button-start-free"
             >
               Start Free Now
               <ChevronRight className="ml-2 w-5 h-5" />
-            </Button>
+            </FeltButton>
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 text-sm">
