@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import QuickStats from "@/components/parent/quick-stats";
@@ -26,6 +27,19 @@ export default function Home() {
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
+
+  // Fetch subscription info to check for child subscription
+  const { data: subscriptionInfo } = useQuery({
+    queryKey: ['/api/subscription/info'],
+    retry: false,
+  });
+
+  // Auto-set to child view if there's a child subscription
+  useEffect(() => {
+    if (subscriptionInfo && 'childrenCount' in subscriptionInfo && subscriptionInfo.childrenCount > 0) {
+      setActiveView('child');
+    }
+  }, [subscriptionInfo]);
 
   const handleCustomizeCurriculum = () => {
     toast({
