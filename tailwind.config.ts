@@ -63,6 +63,17 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        // Felt Design System Color Palette
+        felt: {
+          warm: '#F4E4C1',    // Cream felt
+          earth: '#8B7355',   // Brown felt
+          sage: '#9CAF88',    // Green felt
+          sky: '#A8C8EC',     // Blue felt
+          sunset: '#F4A261',  // Orange felt
+          berry: '#D63384',   // Berry felt
+          lavender: '#B19CD9', // Lavender felt
+          mint: '#6BCABE',    // Mint felt
+        },
         // Playful Modern Color Palette
         "primary-purple": "var(--primary-purple)",
         "primary-blue": "var(--primary-blue)",
@@ -81,6 +92,21 @@ export default {
         fredoka: ["var(--font-fredoka)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        'child-friendly': ['Fredoka One', 'cursive'],
+        'parent': ['Inter', 'sans-serif'],
+      },
+      boxShadow: {
+        'felt': '0 8px 32px rgba(0, 0, 0, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.3)',
+        'felt-pressed': '0 4px 16px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+        'felt-soft': '0 4px 20px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.4)',
+        'felt-float': '0 12px 40px rgba(0, 0, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.35)',
+      },
+      textShadow: {
+        'felt': '1px 1px 2px rgba(0, 0, 0, 0.1)',
+        'felt-soft': '0.5px 0.5px 1px rgba(0, 0, 0, 0.08)',
+      },
+      backdropBlur: {
+        'felt': '8px',
       },
       spacing: {
         '18': '4.5rem',
@@ -103,10 +129,46 @@ export default {
             height: "0",
           },
         },
+        "feltBounce": {
+          "0%": {
+            transform: "scale(1) translateY(0px)",
+          },
+          "50%": {
+            transform: "scale(1.05) translateY(-4px)",
+          },
+          "100%": {
+            transform: "scale(1) translateY(0px)",
+          },
+        },
+        "feltFloat": {
+          "0%, 100%": {
+            transform: "translateY(0px) rotate(0deg)",
+          },
+          "25%": {
+            transform: "translateY(-8px) rotate(1deg)",
+          },
+          "50%": {
+            transform: "translateY(-15px) rotate(0deg)",
+          },
+          "75%": {
+            transform: "translateY(-8px) rotate(-1deg)",
+          },
+        },
+        "feltGlow": {
+          "0%": {
+            boxShadow: "0 0 20px rgba(244, 228, 193, 0.4)",
+          },
+          "100%": {
+            boxShadow: "0 0 30px rgba(244, 228, 193, 0.6)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "felt-bounce": "feltBounce 0.6s ease-out",
+        "felt-float": "feltFloat 3s ease-in-out infinite",
+        "felt-glow": "feltGlow 2s ease-in-out infinite alternate",
       },
     },
   },
