@@ -1,0 +1,35 @@
+Create the world's most intelligent screen-free learning generator:
+
+CURRICULUM-AWARE ACTIVITY GENERATOR:
+- Build AI system that creates 5+ unique, location-aware, hands-on activities daily based on:
+  * Current learning topics with travel-adapted activities:
+  - Studying Ancient Rome: Create portable Roman coin rubbings using local coins, sketch Roman-style architecture found in current location, make Roman numerals scavenger hunt using street addresses, create travel journal comparing local government to Roman system
+  - Learning about ecosystems: Document local plants/animals with phone camera, create nature collection in small travel container, interview local park ranger or guide, compare current location's ecosystem to previous destinations  
+  - Math concepts: Use local currency for real-world math problems, measure landmarks with footsteps, calculate travel distances and time zones, create graphs of daily expenses or weather patterns
+  - Geography studies: Create hand-drawn maps of current neighborhood, use local transportation systems for navigation practice, compare current location's climate/culture to home country, document regional differences in food/customs
+  - Science experiments: Use hotel bathroom for simple water experiments, observe local weather patterns and record data, collect local rocks/shells for classification, use travel kitchen for basic chemistry (baking, dissolving)
+
+  * Child's developmental stage and interests
+  * Available materials (scanned from parent input or AI suggestions)
+  * Current location weather, season, and cultural opportunities
+  * Family learning philosophy from parent settings
+
+CREATIVITY & REAL-WORLD INTEGRATION:
+- Generate activities with complete supply lists, step-by-step instructions, and learning objectives
+- Include "extension challenges" for advanced learners and "simplified versions" for struggling learners
+- Add photo/video documentation prompts that connect back to curriculum progress
+- Create "Family Project Tracks": Multi-day activities like family tree research, community service projects, local culture documentation
+
+ENGAGEMENT & MOTIVATION:
+- Award "Real-World Explorer" badges and XP for completed offline activities
+- Track "hands-on learning streaks" and celebrate with special voice messages from Buddy
+- Enable siblings to collaborate on activities with shared achievement tracking
+- Include "Share with Community" option for families to inspire each other (privacy-controlled)
+
+PARENT EMPOWERMENT:
+- Allow parents to rate, customize, and save favorite activities
+- Provide "difficulty adjustment" controls and "interest focus" settings per child
+- Include "materials management" system to track what family has available
+- Add "local opportunity finder" that suggests community events, museums, nature spots
+
+Test: Generate 100+ unique activities for different locations, ages, and topics with no repetition.
