@@ -36,8 +36,11 @@ export default function Home() {
 
   // Auto-set to child view if there's a child subscription
   useEffect(() => {
-    if (subscriptionInfo && 'childrenCount' in subscriptionInfo && subscriptionInfo.childrenCount > 0) {
-      setActiveView('child');
+    if (subscriptionInfo && typeof subscriptionInfo === 'object' && 'childrenCount' in subscriptionInfo) {
+      const children = (subscriptionInfo as any).childrenCount;
+      if (typeof children === 'number' && children > 0) {
+        setActiveView('child');
+      }
     }
   }, [subscriptionInfo]);
 
