@@ -62,7 +62,7 @@ interface BalanceData {
   }[];
 }
 
-export function BalanceReporting({ childId }: { childId: string }) {
+function BalanceReporting({ childId }: { childId: string }) {
   const [balanceData, setBalanceData] = useState<BalanceData | null>(null);
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter'>('month');
   const [isLoading, setIsLoading] = useState(true);

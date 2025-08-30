@@ -17,7 +17,8 @@ import {
   Award,
   Calendar,
   Clock,
-  Eye
+  Eye,
+  AlertTriangle
 } from 'lucide-react';
 
 interface Skill {
@@ -67,7 +68,7 @@ interface EvidencePortfolio {
   }[];
 }
 
-export function LearningEvidence({ childId }: { childId: string }) {
+function LearningEvidence({ childId }: { childId: string }) {
   const [evidence, setEvidence] = useState<EvidencePortfolio | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter'>('month');

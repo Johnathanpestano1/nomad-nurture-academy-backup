@@ -67,7 +67,7 @@ interface NotificationSettings {
   };
 }
 
-export function ParentNotifications() {
+function ParentNotifications() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [settings, setSettings] = useState<NotificationSettings>({
     enabled: true,

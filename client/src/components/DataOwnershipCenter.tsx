@@ -63,7 +63,7 @@ interface DataRequest {
   expiresAt?: Date;
 }
 
-export function DataOwnershipCenter() {
+function DataOwnershipCenter() {
   const [dataCategories, setDataCategories] = useState<DataCategory[]>([]);
   const [privacySettings, setPrivacySettings] = useState<PrivacySetting[]>([]);
   const [dataRequests, setDataRequests] = useState<DataRequest[]>([]);
