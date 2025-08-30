@@ -70,7 +70,7 @@ class DemoStorage {
   private initializeDemoChildren() {
     const demoChild1: DemoChild = {
       id: "demo-child-1",
-      parentId: "demo-user",
+      parentId: "demo-user-123",
       name: "Alex",
       age: 7,
       gradeLevel: "2nd Grade",
@@ -109,7 +109,7 @@ class DemoStorage {
     
     const demoChild2: DemoChild = {
       id: "demo-child-2",
-      parentId: "demo-user",
+      parentId: "demo-user-123",
       name: "Emma",
       age: 5,
       gradeLevel: "Kindergarten",
@@ -153,13 +153,10 @@ class DemoStorage {
   
   getChildren(parentId: string, includeArchived?: boolean): DemoChild[] {
     const children = Array.from(this.children.values());
-    // Return children based on archive status
+    // Return children for this parent based on archive status
     return children
-      .filter(child => includeArchived || !child.archived)
-      .map(child => ({
-        ...child,
-        parentId
-      }));
+      .filter(child => child.parentId === parentId)
+      .filter(child => includeArchived || !child.archived);
   }
   
   getChild(childId: string): DemoChild | undefined {
