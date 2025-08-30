@@ -201,6 +201,32 @@ export interface IStorage {
   savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding>;
   updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined>;
   getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined>;
+
+  // Enhanced Parent Controls operations
+  getEnhancedParentControls(childId: string): Promise<any | undefined>;
+  updateEnhancedParentControls(childId: string, controls: any): Promise<any>;
+
+  // Screen Time Guardian operations
+  getScreenTimeData(childId: string): Promise<any>;
+  getActiveScreenTimeSessions(childId: string): Promise<any[]>;
+  createScreenTimeSession(childId: string, sessionData: any): Promise<any>;
+  endScreenTimeSession(sessionId: string): Promise<any>;
+  grantScreenTimeExtension(sessionId: string, additionalMinutes: number): Promise<any>;
+
+  // Offline Activities operations
+  getOfflineActivities(childId: string): Promise<any[]>;
+
+  // Learning Evidence operations
+  getLearningEvidence(childId: string): Promise<any>;
+
+  // Screen vs Real-World Balance operations
+  getScreenRealWorldBalanceReport(childId: string, timeRange: string): Promise<any>;
+
+  // Data Ownership operations
+  exportChildData(childId: string, format: string): Promise<any>;
+
+  // Emergency operations
+  emergencyStopChildInteractions(childId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1400,6 +1426,236 @@ class MemoryStorage implements IStorage {
       return entries.find(entry => entry.email === email);
     }
     return undefined;
+  }
+
+  async updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined> {
+    const existing = await this.getPartialOnboarding(sessionId);
+    if (!existing) return undefined;
+    
+    const updated: PartialOnboarding = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.partialOnboardingMap.set(existing.id, updated);
+    return updated;
+  }
+
+  // Enhanced Parent Controls operations
+  async getEnhancedParentControls(childId: string): Promise<any | undefined> {
+    return {
+      contentToggles: {
+        dailyAffirmationsEnabled: true,
+        inspirationalQuotesEnabled: true,
+        screenFreeActivitiesEnabled: true,
+        aiVoiceInteractionsEnabled: true,
+        culturalContentEnabled: true,
+        realtimeFeedbackEnabled: true,
+      },
+      screenTimeGuardian: {
+        enabled: true,
+        dailyLimitMinutes: 120,
+        weeklyLimitMinutes: 840,
+        sessionWarningMinutes: 15,
+        gracefulTransitionEnabled: true,
+        offlineTransitionAt: 90,
+        weekendMultiplier: 1.2,
+        allowOverride: false,
+      },
+      learningPhilosophy: {
+        approach: 'balanced',
+        structureLevel: 5,
+        assessmentStyle: 'mixed',
+        paceControl: 'parent-guided',
+        errorHandling: 'supportive',
+        celebrationStyle: 'both',
+      },
+      realWorldPriority: {
+        priority: 5,
+        outdoorActivityRatio: 0.3,
+        handsOnLearningRatio: 0.4,
+        screenBasedLearningRatio: 0.3,
+        autoSuggestOfflineAlternatives: true,
+        weatherBasedAdjustments: true,
+      },
+    };
+  }
+
+  async updateEnhancedParentControls(childId: string, controls: any): Promise<any> {
+    return { ...controls, childId, updatedAt: new Date().toISOString() };
+  }
+
+  async getScreenTimeData(childId: string): Promise<any> {
+    return {
+      todayMinutes: Math.floor(Math.random() * 90),
+      weekMinutes: Math.floor(Math.random() * 600),
+      monthMinutes: Math.floor(Math.random() * 2400),
+      dailyLimit: 120,
+      weeklyLimit: 840,
+      currentStreak: 3,
+      longestStreak: 7,
+      averageDaily: 85,
+      healthyDaysThisWeek: 5,
+      activeSessions: [],
+      upcomingBreaks: [],
+    };
+  }
+
+  async getActiveScreenTimeSessions(childId: string): Promise<any[]> {
+    return [];
+  }
+
+  async createScreenTimeSession(childId: string, sessionData: any): Promise<any> {
+    const sessionId = `session_${Date.now()}`;
+    return {
+      id: sessionId,
+      childId,
+      startTime: new Date(),
+      totalMinutes: 0,
+      isActive: true,
+      ...sessionData,
+    };
+  }
+
+  async endScreenTimeSession(sessionId: string): Promise<any> {
+    return {
+      id: sessionId,
+      endTime: new Date(),
+      isActive: false,
+      totalMinutes: Math.floor(Math.random() * 60),
+    };
+  }
+
+  async grantScreenTimeExtension(sessionId: string, additionalMinutes: number): Promise<any> {
+    return {
+      sessionId,
+      additionalMinutes,
+      grantedAt: new Date(),
+      reason: 'Parent approved extension',
+    };
+  }
+
+  async getOfflineActivities(childId: string): Promise<any[]> {
+    return [
+      {
+        id: 'outdoor_1',
+        title: 'Nature Scavenger Hunt',
+        description: 'Find 10 different types of leaves and create patterns with them',
+        estimatedMinutes: 30,
+        difficulty: 'easy',
+        category: 'outdoor',
+        materials: ['Collection bag', 'Paper', 'Pencil'],
+        ageAppropriate: true,
+        weatherIndependent: false,
+      },
+      {
+        id: 'creative_1',
+        title: 'Build a Story Castle',
+        description: 'Create a castle from blocks and tell a story about who lives there',
+        estimatedMinutes: 45,
+        difficulty: 'medium',
+        category: 'creative',
+        materials: ['Building blocks', 'Paper', 'Crayons'],
+        ageAppropriate: true,
+        weatherIndependent: true,
+      },
+      {
+        id: 'physical_1',
+        title: 'Dance Party Math',
+        description: 'Create dance moves for different numbers and practice addition',
+        estimatedMinutes: 20,
+        difficulty: 'easy',
+        category: 'physical',
+        materials: ['Music player', 'Open space'],
+        ageAppropriate: true,
+        weatherIndependent: true,
+      },
+    ];
+  }
+
+  async getLearningEvidence(childId: string): Promise<any> {
+    return {
+      concreteSkills: [
+        {
+          skill: 'Addition (1-10)',
+          evidenceType: 'assessment',
+          masteryLevel: 'proficient',
+          lastDemonstrated: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+          evidenceCount: 8,
+        },
+        {
+          skill: 'Letter Recognition',
+          evidenceType: 'activity',
+          masteryLevel: 'mastered',
+          lastDemonstrated: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+          evidenceCount: 15,
+        },
+      ],
+      learningMoments: [
+        {
+          timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
+          type: 'breakthrough',
+          subject: 'Math',
+          description: 'Independently solved multi-step word problem',
+          context: 'Passport Adventure: Market Math',
+        },
+      ],
+      progressTrends: {
+        mathematicalThinking: 'improving',
+        readingComprehension: 'stable',
+        creativeExpression: 'excelling',
+        socialLearning: 'developing',
+      },
+    };
+  }
+
+  async getScreenRealWorldBalanceReport(childId: string, timeRange: string): Promise<any> {
+    return {
+      timeRange,
+      screenTime: {
+        totalMinutes: 720,
+        learningMinutes: 540,
+        entertainmentMinutes: 180,
+        averageDailyMinutes: 24,
+        peakUsageDays: ['Monday', 'Wednesday'],
+      },
+      realWorldTime: {
+        totalMinutes: 1800,
+        outdoorMinutes: 600,
+        handsOnMinutes: 720,
+        socialMinutes: 480,
+        averageDailyMinutes: 60,
+      },
+      balance: {
+        screenToRealWorldRatio: 0.4,
+        healthScore: 85,
+        recommendation: 'excellent',
+        suggestedAdjustments: [],
+      },
+    };
+  }
+
+  async exportChildData(childId: string, format: string): Promise<any> {
+    const exportData = {
+      childId,
+      exportDate: new Date().toISOString(),
+      learningProgress: {
+        completedActivities: 45,
+        skillsMastered: 23,
+        timeSpentLearning: '45 hours',
+      },
+    };
+
+    if (format === 'csv') {
+      return 'Child ID,Export Date,Completed Activities\n' + 
+             `${exportData.childId},${exportData.exportDate},${exportData.learningProgress.completedActivities}`;
+    }
+
+    return JSON.stringify(exportData, null, 2);
+  }
+
+  async emergencyStopChildInteractions(childId: string): Promise<void> {
+    console.log(`Emergency stop activated for child ${childId} at ${new Date().toISOString()}`);
   }
 }
 
