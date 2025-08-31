@@ -251,7 +251,7 @@ export default function MonitoringDashboard() {
       </div>
 
       {/* Status Overview */}
-      <Alert className={data.overview.status === 'healthy' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
+      <Alert className={`border-${data.overview.status === 'healthy' ? 'green' : 'red'}-200 bg-${data.overview.status === 'healthy' ? 'green' : 'red'}-50`}>
         {data.overview.status === 'healthy' ? (
           <CheckCircle className="h-4 w-4 text-green-600" />
         ) : (
@@ -524,22 +524,14 @@ export default function MonitoringDashboard() {
                     <p className="text-sm text-muted-foreground">Total errors in 24h</p>
                   </div>
                   <div className="space-y-2">
-                    {Object.entries(data.errors.by_severity).map(([severity, count]) => {
-                      const getBadgeVariant = () => {
-                        if (count === 0) return 'outline';
-                        if (severity === 'critical' || severity === 'high') return 'destructive';
-                        return 'secondary';
-                      };
-                      
-                      return (
-                        <div key={severity} className="flex items-center justify-between">
-                          <span className="capitalize">{severity}</span>
-                          <Badge variant={getBadgeVariant()}>
-                            {count}
-                          </Badge>
-                        </div>
-                      );
-                    })}
+                    {Object.entries(data.errors.by_severity).map(([severity, count]) => (
+                      <div key={severity} className="flex items-center justify-between">
+                        <span className="capitalize">{severity}</span>
+                        <Badge variant={count > 0 ? (severity === 'critical' || severity === 'high' ? 'destructive' : 'secondary') : 'outline'}>
+                          {count}
+                        </Badge>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </CardContent>

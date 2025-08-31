@@ -8,13 +8,6 @@ import { Separator } from '@/components/ui/separator';
 import { BookOpen, Volume2, VolumeX, CheckCircle, Star, MessageCircle } from 'lucide-react';
 import type { Activity } from './ActivityPlayer';
 
-// Helper function for engagement level
-const getEngagementLevel = (timeSpentReading: number): string => {
-  if (timeSpentReading > 180) return 'high';
-  if (timeSpentReading > 60) return 'medium';
-  return 'developing';
-};
-
 interface ReadingActivityPlayerProps {
   activity: Activity;
   childId: string;
@@ -96,7 +89,7 @@ export const ReadingActivityPlayer: React.FC<ReadingActivityPlayerProps> = ({
       comprehensionAnswers,
       comprehensionScore,
       reflectionNotes,
-      reading_engagement: getEngagementLevel(timeSpentReading),
+      reading_engagement: timeSpentReading > 180 ? 'high' : timeSpentReading > 60 ? 'medium' : 'developing',
       story_connection: reflectionNotes.length > 50 ? 'strong' : 'developing'
     };
 

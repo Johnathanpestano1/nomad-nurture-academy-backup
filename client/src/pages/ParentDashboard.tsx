@@ -79,23 +79,6 @@ export default function ParentDashboard() {
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [selectedStandards, setSelectedStandards] = useState<'AU' | 'UK' | 'US'>('AU');
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'term'>('month');
-  
-  // Helper functions to avoid complex ternary operators
-  const getStandardsName = (standards: 'AU' | 'UK' | 'US'): string => {
-    switch (standards) {
-      case 'AU': return 'Australian';
-      case 'UK': return 'UK';
-      case 'US': return 'US';
-    }
-  };
-  
-  const getStandardsDescription = (standards: 'AU' | 'UK' | 'US'): string => {
-    switch (standards) {
-      case 'AU': return 'Australian Curriculum';
-      case 'UK': return 'UK National Curriculum';
-      case 'US': return 'Common Core State Standards';
-    }
-  };
 
   // Mock data for development - replace with real API calls
   const mockChildren: Child[] = [
@@ -370,11 +353,11 @@ export default function ParentDashboard() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Globe className="w-5 h-5 text-blue-600" />
-                    {getStandardsName(selectedStandards)} Educational Standards
+                    {selectedStandards === 'AU' ? 'Australian' : selectedStandards === 'UK' ? 'UK' : 'US'} Educational Standards
                     <Badge className="ml-2">Ages {currentChild.ageGroup}</Badge>
                   </CardTitle>
                   <p className="text-gray-600">
-                    Track progress against {getStandardsDescription(selectedStandards)}
+                    Track progress against {selectedStandards === 'AU' ? 'Australian Curriculum' : selectedStandards === 'UK' ? 'UK National Curriculum' : 'Common Core State Standards'}
                   </p>
                 </CardHeader>
                 <CardContent>

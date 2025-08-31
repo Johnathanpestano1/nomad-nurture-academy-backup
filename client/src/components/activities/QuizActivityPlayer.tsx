@@ -99,7 +99,7 @@ export const QuizActivityPlayer: React.FC<QuizActivityPlayerProps> = ({
       correctAnswers: score.correct,
       score: score.percentage,
       timePerQuestion: [], // Could track timing if needed
-      mastery: score.percentage >= 80 ? 'high' : (score.percentage >= 60 ? 'medium' : 'developing')
+      mastery: score.percentage >= 80 ? 'high' : score.percentage >= 60 ? 'medium' : 'developing'
     };
 
     setQuizComplete(true);

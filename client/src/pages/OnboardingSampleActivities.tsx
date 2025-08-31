@@ -26,13 +26,6 @@ interface Activity {
 export default function OnboardingSampleActivities() {
   const { ageBand } = useParams();
   const [, setLocation] = useLocation();
-  
-  // Helper function to convert ageBand to ageGroup
-  const getAgeGroup = (ageBand: string | undefined): "2-4" | "5-7" | "8-12" => {
-    if (ageBand === 'toddler_2_4') return '2-4';
-    if (ageBand === 'junior_5_7') return '5-7';
-    return '8-12';
-  };
   const { toast } = useToast();
   const [currentActivityIndex, setCurrentActivityIndex] = useState(0);
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -53,7 +46,7 @@ export default function OnboardingSampleActivities() {
     if (!voiceEnabled) return;
     
     try {
-      const ageGroup = getAgeGroup(ageBand);
+      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
       
       const response = await fetch('/api/voice/tts', {
         method: 'POST',
@@ -134,7 +127,7 @@ export default function OnboardingSampleActivities() {
           }, 2500);
         } else {
           // Handle incorrect or unclear pronunciation
-          const ageGroup = getAgeGroup(ageBand);
+          const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
           const encouragementMessages = {
             '2-4': [
               `Good try! Let me say it for you again: ${country.greeting}. Now you try saying ${country.greeting}!`,
@@ -205,7 +198,7 @@ export default function OnboardingSampleActivities() {
       }
     };
 
-    const ageGroupKey = getAgeGroup(ageBandGroup);
+    const ageGroupKey = ageBandGroup === 'toddler_2_4' ? '2-4' : ageBandGroup === 'junior_5_7' ? '5-7' : '8-12';
     const countryTransitions = transitions[country.name as keyof typeof transitions];
     return countryTransitions?.[ageGroupKey as '2-4' | '5-7' | '8-12'] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Listen: ${country.greeting}. Now try saying "${country.greeting}"!`;
   };
@@ -257,7 +250,7 @@ export default function OnboardingSampleActivities() {
       speak(defaultText);
     } else {
       // Subsequent clicks - use alternative explanations
-      const ageGroup = getAgeGroup(ageBand);
+      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
       const alternativeText = getAlternativeExplanation(activityType, country, currentCount, ageGroup);
       
       if (alternativeText) {
@@ -855,7 +848,7 @@ export default function OnboardingSampleActivities() {
                       <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
                         <VoiceInteractionWidget
                           key={`${currentActivityIndex}-${currentCountryIndex}`}
-                          ageGroup={getAgeGroup(ageBand)}
+                          ageGroup={ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12'}
                           onTranscript={handleVoiceTranscript}
                           tier="free"
                           expectedWords={[country.greeting]}
@@ -1621,97 +1614,7 @@ export default function OnboardingSampleActivities() {
           </div>
         );
 
-      case "landmark_match":
-        const currentLandmarkIndex = responses[activity.id]?.landmarkIndex || 0;
-        const landmark = activityData.landmarks[currentLandmarkIndex];
-        
-        if (!landmark) {
-          return (
-            <div className="text-center py-8">
-              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold">Landmark Master!</h3>
-            </div>
-          );
-        }
-        
-        return (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
-              </div>
-              <Badge className="bg-blue-100 text-blue-800">
-                Landmark {currentLandmarkIndex + 1} / {activityData.landmarks.length}
-              </Badge>
-            </div>
-            
-            <Card className="bg-gradient-to-br from-blue-50 to-green-50">
-              <CardContent className="pt-6">
-                <div className="text-center mb-4">
-                  <div className="text-6xl mb-4">{landmark.emoji}</div>
-                  <h3 className="text-2xl font-bold">{landmark.name}</h3>
-                  <p className="text-lg text-gray-600 mt-2">{landmark.fact}</p>
-                  <p className="text-sm text-blue-600 mt-2 italic">Hint: {landmark.hint}</p>
-                </div>
-                
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold">Which country is this landmark in?</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {['USA', 'England', 'Australia', 'France'].map((country) => (
-                      <Button
-                        key={country}
-                        onClick={() => {
-                          if (country === landmark.country) {
-                            speak(landmark.celebration, 'celebration');
-                            toast({
-                              title: "Correct! 🎉",
-                              description: landmark.celebration,
-                              duration: 3000,
-                            });
-                            
-                            setTimeout(() => {
-                              const newIndex = currentLandmarkIndex + 1;
-                              if (newIndex >= activityData.landmarks.length) {
-                                handleActivityResponse({ correct: true });
-                              } else {
-                                setResponses({
-                                  ...responses,
-                                  [activity.id]: { landmarkIndex: newIndex }
-                                });
-                              }
-                            }, 2000);
-                          } else {
-                            speak(`Not quite! ${landmark.hint}`, 'question');
-                            toast({
-                              title: "Try again!",
-                              description: landmark.hint,
-                              variant: "destructive"
-                            });
-                          }
-                        }}
-                        className="h-12 text-lg"
-                        variant="outline"
-                        data-testid={`button-landmark-${country}`}
-                      >
-                        {country}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Button
-              onClick={() => speak(`This is ${landmark.name}. ${landmark.fact} ${landmark.hint}`)}
-              className="gap-2 bg-blue-500 hover:bg-blue-600 text-white"
-              data-testid="button-hear-landmark"
-            >
-              <Volume2 className="w-4 h-4" />
-              Hear about this landmark
-            </Button>
-          </div>
-        );
+      // Duplicate case removed - passport_easy is handled above with passport_game
         
       default:
         return (

@@ -46,7 +46,7 @@ import BalanceReporting from './components/BalanceReporting';
 import ParentNotifications from './components/ParentNotifications';
 import DataOwnershipCenter from './components/DataOwnershipCenter';
 import OfflineTestingSuite from './components/OfflineTestingSuite';
-import { EnhancedParentControlsForm } from './components/EnhancedParentControlsForm';
+import EnhancedParentControlsForm from './components/EnhancedParentControlsForm';
 import DestinationMode from './components/DestinationMode';
 import SyncQueueManager from './components/SyncQueueManager';
 import FeatureTestingSuite from './pages/FeatureTestingSuite';
@@ -54,17 +54,9 @@ import FeatureTestingSuite from './pages/FeatureTestingSuite';
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Helper function to determine homepage component
-  const getHomeComponent = () => {
-    if (isLoading || !isAuthenticated) {
-      return OnboardingLanding;
-    }
-    return Home;
-  };
-
   return (
     <Switch>
-      <Route path="/" component={getHomeComponent()} />
+      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />

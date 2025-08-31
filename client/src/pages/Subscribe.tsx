@@ -425,7 +425,7 @@ export default function Subscribe() {
                       Processing...
                     </>
                   ) : (
-                    <>Subscribe - {`$${totalAmount.toFixed(2)}`} for {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}</>
+                    <>Subscribe - ${totalAmount.toFixed(2)} for {selectedBilling.months} month{selectedBilling.months > 1 ? 's' : ''}</>
                   )}
                 </Button>
 
