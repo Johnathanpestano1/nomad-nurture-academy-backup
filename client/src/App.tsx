@@ -54,9 +54,17 @@ import FeatureTestingSuite from './pages/FeatureTestingSuite';
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Helper function to determine homepage component
+  const getHomeComponent = () => {
+    if (isLoading || !isAuthenticated) {
+      return OnboardingLanding;
+    }
+    return Home;
+  };
+
   return (
     <Switch>
-      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
+      <Route path="/" component={getHomeComponent()} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />

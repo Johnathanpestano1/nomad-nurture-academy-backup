@@ -114,47 +114,47 @@ function ParentControlsFormComponent({ childId }: ParentControlsFormProps) {
     resolver: zodResolver(parentControlsSchema),
     defaultValues: {
       contentFiltering: {
-        enabled: currentControls?.contentFiltering?.enabled ?? true,
-        strictLevel: currentControls?.contentFiltering?.strictLevel || 'high',
-        blockedKeywords: currentControls?.contentFiltering?.blockedKeywords || [],
-        approvedTopics: currentControls?.contentFiltering?.approvedTopics || defaultApprovedTopics,
-        blockedTopics: currentControls?.contentFiltering?.blockedTopics || defaultBlockedTopics,
+        enabled: true,
+        strictLevel: 'high',
+        blockedKeywords: [],
+        approvedTopics: defaultApprovedTopics,
+        blockedTopics: defaultBlockedTopics,
       },
       timeLimits: {
-        dailyMinutes: currentControls?.timeLimits?.dailyMinutes || 60,
-        sessionMaxMinutes: currentControls?.timeLimits?.sessionMaxMinutes || 30,
-        allowedHours: currentControls?.timeLimits?.allowedHours || [
+        dailyMinutes: 60,
+        sessionMaxMinutes: 30,
+        allowedHours: [
           {
             start: '07:00',
             end: '20:00',
             days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
           },
         ],
-        weekendDifferent: currentControls?.timeLimits?.weekendDifferent || false,
+        weekendDifferent: false,
       },
       interactionControls: {
-        allowVoiceInteractions: currentControls?.interactionControls?.allowVoiceInteractions ?? true,
-        allowImageGeneration: currentControls?.interactionControls?.allowImageGeneration ?? false,
-        allowCodeExecution: currentControls?.interactionControls?.allowCodeExecution ?? false,
-        requireParentApproval: currentControls?.interactionControls?.requireParentApproval ?? false,
-        emergencyStopEnabled: currentControls?.interactionControls?.emergencyStopEnabled ?? false,
-        notifyOnSensitiveTopics: currentControls?.interactionControls?.notifyOnSensitiveTopics ?? true,
-        pauseAllInteractions: currentControls?.interactionControls?.pauseAllInteractions ?? false,
+        allowVoiceInteractions: true,
+        allowImageGeneration: false,
+        allowCodeExecution: false,
+        requireParentApproval: false,
+        emergencyStopEnabled: false,
+        notifyOnSensitiveTopics: true,
+        pauseAllInteractions: false,
       },
       notificationSettings: {
-        dailySummaryEnabled: currentControls?.notificationSettings?.dailySummaryEnabled ?? true,
-        instantAlerts: currentControls?.notificationSettings?.instantAlerts ?? true,
-        weeklyReports: currentControls?.notificationSettings?.weeklyReports ?? false,
+        dailySummaryEnabled: true,
+        instantAlerts: true,
+        weeklyReports: false,
         alertThresholds: {
-          maxDailyConversations: currentControls?.notificationSettings?.alertThresholds?.maxDailyConversations || 10,
-          maxTokensPerDay: currentControls?.notificationSettings?.alertThresholds?.maxTokensPerDay || 10000,
-          unusualActivityDetection: currentControls?.notificationSettings?.alertThresholds?.unusualActivityDetection ?? true,
+          maxDailyConversations: 10,
+          maxTokensPerDay: 10000,
+          unusualActivityDetection: true,
         },
       },
-      approvedSubjects: currentControls?.approvedSubjects || [],
+      approvedSubjects: [],
       deviceRestrictions: {
-        allowedDevices: currentControls?.deviceRestrictions?.allowedDevices || ['desktop', 'tablet', 'mobile'],
-        requireParentDevice: currentControls?.deviceRestrictions?.requireParentDevice ?? false,
+        allowedDevices: ['desktop', 'tablet', 'mobile'],
+        requireParentDevice: false,
       },
     },
   });
@@ -225,7 +225,7 @@ function ParentControlsFormComponent({ childId }: ParentControlsFormProps) {
   return (
     <div className="space-y-6">
       {/* Emergency Stop Alert */}
-      {emergencyStopActive || currentControls?.interactionControls?.emergencyStopEnabled ? (
+      {emergencyStopActive ? (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Emergency Stop Active</AlertTitle>
