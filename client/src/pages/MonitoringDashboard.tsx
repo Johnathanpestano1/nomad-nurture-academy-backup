@@ -251,7 +251,7 @@ export default function MonitoringDashboard() {
       </div>
 
       {/* Status Overview */}
-      <Alert className={`border-${data.overview.status === 'healthy' ? 'green' : 'red'}-200 bg-${data.overview.status === 'healthy' ? 'green' : 'red'}-50`}>
+      <Alert className={data.overview.status === 'healthy' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
         {data.overview.status === 'healthy' ? (
           <CheckCircle className="h-4 w-4 text-green-600" />
         ) : (

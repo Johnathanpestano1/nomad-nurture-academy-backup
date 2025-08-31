@@ -293,10 +293,19 @@ export function ScreenTimeGuardian({
 
   const { remaining, percentage, state, totalUsed } = getTimeState();
 
+  const getBorderColor = (state: string) => {
+    switch (state) {
+      case 'exceeded': return 'border-l-red-500';
+      case 'transition': return 'border-l-orange-500';
+      case 'warning': return 'border-l-yellow-500';
+      default: return 'border-l-green-500';
+    }
+  };
+
   return (
     <div className="space-y-4" data-testid="screen-time-guardian">
       {/* Main Screen Time Status */}
-      <Card className={`border-l-4 ${state === 'exceeded' ? 'border-l-red-500' : state === 'transition' ? 'border-l-orange-500' : state === 'warning' ? 'border-l-yellow-500' : 'border-l-green-500'}`}>
+      <Card className={`border-l-4 ${getBorderColor(state)}`}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-lg">
