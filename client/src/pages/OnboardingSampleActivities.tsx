@@ -205,7 +205,7 @@ export default function OnboardingSampleActivities() {
       }
     };
 
-    const ageGroupKey = ageBandGroup === 'toddler_2_4' ? '2-4' : ageBandGroup === 'junior_5_7' ? '5-7' : '8-12';
+    const ageGroupKey = getAgeGroup(ageBandGroup);
     const countryTransitions = transitions[country.name as keyof typeof transitions];
     return countryTransitions?.[ageGroupKey as '2-4' | '5-7' | '8-12'] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Listen: ${country.greeting}. Now try saying "${country.greeting}"!`;
   };

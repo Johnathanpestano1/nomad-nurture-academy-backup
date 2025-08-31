@@ -39,6 +39,25 @@ interface VoiceSettings {
   muted: boolean;
 }
 
+// Helper functions for clean JSX expressions
+const getGenderEmoji = (gender: string): string => {
+  switch (gender) {
+    case 'female': return '👩';
+    case 'male': return '👨';
+    default: return '🤖';
+  }
+};
+
+const getPersonalityEmoji = (personality: string): string => {
+  switch (personality) {
+    case 'friendly': return '😊';
+    case 'encouraging': return '💪';
+    case 'playful': return '🎮';
+    case 'calm': return '😌';
+    default: return '⚡';
+  }
+};
+
 export default function VoiceInteractionWidget({ 
   ageGroup, 
   onTranscript, 
@@ -453,7 +472,7 @@ export default function VoiceInteractionWidget({
                   <SelectContent>
                     {availableVoices.map((voice) => (
                       <SelectItem key={voice.id} value={voice.id}>
-                        {voice.name} {voice.gender === 'female' ? '👩' : voice.gender === 'male' ? '👨' : '🤖'}
+                        {voice.name} {getGenderEmoji(voice.gender)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -491,8 +510,7 @@ export default function VoiceInteractionWidget({
                       onClick={() => setSettings(prev => ({ ...prev, personality: personality as any }))}
                       data-testid={`personality-${personality}`}
                     >
-                      {personality} {personality === 'friendly' ? '😊' : personality === 'encouraging' ? '💪' : 
-                                    personality === 'playful' ? '🎮' : personality === 'calm' ? '😌' : '⚡'}
+                      {personality} {getPersonalityEmoji(personality)}
                     </Badge>
                   ))}
                 </div>

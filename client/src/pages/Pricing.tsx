@@ -164,7 +164,7 @@ export default function Pricing() {
       });
 
       // Save the selected plan in session storage to return after login
-      sessionStorage.setItem('selectedPlan', JSON.JSON.stringify({ 
+      sessionStorage.setItem('selectedPlan', JSON.stringify({ 
         plan: planName, 
         billing: billingPeriod 
       }));

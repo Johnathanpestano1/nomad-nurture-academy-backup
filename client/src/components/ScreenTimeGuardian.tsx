@@ -480,7 +480,7 @@ export function ScreenTimeGuardian({
                       <Badge variant="secondary" className="text-xs">
                         {activity.estimatedMinutes}m
                       </Badge>
-                      <Badge variant={activity.difficulty === 'easy' ? 'default' : activity.difficulty === 'medium' ? 'secondary' : 'outline'} className="text-xs">
+                      <Badge variant={activity.difficulty === 'easy' ? 'default' : (activity.difficulty === 'medium' ? 'secondary' : 'outline')} className="text-xs">
                         {activity.difficulty}
                       </Badge>
                     </div>

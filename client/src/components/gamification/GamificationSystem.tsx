@@ -284,7 +284,7 @@ export const GamificationProvider: React.FC<GamificationProviderProps> = ({ chil
   };
 
   const triggerStreak = (streakDays: number) => {
-    const emoji = streakDays >= 7 ? '🔥' : streakDays >= 3 ? '⭐' : '📚';
+    const emoji = streakDays >= 7 ? '🔥' : (streakDays >= 3 ? '⭐' : '📚');
     
     setCelebrationQueue(prev => [...prev, {
       type: 'streak',
