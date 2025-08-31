@@ -92,6 +92,17 @@ export default function Pricing() {
     calculatePricing();
   }, [childrenCount, billingPeriod]);
 
+  // Helper function for billing period multipliers
+  const getBillingMultiplier = (period: string): number => {
+    switch (period) {
+      case 'month': return 1;
+      case 'quarter': return 3;
+      case 'semi-annual': return 6;
+      case 'annual': return 12;
+      default: return 1;
+    }
+  };
+
   const calculatePricing = async () => {
     setLoading(true);
     try {
@@ -127,7 +138,7 @@ export default function Pricing() {
             billingPeriod,
             baseCostPerChild: plan === 'explorer' ? 0 : 1280,
             baseCostTotal: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * (billingPeriod === 'month' ? 1 : billingPeriod === 'quarter' ? 3 : billingPeriod === 'semi-annual' ? 6 : 12),
+            subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * getBillingMultiplier(billingPeriod),
             siblingDiscount: { percentage: 0, amount: 0 },
             termDiscount: { percentage: 0, amount: 0 },
             totalDiscount: 0,
