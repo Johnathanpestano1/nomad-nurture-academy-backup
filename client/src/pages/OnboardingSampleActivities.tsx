@@ -26,6 +26,13 @@ interface Activity {
 export default function OnboardingSampleActivities() {
   const { ageBand } = useParams();
   const [, setLocation] = useLocation();
+  
+  // Helper function to convert ageBand to ageGroup
+  const getAgeGroup = (ageBand: string | undefined): "2-4" | "5-7" | "8-12" => {
+    if (ageBand === 'toddler_2_4') return '2-4';
+    if (ageBand === 'junior_5_7') return '5-7';
+    return '8-12';
+  };
   const { toast } = useToast();
   const [currentActivityIndex, setCurrentActivityIndex] = useState(0);
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -46,7 +53,7 @@ export default function OnboardingSampleActivities() {
     if (!voiceEnabled) return;
     
     try {
-      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
+      const ageGroup = getAgeGroup(ageBand);
       
       const response = await fetch('/api/voice/tts', {
         method: 'POST',
@@ -127,7 +134,7 @@ export default function OnboardingSampleActivities() {
           }, 2500);
         } else {
           // Handle incorrect or unclear pronunciation
-          const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
+          const ageGroup = getAgeGroup(ageBand);
           const encouragementMessages = {
             '2-4': [
               `Good try! Let me say it for you again: ${country.greeting}. Now you try saying ${country.greeting}!`,
@@ -250,7 +257,7 @@ export default function OnboardingSampleActivities() {
       speak(defaultText);
     } else {
       // Subsequent clicks - use alternative explanations
-      const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
+      const ageGroup = getAgeGroup(ageBand);
       const alternativeText = getAlternativeExplanation(activityType, country, currentCount, ageGroup);
       
       if (alternativeText) {
@@ -848,7 +855,7 @@ export default function OnboardingSampleActivities() {
                       <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
                         <VoiceInteractionWidget
                           key={`${currentActivityIndex}-${currentCountryIndex}`}
-                          ageGroup={ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12'}
+                          ageGroup={getAgeGroup(ageBand)}
                           onTranscript={handleVoiceTranscript}
                           tier="free"
                           expectedWords={[country.greeting]}

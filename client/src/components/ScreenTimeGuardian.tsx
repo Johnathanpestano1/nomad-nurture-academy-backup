@@ -206,8 +206,19 @@ export function ScreenTimeGuardian({
     const { state, remaining } = getTimeState();
     
     // Trigger graceful transitions based on time remaining
-    if (state !== transitionMode) {
-      setTransitionMode(state);
+    const mapStateToTransitionMode = (state: string) => {
+      switch (state) {
+        case 'normal': return 'none';
+        case 'warning': return 'warning';
+        case 'transition': return 'graceful';
+        case 'exceeded': return 'offline';
+        default: return 'none';
+      }
+    };
+    
+    const mappedState = mapStateToTransitionMode(state);
+    if (mappedState !== transitionMode) {
+      setTransitionMode(mappedState);
       
       if (state === 'warning' && remaining <= 15) {
         toast({
