@@ -623,7 +623,11 @@ function EnhancedParentControlsFormComponent({ childId, onSave }: EnhancedParent
                               data-testid="slider-structure"
                             />
                             <div className="text-sm text-muted-foreground text-center">
-                              {field.value}/10 - {field.value <= 3 ? 'Very Flexible' : field.value <= 7 ? 'Moderately Structured' : 'Highly Structured'}
+                              {field.value}/10 - {(() => {
+                                if (field.value <= 3) return 'Very Flexible';
+                                if (field.value <= 7) return 'Moderately Structured';
+                                return 'Highly Structured';
+                              })()}
                             </div>
                           </div>
                         </FormControl>
