@@ -122,7 +122,7 @@ export default function OnboardingLanding() {
             </motion.div>
 
             {/* Main headline */}
-            <motion.h1 
+            <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
@@ -134,7 +134,7 @@ export default function OnboardingLanding() {
             </motion.h1>
 
             {/* Subtitle */}
-            <motion.h2 
+            <motion.h2
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -182,7 +182,7 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.7 }}
               className="mb-6"
             >
-              <Button 
+              <Button
                 onClick={handleStartJourney}
                 size="lg"
                 className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-6 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
@@ -194,7 +194,7 @@ export default function OnboardingLanding() {
             </motion.div>
 
             {/* Subtext */}
-            <motion.p 
+            <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.8 }}
@@ -233,7 +233,7 @@ export default function OnboardingLanding() {
                     <CardTitle className="text-lg">{feature.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-600">{feature.description}</p>
+                    <p className="text-sm text-gray-600 leading-relaxed">{feature.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -279,18 +279,18 @@ export default function OnboardingLanding() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-stretch">
           {/* Activity 1: Passport Stamps Challenge */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
+            className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
             viewport={{ once: true }}
-            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold animate-bounce">
                 🔥 Most Popular
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="h-full hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-pink-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -329,18 +329,18 @@ export default function OnboardingLanding() {
 
           {/* Activity 2: Time Zone Race */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
+            className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
             viewport={{ once: true }}
-            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">
                 ⭐ Editor's Choice
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="h-full hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -379,18 +379,18 @@ export default function OnboardingLanding() {
 
           {/* Activity 3: Culture Detective */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
+            className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
             viewport={{ once: true }}
-            className="relative h-full flex flex-col"
           >
             <div className="absolute -top-3 -right-3 z-10">
               <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white px-3 py-1 rounded-full text-xs font-bold">
                 🆕 Just Added
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="h-full hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group h-full flex flex-col" onClick={handleStartJourney}>
               <div className="h-48 bg-gradient-to-br from-green-400 via-teal-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -451,7 +451,7 @@ export default function OnboardingLanding() {
         </div>
 
         <div className="text-center">
-          <Button 
+          <Button
             onClick={handleStartJourney}
             size="lg"
             className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-6 text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
@@ -483,8 +483,8 @@ export default function OnboardingLanding() {
                 transition={{ duration: 0.4, delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card>
-                  <CardContent className="pt-6">
+                <Card className="h-full hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
                     <div className="flex mb-4">
                       {[...Array(testimonial.rating)].map((_, i) => (
                         <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
@@ -520,7 +520,7 @@ export default function OnboardingLanding() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-            <Button 
+            <Button
               onClick={handleStartJourney}
               size="lg"
               className="bg-white text-blue-600 hover:bg-gray-100"
