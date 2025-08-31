@@ -21,28 +21,40 @@ export default function OnboardingLanding() {
     localStorage.setItem("onboarding_session", id);
 
     // Track landing page view
-    fetch("/api/onboarding/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: id,
-        event: "landing_page_view",
-        timestamp: new Date().toISOString()
-      })
-    }).catch(console.error);
+    try {
+      fetch("/api/onboarding/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: id,
+          event: "landing_page_view",
+          timestamp: new Date().toISOString()
+        })
+      }).catch(() => {
+        // Silently handle fetch errors caused by browser extensions
+      });
+    } catch (error) {
+      // Ignore tracking errors to prevent UI interruption
+    }
   }, []);
 
   const handleStartJourney = () => {
     // Track conversion to age selection
-    fetch("/api/onboarding/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId,
-        event: "start_journey_clicked",
-        timestamp: new Date().toISOString()
-      })
-    }).catch(console.error);
+    try {
+      fetch("/api/onboarding/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          event: "start_journey_clicked",
+          timestamp: new Date().toISOString()
+        })
+      }).catch(() => {
+        // Silently handle fetch errors caused by browser extensions
+      });
+    } catch (error) {
+      // Ignore tracking errors to prevent UI interruption  
+    }
 
     setLocation("/onboarding/age-selection");
   };
