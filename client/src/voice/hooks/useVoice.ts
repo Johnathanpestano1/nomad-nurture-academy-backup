@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { VoiceManager, AdapterType } from '../VoiceManager';
 import { IntentResult } from '../../../shared/types';
@@ -94,7 +93,11 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
     lastIntentResult
   };
 
-  return <VoiceContext.Provider value={value}>{children}</VoiceContext.Provider>;
+  return (
+    <VoiceContext.Provider value={value}>
+      {children}
+    </VoiceContext.Provider>
+  );
 }
 
 export function useVoice() {
