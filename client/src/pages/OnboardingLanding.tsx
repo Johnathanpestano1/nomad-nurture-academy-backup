@@ -282,7 +282,7 @@ export default function OnboardingLanding() {
             className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: 0 }}
             viewport={{ once: true }}
           >
             <div className="absolute -top-3 -right-3 z-10">
@@ -332,7 +332,7 @@ export default function OnboardingLanding() {
             className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: 0.1 }}
             viewport={{ once: true }}
           >
             <div className="absolute -top-3 -right-3 z-10">
@@ -382,7 +382,7 @@ export default function OnboardingLanding() {
             className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: 0.2 }}
             viewport={{ once: true }}
           >
             <div className="absolute -top-3 -right-3 z-10">
