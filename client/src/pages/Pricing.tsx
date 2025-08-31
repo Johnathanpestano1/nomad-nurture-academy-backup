@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
-import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap } from 'lucide-react';
+import { Check, X, Sparkles, Users, Globe, Shield, Star, Zap, ArrowLeft, Home } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
@@ -252,6 +253,16 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       <div className="container mx-auto px-4 py-16">
+        {/* Navigation */}
+        <div className="mb-8">
+          <Link href="/">
+            <Button variant="ghost" className="gap-2 text-gray-600 hover:text-gray-900" data-testid="button-back-home">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Home
+            </Button>
+          </Link>
+        </div>
+
         {/* Header */}
         <div className="text-center mb-16">
           <Badge className="inline-flex items-center gap-1 mb-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-1">
