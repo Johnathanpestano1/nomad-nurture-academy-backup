@@ -1,16 +1,22 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { VoiceManager, AdapterType } from '../VoiceManager';
-import { IntentResult } from '../../../shared/types';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
+
+interface VoiceManager {
+  destroy(): void;
+  getAvailableAdapters(): string[];
+  getCurrentAdapter(): string | null;
+  on(event: string, callback: (data?: any) => void): void;
+}
 
 interface VoiceContextType {
   voiceManager: VoiceManager | null;
   isListening: boolean;
   isSpeaking: boolean;
   transcript: string;
-  currentAdapter: AdapterType | null;
-  availableAdapters: AdapterType[];
+  currentAdapter: string | null;
+  availableAdapters: string[];
   error: Error | null;
-  lastIntentResult: IntentResult | null;
+  lastIntentResult: any;
 }
 
 const VoiceContext = createContext<VoiceContextType | undefined>(undefined);
@@ -19,20 +25,42 @@ interface VoiceProviderProps {
   children: ReactNode;
 }
 
-export function VoiceProvider({ children }: VoiceProviderProps) {
+class MockVoiceManager implements VoiceManager {
+  private listeners: Record<string, ((data?: any) => void)[]> = {};
+
+  destroy() {
+    this.listeners = {};
+  }
+
+  getAvailableAdapters(): string[] {
+    return ['web', 'mock'];
+  }
+
+  getCurrentAdapter(): string | null {
+    return 'mock';
+  }
+
+  on(event: string, callback: (data?: any) => void) {
+    if (!this.listeners[event]) {
+      this.listeners[event] = [];
+    }
+    this.listeners[event].push(callback);
+  }
+}
+
+export function VoiceProvider(props: VoiceProviderProps) {
   const [voiceManager, setVoiceManager] = useState<VoiceManager | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [currentAdapter, setCurrentAdapter] = useState<AdapterType | null>(null);
-  const [availableAdapters, setAvailableAdapters] = useState<AdapterType[]>([]);
+  const [currentAdapter, setCurrentAdapter] = useState<string | null>(null);
+  const [availableAdapters, setAvailableAdapters] = useState<string[]>([]);
   const [error, setError] = useState<Error | null>(null);
-  const [lastIntentResult, setLastIntentResult] = useState<IntentResult | null>(null);
+  const [lastIntentResult, setLastIntentResult] = useState<any>(null);
 
   useEffect(() => {
-    const manager = new VoiceManager();
+    const manager = new MockVoiceManager();
     
-    // Set up event listeners
     manager.on('listening_start', () => {
       setIsListening(true);
       setError(null);
@@ -51,26 +79,25 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
     });
     
     manager.on('transcript', (event: any) => {
-      if (event.data.isFinal) {
+      if (event?.data?.isFinal) {
         setTranscript(event.data.transcript);
       }
     });
     
     manager.on('adapter_changed', (event: any) => {
-      setCurrentAdapter(event.data.type);
+      setCurrentAdapter(event?.data?.type || null);
     });
     
     manager.on('error', (event: any) => {
-      setError(event.data);
+      setError(event?.data || new Error('Voice error'));
       setIsListening(false);
       setIsSpeaking(false);
     });
 
-    manager.on('intent_result', (result: IntentResult) => {
+    manager.on('intent_result', (result: any) => {
       setLastIntentResult(result);
     });
 
-    // Initialize
     setTimeout(() => {
       setVoiceManager(manager);
       setAvailableAdapters(manager.getAvailableAdapters());
@@ -93,11 +120,7 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
     lastIntentResult
   };
 
-  return (
-    <VoiceContext.Provider value={value}>
-      {children}
-    </VoiceContext.Provider>
-  );
+  return VoiceContext.Provider({ value, children: props.children });
 }
 
 export function useVoice() {
