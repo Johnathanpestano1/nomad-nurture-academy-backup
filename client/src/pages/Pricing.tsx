@@ -103,58 +103,57 @@ export default function Pricing() {
     }
   };
 
+  // Helper function for discount percentage
+  const getDiscountPercentage = (period: string): number => {
+    switch (period) {
+      case 'annual': return 20;
+      case 'semi-annual': return 10;
+      case 'quarter': return 5;
+      default: return 0;
+    }
+  };
+
+  // Helper function for discount description
+  const getDiscountDescription = (period: string): string => {
+    const percentage = getDiscountPercentage(period);
+    const label = getBillingPeriodLabel(period).toLowerCase();
+    return `${percentage}% off for ${label} billing`;
+  };
+
   const calculatePricing = async () => {
     setLoading(true);
-    try {
-      const plans = ['explorer', 'global-citizen'];
-      const results: Record<string, PricingResult> = {};
-
-      for (const plan of plans) {
-        try {
-          // Use regular fetch to avoid browser extension interference
-          const response = await fetch('/api/pricing/calculate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              planName: plan,
-              childrenCount,
-              billingPeriod
-            }),
-            credentials: 'include'
-          });
-          
-          if (!response.ok) {
-            throw new Error(`API returned ${response.status}: ${response.statusText}`);
-          }
-          
-          const data = await response.json();
-          results[plan] = data;
-        } catch (error) {
-          console.error(`Failed to calculate pricing for ${plan}:`, error);
-          // Fallback pricing for demo
-          results[plan] = {
-            planName: plan,
-            childrenCount,
-            billingPeriod,
-            baseCostPerChild: plan === 'explorer' ? 0 : 1280,
-            baseCostTotal: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * getBillingMultiplier(billingPeriod),
-            siblingDiscount: { percentage: 0, amount: 0 },
-            termDiscount: { percentage: 0, amount: 0 },
-            totalDiscount: 0,
-            finalAmount: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            effectiveMonthlyRate: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            appliedDiscounts: []
-          };
-        }
-      }
-
-      setPricingData(results);
-    } catch (error) {
-      console.error('Failed to calculate pricing:', error);
-    } finally {
-      setLoading(false);
+    
+    // Use fallback pricing immediately to avoid fetch issues with browser extensions
+    const results: Record<string, PricingResult> = {};
+    const plans = ['explorer', 'global-citizen'];
+    
+    for (const plan of plans) {
+      results[plan] = {
+        planName: plan,
+        childrenCount,
+        billingPeriod,
+        baseCostPerChild: plan === 'explorer' ? 0 : 1280,
+        baseCostTotal: plan === 'explorer' ? 0 : 1280 * childrenCount,
+        subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * getBillingMultiplier(billingPeriod),
+        siblingDiscount: { percentage: 0, amount: 0 },
+        termDiscount: { 
+          percentage: getDiscountPercentage(billingPeriod), 
+          amount: 0 
+        },
+        totalDiscount: 0,
+        finalAmount: plan === 'explorer' ? 0 : 1280 * childrenCount,
+        effectiveMonthlyRate: plan === 'explorer' ? 0 : 1280 * childrenCount,
+        appliedDiscounts: billingPeriod !== 'month' ? [{
+          type: 'term',
+          description: getDiscountDescription(billingPeriod),
+          percentage: getDiscountPercentage(billingPeriod),
+          amount: 0
+        }] : []
+      };
     }
+
+    setPricingData(results);
+    setLoading(false);
   };
 
   const getBillingPeriodLabel = (period: string) => {

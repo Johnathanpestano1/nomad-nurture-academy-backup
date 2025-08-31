@@ -338,7 +338,7 @@ export default function LessonDelivery() {
                     onClick={handleSectionComplete}
                     className="bg-gradient-to-r from-blue-500 to-green-500"
                   >
-                    {currentSection === (lesson?.content?.sections?.length || 0) - 1 ? (
+                    {currentSection >= (lesson?.content?.sections?.length || 1) - 1 ? (
                       <>
                         Complete Lesson
                         <Trophy className="h-4 w-4 ml-1" />
