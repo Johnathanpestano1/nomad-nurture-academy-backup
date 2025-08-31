@@ -685,7 +685,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
             size="lg"
             data-testid="button-submit-profile"
           >
-            {createMutation.isPending ? 'Saving...' : (child ? 'Update Profile' : 'Create Profile')}
+{createMutation.isPending ? 'Saving...' : (child ? 'Update Profile' : 'Create Profile')}
           </Button>
         </div>
       </form>

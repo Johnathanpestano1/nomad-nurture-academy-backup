@@ -100,11 +100,22 @@ export default function Pricing() {
 
       for (const plan of plans) {
         try {
-          const response = await apiRequest('POST', '/api/pricing/calculate', {
-            planName: plan,
-            childrenCount,
-            billingPeriod
+          // Use regular fetch to avoid browser extension interference
+          const response = await fetch('/api/pricing/calculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              planName: plan,
+              childrenCount,
+              billingPeriod
+            }),
+            credentials: 'include'
           });
+          
+          if (!response.ok) {
+            throw new Error(`API returned ${response.status}: ${response.statusText}`);
+          }
+          
           const data = await response.json();
           results[plan] = data;
         } catch (error) {

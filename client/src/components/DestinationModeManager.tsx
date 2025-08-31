@@ -116,7 +116,7 @@ export function DestinationModeManager() {
             <Globe className="w-5 h-5 text-blue-600" />
             Destination Mode: {status.location}
             <Badge 
-              variant={isExpired ? "destructive" : isExpiringSoon ? "secondary" : "default"}
+              variant={isExpired ? "destructive" : (isExpiringSoon ? "secondary" : "default")}
               className="ml-auto"
             >
               {isExpired ? 'Expired' : `${status.daysRemaining} days left`}
