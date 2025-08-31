@@ -339,11 +339,11 @@ export default function Pricing() {
           </div>
 
           {/* Discount Summary */}
-          {globalCitizenPricing && globalCitizenPricing.appliedDiscounts.length > 0 && (
+          {globalCitizenPricing && globalCitizenPricing.appliedDiscounts?.length > 0 && (
             <div className="bg-green-50 rounded-lg p-4 mb-8">
               <h3 className="font-medium text-green-800 mb-2">Applied Discounts:</h3>
               <div className="space-y-1">
-                {globalCitizenPricing.appliedDiscounts.map((discount, index) => (
+                {globalCitizenPricing.appliedDiscounts?.map((discount, index) => (
                   <div key={index} className="text-sm text-green-700">
                     • {discount.description}: -{formatPrice(discount.amount)}
                   </div>
