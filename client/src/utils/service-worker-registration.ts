@@ -36,7 +36,7 @@ export function registerServiceWorker() {
         
         // Enable background sync
         if ('sync' in registration) {
-          await (registration as any).sync.register('sync-progress');
+          await registration.sync.register('sync-progress');
         }
         
       } catch (error) {
@@ -96,7 +96,7 @@ async function syncOfflineData() {
     // Trigger background sync
     const registration = await navigator.serviceWorker.ready;
     if ('sync' in registration) {
-      await (registration as any).sync.register('sync-progress');
+      await registration.sync.register('sync-progress');
     }
     
     // Show success notification

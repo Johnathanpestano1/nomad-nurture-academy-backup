@@ -86,81 +86,46 @@ export default function OnboardingSampleActivities() {
       const currentCountryIndex = responses[activity.id]?.countryIndex || 0;
       const country = activity.content.countries[currentCountryIndex];
       
-      if (country) {
-        const greetingNormalized = country.greeting.toLowerCase().replace(/[!.]/g, '');
-        const transcriptNormalized = transcript.toLowerCase().replace(/[!.]/g, '');
+      if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
+        // If country has a counting question, include it in the success message
+        const successMessage = country.items && country.question 
+          ? `Fantastic! You said ${country.greeting} perfectly! Now let's count together. ${country.question}`
+          : `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
         
-        if (transcriptNormalized.includes(greetingNormalized)) {
-          // Success message for greeting
-          const successMessage = `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
-          
-          speak(successMessage, 'celebration');
-          
-          // Auto-advance to next country with engaging transition
-          setTimeout(() => {
-            const newIndex = currentCountryIndex + 1;
-            if (newIndex >= activity.content.countries.length) {
-              speak(`Amazing work, world traveler! You've collected all your passport stamps. You're now ready for your next adventure!`, 'celebration');
-              setTimeout(() => {
-                handleActivityResponse({ 
-                  correct: true,
-                  allStampsCollected: true,
-                  voiceUsed: true
-                });
-              }, 3000);
-            } else {
-              const nextCountry = activity.content.countries[newIndex];
-              // Model the greeting first, then ask user to try
-              setTimeout(() => {
-                const modelMessage = `Now let's visit ${nextCountry.name}! Listen carefully to how they say hello: ${nextCountry.greeting}. Can you try saying ${nextCountry.greeting} just like me?`;
-                speak(modelMessage, 'instruction');
-              }, 1000);
-              
-              // Clear previous transcript when moving to new country
-              setVoiceTranscript("");
-              
-              setResponses({
-                ...responses,
-                [activity.id]: { countryIndex: newIndex }
+        speak(successMessage, 'celebration');
+        
+        // Auto-advance to next country with engaging transition
+        setTimeout(() => {
+          const newIndex = currentCountryIndex + 1;
+          if (newIndex >= activity.content.countries.length) {
+            speak(`Amazing work, world traveler! You've collected all your passport stamps. You're now ready for your next adventure!`, 'celebration');
+            setTimeout(() => {
+              handleActivityResponse({ 
+                correct: true,
+                allStampsCollected: true,
+                voiceUsed: true
               });
-            }
-          }, 2500);
-        } else {
-          // Handle incorrect or unclear pronunciation
-          const ageGroup = ageBand === 'toddler_2_4' ? '2-4' : ageBand === 'junior_5_7' ? '5-7' : '8-12';
-          const encouragementMessages = {
-            '2-4': [
-              `Good try! Let me say it for you again: ${country.greeting}. Now you try saying ${country.greeting}!`,
-              `Almost there! Listen carefully: ${country.greeting}. Can you say ${country.greeting} like me?`,
-              `Nice effort! Let's practice together: ${country.greeting}. Your turn to say ${country.greeting}!`
-            ],
-            '5-7': [
-              `Good attempt! Let me model the pronunciation: ${country.greeting}. Try to match my pronunciation of ${country.greeting}.`,
-              `Almost got it! Listen to how I say it: ${country.greeting}. Now practice saying ${country.greeting} clearly.`,
-              `Keep trying! Here's how it sounds: ${country.greeting}. Focus on saying ${country.greeting} just like that.`
-            ],
-            '8-12': [
-              `Good effort! Listen to the correct pronunciation: ${country.greeting}. Practice enunciating ${country.greeting} clearly.`,
-              `Close! Pay attention to the pronunciation: ${country.greeting}. Try to replicate the exact sounds of ${country.greeting}.`,
-              `Keep practicing! Here's the proper pronunciation: ${country.greeting}. Focus on accuracy when saying ${country.greeting}.`
-            ]
-          };
-          
-          const messages = encouragementMessages[ageGroup as keyof typeof encouragementMessages];
-          const randomMessage = messages[Math.floor(Math.random() * messages.length)];
-          speak(randomMessage, 'encouragement');
-        }
+            }, 3000);
+          } else {
+            const nextCountry = activity.content.countries[newIndex];
+            const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
+            speak(transition, 'instruction');
+            
+            // Clear previous transcript when moving to new country
+            setVoiceTranscript("");
+            
+            setResponses({
+              ...responses,
+              [activity.id]: { countryIndex: newIndex }
+            });
+          }
+        }, 2500);
       }
     }
   };
 
   const getCountryTransition = (country: any, ageBandGroup: string) => {
     const transitions = {
-      'Japan': {
-        '2-4': `Now let's visit Japan! Japan has beautiful cherry blossoms and yummy sushi! Japanese people say "Konnichiwa" to say hello! Listen: Konnichiwa. Can you say "Konnichiwa" like a Japanese friend?`,
-        '5-7': `Welcome to Japan, the land of the rising sun! Japan is famous for cherry blossoms, sushi, and amazing technology! Japanese people greet each other by saying "Konnichiwa". Listen carefully: Konnichiwa. Now try saying "Konnichiwa"!`,
-        '8-12': `Our adventure takes us to Japan, an island nation known for its rich culture and advanced technology! The traditional Japanese greeting is "Konnichiwa". Listen to the pronunciation: Konnichiwa. Practice saying "Konnichiwa" clearly!`
-      },
       'Thailand': {
         '2-4': `Now let's visit Thailand, the land of smiles! In Thailand, people eat yummy mangoes and say "Sawadee" to be friendly! Try saying "Sawadee" - that's how you say hello there!`,
         '5-7': `Next stop: Thailand, the amazing Land of Smiles! Did you know Thailand has beautiful temples and delicious street food? When you visit Thailand, you greet people by saying "Sawadee"! Can you say "Sawadee" like a real Thai friend?`,
@@ -181,26 +146,16 @@ export default function OnboardingSampleActivities() {
         '5-7': `Next destination: China, home to giant pandas, the Great Wall, and incredible inventions! China has the largest population in the world - that means the most people live there! Chinese people greet each other by saying "Ni hao". Try saying "Ni hao"!`,
         '8-12': `Our adventure takes us to China, a country with an ancient civilization spanning over 4,000 years! China has the world's largest population and gave us inventions like paper, gunpowder, and the compass! The Mandarin greeting is "Ni hao". Practice saying "Ni hao"!`
       },
-      'Brazil': {
-        '2-4': `Let's visit Brazil! Brazil has colorful parties and plays soccer! Brazilian people say "Olá" to say hello! Listen: Olá. Can you say "Olá" like a Brazilian friend?`,
-        '5-7': `¡Vamos ao Brasil! We're heading to Brazil, famous for soccer, carnival, and the Amazon rainforest! Brazilian people greet each other with "Olá". Listen: Olá. Say "Olá" to make Brazilian friends!`,
-        '8-12': `Welcome to Brazil, the largest country in South America! Brazil is home to the Amazon rainforest and has won the World Cup 5 times! The Portuguese greeting is "Olá". Listen carefully: Olá. Let's practice "Olá"!`
-      },
-      'Kenya': {
-        '2-4': `Now let's go to Kenya! Kenya has amazing animals like lions and elephants! Kenyan people say "Jambo" to say hello! Listen: Jambo. Can you say "Jambo" like a Kenyan friend?`,
-        '5-7': `Welcome to Kenya, home to incredible wildlife and safaris! Kenya has lions, elephants, and giraffes roaming free! Kenyan people greet each other with "Jambo". Listen: Jambo. Try saying "Jambo" like a real safari guide!`,
-        '8-12': `Our adventure takes us to Kenya, a country famous for its wildlife conservation and the Great Migration! The Swahili greeting is "Jambo". Listen to the pronunciation: Jambo. Practice saying "Jambo" clearly!`
-      },
       'Egypt': {
-        '2-4': `Let's explore Egypt! Egypt has huge pyramids built by people long, long ago! Egyptian people say "Marhaba" to say hello. Listen: Marhaba. Can you say "Marhaba" like an Egyptian friend?`,
-        '5-7': `Final stop: Egypt, land of the incredible pyramids and mysterious pharaohs! Those amazing pyramids were built 4,500 years ago - that's before your great-great-great grandparents were even born! In Egypt, people say "Marhaba" to greet each other. Listen: Marhaba. Say "Marhaba"!`,
-        '8-12': `Our final destination is Egypt, home to one of the world's oldest civilizations and the magnificent pyramids of Giza! These architectural marvels were constructed 4,500 years ago and remain one of the Seven Wonders of the Ancient World! The Arabic greeting in Egypt is "Marhaba". Listen: Marhaba. Let's practice "Marhaba"!`
+        '2-4': `Let's explore Egypt! Egypt has huge pyramids built by people long, long ago! Egyptian people say "Marhaba" to say hello. Can you say "Marhaba" like an Egyptian friend?`,
+        '5-7': `Final stop: Egypt, land of the incredible pyramids and mysterious pharaohs! Those amazing pyramids were built 4,500 years ago - that's before your great-great-great grandparents were even born! In Egypt, people say "Marhaba" to greet each other. Say "Marhaba"!`,
+        '8-12': `Our final destination is Egypt, home to one of the world's oldest civilizations and the magnificent pyramids of Giza! These architectural marvels were constructed 4,500 years ago and remain one of the Seven Wonders of the Ancient World! The Arabic greeting in Egypt is "Marhaba". Let's practice "Marhaba"!`
       }
     };
 
     const ageGroupKey = ageBandGroup === 'toddler_2_4' ? '2-4' : ageBandGroup === 'junior_5_7' ? '5-7' : '8-12';
     const countryTransitions = transitions[country.name as keyof typeof transitions];
-    return countryTransitions?.[ageGroupKey as '2-4' | '5-7' | '8-12'] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Listen: ${country.greeting}. Now try saying "${country.greeting}"!`;
+    return countryTransitions?.[ageGroupKey as '2-4' | '5-7' | '8-12'] || `Now let's visit ${country.name}! People there say "${country.greeting}" to greet each other. Try saying "${country.greeting}"!`;
   };
 
   const getAlternativeExplanation = (activityType: string, country: any, clickCount: number, ageGroup: string) => {
@@ -277,20 +232,29 @@ export default function OnboardingSampleActivities() {
             { 
               name: "Japan", 
               greeting: "Konnichiwa!",
+              items: "🍣🍣🍣",
+              question: "Look at the yummy sushi rolls! Can you count them with me? Touch each one!",
+              answer: 3,
               funFact: "In Japan, children take off their shoes when they go inside!",
-              celebration: "Wonderful! You said Konnichiwa perfectly! Japanese children are very polite and respectful!"
+              celebration: "Amazing! You counted perfectly! Japanese children love sushi for lunch!"
             },
             { 
               name: "Brazil", 
               greeting: "Olá!",
+              items: "⚽⚽",
+              question: "Brazilian kids love soccer! How many soccer balls do you see?",
+              answer: 2,
               funFact: "In Brazil, kids play soccer on the beach!",
-              celebration: "Wonderful! You said Olá perfectly! Brazilian children love to play and laugh!"
+              celebration: "Wonderful! You're a star counter! Let's play soccer!"
             },
             { 
               name: "Kenya", 
               greeting: "Jambo!",
+              items: "🦁🦁🦁🦁",
+              question: "Wow, look at the lion family! Can you count all the lions?",
+              answer: 4,
               funFact: "In Kenya, children can see real lions on safari!",
-              celebration: "Perfect! You said Jambo like a real safari guide!"
+              celebration: "Perfect! You counted like a real safari guide!"
             }
           ]
         }
@@ -599,7 +563,7 @@ export default function OnboardingSampleActivities() {
     setTimeout(() => {
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. Click the blue voice button to practice saying the greetings with me, or click the green 'I Practiced It!' button when you're ready to get your stamp. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
+          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. Some countries have a green 'I Practiced It!' button to get your stamp, and others have fun counting games where you pick the right number. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
         } else if (ageBand === "junior_5_7") {
           speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right. Some countries have a green 'Get Stamp' button, while others have counting challenges where you pick the correct number. Remember, you can always click the bright orange 'Hear the question' button if you need me to repeat anything.", 'instruction');
         } else if (ageBand === "tween_8_12") {
@@ -615,75 +579,6 @@ export default function OnboardingSampleActivities() {
       // Only using OpenAI voice - no browser TTS to cancel
     };
   }, [ageBand]);
-
-  // Sync voice AI when activity changes (including when user skips)
-  useEffect(() => {
-    if (activities.length === 0 || currentActivityIndex === 0) return; // Skip initial load and first activity
-    
-    const currentActivity = activities[currentActivityIndex];
-    if (!currentActivity) return;
-
-    // Add delay to allow UI to update, then trigger appropriate voice prompt
-    setTimeout(() => {
-      switch (currentActivity.type) {
-        case 'color_match':
-          const colorIndex = responses[currentActivity.id]?.colorIndex || 0;
-          const colorData = currentActivity.content.items[colorIndex];
-          if (colorData) {
-            speak(`Do you see these colors in the ${colorData.country} flag? ${colorData.colors.join(', ')}. When you've found all the colors, tap on the 'Yes, I See These Colors!' button!`, 'instruction');
-          }
-          break;
-        case 'habitat_match':
-          const animalIndex = responses[currentActivity.id]?.animalIndex || 0;
-          const animalData = currentActivity.content.animals[animalIndex];
-          if (animalData) {
-            speak(`Where does this animal live? Look at the animal and choose its home!`, 'instruction');
-          }
-          break;
-        case 'culture_mystery':
-          const mysteryIndex = responses[currentActivity.id]?.mysteryIndex || 0;
-          const mysteryData = currentActivity.content.mysteries[mysteryIndex];
-          if (mysteryData) {
-            speak(`Time for a mystery! I'll give you clues about a country. Use the clues to solve the mystery! Click 'Next Clue' to reveal more hints, or click 'Hear the question' if you need me to repeat anything.`, 'instruction');
-          }
-          break;
-        case 'market_math':
-          const marketIndex = responses[currentActivity.id]?.marketIndex || 0;
-          const marketData = currentActivity.content.markets[marketIndex];
-          if (marketData) {
-            speak(`Shopping in ${marketData.country}! Add up these prices: ${marketData.prices} ${marketData.currency}. What's the total?`, 'instruction');
-          }
-          break;
-        case 'pattern_flags':
-          const patternIndex = responses[currentActivity.id]?.patternIndex || 0;
-          const patternData = currentActivity.content.patterns[patternIndex];
-          if (patternData) {
-            speak(`Complete the flag pattern! Look at the sequence and figure out what comes next. Use the hint to help you!`, 'instruction');
-          }
-          break;
-        case 'budget_planning':
-          const scenarioIndex = responses[currentActivity.id]?.scenarioIndex || 0;
-          const scenarioData = currentActivity.content.scenarios[scenarioIndex];
-          if (scenarioData) {
-            speak(`They have ${scenarioData.budget} in ${scenarioData.country}. Their costs are: ${scenarioData.costs}. ${scenarioData.question}`, 'instruction');
-          }
-          break;
-        case 'passport_game':
-        case 'passport_easy':
-          const countryIndex = responses[currentActivity.id]?.countryIndex || 0;
-          const countryData = currentActivity.content.countries[countryIndex];
-          if (countryData) {
-            speak(`Now let's visit ${countryData.name}! Listen carefully to how they say hello: ${countryData.greeting}. Can you try saying ${countryData.greeting} just like me?`, 'instruction');
-          }
-          break;
-        default:
-          // Fallback to activity's audio prompt
-          if (currentActivity.content.audioPrompt) {
-            speak(currentActivity.content.audioPrompt, 'instruction');
-          }
-      }
-    }, 500); // Short delay to let UI update
-  }, [currentActivityIndex, activities]);
 
   const handleActivityResponse = (response: any) => {
     const activity = activities[currentActivityIndex];
@@ -1270,7 +1165,7 @@ export default function OnboardingSampleActivities() {
               </CardContent>
             </Card>
             <Button
-              onClick={() => speak(`Do you see these colors in the ${colorItem.country} flag? ${colorItem.colors.join(', ')}. When you've found all the colors, tap on the 'Yes, I See These Colors!' button!`)}
+              onClick={() => speak(`Do you see these colors in the ${colorItem.country} flag? ${colorItem.colors.join(', ')}`)}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-colors"
             >

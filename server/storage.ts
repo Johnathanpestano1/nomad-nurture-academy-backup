@@ -22,9 +22,6 @@ import {
   userSubscriptions,
   aiConversations,
   aiMessages,
-  emailWaitlist,
-  conversionFunnel,
-  partialOnboarding,
   type User,
   type UpsertUser,
   type Child,
@@ -63,12 +60,6 @@ import {
   type UsageQuota,
   type AiConversation,
   type AiMessage,
-  type EmailWaitlist,
-  type InsertEmailWaitlist,
-  type ConversionFunnel,
-  type InsertConversionFunnel,
-  type PartialOnboarding,
-  type InsertPartialOnboarding,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gte, lte } from "drizzle-orm";
@@ -187,20 +178,6 @@ export interface IStorage {
   // Legacy operations (for backward compatibility)
   getLearningModules(subject?: string, gradeLevel?: string): Promise<CurriculumModule[]>;
   getLearningModule(id: string): Promise<CurriculumModule | undefined>;
-
-  // Email waitlist operations
-  addToEmailWaitlist(data: InsertEmailWaitlist): Promise<EmailWaitlist>;
-  getEmailWaitlist(email?: string): Promise<EmailWaitlist[]>;
-  markEmailConverted(email: string, userId: string): Promise<void>;
-
-  // Conversion funnel tracking
-  trackConversionStep(data: InsertConversionFunnel): Promise<ConversionFunnel>;
-  getConversionFunnel(sessionId?: string, email?: string): Promise<ConversionFunnel[]>;
-
-  // Partial onboarding operations
-  savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding>;
-  updatePartialOnboarding(sessionId: string, updates: Partial<InsertPartialOnboarding>): Promise<PartialOnboarding | undefined>;
-  getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -829,9 +806,6 @@ class MemoryStorage implements IStorage {
   private portfolios: Map<string, Portfolio> = new Map();
   private recommendations: Map<string, Recommendation> = new Map();
   private standardsMaps: Map<string, StandardsMap> = new Map();
-  private emailWaitlistMap: Map<string, EmailWaitlist> = new Map();
-  private conversionFunnelMap: Map<string, ConversionFunnel> = new Map();
-  private partialOnboardingMap: Map<string, PartialOnboarding> = new Map();
 
   // User operations
   async getUser(id: string): Promise<User | undefined> {
@@ -1320,94 +1294,19 @@ class MemoryStorage implements IStorage {
       }
     ];
   }
-
-  // Email waitlist operations (memory-based)
-  async addToEmailWaitlist(data: InsertEmailWaitlist): Promise<EmailWaitlist> {
-    const emailEntry: EmailWaitlist = {
-      ...data,
-      id: `email_${Date.now()}`,
-      status: 'pending',
-      convertedUserId: null,
-      convertedAt: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.emailWaitlistMap.set(emailEntry.id, emailEntry);
-    console.log(`✓ Email added to waitlist: ${data.email}`);
-    return emailEntry;
-  }
-
-  async getEmailWaitlist(email?: string): Promise<EmailWaitlist[]> {
-    const entries = Array.from(this.emailWaitlistMap.values());
-    if (email) {
-      return entries.filter(entry => entry.email === email);
-    }
-    return entries.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  async markEmailConverted(email: string, userId: string): Promise<void> {
-    const entry = Array.from(this.emailWaitlistMap.values()).find(e => e.email === email);
-    if (entry) {
-      entry.status = 'converted';
-      entry.convertedUserId = userId;
-      entry.convertedAt = new Date();
-      entry.updatedAt = new Date();
-      this.emailWaitlistMap.set(entry.id, entry);
-    }
-  }
-
-  // Conversion funnel tracking (memory-based)
-  async trackConversionStep(data: InsertConversionFunnel): Promise<ConversionFunnel> {
-    const funnelEntry: ConversionFunnel = {
-      ...data,
-      id: `funnel_${Date.now()}`,
-      createdAt: new Date(),
-    };
-    this.conversionFunnelMap.set(funnelEntry.id, funnelEntry);
-    return funnelEntry;
-  }
-
-  async getConversionFunnel(sessionId?: string, email?: string): Promise<ConversionFunnel[]> {
-    let entries = Array.from(this.conversionFunnelMap.values());
-    if (sessionId) {
-      entries = entries.filter(entry => entry.sessionId === sessionId);
-    }
-    if (email) {
-      entries = entries.filter(entry => entry.email === email);
-    }
-    return entries.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  // Partial onboarding operations (memory-based)
-  async savePartialOnboarding(data: InsertPartialOnboarding): Promise<PartialOnboarding> {
-    const partialEntry: PartialOnboarding = {
-      ...data,
-      id: `partial_${Date.now()}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.partialOnboardingMap.set(partialEntry.id, partialEntry);
-    return partialEntry;
-  }
-
-  async getPartialOnboarding(sessionId?: string, email?: string): Promise<PartialOnboarding | undefined> {
-    const entries = Array.from(this.partialOnboardingMap.values());
-    if (sessionId && email) {
-      return entries.find(entry => entry.sessionId === sessionId && entry.email === email);
-    } else if (sessionId) {
-      return entries.find(entry => entry.sessionId === sessionId);
-    } else if (email) {
-      return entries.find(entry => entry.email === email);
-    }
-    return undefined;
-  }
 }
 
 // Switch to database storage when available
 let storageInstance: IStorage;
 
-// Temporarily use memory storage for testing Slack notifications
-console.log("⚠ Using memory storage for testing");
-storageInstance = new MemoryStorage();
+try {
+  // Try to use database storage
+  storageInstance = new DatabaseStorage();
+  console.log("✓ Using database storage");
+} catch (error) {
+  // Fall back to memory storage
+  console.warn("⚠ Database not available, using memory storage:", (error as Error).message);
+  storageInstance = new MemoryStorage();
+}
 
 export const storage = storageInstance;

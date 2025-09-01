@@ -32,11 +32,7 @@ import {
   pricingPlans,
   subscriptionDiscounts,
   userSubscriptions,
-  billingTransactions,
-  childProfiles,
-  aiInteractions,
-  aiUsage,
-  aiConversations
+  billingTransactions
 } from "@shared/schema";
 import { eq, and, sql, desc, gte } from "drizzle-orm";
 import { z } from "zod";
@@ -48,7 +44,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-07-30.basil",
+  apiVersion: "2023-10-16",
 });
 import { Router } from 'express';
 import { CurriculumImporter } from './contentImporter';
@@ -1049,7 +1045,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate subject progress
       const subjectMap = new Map();
       progressData.forEach(progress => {
-        const subject = 'General'; // activityProgress doesn't have subjectArea
+        const subject = progress.subjectArea || 'General';
         if (!subjectMap.has(subject)) {
           subjectMap.set(subject, { total: 0, completed: 0 });
         }
@@ -1070,7 +1066,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         overallProgress,
         lessonsCompleted: completedActivities,
         totalLessons: totalActivities,
-        timeSpentMinutes: progressData.reduce((sum, p) => sum + (p.timeSpent || 0), 0),
+        timeSpentMinutes: progressData.reduce((sum, p) => sum + (p.timeSpentMinutes || 0), 0),
         averageScore: progressData.length > 0 
           ? Math.round(progressData.reduce((sum, p) => sum + (p.score || 0), 0) / progressData.length)
           : 0,
@@ -1498,125 +1494,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Email waitlist capture
-  app.post('/api/email-capture', async (req, res) => {
-    try {
-      const { email, source, ageBand, sessionId, utmParams } = req.body;
-      
-      // Get user agent and IP for analytics
-      const userAgent = req.headers['user-agent'] || '';
-      const ipAddress = req.ip || req.connection.remoteAddress || '';
-      const referrer = req.headers['referer'] || '';
-
-      const waitlistData = {
-        email,
-        source: source || 'onboarding',
-        ageBand,
-        utmSource: utmParams?.utm_source,
-        utmMedium: utmParams?.utm_medium,
-        utmCampaign: utmParams?.utm_campaign,
-        referrer,
-        userAgent,
-        ipAddress,
-      };
-
-      // Save to waitlist database
-      await storage.addToEmailWaitlist(waitlistData);
-
-      // Track conversion funnel step
-      if (sessionId) {
-        await storage.trackConversionStep({
-          sessionId,
-          email,
-          step: 'email_capture',
-          ageBand,
-          source: source || 'onboarding',
-          data: {
-            utm_params: utmParams,
-            user_agent: userAgent,
-          },
-        });
-      }
-
-      // Send Slack notification
-      try {
-        const { notifyEmailCapture } = await import('./utils/slack-notifications');
-        await notifyEmailCapture({
-          email,
-          ageBand,
-          source: source || 'onboarding',
-          sessionId,
-          utmParams,
-        });
-      } catch (slackError) {
-        console.error('Failed to send Slack notification:', slackError);
-        // Don't fail the email capture if Slack fails
-      }
-
-      res.json({ success: true, message: 'Email captured successfully' });
-    } catch (error) {
-      console.error('Error capturing email:', error);
-      res.status(500).json({ message: 'Failed to capture email' });
-    }
-  });
-
-  // Partial onboarding save
-  app.post('/api/onboarding/save-partial', async (req, res) => {
-    try {
-      const { sessionId, currentStep, data, progress } = req.body;
-
-      const partialData = {
-        sessionId,
-        currentStep,
-        data: data || {},
-        progress: progress || 0,
-        email: data?.email,
-        ageBand: data?.ageBand,
-      };
-
-      await storage.savePartialOnboarding(partialData);
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Error saving partial onboarding:', error);
-      res.status(500).json({ message: 'Failed to save progress' });
-    }
-  });
-
-  // Get partial onboarding data
-  app.get('/api/onboarding/partial/:sessionId', async (req, res) => {
-    try {
-      const { sessionId } = req.params;
-      const data = await storage.getPartialOnboarding(sessionId);
-      
-      res.json({ data: data || null });
-    } catch (error) {
-      console.error('Error getting partial onboarding:', error);
-      res.status(500).json({ message: 'Failed to get progress' });
-    }
-  });
-
   // Onboarding tracking routes
   app.post('/api/onboarding/track', async (req, res) => {
     try {
       const { sessionId, event, data, timestamp } = req.body;
 
-      // Save to conversion funnel
-      await storage.trackConversionStep({
-        sessionId,
-        email: data?.email,
-        step: event,
-        ageBand: data?.ageBand,
-        source: data?.source || 'onboarding',
-        timeSpent: data?.timeSpent,
-        data: {
-          activities_completed: data?.activities || [],
-          responses: data?.responses,
-          user_agent: req.headers['user-agent'],
-        },
-      });
-
-      // Log tracking event (backwards compatibility)
+      // Log tracking event (in-memory for now)
       console.log(`✅ Onboarding tracking: ${sessionId}`, {
         event,
         step: data?.step || 'landing',

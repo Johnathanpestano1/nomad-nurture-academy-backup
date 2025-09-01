@@ -43,11 +43,8 @@ export class CloudSpeechAdapter implements VoiceAdapter {
     if (this.websocket) {
       this.websocket.close();
     }
-    if (this.audioContext && this.audioContext.state !== 'closed') {
-      this.audioContext.close().catch(err => {
-        console.warn('AudioContext already closed or error closing:', err);
-      });
-      this.audioContext = undefined;
+    if (this.audioContext) {
+      this.audioContext.close();
     }
   }
 
