@@ -77,7 +77,7 @@ export default function Pricing() {
         const siblingDiscountAmount = afterTermDiscount * (siblingDiscountPercentage / 100);
         const totalDiscount = termDiscountAmount + siblingDiscountAmount;
         const finalAmount = subtotal - totalDiscount;
-        const effectiveMonthlyRate = finalAmount / months;
+        const effectiveMonthlyRate = finalAmount / months / childrenCount;
         
         setPricingData({
           explorer: {
@@ -239,7 +239,7 @@ export default function Pricing() {
                 </div>
                 {billingPeriod !== 'monthly' && (
                   <div className="text-sm text-gray-500 mt-1">
-                    (${pricingData.globalCitizen.effectiveMonthlyRate}/month)
+                    (${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child)
                   </div>
                 )}
                 {pricingData.globalCitizen.totalDiscount > 0 && (
@@ -342,9 +342,14 @@ export default function Pricing() {
                       </div>
                       <div className="text-sm text-gray-500">
                         {billingPeriod !== 'monthly' && (
-                          <>That's only ${pricingData.globalCitizen.effectiveMonthlyRate}/month</>
+                          <>That's only ${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child</>
                         )}
-                        {childrenCount > 1 && ` for ${childrenCount} children`}
+                        {childrenCount > 1 && billingPeriod !== 'monthly' && (
+                          <> (${(pricingData.globalCitizen.finalAmount / (
+                            billingPeriod === '3-months' ? 3 : 
+                            billingPeriod === '6-months' ? 6 : 12
+                          )).toFixed(2)}/month total)</>
+                        )}
                       </div>
                       {(pricingData.globalCitizen.siblingDiscount.percentage > 0 || 
                         pricingData.globalCitizen.termDiscount.percentage > 0) && (
