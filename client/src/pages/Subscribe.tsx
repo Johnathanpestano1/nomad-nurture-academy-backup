@@ -34,6 +34,20 @@ export default function Subscribe() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [childrenCount, setChildrenCount] = useState(1); // TODO: Get actual children count
   
+  // Handle Explorer (free) plan
+  useEffect(() => {
+    if (plan === 'explorer') {
+      toast({
+        title: 'Explorer Plan is Free!',
+        description: 'No payment needed for the Explorer plan. Redirecting to dashboard...',
+        variant: 'default'
+      });
+      setTimeout(() => {
+        setLocation('/dashboard');
+      }, 1500);
+    }
+  }, [plan, setLocation, toast]);
+  
   // Redirect to sign in if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {

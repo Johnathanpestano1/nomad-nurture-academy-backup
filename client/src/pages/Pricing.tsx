@@ -120,7 +120,12 @@ export default function Pricing() {
   }, [childrenCount, billingPeriod]);
 
   const handleSubscribe = (plan: string) => {
-    setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
+    if (plan === 'explorer') {
+      // For free plan, redirect to signup/dashboard
+      setLocation('/dashboard');
+    } else {
+      setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
+    }
   };
 
   return (
