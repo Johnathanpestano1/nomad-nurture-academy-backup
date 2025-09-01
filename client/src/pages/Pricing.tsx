@@ -50,7 +50,8 @@ export default function Pricing() {
       setIsLoading(true);
       try {
         // Calculate locally for immediate feedback
-        const baseMonthlyRate = 3750; // $37.50 per child per month
+        const baseMonthlyRateCents = 3750; // $37.50 per child per month (in cents)
+        const baseMonthlyRateDollars = baseMonthlyRateCents / 100; // Convert to dollars
         
         // Calculate billing period multiplier and discount
         let months = 1;
@@ -66,14 +67,14 @@ export default function Pricing() {
         // Calculate sibling discount
         const siblingDiscountPercentage = childrenCount > 1 ? Math.min((childrenCount - 1) * 5, 20) : 0;
         
-        // Calculate totals for Global Citizen
-        const subtotal = baseMonthlyRate * childrenCount * months;
-        const termDiscountAmount = Math.round(subtotal * (termDiscount / 100));
+        // Calculate totals for Global Citizen (in dollars)
+        const subtotal = baseMonthlyRateDollars * childrenCount * months;
+        const termDiscountAmount = subtotal * (termDiscount / 100);
         const afterTermDiscount = subtotal - termDiscountAmount;
-        const siblingDiscountAmount = Math.round(afterTermDiscount * (siblingDiscountPercentage / 100));
+        const siblingDiscountAmount = afterTermDiscount * (siblingDiscountPercentage / 100);
         const totalDiscount = termDiscountAmount + siblingDiscountAmount;
         const finalAmount = subtotal - totalDiscount;
-        const effectiveMonthlyRate = Math.round(finalAmount / months);
+        const effectiveMonthlyRate = finalAmount / months;
         
         setPricingData({
           explorer: {
@@ -94,8 +95,8 @@ export default function Pricing() {
             planName: 'global-citizen',
             childrenCount,
             billingPeriod,
-            baseCostPerChild: baseMonthlyRate,
-            baseCostTotal: baseMonthlyRate * childrenCount,
+            baseCostPerChild: baseMonthlyRateDollars,
+            baseCostTotal: baseMonthlyRateDollars * childrenCount,
             subtotal: subtotal,
             siblingDiscount: { percentage: siblingDiscountPercentage, amount: siblingDiscountAmount },
             termDiscount: { percentage: termDiscount, amount: termDiscountAmount },
