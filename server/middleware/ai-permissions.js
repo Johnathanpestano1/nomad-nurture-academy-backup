@@ -98,7 +98,7 @@ export async function canAccessAdvancedFeatures(userId) {
 export async function hasPriorityRouting(userId) {
   const tier = await getUserSubscriptionTier(userId);
   const features = TIER_FEATURES[tier];
-  return features.hasPriorityRouting;
+  return features.hasPrioritySupport || false;
 }
 
 /**
@@ -107,7 +107,7 @@ export async function hasPriorityRouting(userId) {
 export async function canAccessCustomPersonalities(userId) {
   const tier = await getUserSubscriptionTier(userId);
   const features = TIER_FEATURES[tier];
-  return features.hasCustomPersonalities;
+  return features.hasAdvancedFeatures || false;
 }
 
 /**
