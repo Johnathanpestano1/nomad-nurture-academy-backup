@@ -348,8 +348,8 @@ export default function OnboardingSampleActivities() {
         title: "🕵️🌎 Culture Detective",
         type: "culture_mystery",
         content: {
-          instruction: "Solve cultural mysteries using clues!",
-          audioPrompt: "Detective! We have mysterious clues from around the world! Can you use your detective skills to figure out which country each mystery is about? Listen carefully to each clue!",
+          instruction: "Solve cultural mysteries using clues! You can reveal clues one by one, or if you think you know the answer early, click 'I Know the Answer!' to guess right away!",
+          audioPrompt: "Detective! We have mysterious clues from around the world! Can you use your detective skills to figure out which country each mystery is about? Listen carefully to each clue, and if you think you know the answer early, you can guess right away!",
           xpReward: 100,
           mysteries: [
             {
@@ -476,8 +476,8 @@ export default function OnboardingSampleActivities() {
         title: "🕵️🌎 Culture Detective",
         type: "culture_mystery",
         content: {
-          instruction: "Solve cultural mysteries using clues!",
-          audioPrompt: "Detective, we need your expertise! Use these mysterious clues about food, landmarks, animals, and traditions to identify secret countries. Each clue brings you closer to solving the mystery. Think carefully and use your world knowledge!",
+          instruction: "Solve cultural mysteries using clues! You can reveal clues one by one, or if you think you know the answer early, click 'I Know the Answer!' to guess right away!",
+          audioPrompt: "Detective, we need your expertise! Use these mysterious clues about food, landmarks, animals, and traditions to identify secret countries. Each clue brings you closer to solving the mystery. Think carefully and use your world knowledge! If you're confident early, you can guess right away!",
           xpReward: 100,
           mysteries: [
             {
