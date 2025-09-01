@@ -101,7 +101,7 @@ export default function OnboardingLanding() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,_rgba(120,119,198,0.05)_0%,_transparent_50%)]"></div>
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,_rgba(255,184,0,0.05)_0%,_transparent_50%)]"></div>
         </div>
-
+        
         <div className="relative container mx-auto px-4 pt-8 sm:pt-12 pb-16 sm:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -215,8 +215,8 @@ export default function OnboardingLanding() {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl font-bold text-center mb-12">Why Nomad Families Choose Us</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <motion.div
                 key={index}
@@ -258,12 +258,12 @@ export default function OnboardingLanding() {
               <span className="text-green-600">247 families</span> playing right now
             </span>
           </div>
-
+          
           <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             3 Free Adventures Await You
           </h2>
           <p className="text-xl text-gray-600">No signup needed • Instant play • Real rewards</p>
-
+          
           {/* Progress Incentive */}
           <div className="max-w-md mx-auto mt-6">
             <div className="flex items-center justify-between text-sm mb-2">
@@ -473,7 +473,7 @@ export default function OnboardingLanding() {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl font-bold text-center mb-12">What Nomad Families Say</h2>
-
+          
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.map((testimonial, index) => (
               <motion.div
@@ -518,7 +518,7 @@ export default function OnboardingLanding() {
           <p className="text-xl mb-8 opacity-90">
             Try 3 activities free, then get 14 days free trial when you sign up
           </p>
-
+          
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
             <Button 
               onClick={handleStartJourney}
