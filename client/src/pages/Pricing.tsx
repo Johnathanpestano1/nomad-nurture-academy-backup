@@ -36,7 +36,7 @@ export default function Pricing() {
     const calculatePricing = async () => {
       setIsLoading(true);
       try {
-        const [explorerResult, globalCitizenResult] = await Promise.all([
+        const [explorerResponse, globalCitizenResponse] = await Promise.all([
           apiRequest('POST', '/api/pricing/calculate', {
             planName: 'explorer',
             childrenCount,
@@ -47,7 +47,10 @@ export default function Pricing() {
             childrenCount,
             billingPeriod
           })
-        ]) as unknown as [PricingResult, PricingResult];
+        ]);
+
+        const explorerResult = await explorerResponse.json() as PricingResult;
+        const globalCitizenResult = await globalCitizenResponse.json() as PricingResult;
 
         setPricingData({
           explorer: explorerResult,
