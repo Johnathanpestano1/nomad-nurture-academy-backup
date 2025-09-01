@@ -10,15 +10,29 @@ import Footer from '@/components/layout/footer';
 import { apiRequest } from '@/lib/queryClient';
 
 interface PricingResult {
-  baseCost: number;
-  additionalChildrenCost: number;
+  planName: string;
+  childrenCount: number;
+  billingPeriod: string;
+  baseCostPerChild: number;
+  baseCostTotal: number;
   subtotal: number;
-  siblingDiscount: number;
-  upfrontDiscount: number;
+  siblingDiscount: {
+    percentage: number;
+    amount: number;
+  };
+  termDiscount: {
+    percentage: number;
+    amount: number;
+  };
   totalDiscount: number;
   finalAmount: number;
-  monthlyEquivalent: number;
-  appliedDiscounts: string[];
+  effectiveMonthlyRate: number;
+  appliedDiscounts: Array<{
+    type: string;
+    description: string;
+    percentage: number;
+    amount: number;
+  }>;
 }
 
 export default function Pricing() {
@@ -197,7 +211,7 @@ export default function Pricing() {
                 ) : (
                   <>
                     <span className="text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
-                      ${pricingData.globalCitizen.monthlyEquivalent}
+                      ${pricingData.globalCitizen.effectiveMonthlyRate}
                     </span>
                     <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
                       per child/month
