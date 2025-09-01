@@ -817,41 +817,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const { planName, childrenCount, billingPeriod } = req.body;
 
-      // For demo users, return a mock successful subscription
-      if (userId === 'demo-user-123') {
-        console.log('Demo subscription creation - returning mock success');
-        return res.json({
-          subscriptionId: 'sub_demo_123',
-          clientSecret: 'pi_demo_secret_123',
-          status: 'trialing',
-          trialEndDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-          planName,
-          childrenCount,
-          billingPeriod,
-          amount: 3200 // Mock amount in cents
-        });
-      }
-
       // Calculate pricing using in-memory data
       const plans = [
-        { 
-          id: 'free',
-          name: 'free',
-          displayName: 'Free',
-          description: 'Free plan',
-          pricePerChildUsd: '0.00',
-          includedChildren: 1,
-          features: {}
-        },
-        { 
-          id: 'pro',
-          name: 'pro',
-          displayName: 'Pro',
-          description: 'Pro plan',
-          pricePerChildUsd: '16.00',
-          includedChildren: 1,
-          features: {}
-        }
+        { name: 'free', basePriceUsd: 0, additionalChildPriceUsd: 0 },
+        { name: 'pro', basePriceUsd: 1600, additionalChildPriceUsd: 0 }
       ];
       const discounts = [
         { discountType: 'sibling', discountValue: 5, isActive: true },
@@ -859,34 +828,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { discountType: 'upfront', billingPeriod: 'semi_annual', discountValue: 15, isActive: true },
         { discountType: 'upfront', billingPeriod: 'annual', discountValue: 20, isActive: true }
       ];
-      const calculator = new PricingCalculator(plans, discounts);
+      const plansMap = new Map(plans.map(p => [p.name, {
+        id: p.name,
+        name: p.name,
+        displayName: p.name,
+        description: '',
+        basePriceUsd: p.basePriceUsd,
+        includedChildren: 1,
+        additionalChildPriceUsd: p.additionalChildPriceUsd,
+        features: {}
+      }]));
+      const calculator = new PricingCalculator(plansMap, discounts);
       const pricing = calculator.calculate({ planName, childrenCount, billingPeriod });
 
       // Get or create Stripe customer
-      let user, customerId;
-      
-      if (userId === 'demo-user-123') {
-        // For demo user, use mock data
-        user = { 
-          id: 'demo-user-123', 
-          email: 'demo@example.com', 
-          name: 'Demo Parent',
-          stripeCustomerId: null 
-        };
-        customerId = 'cus_demo_customer_123'; // Mock customer ID for demo
-      } else {
-        user = await storage.getUser(userId);
-        customerId = user?.stripeCustomerId;
+      const user = await storage.getUser(userId);
+      let customerId = user?.stripeCustomerId;
 
-        if (!customerId) {
-          const customer = await stripe.customers.create({
-            email: user?.email || undefined,
-            metadata: { userId }
-          });
-          customerId = customer.id;
-          // Update user with Stripe customer ID
-          await storage.updateUser(userId, { stripeCustomerId: customerId });
-        }
+      if (!customerId) {
+        const customer = await stripe.customers.create({
+          email: user?.email || undefined,
+          metadata: { userId }
+        });
+        customerId = customer.id;
+        // Update user with Stripe customer ID
+        await storage.updateUser(userId, { stripeCustomerId: customerId });
       }
 
       // Create Stripe subscription
@@ -899,78 +865,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { interval, interval_count } = intervalMap[billingPeriod as keyof typeof intervalMap];
 
-      // Create a product and price first, then use them in the subscription
-      const product = await stripe.products.create({
-        name: `Nomad Nurture Academy - ${planName}`,
-        description: `${childrenCount} children, ${billingPeriod} billing`
-      });
-
-      const price = await stripe.prices.create({
-        currency: 'usd',
-        product: product.id,
-        unit_amount: pricing.finalAmount,
-        recurring: { interval, interval_count }
-      });
-
       const subscription = await stripe.subscriptions.create({
         customer: customerId,
-        items: [{ price: price.id }],
+        items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: `Nomad Nurture Academy - ${planName}`,
+              description: `${childrenCount} children, ${billingPeriod} billing`
+            },
+            unit_amount: pricing.finalAmount,
+            recurring: { interval, interval_count }
+          }
+        }],
         trial_period_days: planName !== 'free' ? 14 : undefined,
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent']
       });
 
-      // Save subscription to database (skip for demo user since using memory storage)
-      if (userId !== 'demo-user-123') {
-        const plan = plans.find(p => p.name === planName);
-        if (plan) {
-          await db.insert(userSubscriptions).values({
-            userId,
-            pricingPlanId: plan.id,
-            childrenCount,
-            billingPeriod,
-            baseAmountUsd: pricing.subtotal,
-            discountAmountUsd: pricing.totalDiscount,
-            finalAmountUsd: pricing.finalAmount,
-            status: 'trialing',
-            trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-            currentPeriodStart: new Date(),
-            currentPeriodEnd: new Date(Date.now() + (billingPeriod === 'annual' ? 365 : 30) * 24 * 60 * 60 * 1000),
-            stripeSubscriptionId: subscription.id,
-            appliedDiscounts: pricing.appliedDiscounts
-          });
-        }
+      // Save subscription to database
+      const plan = plans.find(p => p.name === planName);
+      if (plan) {
+        await db.insert(userSubscriptions).values({
+          userId,
+          pricingPlanId: plan.id,
+          childrenCount,
+          billingPeriod,
+          baseAmountUsd: pricing.subtotal,
+          discountAmountUsd: pricing.totalDiscount,
+          finalAmountUsd: pricing.finalAmount,
+          status: 'trialing',
+          trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+          currentPeriodStart: new Date(),
+          currentPeriodEnd: new Date(Date.now() + (billingPeriod === 'annual' ? 365 : 30) * 24 * 60 * 60 * 1000),
+          stripeSubscriptionId: subscription.id,
+          appliedDiscounts: pricing.appliedDiscounts
+        });
       }
 
-      // Send Slack notification for subscription (skip for demo user since we can't access Slack in demo)
-      if (userId !== 'demo-user-123') {
-        try {
-          const { notifySubscription } = await import('./utils/slack-notifications');
-          
-          await notifySubscription({
-            email: user?.email || 'Unknown',
-            username: user?.name || undefined,
-            subscriptionType: planName === 'free' ? 'free' : 'paid',
-            planName: planName,
-            billingPeriod: billingPeriod,
-            amount: pricing.finalAmount,
-            currency: 'usd',
-            stripeCustomerId: customerId,
-            stripeSubscriptionId: subscription.id,
-            trial: {
-              enabled: planName !== 'free',
-              endDate: planName !== 'free' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : undefined,
-            },
-            customerInfo: {
-              name: user?.name || undefined,
-              userId: userId,
-              signupSource: 'subscription_page',
-            },
-          });
-        } catch (slackError) {
-          console.error('Failed to send Slack subscription notification:', slackError);
-          // Don't fail the subscription if Slack fails
-        }
+      // Send Slack notification for subscription
+      try {
+        const { notifySubscription } = await import('./utils/slack-notifications');
+        const user = await storage.getUser(userId);
+        
+        await notifySubscription({
+          email: user?.email || 'Unknown',
+          username: user?.name || undefined,
+          subscriptionType: planName === 'free' ? 'free' : 'paid',
+          planName: planName,
+          billingPeriod: billingPeriod,
+          amount: pricing.finalAmount,
+          currency: 'usd',
+          stripeCustomerId: customerId,
+          stripeSubscriptionId: subscription.id,
+          trial: {
+            enabled: planName !== 'free',
+            endDate: planName !== 'free' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : undefined,
+          },
+          customerInfo: {
+            name: user?.name || undefined,
+            userId: userId,
+            signupSource: 'subscription_page',
+          },
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack subscription notification:', slackError);
+        // Don't fail the subscription if Slack fails
       }
 
       res.json({
@@ -987,19 +947,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-
-      // For demo users, return mock subscription info
-      if (userId === 'demo-user-123') {
-        return res.json({
-          plan: 'pro',
-          status: 'trialing',
-          trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-          billingPeriod: 'monthly',
-          childrenCount: 2,
-          finalAmount: 3200
-        });
-      }
 
       const [subscription] = await db.select()
         .from(userSubscriptions)

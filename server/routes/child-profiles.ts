@@ -107,13 +107,7 @@ export function registerChildProfileRoutes(app: Express) {
       const userId = req.user.claims.sub;
       const includeArchived = req.query.includeArchived === 'true';
       
-      // Check if we're in demo mode by looking at the user ID
-      if (userId === 'demo-user-123') {
-        const demoChildren = demoStorage.getChildren(userId, includeArchived);
-        return res.json(demoChildren);
-      }
-      
-      // Try database first for real users
+      // Try database first
       try {
         const children = await storage.getChildren(userId, includeArchived);
         res.json(children);
@@ -121,7 +115,7 @@ export function registerChildProfileRoutes(app: Express) {
         // If database is disabled, return demo children
         if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
           console.log('Database unavailable, returning demo children');
-          const demoChildren = demoStorage.getChildren(userId, includeArchived);
+          const demoChildren = demoStorage.getChildren(userId);
           return res.json(demoChildren);
         }
         throw dbError;
