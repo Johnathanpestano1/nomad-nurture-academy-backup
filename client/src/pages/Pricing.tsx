@@ -3,7 +3,6 @@ import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
 import { Check, ArrowRight, Globe2, Users, Brain, BookOpen, Trophy, WifiOff, Star } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
@@ -38,7 +37,7 @@ interface PricingResult {
 export default function Pricing() {
   const [, setLocation] = useLocation();
   const [childrenCount, setChildrenCount] = useState(1);
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('annual');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly'>('monthly'); // Simplified to monthly only
   const [pricingData, setPricingData] = useState<{
     explorer: PricingResult;
     globalCitizen: PricingResult;
@@ -92,14 +91,14 @@ export default function Pricing() {
             planName: 'global-citizen',
             childrenCount,
             billingPeriod,
-            baseCostPerChild: 1280,
-            baseCostTotal: 1280 * childrenCount,
-            subtotal: 1280 * childrenCount * 12,
+            baseCostPerChild: 3750,
+            baseCostTotal: 3750 * childrenCount,
+            subtotal: 3750 * childrenCount,
             siblingDiscount: { percentage: childrenCount > 1 ? 5 : 0, amount: 0 },
-            termDiscount: { percentage: billingPeriod === 'annual' ? 20 : 0, amount: 0 },
+            termDiscount: { percentage: 0, amount: 0 },
             totalDiscount: 0,
-            finalAmount: 1280 * childrenCount * 12,
-            effectiveMonthlyRate: 1280,
+            finalAmount: 3750 * childrenCount,
+            effectiveMonthlyRate: 3750,
             appliedDiscounts: []
           }
         });
@@ -157,23 +156,17 @@ export default function Pricing() {
             </div>
           </div>
 
-          {/* Billing Toggle */}
-          <div className="flex items-center justify-center gap-4 p-4 bg-white rounded-lg border max-w-md mx-auto">
-            <span className={`text-sm font-medium ${billingPeriod === 'monthly' ? 'text-primary-purple' : 'text-gray-500'}`} data-testid="text-monthly-billing">
-              Monthly
-            </span>
-            <Switch
-              checked={billingPeriod === 'annual'}
-              onCheckedChange={(checked) => setBillingPeriod(checked ? 'annual' : 'monthly')}
-              data-testid="switch-billing-period"
-            />
-            <span className={`text-sm font-medium ${billingPeriod === 'annual' ? 'text-primary-purple' : 'text-gray-500'}`} data-testid="text-annual-billing">
-              Annual
-              {billingPeriod === 'annual' && (
-                <Badge className="ml-2 bg-green-100 text-green-800" data-testid="badge-save-20">Save 20%</Badge>
-              )}
-            </span>
-          </div>
+          {/* Sibling Discount Info */}
+          {childrenCount > 1 && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 max-w-md mx-auto">
+              <p className="text-green-700 text-center">
+                <Badge className="bg-green-100 text-green-800 mr-2">
+                  {Math.min((childrenCount - 1) * 5, 20)}% Sibling Discount
+                </Badge>
+                Applied for {childrenCount} children
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Pricing Cards */}
@@ -245,11 +238,11 @@ export default function Pricing() {
                       ${pricingData.globalCitizen.effectiveMonthlyRate}
                     </span>
                     <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
-                      per child/month
+                      {childrenCount === 1 ? 'per month' : `total/month for ${childrenCount} children`}
                     </span>
-                    {billingPeriod === 'annual' && pricingData.globalCitizen.totalDiscount > 0 && (
+                    {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
                       <div className="text-sm text-green-600 mt-1" data-testid="text-global-citizen-savings">
-                        Save ${pricingData.globalCitizen.totalDiscount.toFixed(2)} annually
+                        {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
                       </div>
                     )}
                   </>

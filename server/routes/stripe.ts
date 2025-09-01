@@ -17,24 +17,17 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2023-10-16' })
   : null;
 
-// Stripe Price IDs for different billing cycles
-// These would be created in the Stripe Dashboard for Global Citizen plan
+// Stripe Price IDs for Global Citizen plan
 const STRIPE_PRICE_IDS = {
-  monthly: process.env.STRIPE_PRICE_MONTHLY || 'price_monthly_test',
-  quarterly: process.env.STRIPE_PRICE_QUARTERLY || 'price_quarterly_test',  
-  biannual: process.env.STRIPE_PRICE_BIANNUAL || 'price_biannual_test',
-  annual: process.env.STRIPE_PRICE_ANNUAL || 'price_annual_test'
+  monthly: process.env.STRIPE_PRICE_MONTHLY || 'price_global_citizen_monthly'
 };
 
-// Base price per month in cents (1600 = $16.00)
-const BASE_PRICE_CENTS = 1600;
+// Base price per month in cents (3750 = $37.50)
+const BASE_PRICE_CENTS = 3750;
 
-// Billing cycle configurations
+// Simplified to monthly billing only
 const BILLING_CYCLES = {
-  monthly: { months: 1, discount: 0 },
-  quarterly: { months: 3, discount: 5 },
-  biannual: { months: 6, discount: 10 },
-  annual: { months: 12, discount: 20 }
+  monthly: { months: 1, discount: 0 }
 };
 
 // Calculate price with discounts

@@ -556,11 +556,12 @@ export const subscriptionDiscounts = pgTable("subscription_discounts", {
 export const userSubscriptions = pgTable("user_subscriptions", {
   id: varchar("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
-  stripeSubscriptionId: varchar("stripe_subscription_id"),
-  status: varchar("status").notNull(), // active, cancelled, past_due, trialing
+  planId: varchar("plan_id").notNull(), // 'explorer' | 'global_citizen'
+  stripeSubscriptionId: varchar("stripe_subscription_id").unique(),
+  stripeCustomerId: varchar("stripe_customer_id"),
+  status: varchar("status").notNull(), // 'active', 'canceled', 'past_due', 'unpaid'
   trialEndsAt: timestamp("trial_ends_at"),
-  billingPeriod: varchar("billing_period").notNull(), // month, quarter, semi-annual, annual
+  billingPeriod: varchar("billing_period").default("monthly"), // Simplified to monthly
   childrenCount: integer("children_count").default(1),
   baseAmountUsd: numeric("base_amount_usd").notNull(), // Base cost before discounts
   siblingDiscountPercent: numeric("sibling_discount_percent").default("0"), // Applied sibling discount %

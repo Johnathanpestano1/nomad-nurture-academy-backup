@@ -571,10 +571,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { planName, childrenCount, billingPeriod } = req.body;
 
-      if (!planName || !childrenCount || !billingPeriod) {
+      if (!planName || !childrenCount) {
         return res.status(400).json({ error: 'Missing required parameters' });
       }
 
+      // Import pricing functions
+      const { calculateTotalPrice, calculateSiblingDiscount } = await import('@shared/types/pricing');
+      
       // Create pricing plans for calculator
       const plans = [
         {
@@ -583,6 +586,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           displayName: 'Explorer',
           description: 'Perfect for getting started',
           pricePerChildUsd: '0.00', // Free plan
+          monthlyPriceCents: 0,
           isActive: true,
           createdAt: new Date(),
           updatedAt: new Date()
@@ -592,7 +596,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'global-citizen',
           displayName: 'Global Citizen',
           description: 'Complete worldschooling solution',
-          pricePerChildUsd: '12.80', // $12.80 per month per child
+          pricePerChildUsd: '37.50', // $37.50 per month per child
+          monthlyPriceCents: 3750,
           isActive: true,
           createdAt: new Date(),
           updatedAt: new Date()
@@ -637,15 +642,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       ];
 
-      // Create calculator with proper types
-      const calculator = new PricingCalculator(plans, discounts);
+      // Find the selected plan
+      const selectedPlan = plans.find(p => p.name === planName);
+      if (!selectedPlan) {
+        return res.status(400).json({ error: 'Invalid plan' });
+      }
 
-      // Calculate pricing
-      const result = calculator.calculate({
+      // Calculate pricing based on new model
+      const basePrice = selectedPlan.monthlyPriceCents || 0;
+      const totalPrice = calculateTotalPrice(parseInt(childrenCount), basePrice);
+      const siblingDiscount = calculateSiblingDiscount(parseInt(childrenCount));
+      
+      const result = {
         planName,
         childrenCount: parseInt(childrenCount),
-        billingPeriod
-      });
+        billingPeriod: 'monthly', // Simplified to monthly
+        baseCostPerChild: basePrice / 100,
+        baseCostTotal: (basePrice * parseInt(childrenCount)) / 100,
+        subtotal: (basePrice * parseInt(childrenCount)) / 100,
+        siblingDiscount: {
+          percentage: siblingDiscount,
+          amount: ((basePrice * parseInt(childrenCount)) * siblingDiscount / 100) / 100
+        },
+        termDiscount: {
+          percentage: 0,
+          amount: 0
+        },
+        totalDiscount: ((basePrice * parseInt(childrenCount)) * siblingDiscount / 100) / 100,
+        finalAmount: totalPrice / 100,
+        effectiveMonthlyRate: totalPrice / 100,
+        appliedDiscounts: siblingDiscount > 0 ? [{
+          type: 'sibling',
+          description: `${siblingDiscount}% discount for ${childrenCount} children`,
+          percentage: siblingDiscount,
+          amount: ((basePrice * parseInt(childrenCount)) * siblingDiscount / 100) / 100
+        }] : []
+      };
 
       res.json(result);
     } catch (error) {
@@ -687,7 +719,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'global-citizen',
           displayName: 'Global Citizen',
           description: 'Complete worldschooling solution',
-          pricePerChildUsd: '12.80',
+          pricePerChildUsd: '37.50', // $37.50 per month per child
+          monthlyPriceCents: 3750,
           isActive: true,
           createdAt: new Date(),
           updatedAt: new Date()
