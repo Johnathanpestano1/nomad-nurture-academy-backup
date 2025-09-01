@@ -50,18 +50,18 @@ export default function Pricing() {
     const calculatePricing = async () => {
       setIsLoading(true);
       try {
-        const [explorerResponse, globalCitizenResponse] = await Promise.all([
-          apiRequest('POST', '/api/pricing/calculate', {
-            planName: 'explorer',
-            childrenCount,
-            billingPeriod
-          }),
-          apiRequest('POST', '/api/pricing/calculate', {
-            planName: 'global-citizen',
-            childrenCount,
-            billingPeriod
-          })
-        ]);
+        // Make calls sequentially to avoid potential race conditions
+        const explorerResponse = await apiRequest('POST', '/api/pricing/calculate', {
+          planName: 'explorer',
+          childrenCount,
+          billingPeriod
+        });
+        
+        const globalCitizenResponse = await apiRequest('POST', '/api/pricing/calculate', {
+          planName: 'global-citizen',
+          childrenCount,
+          billingPeriod
+        });
 
         const explorerResult = await explorerResponse.json() as PricingResult;
         const globalCitizenResult = await globalCitizenResponse.json() as PricingResult;
@@ -72,6 +72,37 @@ export default function Pricing() {
         });
       } catch (error) {
         console.error('Error calculating pricing:', error);
+        // Set fallback data to prevent UI breaking
+        setPricingData({
+          explorer: {
+            planName: 'explorer',
+            childrenCount,
+            billingPeriod,
+            baseCostPerChild: 0,
+            baseCostTotal: 0,
+            subtotal: 0,
+            siblingDiscount: { percentage: 0, amount: 0 },
+            termDiscount: { percentage: 0, amount: 0 },
+            totalDiscount: 0,
+            finalAmount: 0,
+            effectiveMonthlyRate: 0,
+            appliedDiscounts: []
+          },
+          globalCitizen: {
+            planName: 'global-citizen',
+            childrenCount,
+            billingPeriod,
+            baseCostPerChild: 1280,
+            baseCostTotal: 1280 * childrenCount,
+            subtotal: 1280 * childrenCount * 12,
+            siblingDiscount: { percentage: childrenCount > 1 ? 5 : 0, amount: 0 },
+            termDiscount: { percentage: billingPeriod === 'annual' ? 20 : 0, amount: 0 },
+            totalDiscount: 0,
+            finalAmount: 1280 * childrenCount * 12,
+            effectiveMonthlyRate: 1280,
+            appliedDiscounts: []
+          }
+        });
       } finally {
         setIsLoading(false);
       }
