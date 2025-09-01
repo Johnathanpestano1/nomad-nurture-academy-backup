@@ -137,7 +137,7 @@ export default function Pricing() {
           {/* Children Count Selector */}
           <div className="flex flex-col items-center gap-4 mb-8">
             <label className="text-lg font-medium text-gray-700" data-testid="label-children-count">
-              How many children will be learning? ({childrenCount})
+              How many children will be learning?
             </label>
             <div className="flex items-center gap-4">
               <Button
