@@ -160,7 +160,7 @@ export default function Subscribe() {
       });
       
       // Check if this is demo mode
-      if (response.demo) {
+      if ((response as any).demo) {
         toast({
           title: 'Demo Mode Active',
           description: 'This is a test checkout. No real payment will be processed.',
@@ -183,9 +183,9 @@ export default function Subscribe() {
         return;
       }
       
-      if (response.url) {
+      if ((response as any).url) {
         // Redirect to Stripe Checkout
-        window.location.href = response.url;
+        window.location.href = (response as any).url;
       } else {
         throw new Error('No checkout URL received');
       }

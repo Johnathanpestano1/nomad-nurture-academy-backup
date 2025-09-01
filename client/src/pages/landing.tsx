@@ -19,7 +19,7 @@ import achievementBadges from "@/assets/branding/achievement-badges.png";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "wouter";
 
 export default function Landing() {
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
