@@ -65,24 +65,6 @@ export default function Header({ activeView, onViewChange }: {
             <Link href="/pricing" className="text-gray-700 hover:text-primary-purple font-medium transition-colors" data-testid="link-pricing">
               Pricing
             </Link>
-            <Link
-              href="/child-profiles"
-              className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              Child Profiles
-            </Link>
-            <Link
-                href="/ai-dashboard"
-                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-              >
-                AI Dashboard
-              </Link>
-              <Link
-                href="/monitoring"
-                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-              >
-                Monitoring
-              </Link>
           </nav>
 
           {/* Desktop Auth Section */}
@@ -106,26 +88,15 @@ export default function Header({ activeView, onViewChange }: {
               </div>
             ) : (
               <>
-                <div className="flex gap-2">
-                  <Button 
-                    variant="outline"
-                    size="sm"
-                    onClick={handleLogin}
-                    data-testid="button-login"
-                    className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
-                  >
-                    Login
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    size="sm"
-                    onClick={() => window.location.href = '/api/auth/demo-login'}
-                    data-testid="button-demo-login"
-                    className="border-blue-300 text-blue-600 hover:bg-blue-50 font-medium px-3 py-2 rounded-xl transition-all duration-300 text-xs"
-                  >
-                    Demo
-                  </Button>
-                </div>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLogin}
+                  data-testid="button-login"
+                  className="border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-xl transition-all duration-300"
+                >
+                  Login
+                </Button>
                 <Button 
                   onClick={() => setLocation("/onboarding/age-selection")}
                   data-testid="button-start-free"
@@ -194,33 +165,6 @@ export default function Header({ activeView, onViewChange }: {
               >
                 <span>🔥</span>
                 <span>Pricing</span>
-              </Link>
-              <Link
-                href="/child-profiles"
-                data-testid="link-mobile-child-profiles"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>👨‍👩‍👧‍👦</span>
-                <span>Child Profiles</span>
-              </Link>
-              <Link
-                href="/ai-dashboard"
-                data-testid="link-mobile-ai-dashboard"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>🤖</span>
-                <span>AI Dashboard</span>
-              </Link>
-              <Link
-                href="/monitoring"
-                data-testid="link-mobile-monitoring"
-                className="flex items-center space-x-2 px-4 py-3 text-gray-800 hover:bg-primary-purple/10 hover:text-primary-purple rounded-xl mx-2 transition-all duration-300 font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span>📈</span>
-                <span>Monitoring</span>
               </Link>
 
               {/* Mobile Auth Section */}
