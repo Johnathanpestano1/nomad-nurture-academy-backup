@@ -37,7 +37,7 @@ interface PricingResult {
 export default function Pricing() {
   const [, setLocation] = useLocation();
   const [childrenCount, setChildrenCount] = useState(1);
-  const [billingPeriod, setBillingPeriod] = useState<'monthly'>('monthly'); // Simplified to monthly only
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | '3-months' | '6-months'>('monthly');
   const [pricingData, setPricingData] = useState<{
     explorer: PricingResult;
     globalCitizen: PricingResult;
@@ -49,29 +49,32 @@ export default function Pricing() {
     const calculatePricing = async () => {
       setIsLoading(true);
       try {
-        // Make calls sequentially to avoid potential race conditions
-        const explorerResponse = await apiRequest('POST', '/api/pricing/calculate', {
-          planName: 'explorer',
-          childrenCount,
-          billingPeriod
-        });
+        // Calculate locally for immediate feedback
+        const baseMonthlyRate = 3750; // $37.50 per child per month
         
-        const globalCitizenResponse = await apiRequest('POST', '/api/pricing/calculate', {
-          planName: 'global-citizen',
-          childrenCount,
-          billingPeriod
-        });
-
-        const explorerResult = await explorerResponse.json() as PricingResult;
-        const globalCitizenResult = await globalCitizenResponse.json() as PricingResult;
-
-        setPricingData({
-          explorer: explorerResult,
-          globalCitizen: globalCitizenResult
-        });
-      } catch (error) {
-        console.error('Error calculating pricing:', error);
-        // Set fallback data to prevent UI breaking
+        // Calculate billing period multiplier and discount
+        let months = 1;
+        let termDiscount = 0;
+        if (billingPeriod === '3-months') {
+          months = 3;
+          termDiscount = 5; // 5% discount
+        } else if (billingPeriod === '6-months') {
+          months = 6;
+          termDiscount = 10; // 10% discount
+        }
+        
+        // Calculate sibling discount
+        const siblingDiscountPercentage = childrenCount > 1 ? Math.min((childrenCount - 1) * 5, 20) : 0;
+        
+        // Calculate totals for Global Citizen
+        const subtotal = baseMonthlyRate * childrenCount * months;
+        const termDiscountAmount = Math.round(subtotal * (termDiscount / 100));
+        const afterTermDiscount = subtotal - termDiscountAmount;
+        const siblingDiscountAmount = Math.round(afterTermDiscount * (siblingDiscountPercentage / 100));
+        const totalDiscount = termDiscountAmount + siblingDiscountAmount;
+        const finalAmount = subtotal - totalDiscount;
+        const effectiveMonthlyRate = Math.round(finalAmount / months);
+        
         setPricingData({
           explorer: {
             planName: 'explorer',
@@ -91,17 +94,19 @@ export default function Pricing() {
             planName: 'global-citizen',
             childrenCount,
             billingPeriod,
-            baseCostPerChild: 3750,
-            baseCostTotal: 3750 * childrenCount,
-            subtotal: 3750 * childrenCount,
-            siblingDiscount: { percentage: childrenCount > 1 ? 5 : 0, amount: 0 },
-            termDiscount: { percentage: 0, amount: 0 },
-            totalDiscount: 0,
-            finalAmount: 3750 * childrenCount,
-            effectiveMonthlyRate: 3750,
+            baseCostPerChild: baseMonthlyRate,
+            baseCostTotal: baseMonthlyRate * childrenCount,
+            subtotal: subtotal,
+            siblingDiscount: { percentage: siblingDiscountPercentage, amount: siblingDiscountAmount },
+            termDiscount: { percentage: termDiscount, amount: termDiscountAmount },
+            totalDiscount: totalDiscount,
+            finalAmount: finalAmount,
+            effectiveMonthlyRate: effectiveMonthlyRate,
             appliedDiscounts: []
           }
         });
+      } catch (error) {
+        console.error('Error calculating pricing:', error);
       } finally {
         setIsLoading(false);
       }
@@ -155,6 +160,67 @@ export default function Pricing() {
               </Button>
             </div>
           </div>
+
+          {/* Billing Period Selector */}
+          <div className="flex flex-col items-center gap-4 mb-8">
+            <label className="text-lg font-medium text-gray-700">Choose your billing period:</label>
+            <div className="flex gap-4 bg-white rounded-lg border p-2">
+              <Button
+                variant={billingPeriod === 'monthly' ? 'default' : 'ghost'}
+                onClick={() => setBillingPeriod('monthly')}
+                className="min-w-[120px]"
+                data-testid="button-monthly-billing"
+              >
+                Monthly
+              </Button>
+              <Button
+                variant={billingPeriod === '3-months' ? 'default' : 'ghost'}
+                onClick={() => setBillingPeriod('3-months')}
+                className="min-w-[120px]"
+                data-testid="button-3months-billing"
+              >
+                3 Months
+                <Badge className="ml-2 bg-green-100 text-green-800">Save 5%</Badge>
+              </Button>
+              <Button
+                variant={billingPeriod === '6-months' ? 'default' : 'ghost'}
+                onClick={() => setBillingPeriod('6-months')}
+                className="min-w-[120px]"
+                data-testid="button-6months-billing"
+              >
+                6 Months
+                <Badge className="ml-2 bg-green-100 text-green-800">Save 10%</Badge>
+              </Button>
+            </div>
+          </div>
+          
+          {/* Pricing Summary Box */}
+          {pricingData && !isLoading && (
+            <div className="bg-white rounded-lg border-2 border-primary-purple/20 p-4 max-w-md mx-auto mb-6">
+              <div className="text-center">
+                <div className="text-sm text-gray-600 mb-1">Global Citizen Plan</div>
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-2xl font-bold text-primary-purple">
+                    ${pricingData.globalCitizen.finalAmount.toFixed(2)}
+                  </span>
+                  <span className="text-gray-600">
+                    {billingPeriod === 'monthly' ? '/month' : 
+                     billingPeriod === '3-months' ? ' every 3 months' : ' every 6 months'}
+                  </span>
+                </div>
+                {billingPeriod !== 'monthly' && (
+                  <div className="text-sm text-gray-500 mt-1">
+                    (${pricingData.globalCitizen.effectiveMonthlyRate}/month)
+                  </div>
+                )}
+                {pricingData.globalCitizen.totalDiscount > 0 && (
+                  <div className="text-sm text-green-600 mt-2">
+                    You save ${pricingData.globalCitizen.totalDiscount.toFixed(2)} with this plan!
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Sibling Discount Info */}
           {childrenCount > 1 && (
@@ -234,17 +300,41 @@ export default function Pricing() {
                   </div>
                 ) : (
                   <>
-                    <span className="text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
-                      ${pricingData.globalCitizen.effectiveMonthlyRate}
-                    </span>
-                    <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
-                      {childrenCount === 1 ? 'per month' : `total/month for ${childrenCount} children`}
-                    </span>
-                    {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
-                      <div className="text-sm text-green-600 mt-1" data-testid="text-global-citizen-savings">
-                        {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
+                    <div className="space-y-2">
+                      <div>
+                        <span className="text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
+                          ${pricingData.globalCitizen.finalAmount.toFixed(2)}
+                        </span>
+                        <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
+                          {billingPeriod === 'monthly' ? 'per month' : 
+                           billingPeriod === '3-months' ? 'total for 3 months' : 'total for 6 months'}
+                        </span>
                       </div>
-                    )}
+                      <div className="text-sm text-gray-500">
+                        {billingPeriod !== 'monthly' && (
+                          <>That's only ${pricingData.globalCitizen.effectiveMonthlyRate}/month</>
+                        )}
+                        {childrenCount > 1 && ` for ${childrenCount} children`}
+                      </div>
+                      {(pricingData.globalCitizen.siblingDiscount.percentage > 0 || 
+                        pricingData.globalCitizen.termDiscount.percentage > 0) && (
+                        <div className="space-y-1">
+                          {pricingData.globalCitizen.termDiscount.percentage > 0 && (
+                            <div className="text-sm text-green-600" data-testid="text-term-discount">
+                              ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : '6-month'} billing
+                            </div>
+                          )}
+                          {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
+                            <div className="text-sm text-green-600" data-testid="text-sibling-discount">
+                              ✓ {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
+                            </div>
+                          )}
+                          <div className="text-sm font-medium text-green-700">
+                            Total savings: ${pricingData.globalCitizen.totalDiscount.toFixed(2)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
