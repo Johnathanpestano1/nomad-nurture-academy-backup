@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
@@ -26,6 +26,36 @@ export default function Home() {
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
+
+  // Check for pending subscription after login
+  useEffect(() => {
+    if (user && !isLoading) {
+      const pendingSubscription = sessionStorage.getItem('pendingSubscription');
+      const selectedPlan = sessionStorage.getItem('selectedPlan');
+      const skipActivityOnboarding = sessionStorage.getItem('skipActivityOnboarding');
+      
+      if (pendingSubscription) {
+        // User came from pricing page to subscribe
+        const subscription = JSON.parse(pendingSubscription);
+        sessionStorage.removeItem('pendingSubscription');
+        sessionStorage.removeItem('selectedPlan');
+        sessionStorage.removeItem('skipActivityOnboarding');
+        
+        if (subscription.plan !== 'explorer') {
+          // Redirect back to subscribe page for paid plans
+          setLocation(`/subscribe?plan=${subscription.plan}&billing=${subscription.billing}`);
+        }
+      } else if (selectedPlan === 'explorer' && skipActivityOnboarding === 'true') {
+        // User selected free plan from pricing
+        sessionStorage.removeItem('selectedPlan');
+        sessionStorage.removeItem('skipActivityOnboarding');
+        toast({
+          title: "Welcome to Explorer Plan! 🎉",
+          description: "Your free account is active. Start exploring!",
+        });
+      }
+    }
+  }, [user, isLoading, setLocation, toast]);
 
   const handleCustomizeCurriculum = () => {
     toast({

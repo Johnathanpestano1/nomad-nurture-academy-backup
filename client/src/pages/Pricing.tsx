@@ -120,10 +120,15 @@ export default function Pricing() {
   }, [childrenCount, billingPeriod]);
 
   const handleSubscribe = (plan: string) => {
+    // Store the selected plan in session storage to bypass activity onboarding
+    sessionStorage.setItem('selectedPlan', plan);
+    sessionStorage.setItem('skipActivityOnboarding', 'true');
+    
     if (plan === 'explorer') {
-      // For free plan, redirect to onboarding
-      setLocation('/onboarding/age-selection');
+      // For free plan, go to signup
+      window.location.href = '/api/login';
     } else {
+      // For paid plan, go to subscribe page which will handle auth
       setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
     }
   };

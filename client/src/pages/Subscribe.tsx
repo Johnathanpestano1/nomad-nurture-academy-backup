@@ -39,14 +39,17 @@ export default function Subscribe() {
     if (plan === 'explorer') {
       toast({
         title: 'Explorer Plan is Free!',
-        description: 'No payment needed for the Explorer plan. Redirecting to dashboard...',
+        description: 'No payment needed for the Explorer plan. Please sign in to continue.',
         variant: 'default'
       });
+      // Store plan selection and redirect to login
+      sessionStorage.setItem('selectedPlan', 'explorer');
+      sessionStorage.setItem('skipActivityOnboarding', 'true');
       setTimeout(() => {
-        setLocation('/dashboard');
+        window.location.href = '/api/login';
       }, 1500);
     }
-  }, [plan, setLocation, toast]);
+  }, [plan, toast]);
   
   // Redirect to sign in if not authenticated
   useEffect(() => {
