@@ -41,15 +41,6 @@ import AssessmentTake from './pages/AssessmentTake';
 import AssessmentResults from './pages/AssessmentResults';
 import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
-import LearningEvidence from './components/LearningEvidence';
-import BalanceReporting from './components/BalanceReporting';
-import ParentNotifications from './components/ParentNotifications';
-import DataOwnershipCenter from './components/DataOwnershipCenter';
-import OfflineTestingSuite from './components/OfflineTestingSuite';
-import { EnhancedParentControlsForm } from './components/EnhancedParentControlsForm';
-import DestinationMode from './components/DestinationMode';
-import SyncQueueManager from './components/SyncQueueManager';
-import FeatureTestingSuite from './pages/FeatureTestingSuite';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -80,15 +71,6 @@ function Router() {
       <Route path="/assessments/results/:id" component={AssessmentResults} />
       <Route path="/assessments/analytics/:childId" component={AssessmentAnalytics} />
       <Route path="/content-management" component={ContentManagement} />
-      <Route path="/parent-controls" component={() => <EnhancedParentControlsForm childId="demo-child-1" />} />
-      <Route path="/learning-evidence/:childId" component={({ params }) => <LearningEvidence childId={params.childId} />} />
-      <Route path="/balance-reporting/:childId" component={({ params }) => <BalanceReporting childId={params.childId} />} />
-      <Route path="/parent-notifications" component={() => <ParentNotifications />} />
-      <Route path="/data-ownership" component={() => <DataOwnershipCenter />} />
-      <Route path="/offline-testing" component={() => <OfflineTestingSuite />} />
-      <Route path="/destination-mode" component={() => <DestinationMode />} />
-      <Route path="/sync-queue" component={() => <SyncQueueManager />} />
-      <Route path="/feature-testing" component={FeatureTestingSuite} />
       <Route path="/onboarding" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />

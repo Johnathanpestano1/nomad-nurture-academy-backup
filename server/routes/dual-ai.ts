@@ -204,7 +204,7 @@ async function callDeepSeek(messages: any[], maxTokens: number = 1000): Promise<
       "Authorization": `Bearer ${DEEPSEEK_API_KEY}`,
     },
     body: JSON.stringify({
-      model: "deepseek-chat",
+      model: "deepseek-v3",
       messages,
       max_tokens: maxTokens,
       temperature: 0.7,

@@ -419,52 +419,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { ageBand, subject } = req.query;
 
-      // Return demo curriculum modules
-      const demoModules = [
-        {
-          id: 'demo-module-1',
-          title: 'Numbers & Operations',
-          description: 'Master addition, subtraction, and number sense through fun activities.',
-          ageBand: '5-7',
-          subject: 'math',
-          lessons: 12,
-          estimatedHours: 8,
-          difficulty: 'beginner'
-        },
-        {
-          id: 'demo-module-2',
-          title: 'World Geography Basics',
-          description: 'Explore continents, countries, and cultures around the world.',
-          ageBand: '5-7',
-          subject: 'geography',
-          lessons: 15,
-          estimatedHours: 10,
-          difficulty: 'beginner'
-        },
-        {
-          id: 'demo-module-3',
-          title: 'Living Things & Their Environment',
-          description: 'Discover plants, animals, and how they interact with their world.',
-          ageBand: '5-7',
-          subject: 'science',
-          lessons: 10,
-          estimatedHours: 6,
-          difficulty: 'beginner'
-        }
-      ];
+      let query = db.select().from(curriculumModules).$dynamic();
 
-      // Filter by ageBand if provided
-      let filteredModules = demoModules;
       if (ageBand) {
-        filteredModules = demoModules.filter(module => module.ageBand === ageBand);
+        query = query.where(eq(curriculumModules.ageBand, ageBand as any));
       }
 
-      // Filter by subject if provided
-      if (subject) {
-        filteredModules = filteredModules.filter(module => module.subject === subject);
-      }
-
-      res.json(filteredModules);
+      const modules = await query;
+      res.json(modules);
     } catch (error) {
       console.error('Error fetching curriculum modules:', error);
       res.status(500).json({ message: 'Failed to fetch curriculum modules' });
@@ -476,58 +438,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { ageBand, subject, kind } = req.query;
 
-      // Return demo activities for demo mode
-      const demoActivities = [
-        {
-          id: 'demo-activity-1',
-          title: 'Math Adventure: Addition Safari',
-          description: 'Help animals find their way home by solving addition problems!',
-          ageBand: '5-7',
-          subject: 'math',
-          kind: 'interactive',
-          difficulty: 'beginner',
-          estimatedTime: 15,
-          passportCountry: 'Kenya',
-          isGameified: true
-        },
-        {
-          id: 'demo-activity-2', 
-          title: 'Geography Quest: European Capitals',
-          description: 'Explore European capitals through an interactive map adventure.',
-          ageBand: '5-7',
-          subject: 'geography',
-          kind: 'exploration',
-          difficulty: 'intermediate',
-          estimatedTime: 20,
-          passportCountry: 'France',
-          isGameified: true
-        },
-        {
-          id: 'demo-activity-3',
-          title: 'Science Discovery: Ocean Animals',
-          description: 'Dive deep into the ocean to learn about marine life!',
-          ageBand: '5-7',
-          subject: 'science',
-          kind: 'discovery',
-          difficulty: 'beginner',
-          estimatedTime: 25,
-          passportCountry: 'Australia',
-          isGameified: true
-        }
-      ];
+      let query = db.select().from(activities).$dynamic();
 
-      // Filter by ageBand if provided
-      let filteredActivities = demoActivities;
       if (ageBand) {
-        filteredActivities = demoActivities.filter(activity => activity.ageBand === ageBand);
+        query = query.where(eq(activities.ageBand, ageBand as any));
       }
 
-      // Filter by subject if provided
-      if (subject) {
-        filteredActivities = filteredActivities.filter(activity => activity.subject === subject);
-      }
-
-      res.json(filteredActivities);
+      const activityList = await query;
+      res.json(activityList);
     } catch (error) {
       console.error('Error fetching activities:', error);
       res.status(500).json({ message: 'Failed to fetch activities' });
@@ -538,33 +456,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/activity-progress/:childId', isAuthenticated, async (req: any, res) => {
     try {
       const { childId } = req.params;
-
-      // Return demo progress for demo children
-      if (childId === 'demo-child-1' || childId === 'demo-child-2') {
-        const demoProgress = [
-          {
-            id: 'demo-progress-1',
-            childId,
-            activityId: 'demo-activity-1',
-            status: 'completed',
-            mastery: 85,
-            timeSpentMin: 12,
-            completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
-          },
-          {
-            id: 'demo-progress-2',
-            childId,
-            activityId: 'demo-activity-2',
-            status: 'in-progress',
-            mastery: 65,
-            timeSpentMin: 8,
-            completedAt: null,
-            createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)
-          }
-        ];
-        return res.json(demoProgress);
-      }
 
       const progress = await db.select()
         .from(activityProgress)
