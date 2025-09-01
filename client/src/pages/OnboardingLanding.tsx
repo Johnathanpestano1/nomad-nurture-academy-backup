@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Star, Globe, BookOpen, Users, Sparkles, ChevronRight, PlayCircle, Heart, MapPin, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 
@@ -21,27 +22,19 @@ export default function OnboardingLanding() {
     localStorage.setItem("onboarding_session", id);
 
     // Track landing page view
-    fetch("/api/onboarding/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: id,
-        event: "landing_page_view",
-        timestamp: new Date().toISOString()
-      })
+    apiRequest('POST', '/api/onboarding/track', {
+      sessionId: id,
+      event: "landing_page_view",
+      timestamp: new Date().toISOString()
     }).catch(console.error);
   }, []);
 
   const handleStartJourney = () => {
     // Track conversion to age selection
-    fetch("/api/onboarding/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId,
-        event: "start_journey_clicked",
-        timestamp: new Date().toISOString()
-      })
+    apiRequest('POST', '/api/onboarding/track', {
+      sessionId,
+      event: "start_journey_clicked",
+      timestamp: new Date().toISOString()
     }).catch(console.error);
 
     setLocation("/onboarding/age-selection");
