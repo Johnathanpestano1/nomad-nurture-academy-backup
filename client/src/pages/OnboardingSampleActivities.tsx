@@ -1018,24 +1018,45 @@ export default function OnboardingSampleActivities() {
                 </div>
 
                 {clueIndex < mystery.clues.length - 1 ? (
-                  <Button
-                    onClick={() => {
-                      const nextClue = mystery.clues[clueIndex + 1];
-                      speak(`Here's clue number ${clueIndex + 2}: ${nextClue}. Use all the clues to solve the mystery!`);
-                      setResponses({
-                        ...responses,
-                        [activity.id]: { 
-                          mysteryIndex,
-                          clueIndex: clueIndex + 1 
-                        }
-                      });
-                    }}
-                    className="w-full bg-blue-500 hover:bg-blue-600"
-                    data-testid="button-next-clue"
-                  >
-                    <MapPin className="w-4 h-4 mr-2" />
-                    Reveal Next Clue
-                  </Button>
+                  <div className="space-y-3">
+                    <Button
+                      onClick={() => {
+                        const nextClue = mystery.clues[clueIndex + 1];
+                        speak(`Here's clue number ${clueIndex + 2}: ${nextClue}. Use all the clues to solve the mystery!`);
+                        setResponses({
+                          ...responses,
+                          [activity.id]: { 
+                            mysteryIndex,
+                            clueIndex: clueIndex + 1 
+                          }
+                        });
+                      }}
+                      className="w-full bg-blue-500 hover:bg-blue-600"
+                      data-testid="button-next-clue"
+                    >
+                      <MapPin className="w-4 h-4 mr-2" />
+                      Reveal Next Clue
+                    </Button>
+                    
+                    <Button
+                      onClick={() => {
+                        speak(`Think you know the answer already? Here are your answer choices!`);
+                        setResponses({
+                          ...responses,
+                          [activity.id]: { 
+                            mysteryIndex,
+                            clueIndex: mystery.clues.length - 1 
+                          }
+                        });
+                      }}
+                      variant="outline"
+                      className="w-full border-green-500 text-green-600 hover:bg-green-50"
+                      data-testid="button-speak-answer"
+                    >
+                      <Star className="w-4 h-4 mr-2" />
+                      I Know the Answer!
+                    </Button>
+                  </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-center font-bold text-lg">Which country is it?</p>
