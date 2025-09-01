@@ -37,7 +37,7 @@ interface PricingResult {
 export default function Pricing() {
   const [, setLocation] = useLocation();
   const [childrenCount, setChildrenCount] = useState(1);
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | '3-months' | '6-months'>('monthly');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | '3-months' | '6-months' | '12-months'>('monthly');
   const [pricingData, setPricingData] = useState<{
     explorer: PricingResult;
     globalCitizen: PricingResult;
@@ -62,6 +62,9 @@ export default function Pricing() {
         } else if (billingPeriod === '6-months') {
           months = 6;
           termDiscount = 10; // 10% discount
+        } else if (billingPeriod === '12-months') {
+          months = 12;
+          termDiscount = 20; // 20% discount
         }
         
         // Calculate sibling discount
@@ -192,6 +195,15 @@ export default function Pricing() {
                 6 Months
                 <Badge className="ml-2 bg-green-100 text-green-800">Save 10%</Badge>
               </Button>
+              <Button
+                variant={billingPeriod === '12-months' ? 'default' : 'ghost'}
+                onClick={() => setBillingPeriod('12-months')}
+                className="min-w-[120px]"
+                data-testid="button-12months-billing"
+              >
+                12 Months
+                <Badge className="ml-2 bg-green-100 text-green-800">Save 20%</Badge>
+              </Button>
             </div>
           </div>
           
@@ -206,7 +218,8 @@ export default function Pricing() {
                   </span>
                   <span className="text-gray-600">
                     {billingPeriod === 'monthly' ? '/month' : 
-                     billingPeriod === '3-months' ? ' every 3 months' : ' every 6 months'}
+                     billingPeriod === '3-months' ? ' every 3 months' : 
+                     billingPeriod === '6-months' ? ' every 6 months' : ' annually'}
                   </span>
                 </div>
                 {billingPeriod !== 'monthly' && (
@@ -308,7 +321,8 @@ export default function Pricing() {
                         </span>
                         <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
                           {billingPeriod === 'monthly' ? 'per month' : 
-                           billingPeriod === '3-months' ? 'total for 3 months' : 'total for 6 months'}
+                           billingPeriod === '3-months' ? 'total for 3 months' : 
+                           billingPeriod === '6-months' ? 'total for 6 months' : 'total for 12 months'}
                         </span>
                       </div>
                       <div className="text-sm text-gray-500">
@@ -322,7 +336,7 @@ export default function Pricing() {
                         <div className="space-y-1">
                           {pricingData.globalCitizen.termDiscount.percentage > 0 && (
                             <div className="text-sm text-green-600" data-testid="text-term-discount">
-                              ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : '6-month'} billing
+                              ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : billingPeriod === '6-months' ? '6-month' : '12-month'} billing
                             </div>
                           )}
                           {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
