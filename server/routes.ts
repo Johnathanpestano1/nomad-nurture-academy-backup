@@ -948,28 +948,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
 
-      const [subscription] = await db.select()
-        .from(userSubscriptions)
-        .where(eq(userSubscriptions.userId, userId))
-        .orderBy(userSubscriptions.createdAt);
+      try {
+        const [subscription] = await db.select()
+          .from(userSubscriptions)
+          .where(eq(userSubscriptions.userId, userId))
+          .orderBy(userSubscriptions.createdAt);
 
-      if (!subscription) {
-        return res.json({ plan: 'free', status: 'none' });
+        if (!subscription) {
+          return res.json({ plan: 'free', status: 'none' });
+        }
+
+        const plan = await db.select()
+          .from(pricingPlans)
+          .where(eq(pricingPlans.id, subscription.pricingPlanId));
+
+        res.json({
+          plan: plan[0]?.name || 'free',
+          status: subscription.status,
+          trialEndsAt: subscription.trialEndsAt,
+          currentPeriodEnd: subscription.currentPeriodEnd,
+          billingPeriod: subscription.billingPeriod,
+          childrenCount: subscription.childrenCount,
+          finalAmount: subscription.finalAmountUsd
+        });
+      } catch (dbError: any) {
+        // If database is disabled, return demo subscription info
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          return res.json({ 
+            plan: 'free', 
+            status: 'active',
+            tier: 'free',
+            limits: {
+              activitiesPerDay: 5,
+              activitiesPerWeek: 25,
+              activitiesPerMonth: 100,
+              childrenMax: 1,
+              features: ['basic_activities', 'progress_tracking']
+            }
+          });
+        }
+        throw dbError;
       }
-
-      const plan = await db.select()
-        .from(pricingPlans)
-        .where(eq(pricingPlans.id, subscription.pricingPlanId));
-
-      res.json({
-        plan: plan[0]?.name || 'free',
-        status: subscription.status,
-        trialEndsAt: subscription.trialEndsAt,
-        currentPeriodEnd: subscription.currentPeriodEnd,
-        billingPeriod: subscription.billingPeriod,
-        childrenCount: subscription.childrenCount,
-        finalAmount: subscription.finalAmountUsd
-      });
     } catch (error) {
       console.error('Error fetching subscription info:', error);
       res.status(500).json({ message: 'Failed to fetch subscription info' });

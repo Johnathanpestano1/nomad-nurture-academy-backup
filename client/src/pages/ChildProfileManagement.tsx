@@ -71,9 +71,9 @@ export default function ChildProfileManagement() {
     retry: false,
   });
 
-  // Filter children based on archive status
-  const children = allChildren.filter(child => !child.archived);
-  const archivedChildren = allChildren.filter(child => child.archived);
+  // Filter children based on archive status - ensure allChildren is an array
+  const children = Array.isArray(allChildren) ? allChildren.filter(child => !child.archived) : [];
+  const archivedChildren = Array.isArray(allChildren) ? allChildren.filter(child => child.archived) : [];
 
   // Archive mutation
   const archiveMutation = useMutation({
