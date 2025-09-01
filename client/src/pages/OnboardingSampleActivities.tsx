@@ -360,8 +360,11 @@ export default function OnboardingSampleActivities() {
                 "🚣 People travel in boats called gondolas in one city",
                 "🍨 They make the best gelato ice cream!"
               ],
+              answer: "Italy",
+              options: ["Italy", "France", "Spain", "Greece"],
               hint: "This boot-shaped country is famous for pasta!",
-              celebration: "Bravissimo! You discovered Italy!"
+              celebration: "Bravissimo! You discovered Italy!",
+              points: 30
             },
             {
               country: "Japan",
@@ -371,8 +374,11 @@ export default function OnboardingSampleActivities() {
                 "🚅 They have the fastest trains called bullet trains",
                 "🤖 They make amazing robots!"
               ],
+              answer: "Japan",
+              options: ["Japan", "China", "Korea", "Thailand"],
               hint: "This island country is where the sun rises first!",
-              celebration: "Sugoi! You found Japan!"
+              celebration: "Sugoi! You found Japan!",
+              points: 35
             },
             {
               country: "Brazil",
@@ -382,8 +388,11 @@ export default function OnboardingSampleActivities() {
                 "🎊 They have the biggest carnival party",
                 "🦜 Colorful parrots live in the jungle"
               ],
+              answer: "Brazil",
+              options: ["Brazil", "Argentina", "Colombia", "Peru"],
               hint: "This is the biggest country in South America!",
-              celebration: "Parabéns! You discovered Brazil!"
+              celebration: "Parabéns! You discovered Brazil!",
+              points: 40
             }
           ]
         }
