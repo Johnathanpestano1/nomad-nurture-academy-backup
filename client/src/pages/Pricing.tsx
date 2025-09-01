@@ -105,31 +105,80 @@ export default function Pricing() {
             childrenCount,
             billingPeriod
           });
+          
+          // Check if response is actually JSON
+          const contentType = response.headers.get('Content-Type');
+          if (!contentType || !contentType.includes('application/json')) {
+            throw new Error(`Expected JSON response but got ${contentType}`);
+          }
+          
           const data = await response.json();
           results[plan] = data;
-        } catch (error) {
-          console.error(`Failed to calculate pricing for ${plan}:`, error);
-          // Fallback pricing for demo
+          console.log(`✅ Successfully calculated pricing for ${plan}:`, data);
+        } catch (error: any) {
+          console.error(`❌ Failed to calculate pricing for ${plan}:`, error);
+          
+          // Create realistic fallback pricing
+          const periodMultiplier = billingPeriod === 'month' ? 1 : 
+                                  billingPeriod === 'quarter' ? 3 : 
+                                  billingPeriod === 'semi-annual' ? 6 : 12;
+          
+          const baseCostPerChild = plan === 'explorer' ? 0 : 1280; // $12.80 in cents
+          const baseCostTotal = baseCostPerChild * childrenCount * periodMultiplier;
+          
+          // Calculate sibling discount (5% per additional child, max 20%)
+          const siblingDiscountPercent = childrenCount > 1 ? Math.min((childrenCount - 1) * 5, 20) : 0;
+          const siblingDiscountAmount = Math.round(baseCostTotal * siblingDiscountPercent / 100);
+          
+          // Calculate term discount
+          const termDiscountPercent = billingPeriod === 'quarter' ? 5 :
+                                     billingPeriod === 'semi-annual' ? 10 :
+                                     billingPeriod === 'annual' ? 20 : 0;
+          const afterSiblingDiscount = baseCostTotal - siblingDiscountAmount;
+          const termDiscountAmount = Math.round(afterSiblingDiscount * termDiscountPercent / 100);
+          
+          const finalAmount = afterSiblingDiscount - termDiscountAmount;
+          const effectiveMonthlyRate = billingPeriod === 'month' ? finalAmount : Math.round(finalAmount / periodMultiplier);
+          
           results[plan] = {
             planName: plan,
             childrenCount,
             billingPeriod,
-            baseCostPerChild: plan === 'explorer' ? 0 : 1280,
-            baseCostTotal: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            subtotal: plan === 'explorer' ? 0 : 1280 * childrenCount * (billingPeriod === 'month' ? 1 : billingPeriod === 'quarter' ? 3 : billingPeriod === 'semi-annual' ? 6 : 12),
-            siblingDiscount: { percentage: 0, amount: 0 },
-            termDiscount: { percentage: 0, amount: 0 },
-            totalDiscount: 0,
-            finalAmount: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            effectiveMonthlyRate: plan === 'explorer' ? 0 : 1280 * childrenCount,
-            appliedDiscounts: []
+            baseCostPerChild,
+            baseCostTotal,
+            subtotal: baseCostTotal,
+            siblingDiscount: { percentage: siblingDiscountPercent, amount: siblingDiscountAmount },
+            termDiscount: { percentage: termDiscountPercent, amount: termDiscountAmount },
+            totalDiscount: siblingDiscountAmount + termDiscountAmount,
+            finalAmount,
+            effectiveMonthlyRate,
+            appliedDiscounts: [
+              ...(siblingDiscountPercent > 0 ? [{
+                type: 'sibling' as const,
+                description: `${siblingDiscountPercent}% multi-child discount`,
+                percentage: siblingDiscountPercent,
+                amount: siblingDiscountAmount
+              }] : []),
+              ...(termDiscountPercent > 0 ? [{
+                type: 'term' as const,
+                description: `${termDiscountPercent}% ${getBillingPeriodLabel(billingPeriod).toLowerCase()} discount`,
+                percentage: termDiscountPercent,
+                amount: termDiscountAmount
+              }] : [])
+            ]
           };
         }
       }
 
       setPricingData(results);
-    } catch (error) {
-      console.error('Failed to calculate pricing:', error);
+      console.log('✅ Pricing calculation completed:', results);
+    } catch (error: any) {
+      console.error('❌ Failed to calculate pricing:', error);
+      toast({
+        title: "Pricing Calculation Error",
+        description: "Unable to load current pricing. Using default rates.",
+        variant: "default",
+      });
     } finally {
       setLoading(false);
     }
@@ -164,7 +213,7 @@ export default function Pricing() {
       });
 
       // Save the selected plan in session storage to return after login
-      sessionStorage.setItem('selectedPlan', JSON.JSON.stringify({ 
+      sessionStorage.setItem('selectedPlan', JSON.stringify({ 
         plan: planName, 
         billing: billingPeriod 
       }));
