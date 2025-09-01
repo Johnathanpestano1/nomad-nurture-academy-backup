@@ -56,24 +56,16 @@ export default function ChildProfileManagement() {
   const [newChildName, setNewChildName] = useState('');
 
   // Fetch children profiles (including archived)
-  const { data: allChildren = [], isLoading, error } = useQuery<Child[]>({
+  const { data: allChildren = [], isLoading } = useQuery<Child[]>({
     queryKey: ['/api/children', { includeArchived: true }],
-    queryFn: async () => {
-      const res = await fetch('/api/children?includeArchived=true');
-      if (!res.ok) {
-        throw new Error(`Failed to fetch children: ${res.status}`);
-      }
-      const data = await res.json();
-      // Ensure we always return an array
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
     enabled: isAuthenticated,
     retry: false,
   });
 
-  // Filter children based on archive status - ensure allChildren is an array
-  const children = Array.isArray(allChildren) ? allChildren.filter(child => !child.archived) : [];
-  const archivedChildren = Array.isArray(allChildren) ? allChildren.filter(child => child.archived) : [];
+  // Filter children based on archive status
+  const children = allChildren.filter(child => !child.archived);
+  const archivedChildren = allChildren.filter(child => child.archived);
 
   // Archive mutation
   const archiveMutation = useMutation({

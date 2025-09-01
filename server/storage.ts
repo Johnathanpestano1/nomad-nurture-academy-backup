@@ -819,74 +819,6 @@ class MemoryStorage implements IStorage {
   private users: Map<string, User> = new Map();
   private children: Map<string, Child> = new Map();
   private childProfiles: Map<string, ChildProfile> = new Map();
-
-  constructor() {
-    // Initialize with demo children for demo users
-    this.initDemoData();
-  }
-
-  private initDemoData() {
-    // Create demo children for the demo user
-    const demoChildren = [
-      {
-        id: 'demo-child-1',
-        parentId: 'demo-user-123',
-        name: 'Alex',
-        age: 6,
-        ageBand: 'junior_5_7',
-        gradeLevel: '1st Grade',
-        avatar: 'astronaut',
-        learningStyle: 'visual',
-        interests: ['space', 'science', 'art'],
-        archived: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        aiPreferences: {
-          companion: {
-            name: 'Cosmic',
-            personality: 'adventurous',
-            avatar: 'astronaut'
-          },
-          voiceSettings: {
-            enabled: true,
-            gender: 'neutral',
-            style: 'cheerful'
-          }
-        }
-      },
-      {
-        id: 'demo-child-2',
-        parentId: 'demo-user-123',
-        name: 'Emma',
-        age: 5,
-        ageBand: 'junior_5_7',
-        gradeLevel: 'Kindergarten',
-        avatar: 'explorer',
-        learningStyle: 'kinesthetic',
-        interests: ['animals', 'nature', 'music'],
-        archived: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        aiPreferences: {
-          companion: {
-            name: 'Nature',
-            personality: 'friendly',
-            avatar: 'explorer'
-          },
-          voiceSettings: {
-            enabled: true,
-            gender: 'female',
-            style: 'warm'
-          }
-        }
-      }
-    ] as Child[];
-
-    demoChildren.forEach(child => {
-      this.children.set(child.id, child);
-    });
-  }
-
   private curriculumModules: Map<string, CurriculumModule> = new Map();
   private activities: Map<string, Activity> = new Map();
   private activityProgress: Map<string, ActivityProgress> = new Map();
@@ -925,14 +857,8 @@ class MemoryStorage implements IStorage {
   }
 
   // Child operations
-  async getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]> {
-    const children = Array.from(this.children.values()).filter(child => child.parentId === parentId);
-    
-    if (includeArchived) {
-      return children;
-    }
-    
-    return children.filter(child => !child.archived);
+  async getChildren(guardianId: string): Promise<Child[]> {
+    return Array.from(this.children.values()).filter(child => child.parentId === guardianId);
   }
 
   async createChild(guardianId: string, child: InsertChild): Promise<Child> {

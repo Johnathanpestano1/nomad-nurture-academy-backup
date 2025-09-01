@@ -612,28 +612,6 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
             updatedAt: new Date()
           })
           .where(eq(userSubscriptions.stripeSubscriptionId, deletedSubscription.id));
-        
-        // Send Slack notification for subscription cancellation
-        try {
-          const customer = await stripe.customers.retrieve(deletedSubscription.customer as string);
-          const { notifySubscription } = await import('../utils/slack-notifications');
-          
-          if (customer && !customer.deleted) {
-            await notifySubscription({
-              email: customer.email || 'Unknown',
-              subscriptionType: 'paid', // Only paid subscriptions go through Stripe
-              planName: 'Cancelled',
-              stripeCustomerId: customer.id,
-              stripeSubscriptionId: deletedSubscription.id,
-              customerInfo: {
-                name: customer.name || undefined,
-                signupSource: 'stripe_webhook',
-              },
-            });
-          }
-        } catch (slackError) {
-          console.error('Failed to send Slack cancellation notification:', slackError);
-        }
         break;
         
       case 'invoice.payment_succeeded':
@@ -648,34 +626,6 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
             currency: invoice.currency.toUpperCase(),
             status: 'succeeded'
           });
-
-          // Send Slack notification for successful payment (especially first payment)
-          try {
-            const customer = await stripe.customers.retrieve(invoice.customer as string);
-            const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
-            const { notifySubscription } = await import('../utils/slack-notifications');
-            
-            if (customer && !customer.deleted && subscription) {
-              const isFirstPayment = subscription.status === 'active' && subscription.trial_end && Date.now() > subscription.trial_end * 1000;
-              
-              await notifySubscription({
-                email: customer.email || 'Unknown',
-                subscriptionType: 'paid',
-                planName: isFirstPayment ? 'Payment Confirmed' : 'Payment Successful',
-                amount: invoice.amount_paid,
-                currency: invoice.currency,
-                billingPeriod: subscription.items.data[0]?.price?.recurring?.interval === 'month' ? 'monthly' : 'annual',
-                stripeCustomerId: customer.id,
-                stripeSubscriptionId: subscription.id,
-                customerInfo: {
-                  name: customer.name || undefined,
-                  signupSource: 'stripe_webhook',
-                },
-              });
-            }
-          } catch (slackError) {
-            console.error('Failed to send Slack payment success notification:', slackError);
-          }
         }
         break;
         
@@ -688,32 +638,6 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
               updatedAt: new Date()
             })
             .where(eq(userSubscriptions.stripeSubscriptionId, failedInvoice.subscription as string));
-
-          // Send Slack notification for payment failure
-          try {
-            const customer = await stripe.customers.retrieve(failedInvoice.customer as string);
-            const subscription = await stripe.subscriptions.retrieve(failedInvoice.subscription as string);
-            const { notifySubscription } = await import('../utils/slack-notifications');
-            
-            if (customer && !customer.deleted && subscription) {
-              await notifySubscription({
-                email: customer.email || 'Unknown',
-                subscriptionType: 'paid',
-                planName: 'Payment Failed',
-                amount: failedInvoice.amount_due,
-                currency: failedInvoice.currency,
-                billingPeriod: subscription.items.data[0]?.price?.recurring?.interval === 'month' ? 'monthly' : 'annual',
-                stripeCustomerId: customer.id,
-                stripeSubscriptionId: subscription.id,
-                customerInfo: {
-                  name: customer.name || undefined,
-                  signupSource: 'stripe_webhook',
-                },
-              });
-            }
-          } catch (slackError) {
-            console.error('Failed to send Slack payment failure notification:', slackError);
-          }
         }
         break;
     }
