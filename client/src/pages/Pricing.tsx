@@ -121,8 +121,8 @@ export default function Pricing() {
 
   const handleSubscribe = (plan: string) => {
     if (plan === 'explorer') {
-      // For free plan, redirect to signup/dashboard
-      setLocation('/dashboard');
+      // For free plan, redirect to onboarding
+      setLocation('/onboarding/age-selection');
     } else {
       setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
     }
