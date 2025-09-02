@@ -168,33 +168,7 @@ export default function OnboardingLanding() {
               </div>
             </motion.div>
 
-            {/* Primary CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.7 }}
-              className="mb-6"
-            >
-              <Button 
-                onClick={handleStartJourney}
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-6 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
-                data-testid="button-start-free"
-              >
-                <Sparkles className="mr-2 w-5 h-5" />
-                Try for free
-              </Button>
-            </motion.div>
-
-            {/* Subtext */}
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="text-sm text-gray-500 font-medium"
-            >
-              No credit card required. Experience three inspiring classes!
-            </motion.p>
+            {/* Primary CTA - removed from here, moved to activities section */}
           </motion.div>
         </div>
       </div>
@@ -256,6 +230,36 @@ export default function OnboardingLanding() {
             3 Free Adventures Await You
           </h2>
           <p className="text-xl text-gray-600">No signup needed • Instant play • Real rewards</p>
+          
+          {/* Primary CTA - moved here from hero section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            viewport={{ once: true }}
+            className="mt-8 mb-3"
+          >
+            <Button 
+              onClick={handleStartJourney}
+              size="lg"
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-6 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+              data-testid="button-start-free"
+            >
+              <Sparkles className="mr-2 w-5 h-5" />
+              Try for free
+            </Button>
+          </motion.div>
+
+          {/* Subtext - moved here from hero section */}
+          <motion.p 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            viewport={{ once: true }}
+            className="text-sm text-gray-500 font-medium mb-8"
+          >
+            No credit card required. Experience three inspiring classes!
+          </motion.p>
           
           {/* Progress Incentive */}
           <div className="max-w-md mx-auto mt-6">
