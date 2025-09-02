@@ -14,7 +14,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = process.env.STRIPE_SECRET_KEY 
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2023-10-16' })
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-08-27.basil' })
   : null;
 
 // Stripe Price IDs for Global Citizen plan
@@ -211,16 +211,29 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
     // Calculate pricing
     const pricing = calculatePrice(billingCycle, childrenCount);
     
-    // Get the appropriate Stripe price ID
-    const stripePriceId = STRIPE_PRICE_IDS[billingCycle as keyof typeof STRIPE_PRICE_IDS];
-    
-    // Create Stripe checkout session
+    // Create Stripe checkout session with dynamic pricing
     const session = await stripe.checkout.sessions.create({
       customer: stripeCustomerId,
       payment_method_types: ['card'],
       line_items: [
         {
-          price: stripePriceId,
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: 'Nomad Nurture Academy - Global Citizen',
+              description: `Comprehensive worldschooling education for ${childrenCount} child${childrenCount > 1 ? 'ren' : ''}`,
+              metadata: {
+                plan: 'global-citizen',
+                billingCycle,
+                childrenCount: childrenCount.toString()
+              }
+            },
+            unit_amount: pricing.pricePerMonth, // Price per child per month in cents
+            recurring: {
+              interval: 'month',
+              interval_count: pricing.months
+            }
+          },
           quantity: childrenCount,
         }
       ],
@@ -268,8 +281,7 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
       const pricing = calculatePrice(billingCycle, childrenCount);
       
       const subscriptionId = `sub_demo_${nanoid()}`;
-      
-      await db.insert(userSubscriptions).values({
+      const [newSubscription] = await db.insert(userSubscriptions).values({
         id: subscriptionId,
         userId,
         planId: 'global-citizen',
@@ -284,11 +296,11 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
         effectiveMonthlyRate: pricing.effectiveMonthlyRate.toString(),
         currentPeriodStart: new Date(),
         currentPeriodEnd: new Date(Date.now() + pricing.months * 30 * 24 * 60 * 60 * 1000)
-      });
+      }).returning();
       
       return res.json({ 
         success: true,
-        subscription: { id: subscriptionId, status: 'active' },
+        subscription: { id: newSubscription.id, status: 'active' },
         demo: true
       });
     }
@@ -313,13 +325,13 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
     const metadata = subscription.metadata;
     
     // Create subscription record
-    const subscriptionId = nanoid();
     const pricing = calculatePrice(
       metadata.billingCycle || 'annual',
       parseInt(metadata.childrenCount || '1')
     );
     
-    await db.insert(userSubscriptions).values({
+    const subscriptionId = `sub_${nanoid()}`;
+    const [newSubscription] = await db.insert(userSubscriptions).values({
       id: subscriptionId,
       userId,
       planId: 'global-citizen',
@@ -332,16 +344,16 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
       termDiscountPercent: metadata.billingDiscount || '0',
       finalAmountUsd: pricing.totalAmount.toString(),
       effectiveMonthlyRate: pricing.effectiveMonthlyRate.toString(),
-      currentPeriodStart: new Date(subscription.current_period_start * 1000),
-      currentPeriodEnd: new Date(subscription.current_period_end * 1000)
-    });
+      currentPeriodStart: new Date(subscription.currentPeriodStart * 1000),
+      currentPeriodEnd: new Date(subscription.currentPeriodEnd * 1000)
+    }).returning();
     
     res.json({
       success: true,
       subscription: {
-        id: subscriptionId,
+        id: newSubscription.id,
         status: subscription.status,
-        currentPeriodEnd: subscription.current_period_end
+        currentPeriodEnd: subscription.currentPeriodEnd
       }
     });
   } catch (error) {
@@ -477,8 +489,8 @@ router.post('/cancel-subscription', isAuthenticated, async (req: any, res) => {
         subscription: {
           id: currentSub.id,
           status: canceledSubscription.status,
-          cancelAtPeriodEnd: canceledSubscription.cancel_at_period_end,
-          currentPeriodEnd: canceledSubscription.current_period_end
+          cancelAtPeriodEnd: canceledSubscription.cancelAtPeriodEnd,
+          currentPeriodEnd: canceledSubscription.currentPeriodEnd
         }
       });
     } else {
@@ -590,8 +602,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
         await db.update(userSubscriptions)
           .set({
             status: updatedSubscription.status,
-            currentPeriodStart: new Date(updatedSubscription.current_period_start * 1000),
-            currentPeriodEnd: new Date(updatedSubscription.current_period_end * 1000),
+            currentPeriodStart: new Date(updatedSubscription.currentPeriodStart * 1000),
+            currentPeriodEnd: new Date(updatedSubscription.currentPeriodEnd * 1000),
             updatedAt: new Date()
           })
           .where(eq(userSubscriptions.stripeSubscriptionId, updatedSubscription.id));
@@ -614,7 +626,7 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
           await db.insert(billingTransactions).values({
             id: transactionId,
             subscriptionId: invoice.subscription as string,
-            stripePaymentIntentId: invoice.payment_intent as string,
+            stripePaymentIntentId: invoice.paymentIntent as string,
             amount: (invoice.amount_paid / 100).toString(),
             currency: invoice.currency.toUpperCase(),
             status: 'succeeded'
