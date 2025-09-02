@@ -610,11 +610,17 @@ export default function OnboardingSampleActivities() {
       if (fullMessage) {
         await speak(fullMessage, 'instruction');
         
-        // After introduction, read the first question/task with skip instruction
+        // After introduction, read the first question/task for non-passport activities
+        // (Passport activities already have their first country introduction in the main message)
         setTimeout(async () => {
           if (activitySet[0]) {
             const firstActivity = activitySet[0];
             const activityData = firstActivity.content as any;
+            
+            // Skip passport games as they're already introduced in the main message
+            if (firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') {
+              return; // Already covered in the personalized introduction
+            }
             
             if (firstActivity.type === 'timezone_challenge' && activityData.challenges) {
               const challenge = activityData.challenges[0];
@@ -643,11 +649,6 @@ export default function OnboardingSampleActivities() {
                 ).join(', ');
                 await speak(`${childName}, ready for a shopping adventure? We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}. If math isn't your favorite today, click the purple skip button at the bottom to try another game!`, 'question');
               }
-            } else if ((firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') && activityData.countries) {
-              const country = activityData.countries[0];
-              if (country) {
-                await speak(`${childName}, let's start collecting passport stamps! We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}? If you'd rather play a different game, just click the purple skip button at the bottom!`, 'instruction');
-              }
             }
           }
         }, 500); // Small delay after introduction
@@ -672,6 +673,9 @@ export default function OnboardingSampleActivities() {
     
     const activityData = currentActivity.content;
     const activityType = currentActivity.type;
+    
+    // Skip reading for the first activity as it's already read in the introduction
+    if (currentActivityIndex === 0) return;
     
     // Add delay after introduction to read the first question
     const readTimer = setTimeout(() => {
@@ -709,14 +713,16 @@ export default function OnboardingSampleActivities() {
           speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
         }
       } else if (activityType === 'passport_easy' || activityType === 'passport_game') {
+        // For passport games, only speak when moving to next country, not the first one
         const countryIndex = responses[currentActivity.id]?.countryIndex || 0;
         const country = activityData.countries?.[countryIndex];
-        if (country && countryIndex === 0) {
-          // Read the first country greeting
-          speak(`We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
+        // Only speak if it's not the first country (countryIndex > 0)
+        // The first country is already introduced in the main welcome message
+        if (country && countryIndex > 0) {
+          speak(`Now we're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
         }
       }
-    }, 3500); // Delay to let introduction finish first
+    }, 2000); // Shorter delay as we're skipping first activity
     
     return () => clearTimeout(readTimer);
   }, [currentActivityIndex, activities, responses]);
