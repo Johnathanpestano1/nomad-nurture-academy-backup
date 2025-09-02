@@ -1509,7 +1509,7 @@ export default function OnboardingSampleActivities() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
+                <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
               </div>
               <Badge className="bg-orange-100 text-orange-800">
                 Market {marketIndex + 1} / {activityData.markets.length}
@@ -1614,7 +1614,7 @@ export default function OnboardingSampleActivities() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
+                <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
               </div>
               <Badge className="bg-purple-100 text-purple-800">
                 Landmark {landmarkIndex + 1} / {activityData.landmarks.length}
@@ -1708,7 +1708,7 @@ export default function OnboardingSampleActivities() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
+                <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
               </div>
               <Badge className="bg-purple-100 text-purple-800">
                 Pattern {patternIndex + 1} / {activityData.patterns.length}
@@ -1799,7 +1799,7 @@ export default function OnboardingSampleActivities() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-yellow-500" />
-                <span className="font-bold">{totalXP} XP</span>
+                <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
               </div>
             </div>
             
