@@ -1550,18 +1550,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/onboarding/progress', async (req, res) => {
     try {
-      const { sessionId, currentStep, selectedAgeBand, completedActivities, responses, totalScore } = req.body;
+      const { sessionId, currentStep, selectedAgeBand, completedActivities, responses, totalScore, totalStars, ageBand, childName, timeSpent, rewardLevel } = req.body;
 
-      // Log onboarding progress (in-memory for now)
-      console.log(`✅ Onboarding progress update: ${sessionId}`, {
+      // Store onboarding progress with stars and achievements
+      const progressData = {
+        sessionId,
         currentStep,
-        selectedAgeBand,
+        selectedAgeBand: selectedAgeBand || ageBand,
         completedActivities: completedActivities || [],
         responses,
-        totalScore
-      });
+        totalScore: totalScore || totalStars,
+        totalStars,
+        ageBand,
+        childName,
+        timeSpent,
+        rewardLevel,
+        timestamp: new Date().toISOString()
+      };
 
-      res.json({ success: true });
+      // Store in session for later retrieval after registration
+      if (req.session) {
+        req.session.onboardingProgress = progressData;
+      }
+
+      // Log for debugging
+      console.log(`✅ Onboarding progress update: ${sessionId}`, progressData);
+
+      res.json({ success: true, progressSaved: true });
     } catch (error) {
       console.error('Error updating onboarding progress:', error);
       res.status(500).json({ message: 'Failed to update progress' });

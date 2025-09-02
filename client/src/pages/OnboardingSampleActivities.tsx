@@ -41,7 +41,7 @@ export default function OnboardingSampleActivities() {
   const [responses, setResponses] = useState<any>({});
   const [showResults, setShowResults] = useState(false);
   const [timeSpent, setTimeSpent] = useState(0);
-  const [totalXP, setTotalXP] = useState(0);
+  const [totalStars, setTotalStars] = useState(0);
   const [streak, setStreak] = useState(0);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
@@ -239,7 +239,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Collect stamps from 3 magical countries!",
           audioPrompt: "Hello little explorer! Let's go on a magical trip around the world! We'll visit 3 amazing countries and learn how to say hello to new friends. When you hear the greeting, try saying it back to me! Ready for your adventure?",
-          xpReward: 50,
+          starsReward: 5,
           countries: [
             { 
               name: "Japan", 
@@ -278,7 +278,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Match flag colors!",
           audioPrompt: "Different countries have beautiful flag colors. Can you match them?",
-          xpReward: 40,
+          starsReward: 4,
           items: [
             { country: "Italy", colors: ["Green", "White", "Red"] },
             { country: "Sweden", colors: ["Blue", "Yellow"] },
@@ -293,7 +293,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Where do animals live?",
           audioPrompt: "Help animals find their homes around the world!",
-          xpReward: 35,
+          starsReward: 3,
           animals: [
             { emoji: "🐧", home: "Antarctica ❄️", correct: true },
             { emoji: "🐪", home: "Desert 🏜️", correct: true },
@@ -310,7 +310,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Collect 5 passport stamps by greeting locals!",
           audioPrompt: "Welcome aboard, young traveler! You're about to fly to 5 incredible countries around the world! At each stop, you'll learn how local children say hello and discover amazing facts. Practice each greeting with me to earn your passport stamp. Ready for takeoff?",
-          xpReward: 50,
+          starsReward: 5,
           countries: [
             { 
               name: "Thailand", 
@@ -362,7 +362,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Solve cultural mysteries using clues! You can reveal clues one by one, or if you think you know the answer early, click 'I Know the Answer!' to guess right away!",
           audioPrompt: "Detective! We have mysterious clues from around the world! Can you use your detective skills to figure out which country each mystery is about? Listen carefully to each clue, and if you think you know the answer early, you can guess right away!",
-          xpReward: 100,
+          starsReward: 10,
           mysteries: [
             {
               country: "Italy",
@@ -416,7 +416,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Match famous landmarks to their countries!",
           audioPrompt: "Welcome explorer! Let's discover famous landmarks around the world! Can you match each amazing place to its country? I'll give you fun facts and hints to help you!",
-          xpReward: 45,
+          starsReward: 5,
           landmarks: [
             {
               name: "Statue of Liberty",
@@ -454,7 +454,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Help nomad families coordinate meetings across time zones!",
           audioPrompt: "Welcome to Time Zone Race! Digital nomad families around the world need your help scheduling video calls. You'll need to calculate time differences quickly. Remember, when it's daytime in one place, it might be nighttime somewhere else! Beat the clock to earn bonus points!",
-          xpReward: 75,
+          starsReward: 8,
           challenges: [
             {
               scenario: "A family in Bali (UTC+8) wants to call grandparents in New York (UTC-5) at 9 AM Bali time.",
@@ -490,7 +490,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Solve cultural mysteries using clues! You can reveal clues one by one, or if you think you know the answer early, click 'I Know the Answer!' to guess right away!",
           audioPrompt: "Detective, we need your expertise! Use these mysterious clues about food, landmarks, animals, and traditions to identify secret countries. Each clue brings you closer to solving the mystery. Think carefully and use your world knowledge! If you're confident early, you can guess right away!",
-          xpReward: 100,
+          starsReward: 10,
           mysteries: [
             {
               clues: [
@@ -544,7 +544,7 @@ export default function OnboardingSampleActivities() {
         content: {
           instruction: "Plan nomad family budgets!",
           audioPrompt: "Help families budget wisely in different countries!",
-          xpReward: 80,
+          starsReward: 8,
           scenarios: [
             {
               country: "Portugal",
@@ -747,10 +747,11 @@ export default function OnboardingSampleActivities() {
     const updatedActivities = [...activities];
     updatedActivities[currentActivityIndex].completed = true;
     
-    // Calculate XP based on activity
-    const xpEarned = activity.content.xpReward || 50;
-    updatedActivities[currentActivityIndex].score = xpEarned;
-    setTotalXP(totalXP + xpEarned);
+    // Calculate stars based on activity and age
+    const baseStars = ageBand === '2-4' ? 3 : ageBand === '5-7' ? 5 : 10;
+    const starsEarned = response.correct ? baseStars : Math.floor(baseStars / 2);
+    updatedActivities[currentActivityIndex].score = starsEarned;
+    setTotalStars(prev => prev + starsEarned);
     
     // Update streak with enhanced voice feedback
     if (response.correct) {
@@ -775,7 +776,7 @@ export default function OnboardingSampleActivities() {
     
     setActivities(updatedActivities);
 
-    // Track activity completion
+    // Store activity completion with stars for future use
     fetch("/api/onboarding/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -786,7 +787,10 @@ export default function OnboardingSampleActivities() {
           activityId: activity.id,
           response,
           timeSpent,
-          xpEarned
+          starsEarned,
+          totalStars: totalStars + starsEarned,
+          ageBand,
+          childName
         }
       })
     }).catch(console.error);
@@ -798,8 +802,9 @@ export default function OnboardingSampleActivities() {
         setCurrentActivityIndex(currentActivityIndex + 1);
       }, 1500);
       
+      const starLabel = ageBand === '2-4' ? '⭐ Stars' : ageBand === '5-7' ? '🌟 Adventure Points' : '💎 Explorer Gems';
       toast({
-        title: `⚡ +${xpEarned} XP!`,
+        title: `+${starsEarned} ${starLabel}!`,
         description: "Moving to next adventure...",
       });
     } else {
@@ -809,6 +814,7 @@ export default function OnboardingSampleActivities() {
   };
 
   const handleContinue = () => {
+    // Save progress with stars to carry over after registration
     fetch("/api/onboarding/progress", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -817,7 +823,11 @@ export default function OnboardingSampleActivities() {
         currentStep: "email_capture",
         completedActivities: activities.map(a => a.id),
         responses,
-        totalXP
+        totalStars,
+        ageBand,
+        childName,
+        timeSpent,
+        rewardLevel: totalStars >= 30 ? 'gold' : totalStars >= 20 ? 'silver' : 'bronze'
       })
     }).catch(console.error);
 
@@ -849,7 +859,7 @@ export default function OnboardingSampleActivities() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Zap className="w-5 h-5 text-yellow-500" />
-                  <span className="font-bold">{totalXP} XP</span>
+                  <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
                 </div>
                 <Button
                   variant="outline"
@@ -1047,7 +1057,7 @@ export default function OnboardingSampleActivities() {
             <div className="text-center py-8">
               <Award className="w-16 h-16 text-purple-600 mx-auto mb-4" />
               <h3 className="text-2xl font-bold">Time Zone Master!</h3>
-              <p className="text-lg">Total XP: {totalXP}</p>
+              <p className="text-lg">Total Stars: {totalStars} ⭐</p>
             </div>
           );
         }
@@ -1058,7 +1068,7 @@ export default function OnboardingSampleActivities() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1">
                   <Zap className="w-4 h-4 text-yellow-500" />
-                  <span className="font-bold">{totalXP} XP</span>
+                  <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <TrendingUp className="w-4 h-4 text-green-500" />
@@ -1084,8 +1094,8 @@ export default function OnboardingSampleActivities() {
                         onClick={() => {
                           const isCorrect = option === challenge.answer;
                           if (isCorrect) {
-                            const points = challenge.bonus * (streak + 1);
-                            setTotalXP(totalXP + points);
+                            const points = ageBand === '8-12' ? challenge.bonus : Math.floor(challenge.bonus / 2);
+                            setTotalStars(prev => prev + points);
                             setStreak(streak + 1);
                             speak("Perfect! You're a time zone expert! " + challenge.explanation, 'celebration');
                             toast({
@@ -1883,8 +1893,13 @@ export default function OnboardingSampleActivities() {
             <div className="grid grid-cols-3 gap-4 mb-8">
               <div className="bg-blue-50 rounded-lg p-4">
                 <Zap className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
-                <p className="text-2xl font-bold">{totalXP}</p>
-                <p className="text-sm text-gray-600">Total XP</p>
+                <p className="text-2xl font-bold">{totalStars}</p>
+                <p className="text-sm text-gray-600">
+                  {ageBand === '2-4' ? 'Stars Collected' : ageBand === '5-7' ? 'Adventure Points' : 'Explorer Gems'}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  {totalStars >= 30 ? '🏆 Gold Level!' : totalStars >= 20 ? '🥈 Silver Level!' : '🥉 Bronze Level'}
+                </p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
                 <CheckCircle2 className="w-8 h-8 text-green-500 mx-auto mb-2" />
@@ -1898,9 +1913,19 @@ export default function OnboardingSampleActivities() {
               </div>
             </div>
 
-            <p className="text-lg text-gray-600 mb-8">
+            <p className="text-lg text-gray-600 mb-4">
               You've unlocked amazing adventures! Ready to continue your learning journey?
             </p>
+            <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-4 mb-6">
+              <p className="text-sm font-semibold text-orange-800">
+                {ageBand === '2-4' ? '🌟 Your stars will be saved!' : 
+                 ageBand === '5-7' ? '🎆 Your adventure points will carry over!' : 
+                 '💎 Your explorer gems will be waiting for you!'}
+              </p>
+              <p className="text-xs text-orange-700 mt-1">
+                Complete registration to keep earning rewards and unlock special badges!
+              </p>
+            </div>
 
             <div className="space-y-4">
               <Button 
@@ -2017,7 +2042,7 @@ export default function OnboardingSampleActivities() {
               <CardTitle className="text-2xl flex items-center justify-between">
                 <span>{currentActivity.title}</span>
                 <Badge className="bg-white/20 text-white border-white/30">
-                  {currentActivity.content.xpReward} XP
+                  {ageBand === '2-4' ? '3-5' : ageBand === '5-7' ? '5-10' : '10-15'} {ageBand === '2-4' ? 'Stars' : ageBand === '5-7' ? 'Points' : 'Gems'}
                 </Badge>
               </CardTitle>
             </CardHeader>
