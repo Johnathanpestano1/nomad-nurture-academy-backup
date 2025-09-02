@@ -1177,7 +1177,7 @@ export default function OnboardingSampleActivities() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-blue-500" />
-                <span className="font-bold">{totalXP} XP</span>
+                <span className="font-bold">{totalStars} {ageBand === '2-4' ? '⭐' : ageBand === '5-7' ? '🌟' : '💎'}</span>
               </div>
               <Badge className="bg-green-100 text-green-800">
                 Mystery #{mysteryIndex + 1}
