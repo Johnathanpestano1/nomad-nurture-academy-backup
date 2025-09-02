@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,7 +17,14 @@ export default function OnboardingEmailCapture() {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [childName, setChildName] = useState("");
   const sessionId = localStorage.getItem("onboarding_session");
+
+  useEffect(() => {
+    // Get child's name from localStorage (saved during onboarding)
+    const savedChildName = localStorage.getItem("child_name") || "";
+    setChildName(savedChildName);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +83,7 @@ export default function OnboardingEmailCapture() {
     {
       icon: <Zap className="w-5 h-5" />,
       title: "Personalized Learning",
-      description: "AI-powered curriculum adapted to your child"
+      description: childName ? `AI-powered curriculum adapted to ${childName}` : "AI-powered curriculum adapted to your child"
     },
     {
       icon: <Globe className="w-5 h-5" />,
@@ -136,10 +143,10 @@ export default function OnboardingEmailCapture() {
                   <Sparkles className="w-8 h-8 text-white" />
                 </div>
                 <CardTitle className="text-3xl mb-2">
-                  Your child loved the activities! 🌟
+                  {childName ? `${childName} loved the activities!` : "Your child loved the activities!"} 🌟
                 </CardTitle>
                 <CardDescription className="text-lg">
-                  Create your free account to save their progress and unlock the full experience
+                  Create your free account to save {childName ? `${childName}'s` : "their"} progress and unlock the full experience
                 </CardDescription>
               </CardHeader>
               
