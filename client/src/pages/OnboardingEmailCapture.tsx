@@ -53,7 +53,8 @@ export default function OnboardingEmailCapture() {
           event: "email_captured",
           data: {
             step: "email_capture",
-            email: email
+            email: email,
+            childName: childName || undefined
           }
         })
       });

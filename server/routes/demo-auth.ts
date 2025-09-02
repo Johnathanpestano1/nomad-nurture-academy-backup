@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { storage } from "../storage";
+import { notifyNewSubscription } from "../services/slack";
 
 const router = Router();
 
@@ -25,6 +26,15 @@ router.get("/demo-login", async (req: any, res) => {
       }
       
       console.log("✅ Demo login successful - redirecting to dashboard");
+      
+      // Send Slack notification for free account signup
+      notifyNewSubscription({
+        email: "demo@nomadnurture.com",
+        plan: "Explorer (Free Trial)",
+        tier: "free",
+        childProfiles: 1
+      }).catch(err => console.log("Slack notification error:", err));
+      
       res.redirect('/dashboard');
     });
 
