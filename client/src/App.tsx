@@ -41,6 +41,8 @@ import AssessmentTake from './pages/AssessmentTake';
 import AssessmentResults from './pages/AssessmentResults';
 import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
+import PostSubscriptionOnboarding from './pages/PostSubscriptionOnboarding';
+import FirstLesson from './pages/FirstLesson';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -61,6 +63,7 @@ function Router() {
       <Route path="/ai-demo" component={AiTestingDemo} />
       <Route path="/child-ai-preferences" component={ChildAiPreferences} />
       <Route path="/lessons" component={LessonSystem} />
+      <Route path="/lesson/:childId/first" component={FirstLesson} />
       <Route path="/lesson/:childId/:lessonId" component={LessonDelivery} />
       <Route path="/dual-ai-tester" component={DualAITester} />
       <Route path="/curriculum" component={CurriculumNavigator} />
@@ -75,6 +78,7 @@ function Router() {
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />
+      <Route path="/onboarding/subscription" component={PostSubscriptionOnboarding} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/ai-companion-demo" component={AICompanionDemo} />

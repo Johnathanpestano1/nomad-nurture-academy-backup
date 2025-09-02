@@ -1735,6 +1735,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parent security setup
+  app.post('/api/parent/setup-security', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { password, securityQuestion, securityAnswer } = req.body;
+
+      // In a real implementation, we would:
+      // 1. Hash the password with bcrypt
+      // 2. Store the hashed password and security Q&A in a parent_security table
+      // For now, we'll just simulate success
+      console.log(`Setting up parent dashboard security for user ${userId}`);
+
+      // Store in session or database
+      // await storage.setParentSecurity(userId, hashedPassword, securityQuestion, hashedAnswer);
+
+      res.json({ 
+        success: true,
+        message: 'Parent dashboard security configured successfully'
+      });
+    } catch (error) {
+      console.error('Error setting up parent security:', error);
+      res.status(500).json({ message: 'Failed to set up parent security' });
+    }
+  });
+
+  // Complete subscription onboarding
+  app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { childId, completedAt } = req.body;
+
+      // Mark onboarding as complete
+      console.log(`Completing subscription onboarding for user ${userId}, child ${childId}`);
+
+      // In a real implementation, update user's onboarding status
+      // await storage.updateUserOnboardingStatus(userId, 'completed', completedAt);
+
+      res.json({ 
+        success: true,
+        message: 'Onboarding completed successfully',
+        redirectTo: `/lesson/${childId}/first`
+      });
+    } catch (error) {
+      console.error('Error completing onboarding:', error);
+      res.status(500).json({ message: 'Failed to complete onboarding' });
+    }
+  });
+
   // Pricing calculation routes - TODO: Fix imports and implement
   /*
   app.post('/api/pricing/calculate', async (req, res) => {

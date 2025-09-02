@@ -20,6 +20,7 @@ import {
   Plane,
   UserPlus
 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Home() {
   const { user, isLoading } = useAuth();
@@ -49,9 +50,27 @@ export default function Home() {
         // User selected free plan from pricing
         sessionStorage.removeItem('selectedPlan');
         sessionStorage.removeItem('skipActivityOnboarding');
-        toast({
-          title: "Welcome to Explorer Plan! 🎉",
-          description: "Your free account is active. Start exploring!",
+        
+        // Create free subscription and redirect to onboarding
+        apiRequest('POST', '/api/stripe/confirm-subscription', {
+          billingCycle: 'monthly',
+          childrenCount: 1,
+          plan: 'explorer'
+        }).then(() => {
+          toast({
+            title: "Welcome to Explorer Plan! 🎉",
+            description: "Your free account is active. Let's set up your child's profile!",
+          });
+          setTimeout(() => {
+            setLocation('/onboarding/subscription');
+          }, 1500);
+        }).catch((error) => {
+          console.error('Error creating Explorer subscription:', error);
+          toast({
+            title: "Welcome to Explorer Plan!",
+            description: "Please complete your profile setup.",
+          });
+          setLocation('/onboarding/subscription');
         });
       }
     }

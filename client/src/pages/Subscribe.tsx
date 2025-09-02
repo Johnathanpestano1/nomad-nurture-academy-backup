@@ -134,14 +134,14 @@ export default function Subscribe() {
       
       toast({
         title: 'Subscription Activated!',
-        description: 'Welcome to Global Citizen! Your subscription is now active.',
+        description: 'Welcome to Global Citizen! Let\'s set up your child\'s profile.',
         variant: 'default'
       });
       
-      // Redirect to dashboard after short delay
+      // Redirect to post-subscription onboarding
       setTimeout(() => {
-        setLocation('/dashboard');
-      }, 2000);
+        setLocation('/onboarding/subscription');
+      }, 1500);
     } catch (error) {
       console.error('Error confirming subscription:', error);
       toast({
@@ -191,12 +191,12 @@ export default function Subscribe() {
         
         toast({
           title: 'Demo Subscription Created!',
-          description: 'Your Global Citizen subscription is now active in demo mode.',
+          description: 'Your Global Citizen subscription is now active. Let\'s set up your child\'s profile.',
         });
         
         setTimeout(() => {
-          setLocation('/dashboard');
-        }, 2000);
+          setLocation('/onboarding/subscription');
+        }, 1500);
         return;
       }
       
@@ -220,12 +220,12 @@ export default function Subscribe() {
           
           toast({
             title: 'Demo Subscription Created',
-            description: 'Your demo Global Citizen subscription is active! (Payment processing not configured)',
+            description: 'Your demo Global Citizen subscription is active! Let\'s set up your child\'s profile.',
           });
           
           setTimeout(() => {
-            setLocation('/dashboard');
-          }, 2000);
+            setLocation('/onboarding/subscription');
+          }, 1500);
         } catch (demoError) {
           toast({
             title: 'Error',
