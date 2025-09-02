@@ -584,6 +584,48 @@ export default function OnboardingSampleActivities() {
       // Speak immediately (no delay)
       if (fullMessage) {
         await speak(fullMessage, 'instruction');
+        
+        // After introduction, read the first question/task
+        setTimeout(async () => {
+          if (activitySet[0]) {
+            const firstActivity = activitySet[0];
+            const activityData = firstActivity.content as any;
+            
+            if (firstActivity.type === 'timezone_challenge' && activityData.challenges) {
+              const challenge = activityData.challenges[0];
+              if (challenge) {
+                const optionsText = challenge.options.map((opt: string, idx: number) => 
+                  `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                ).join(', ');
+                await speak(`Now, let's start with your first challenge! ${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}`, 'question');
+              }
+            } else if (firstActivity.type === 'culture_mystery' && activityData.mysteries) {
+              const mystery = activityData.mysteries[0];
+              if (mystery) {
+                await speak(`Let's begin! Here's your first mystery. Clue number 1: ${mystery.clues[0]}. I'll give you more clues to help you figure out which country this is!`, 'instruction');
+              }
+            } else if (firstActivity.type === 'habitat_match' && activityData.animals) {
+              const animal = activityData.animals[0];
+              if (animal) {
+                await speak(`Let's start! Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
+              }
+            } else if (firstActivity.type === 'market_math' && activityData.markets) {
+              const market = activityData.markets[0];
+              if (market) {
+                const options = [market.answer - 10, market.answer, market.answer + 15];
+                const optionsText = options.map((num, idx) => 
+                  `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
+                ).join(', ');
+                await speak(`Let's go shopping! We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
+              }
+            } else if ((firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') && activityData.countries) {
+              const country = activityData.countries[0];
+              if (country) {
+                await speak(`Let's visit our first country! We're in ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
+              }
+            }
+          }
+        }, 500); // Small delay after introduction
       }
     };
     
@@ -606,43 +648,53 @@ export default function OnboardingSampleActivities() {
     const activityData = currentActivity.content;
     const activityType = currentActivity.type;
     
-    // Add a small delay to ensure smooth transitions
+    // Add delay after introduction to read the first question
     const readTimer = setTimeout(() => {
       if (activityType === 'timezone_challenge') {
         const challengeIndex = responses[currentActivity.id]?.challengeIndex || 0;
         const challenge = activityData.challenges?.[challengeIndex];
-        if (challenge && challengeIndex === 0) {
+        if (challenge) {
           const optionsText = challenge.options.map((opt: string, idx: number) => 
             `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
           ).join(', ');
+          // Always read the current challenge, not just the first one
           speak(`${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}`, 'question');
         }
       } else if (activityType === 'culture_mystery') {
         const mysteryIndex = responses[currentActivity.id]?.mysteryIndex || 0;
+        const clueIndex = responses[currentActivity.id]?.clueIndex || 0;
         const mystery = activityData.mysteries?.[mysteryIndex];
-        if (mystery && mysteryIndex === 0) {
+        if (mystery && clueIndex === 0) {
           speak(`Detective, here's your first mystery! Clue number 1: ${mystery.clues[0]}. Collect more clues to solve which country this is!`, 'instruction');
         }
       } else if (activityType === 'habitat_match') {
         const animalIndex = responses[currentActivity.id]?.animalIndex || 0;
-        if (animalIndex === 0) {
-          speak(`Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
+        const animal = activityData.animals?.[animalIndex];
+        if (animal) {
+          speak(`Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
         }
       } else if (activityType === 'market_math') {
         const marketIndex = responses[currentActivity.id]?.marketIndex || 0;
         const market = activityData.markets?.[marketIndex];
-        if (market && marketIndex === 0) {
+        if (market) {
           const options = [market.answer - 10, market.answer, market.answer + 15];
           const optionsText = options.map((num, idx) => 
             `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
           ).join(', ');
           speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
         }
+      } else if (activityType === 'passport_easy' || activityType === 'passport_game') {
+        const countryIndex = responses[currentActivity.id]?.countryIndex || 0;
+        const country = activityData.countries?.[countryIndex];
+        if (country && countryIndex === 0) {
+          // Read the first country greeting
+          speak(`We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
+        }
       }
-    }, 500);
+    }, 3500); // Delay to let introduction finish first
     
     return () => clearTimeout(readTimer);
-  }, [currentActivityIndex, activities]);
+  }, [currentActivityIndex, activities, responses]);
 
   const handleActivityResponse = (response: any) => {
     const activity = activities[currentActivityIndex];
