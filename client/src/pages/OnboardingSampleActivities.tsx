@@ -585,7 +585,7 @@ export default function OnboardingSampleActivities() {
       if (fullMessage) {
         await speak(fullMessage, 'instruction');
         
-        // After introduction, read the first question/task
+        // After introduction, read the first question/task with skip instruction
         setTimeout(async () => {
           if (activitySet[0]) {
             const firstActivity = activitySet[0];
@@ -597,17 +597,17 @@ export default function OnboardingSampleActivities() {
                 const optionsText = challenge.options.map((opt: string, idx: number) => 
                   `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
                 ).join(', ');
-                await speak(`Now, let's start with your first challenge! ${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}`, 'question');
+                await speak(`Now, let's start with your first time zone challenge! ${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}. Remember, if you'd like to try a different game, just click the purple skip button at the bottom!`, 'question');
               }
             } else if (firstActivity.type === 'culture_mystery' && activityData.mysteries) {
               const mystery = activityData.mysteries[0];
               if (mystery) {
-                await speak(`Let's begin! Here's your first mystery. Clue number 1: ${mystery.clues[0]}. I'll give you more clues to help you figure out which country this is!`, 'instruction');
+                await speak(`Let's begin the Culture Mystery game! Here's your first mystery. Clue number 1: ${mystery.clues[0]}. I'll give you more clues to help you figure out which country this is! If you want to play a different game instead, just click the purple skip button at the bottom.`, 'instruction');
               }
             } else if (firstActivity.type === 'habitat_match' && activityData.animals) {
               const animal = activityData.animals[0];
               if (animal) {
-                await speak(`Let's start! Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
+                await speak(`Let's play the Animal Habitat game! Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest. If you'd like to try something else, you can click the purple skip button at the bottom anytime!`, 'question');
               }
             } else if (firstActivity.type === 'market_math' && activityData.markets) {
               const market = activityData.markets[0];
@@ -616,12 +616,12 @@ export default function OnboardingSampleActivities() {
                 const optionsText = options.map((num, idx) => 
                   `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
                 ).join(', ');
-                await speak(`Let's go shopping! We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
+                await speak(`Let's go shopping with Market Math! We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}. If math isn't your favorite today, click the purple skip button at the bottom to try another game!`, 'question');
               }
             } else if ((firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') && activityData.countries) {
               const country = activityData.countries[0];
               if (country) {
-                await speak(`Let's visit our first country! We're in ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
+                await speak(`Let's start the Passport Adventure! We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}? If you'd rather play a different game, just click the purple skip button at the bottom!`, 'instruction');
               }
             }
           }
