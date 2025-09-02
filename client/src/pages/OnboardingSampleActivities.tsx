@@ -596,6 +596,54 @@ export default function OnboardingSampleActivities() {
     };
   }, [ageBand]);
 
+  // Automatically read questions when activities or sub-indices change
+  useEffect(() => {
+    if (!activities.length || currentActivityIndex >= activities.length) return;
+    
+    const currentActivity = activities[currentActivityIndex];
+    if (!currentActivity) return;
+    
+    const activityData = currentActivity.content;
+    const activityType = currentActivity.type;
+    
+    // Add a small delay to ensure smooth transitions
+    const readTimer = setTimeout(() => {
+      if (activityType === 'timezone_challenge') {
+        const challengeIndex = responses[currentActivity.id]?.challengeIndex || 0;
+        const challenge = activityData.challenges?.[challengeIndex];
+        if (challenge && challengeIndex === 0) {
+          const optionsText = challenge.options.map((opt: string, idx: number) => 
+            `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+          ).join(', ');
+          speak(`${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}`, 'question');
+        }
+      } else if (activityType === 'culture_mystery') {
+        const mysteryIndex = responses[currentActivity.id]?.mysteryIndex || 0;
+        const mystery = activityData.mysteries?.[mysteryIndex];
+        if (mystery && mysteryIndex === 0) {
+          speak(`Detective, here's your first mystery! Clue number 1: ${mystery.clues[0]}. Collect more clues to solve which country this is!`, 'instruction');
+        }
+      } else if (activityType === 'habitat_match') {
+        const animalIndex = responses[currentActivity.id]?.animalIndex || 0;
+        if (animalIndex === 0) {
+          speak(`Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
+        }
+      } else if (activityType === 'market_math') {
+        const marketIndex = responses[currentActivity.id]?.marketIndex || 0;
+        const market = activityData.markets?.[marketIndex];
+        if (market && marketIndex === 0) {
+          const options = [market.answer - 10, market.answer, market.answer + 15];
+          const optionsText = options.map((num, idx) => 
+            `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
+          ).join(', ');
+          speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
+        }
+      }
+    }, 500);
+    
+    return () => clearTimeout(readTimer);
+  }, [currentActivityIndex, activities]);
+
   const handleActivityResponse = (response: any) => {
     const activity = activities[currentActivityIndex];
     
@@ -936,51 +984,68 @@ export default function OnboardingSampleActivities() {
                 <p className="text-xl font-bold text-purple-600 mb-6">{challenge.question}</p>
                 
                 <div className="grid grid-cols-2 gap-3">
-                  {challenge.options.map((option: string, i: number) => (
-                    <Button
-                      key={i}
-                      onClick={() => {
-                        const isCorrect = option === challenge.answer;
-                        if (isCorrect) {
-                          const points = challenge.bonus * (streak + 1);
-                          setTotalXP(totalXP + points);
-                          setStreak(streak + 1);
-                          speak("Perfect! You're a time zone expert!");
-                          toast({
-                            title: `⚡ +${points} XP!`,
-                            description: `Streak bonus: ${streak + 1}x`
-                          });
-                        } else {
-                          setStreak(0);
-                          speak("Think about the time difference.");
-                        }
-                        
-                        // Auto-advance after each timezone challenge
-                        setTimeout(() => {
-                          const newIndex = challengeIndex + 1;
-                          if (newIndex >= activityData.challenges.length) {
-                            handleActivityResponse({ correct: isCorrect });
-                          } else {
-                            setResponses({
-                              ...responses,
-                              [activity.id]: { challengeIndex: newIndex }
+                  {challenge.options.map((option: string, i: number) => {
+                    const optionLabels = ['A', 'B', 'C', 'D'];
+                    return (
+                      <Button
+                        key={i}
+                        onClick={() => {
+                          const isCorrect = option === challenge.answer;
+                          if (isCorrect) {
+                            const points = challenge.bonus * (streak + 1);
+                            setTotalXP(totalXP + points);
+                            setStreak(streak + 1);
+                            speak("Perfect! You're a time zone expert! " + challenge.explanation, 'celebration');
+                            toast({
+                              title: `⚡ +${points} XP!`,
+                              description: `Streak bonus: ${streak + 1}x`
                             });
+                          } else {
+                            setStreak(0);
+                            speak("Think about the time difference. Remember to count the hours carefully between time zones.", 'encouragement');
                           }
-                        }, 2000);
-                      }}
-                      variant="outline"
-                      className="p-4 hover:bg-purple-50"
-                      data-testid={`button-option-${i}`}
-                    >
-                      {option}
-                    </Button>
-                  ))}
+                          
+                          // Auto-advance after each timezone challenge
+                          setTimeout(() => {
+                            const newIndex = challengeIndex + 1;
+                            if (newIndex >= activityData.challenges.length) {
+                              handleActivityResponse({ correct: isCorrect });
+                            } else {
+                              // Read the next challenge immediately
+                              const nextChallenge = activityData.challenges[newIndex];
+                              if (nextChallenge) {
+                                const optionsText = nextChallenge.options.map((opt: string, idx: number) => 
+                                  `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                                ).join(', ');
+                                speak(`${nextChallenge.scenario} ${nextChallenge.question} Your choices are: ${optionsText}`, 'question');
+                              }
+                              setResponses({
+                                ...responses,
+                                [activity.id]: { challengeIndex: newIndex }
+                              });
+                            }
+                          }, 2000);
+                        }}
+                        variant="outline"
+                        className="p-4 hover:bg-purple-50 text-left"
+                        data-testid={`button-option-${i}`}
+                      >
+                        <span className="font-bold text-purple-600 mr-2">{optionLabels[i]}.</span>
+                        {option}
+                      </Button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
             
             <Button
-              onClick={() => speak(`${challenge.scenario} ${challenge.question}`)}
+              onClick={() => {
+                const optionsText = challenge.options.map((opt: string, idx: number) => 
+                  `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                ).join(', ');
+                speak(`${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}`, 'question');
+              }}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-timezone"
             >
@@ -1080,49 +1145,53 @@ export default function OnboardingSampleActivities() {
                   <div className="space-y-3">
                     <p className="text-center font-bold text-lg">Which country is it?</p>
                     <div className="grid grid-cols-2 gap-3">
-                      {mystery.options.map((option: string) => (
-                        <Button
-                          key={option}
-                          onClick={() => {
-                            const isCorrect = option === mystery.answer;
-                            if (isCorrect) {
-                              speak(`Brilliant detective work! You found ${option}! Great job solving the mystery!`);
-                              toast({
-                                title: "🎉 Mystery Solved!",
-                                description: `+${mystery.points} XP earned!`
-                              });
-                            } else {
-                              speak(`Not quite. Look at all the clues again and think about which country they describe.`);
-                              toast({
-                                title: "Keep investigating!",
-                                description: "Review the clues and try again.",
-                                variant: "destructive"
-                              });
-                            }
-                            
-                            // Auto-advance after mystery solving
-                            setTimeout(() => {
-                              const newIndex = mysteryIndex + 1;
-                              if (newIndex >= activityData.mysteries.length) {
-                                handleActivityResponse({ correct: isCorrect });
+                      {mystery.options.map((option: string, idx: number) => {
+                        const optionLabels = ['A', 'B', 'C', 'D'];
+                        return (
+                          <Button
+                            key={option}
+                            onClick={() => {
+                              const isCorrect = option === mystery.answer;
+                              if (isCorrect) {
+                                speak(`Brilliant detective work! You found ${option}! ${mystery.celebration}`, 'celebration');
+                                toast({
+                                  title: "🎉 Mystery Solved!",
+                                  description: `+${mystery.points} XP earned!`
+                                });
                               } else {
-                                setResponses({
-                                  ...responses,
-                                  [activity.id]: { 
-                                    mysteryIndex: newIndex,
-                                    clueIndex: 0
-                                  }
+                                speak(`Not quite. Look at all the clues again and think about which country they describe.`, 'encouragement');
+                                toast({
+                                  title: "Keep investigating!",
+                                  description: "Review the clues and try again.",
+                                  variant: "destructive"
                                 });
                               }
-                            }, 2000);
-                          }}
-                          variant="outline"
-                          className="hover:bg-green-50"
-                          data-testid={`button-country-${option}`}
-                        >
-                          {option}
-                        </Button>
-                      ))}
+                              
+                              // Auto-advance after mystery solving
+                              setTimeout(() => {
+                                const newIndex = mysteryIndex + 1;
+                                if (newIndex >= activityData.mysteries.length) {
+                                  handleActivityResponse({ correct: isCorrect });
+                                } else {
+                                  setResponses({
+                                    ...responses,
+                                    [activity.id]: { 
+                                      mysteryIndex: newIndex,
+                                      clueIndex: 0
+                                    }
+                                  });
+                                }
+                              }, 2000);
+                            }}
+                            variant="outline"
+                            className="hover:bg-green-50 text-left"
+                            data-testid={`button-country-${option}`}
+                          >
+                            <span className="font-bold text-green-600 mr-2">{optionLabels[idx]}.</span>
+                            {option}
+                          </Button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -1132,7 +1201,10 @@ export default function OnboardingSampleActivities() {
             <Button
               onClick={() => {
                 const cluesText = mystery.clues.slice(0, clueIndex + 1).join('. ');
-                speak(`Here are your clues: ${cluesText}. Which country is it?`);
+                const optionsText = mystery.options.map((opt: string, idx: number) => 
+                  `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                ).join(', ');
+                speak(`Here are your clues: ${cluesText}. Which country is it? Your choices are: ${optionsText}`, 'question');
               }}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-clues"
@@ -1244,50 +1316,59 @@ export default function OnboardingSampleActivities() {
                 <span className="text-6xl">{animal.emoji}</span>
                 <p className="text-xl font-bold mt-4 mb-6">Where does this animal live?</p>
                 <div className="grid grid-cols-2 gap-3">
-                  {["Ocean 🌊", "Desert 🏜️", "Antarctica ❄️", "Forest 🌲"].map(habitat => (
-                    <Button
-                      key={habitat}
-                      onClick={() => {
-                        if (habitat === animal.home) {
-                          speak(`Excellent! That's exactly where this animal lives! You're a nature expert!`);
-                          toast({
-                            title: "🎆 Correct!",
-                            description: `The animal lives in ${habitat}!`
-                          });
-                          // Auto-advance after habitat matching
-                          setTimeout(() => {
-                            const newIndex = animalIndex + 1;
-                            if (newIndex >= activityData.animals.length) {
-                              handleActivityResponse({ correct: true });
-                            } else {
-                              setResponses({
-                                ...responses,
-                                [activity.id]: { animalIndex: newIndex }
-                              });
-                            }
-                          }, 2000);
-                        } else {
-                          speak("Hmm, not quite! Think about what environment this animal needs to survive. Try again!");
-                          toast({
-                            title: "Not quite!",
-                            description: "Think about where this animal might live!",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                      variant="outline"
-                      className="p-4 text-lg hover:bg-blue-50"
-                      data-testid={`button-habitat-${habitat}`}
-                    >
-                      {habitat}
-                    </Button>
-                  ))}
+                  {["Ocean 🌊", "Desert 🏜️", "Antarctica ❄️", "Forest 🌲"].map((habitat, idx) => {
+                    const optionLabels = ['A', 'B', 'C', 'D'];
+                    return (
+                      <Button
+                        key={habitat}
+                        onClick={() => {
+                          if (habitat === animal.home) {
+                            speak(`Excellent! That's exactly where this animal lives! You're a nature expert!`, 'celebration');
+                            toast({
+                              title: "🎆 Correct!",
+                              description: `The animal lives in ${habitat}!`
+                            });
+                            // Auto-advance after habitat matching
+                            setTimeout(() => {
+                              const newIndex = animalIndex + 1;
+                              if (newIndex >= activityData.animals.length) {
+                                handleActivityResponse({ correct: true });
+                              } else {
+                                // Read next animal question
+                                const nextAnimal = activityData.animals[newIndex];
+                                if (nextAnimal) {
+                                  speak(`Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question');
+                                }
+                                setResponses({
+                                  ...responses,
+                                  [activity.id]: { animalIndex: newIndex }
+                                });
+                              }
+                            }, 2000);
+                          } else {
+                            speak("Hmm, not quite! Think about what environment this animal needs to survive. Try again!", 'encouragement');
+                            toast({
+                              title: "Not quite!",
+                              description: "Think about where this animal might live!",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        variant="outline"
+                        className="p-4 text-lg hover:bg-blue-50 text-left"
+                        data-testid={`button-habitat-${habitat}`}
+                      >
+                        <span className="font-bold text-blue-600 mr-2">{optionLabels[idx]}.</span>
+                        {habitat}
+                      </Button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
             
             <Button
-              onClick={() => speak(`Where does this animal live? Your choices are: Ocean, Desert, Antarctica, or Forest.`)}
+              onClick={() => speak(`Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest.`, 'question')}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-animal"
             >
@@ -1329,51 +1410,70 @@ export default function OnboardingSampleActivities() {
                 <p className="text-lg text-center mb-2">{market.prices} {market.currency}</p>
                 <p className="text-xl font-bold text-center mb-4">Total = ?</p>
                 <div className="flex justify-center gap-3">
-                  {[market.answer - 10, market.answer, market.answer + 15].map(num => (
-                    <Button
-                      key={num}
-                      onClick={() => {
-                        const isCorrect = num === market.answer;
-                        if (isCorrect) {
-                          speak(`Perfect calculation! You added ${market.prices} and got ${num} ${market.currency}! You're a math wizard!`);
-                          toast({
-                            title: "✅ Correct!",
-                            description: `${num} ${market.currency} is right!`
-                          });
-                          // Auto-advance after correct math calculation
-                          setTimeout(() => {
-                            const newIndex = marketIndex + 1;
-                            if (newIndex >= activityData.markets.length) {
-                              handleActivityResponse({ correct: true });
-                            } else {
-                              setResponses({
-                                ...responses,
-                                [activity.id]: { marketIndex: newIndex }
-                              });
-                            }
-                          }, 2000);
-                        } else {
-                          speak(`Not quite! Try adding ${market.prices} step by step. What do you get?`);
-                          toast({
-                            title: "Not quite!",
-                            description: "Add up all the prices!",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                      size="lg"
-                      className="text-xl px-6"
-                      data-testid={`button-total-${num}`}
-                    >
-                      {num}
-                    </Button>
-                  ))}
+                  {[market.answer - 10, market.answer, market.answer + 15].map((num, idx) => {
+                    const optionLabels = ['A', 'B', 'C'];
+                    return (
+                      <Button
+                        key={num}
+                        onClick={() => {
+                          const isCorrect = num === market.answer;
+                          if (isCorrect) {
+                            speak(`Perfect calculation! You added ${market.prices} and got ${num} ${market.currency}! You're a math wizard!`, 'celebration');
+                            toast({
+                              title: "✅ Correct!",
+                              description: `${num} ${market.currency} is right!`
+                            });
+                            // Auto-advance after correct math calculation
+                            setTimeout(() => {
+                              const newIndex = marketIndex + 1;
+                              if (newIndex >= activityData.markets.length) {
+                                handleActivityResponse({ correct: true });
+                              } else {
+                                // Read next market problem
+                                const nextMarket = activityData.markets[newIndex];
+                                if (nextMarket) {
+                                  const nextOptions = [nextMarket.answer - 10, nextMarket.answer, nextMarket.answer + 15];
+                                  const nextOptionsText = nextOptions.map((n, i) => 
+                                    `${['A', 'B', 'C'][i]}: ${n} ${nextMarket.currency}`
+                                  ).join(', ');
+                                  speak(`Shopping in ${nextMarket.country}! Add up these prices: ${nextMarket.prices} ${nextMarket.currency}. What's the total? Your choices are: ${nextOptionsText}`, 'question');
+                                }
+                                setResponses({
+                                  ...responses,
+                                  [activity.id]: { marketIndex: newIndex }
+                                });
+                              }
+                            }, 2000);
+                          } else {
+                            speak(`Not quite! Try adding ${market.prices} step by step. What do you get?`, 'encouragement');
+                            toast({
+                              title: "Not quite!",
+                              description: "Add up all the prices!",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        size="lg"
+                        className="text-xl px-6 flex flex-col items-center"
+                        data-testid={`button-total-${num}`}
+                      >
+                        <span className="text-sm font-bold text-orange-600">{optionLabels[idx]}</span>
+                        <span>{num}</span>
+                      </Button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
             
             <Button
-              onClick={() => speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total?`)}
+              onClick={() => {
+                const options = [market.answer - 10, market.answer, market.answer + 15];
+                const optionsText = options.map((num, idx) => 
+                  `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
+                ).join(', ');
+                speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
+              }}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-math"
             >
