@@ -1099,7 +1099,7 @@ export default function OnboardingSampleActivities() {
                             setStreak(streak + 1);
                             speak("Perfect! You're a time zone expert! " + challenge.explanation, 'celebration');
                             toast({
-                              title: `⚡ +${points} XP!`,
+                              title: `⚡ +${points} ${ageBand === '2-4' ? 'Stars' : ageBand === '5-7' ? 'Points' : 'Gems'}!`,
                               description: `Streak bonus: ${streak + 1}x`
                             });
                           } else {
@@ -1261,7 +1261,7 @@ export default function OnboardingSampleActivities() {
                                 speak(`Brilliant detective work! You found ${option}! ${mystery.celebration}`, 'celebration');
                                 toast({
                                   title: "🎉 Mystery Solved!",
-                                  description: `+${mystery.points} XP earned!`
+                                  description: `+${mystery.points} ${ageBand === '2-4' ? 'stars' : ageBand === '5-7' ? 'points' : 'gems'} earned!`
                                 });
                               } else {
                                 speak(`Not quite. Look at all the clues again and think about which country they describe.`, 'encouragement');
