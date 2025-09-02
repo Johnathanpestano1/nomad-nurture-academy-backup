@@ -9,10 +9,19 @@ import {
   ArrowLeft, ArrowRight, CheckCircle2, Star, Trophy, 
   PlayCircle, RefreshCw, Sparkles, Timer, Volume2,
   Zap, Globe, Clock, MapPin, Award, TrendingUp, Heart,
-  Mic, MicOff, VolumeX
+  Mic, MicOff, VolumeX, User
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Activity {
   id: string;
@@ -38,6 +47,9 @@ export default function OnboardingSampleActivities() {
   const [isListening, setIsListening] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const [questionClickCounts, setQuestionClickCounts] = useState<Record<string, number>>({});
+  const [childName, setChildName] = useState("");
+  const [showNameDialog, setShowNameDialog] = useState(true);
+  const [nameInput, setNameInput] = useState("");
   const sessionId = localStorage.getItem("onboarding_session");
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -548,6 +560,16 @@ export default function OnboardingSampleActivities() {
     ]
   };
 
+  // Show name dialog on load
+  useEffect(() => {
+    // Check if name was already saved in session
+    const savedName = localStorage.getItem(`child_name_${sessionId}`);
+    if (savedName) {
+      setChildName(savedName);
+      setShowNameDialog(false);
+    }
+  }, []);
+
   useEffect(() => {
     const activitySet = sampleActivitiesData[ageBand as keyof typeof sampleActivitiesData] || [];
     setActivities(activitySet.map(a => ({ ...a, completed: false })));
@@ -559,25 +581,28 @@ export default function OnboardingSampleActivities() {
 
     // Start speaking immediately when page loads
     const initializeVoice = async () => {
+      // Only speak if we have the child's name
+      if (!childName) return;
+      
       // Combine welcome and activity instructions into one comprehensive message
       let fullMessage = "";
       
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          fullMessage = "Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today! We're going to play the Passport Adventure game where you'll visit different countries and learn how to say hello in their language. Here's how to play: When you see a country, I'll teach you their special greeting. Some countries have a green button that says 'I Practiced It!' - just click it to get your passport stamp! Other countries have a fun counting game where you pick the right number. If you want to talk to me, just click the blue microphone button once and start talking - I'll listen and automatically know when you're done. You can also click the bright orange 'Hear the question' button anytime you want me to repeat something. And remember, if you're not sure about an answer or want to try a different activity, you can always click the purple 'Skip this activity' button at the bottom. Let's start our amazing journey!";
+          fullMessage = `Hi ${childName}! What a beautiful name! I'm Mya, your magical friend, and I'm so happy to meet you today! Are you ready for an amazing adventure around the world? We're going to play the Passport Adventure game where you'll visit different countries and learn how to say hello in their language. Here's how to play: When you see a country, I'll teach you their special greeting. Some countries have a green button that says 'I Practiced It!' - just click it to get your passport stamp! Other countries have a fun counting game where you pick the right number. If you want to talk to me, just click the blue microphone button once and start talking - I'll listen and automatically know when you're done. You can also click the bright orange 'Hear the question' button anytime you want me to repeat something. And remember ${childName}, if you're not sure about an answer or want to try a different activity, you can always click the purple 'Skip this activity' button at the bottom. Let's start our amazing journey!`;
         } else if (ageBand === "junior_5_7") {
-          fullMessage = "Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Here's everything you need to know: When we visit each country, I'll teach you how people say hello there. To practice speaking, simply click the blue microphone button once and start talking - I'll automatically detect when you finish and give you feedback. Some countries have a green 'Get Stamp' button to collect your passport stamp, while others have counting challenges where you pick the correct number. The bright orange 'Hear the question' button is always there if you need me to repeat anything. And don't worry - if you find something tricky or want to try something else, just click the purple 'Skip this activity' button at the bottom of the screen. Are you ready to explore the world and collect all your passport stamps?";
+          fullMessage = `Hey ${childName}! Great to meet you, adventurer! I'm Mya, your AI learning buddy, and I think you have an awesome name! Are you ready to explore the world together? We're about to start the Passport Challenge where you'll travel to 5 amazing countries and learn their traditional greetings. Here's everything you need to know: When we visit each country, I'll teach you how people say hello there. To practice speaking, simply click the blue microphone button once and start talking - I'll automatically detect when you finish and give you feedback. Some countries have a green 'Get Stamp' button to collect your passport stamp, while others have counting challenges where you pick the correct number. The bright orange 'Hear the question' button is always there if you need me to repeat anything. And don't worry ${childName} - if you find something tricky or want to try something else, just click the purple 'Skip this activity' button at the bottom of the screen. Let's explore the world and collect all your passport stamps!`;
         } else if (ageBand === "tween_8_12") {
-          fullMessage = "Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant. Let's begin with the Passport Collection challenge where you'll study 5 different countries, learn their cultural greetings, and practice pronunciation. The intelligent voice interface works seamlessly - click the blue microphone icon once to begin speaking, and the system will automatically detect when you've finished. I'll provide detailed feedback on your pronunciation and cultural context. Each country has a unique challenge: either click the green stamp button after practicing, or solve the counting puzzle by selecting the correct answer. The bright orange 'Hear the question' button is available whenever you need clarification. If you encounter a challenging question or prefer to explore different content, feel free to use the purple 'Skip this activity' button located at the bottom. Let's begin your world exploration and build your global knowledge!";
+          fullMessage = `Hello ${childName}! Excellent to have you here today! I'm Mya, your AI learning assistant, and I'm impressed you're ready for some advanced challenges! Let's begin with the Passport Collection challenge where you'll study 5 different countries, learn their cultural greetings, and practice pronunciation. The intelligent voice interface works seamlessly - click the blue microphone icon once to begin speaking, and the system will automatically detect when you've finished. I'll provide detailed feedback on your pronunciation and cultural context. Each country has a unique challenge: either click the green stamp button after practicing, or solve the counting puzzle by selecting the correct answer. The bright orange 'Hear the question' button is available whenever you need clarification. ${childName}, if you encounter a challenging question or prefer to explore different content, feel free to use the purple 'Skip this activity' button located at the bottom. Let's begin your world exploration and build your global knowledge!`;
         }
       } else if (activitySet[0]) {
         // For other activity types, combine welcome with activity prompt
         if (ageBand === "toddler_2_4") {
-          fullMessage = `Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide! ${activitySet[0].content.audioPrompt} Remember, you can click the blue button to talk to me, the orange button if you want me to repeat anything, and the purple skip button at the bottom if you want to try a different activity!`;
+          fullMessage = `Hi ${childName}! I love your name! I'm Mya, your magical friend, and we're going to have so much fun today! ${activitySet[0].content.audioPrompt} Remember ${childName}, you can click the blue button to talk to me, the orange button if you want me to repeat anything, and the purple skip button at the bottom if you want to try a different activity!`;
         } else if (ageBand === "junior_5_7") {
-          fullMessage = `Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion! ${activitySet[0].content.audioPrompt} Click the blue microphone to talk to me, the orange button to hear instructions again, and don't forget - you can skip to the next activity using the purple button at the bottom if needed!`;
+          fullMessage = `Hey ${childName}! What a cool name! I'm Mya, your AI learning companion, and I'm excited to learn with you today! ${activitySet[0].content.audioPrompt} Click the blue microphone to talk to me, the orange button to hear instructions again, and remember ${childName} - you can skip to the next activity using the purple button at the bottom if needed!`;
         } else if (ageBand === "tween_8_12") {
-          fullMessage = `Greetings, global scholar! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning assistant. ${activitySet[0].content.audioPrompt} Use the blue microphone for voice interaction, the orange button for clarification, and the purple skip button if you wish to proceed to different content.`;
+          fullMessage = `Welcome ${childName}! Great to have you here! I'm Mya, your AI learning assistant, ready to challenge your brilliant mind! ${activitySet[0].content.audioPrompt} Use the blue microphone for voice interaction, the orange button for clarification, and the purple skip button if you wish to proceed to different content.`;
         }
       }
       
@@ -597,17 +622,17 @@ export default function OnboardingSampleActivities() {
                 const optionsText = challenge.options.map((opt: string, idx: number) => 
                   `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
                 ).join(', ');
-                await speak(`Now, let's start with your first time zone challenge! ${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}. Remember, if you'd like to try a different game, just click the purple skip button at the bottom!`, 'question');
+                await speak(`Alright ${childName}, let's test your time zone skills! ${challenge.scenario} ${challenge.question} Your choices are: ${optionsText}. Remember, if you'd like to try a different game, just click the purple skip button at the bottom!`, 'question');
               }
             } else if (firstActivity.type === 'culture_mystery' && activityData.mysteries) {
               const mystery = activityData.mysteries[0];
               if (mystery) {
-                await speak(`Let's begin the Culture Mystery game! Here's your first mystery. Clue number 1: ${mystery.clues[0]}. I'll give you more clues to help you figure out which country this is! If you want to play a different game instead, just click the purple skip button at the bottom.`, 'instruction');
+                await speak(`${childName}, you're going to be an amazing detective! Here's your first mystery. Clue number 1: ${mystery.clues[0]}. I'll give you more clues to help you figure out which country this is! If you want to play a different game instead, just click the purple skip button at the bottom.`, 'instruction');
               }
             } else if (firstActivity.type === 'habitat_match' && activityData.animals) {
               const animal = activityData.animals[0];
               if (animal) {
-                await speak(`Let's play the Animal Habitat game! Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest. If you'd like to try something else, you can click the purple skip button at the bottom anytime!`, 'question');
+                await speak(`${childName}, let's help some animals find their homes! Look at this ${animal.emoji}! Where does this animal live? Your choices are: A: Ocean, B: Desert, C: Antarctica, D: Forest. If you'd like to try something else, you can click the purple skip button at the bottom anytime!`, 'question');
               }
             } else if (firstActivity.type === 'market_math' && activityData.markets) {
               const market = activityData.markets[0];
@@ -616,12 +641,12 @@ export default function OnboardingSampleActivities() {
                 const optionsText = options.map((num, idx) => 
                   `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
                 ).join(', ');
-                await speak(`Let's go shopping with Market Math! We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}. If math isn't your favorite today, click the purple skip button at the bottom to try another game!`, 'question');
+                await speak(`${childName}, ready for a shopping adventure? We're in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}. If math isn't your favorite today, click the purple skip button at the bottom to try another game!`, 'question');
               }
             } else if ((firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') && activityData.countries) {
               const country = activityData.countries[0];
               if (country) {
-                await speak(`Let's start the Passport Adventure! We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}? If you'd rather play a different game, just click the purple skip button at the bottom!`, 'instruction');
+                await speak(`${childName}, let's start collecting passport stamps! We're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}? If you'd rather play a different game, just click the purple skip button at the bottom!`, 'instruction');
               }
             }
           }
@@ -636,7 +661,7 @@ export default function OnboardingSampleActivities() {
       clearInterval(interval);
       // Only using OpenAI voice - no browser TTS to cancel
     };
-  }, [ageBand]);
+  }, [ageBand, childName]);
 
   // Automatically read questions when activities or sub-indices change
   useEffect(() => {
@@ -1792,6 +1817,55 @@ export default function OnboardingSampleActivities() {
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-purple-50 p-4">
       {/* Hidden audio element for OpenAI TTS */}
       <audio ref={audioRef} style={{ display: 'none' }} />
+      
+      {/* Name Input Dialog */}
+      <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl text-center">Let's Get Started! 🌟</DialogTitle>
+            <DialogDescription className="text-center text-lg mt-2">
+              What's your child's name? We'll use it to make their learning adventure extra special!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label htmlFor="child-name" className="text-base">
+                Child's First Name
+              </Label>
+              <Input
+                id="child-name"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                placeholder="Enter name here"
+                className="text-lg"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && nameInput.trim()) {
+                    setChildName(nameInput.trim());
+                    localStorage.setItem(`child_name_${sessionId}`, nameInput.trim());
+                    setShowNameDialog(false);
+                  }
+                }}
+                data-testid="input-child-name"
+              />
+            </div>
+            <Button
+              onClick={() => {
+                if (nameInput.trim()) {
+                  setChildName(nameInput.trim());
+                  localStorage.setItem(`child_name_${sessionId}`, nameInput.trim());
+                  setShowNameDialog(false);
+                }
+              }}
+              disabled={!nameInput.trim()}
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+              data-testid="button-start-with-name"
+            >
+              <User className="w-4 h-4 mr-2" />
+              Start Adventure with {nameInput || "..."}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       
       <div className="container mx-auto max-w-2xl">
         {/* Progress Bar */}
