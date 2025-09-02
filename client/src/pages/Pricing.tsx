@@ -139,21 +139,21 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20">
+    <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20 flex flex-col">
       <Header activeView="parent" onViewChange={() => {}} />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
+      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
         {/* Header Section */}
-        <div className="text-center mb-8 sm:mb-16">
-          <h1 className="font-nunito font-bold text-2xl sm:text-4xl lg:text-5xl mb-4 sm:mb-6" data-testid="text-pricing-title">
+        <div className="text-center mb-6 sm:mb-10">
+          <h1 className="font-nunito font-bold text-2xl sm:text-4xl lg:text-5xl mb-3 sm:mb-4" data-testid="text-pricing-title">
             Simple, Transparent Pricing
           </h1>
-          <p className="text-base sm:text-xl text-gray-600 mb-6 sm:mb-8 max-w-3xl mx-auto px-4" data-testid="text-pricing-subtitle">
+          <p className="text-base sm:text-xl text-gray-600 mb-4 sm:mb-6 max-w-3xl mx-auto px-4" data-testid="text-pricing-subtitle">
             Choose the plan that fits your family's worldschooling journey. Start with our free Explorer plan or unlock unlimited potential with Global Citizen.
           </p>
 
           {/* Children Count Selector */}
-          <div className="flex flex-col items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
             <label className="text-base sm:text-lg font-medium text-gray-700" data-testid="label-children-count">
               How many children will be learning?
             </label>
@@ -163,7 +163,7 @@ export default function Pricing() {
                 size="lg"
                 onClick={() => setChildrenCount(Math.max(1, childrenCount - 1))}
                 disabled={childrenCount <= 1}
-                className="w-12 h-12 p-0"
+                className="w-10 h-10 sm:w-12 sm:h-12 p-0"
                 data-testid="button-decrease-children"
               >
                 -
@@ -174,7 +174,7 @@ export default function Pricing() {
                 size="lg"
                 onClick={() => setChildrenCount(Math.min(10, childrenCount + 1))}
                 disabled={childrenCount >= 10}
-                className="w-12 h-12 p-0"
+                className="w-10 h-10 sm:w-12 sm:h-12 p-0"
                 data-testid="button-increase-children"
               >
                 +
@@ -183,13 +183,13 @@ export default function Pricing() {
           </div>
 
           {/* Billing Period Selector */}
-          <div className="flex flex-col items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <div className="flex flex-col items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
             <label className="text-base sm:text-lg font-medium text-gray-700">Choose your billing period:</label>
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 bg-white rounded-lg border p-2 w-full sm:w-auto max-w-lg">
+            <div className="flex flex-col sm:flex-row gap-2 bg-white rounded-lg border p-2 w-full sm:w-auto max-w-3xl">
               <Button
                 variant={billingPeriod === 'monthly' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('monthly')}
-                className="w-full sm:min-w-[120px]"
+                className="w-full sm:w-auto sm:min-w-[100px] px-3 py-2"
                 data-testid="button-monthly-billing"
               >
                 Monthly
@@ -197,29 +197,29 @@ export default function Pricing() {
               <Button
                 variant={billingPeriod === '3-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('3-months')}
-                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
+                className="w-full sm:w-auto sm:min-w-[140px] flex items-center justify-center gap-2 px-3 py-2"
                 data-testid="button-3months-billing"
               >
                 <span>3 Months</span>
-                <Badge className="bg-green-100 text-green-800 text-xs">Save 5%</Badge>
+                <Badge className="bg-green-100 text-green-800 text-xs px-1 py-0">Save 5%</Badge>
               </Button>
               <Button
                 variant={billingPeriod === '6-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('6-months')}
-                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
+                className="w-full sm:w-auto sm:min-w-[140px] flex items-center justify-center gap-2 px-3 py-2"
                 data-testid="button-6months-billing"
               >
                 <span>6 Months</span>
-                <Badge className="bg-green-100 text-green-800 text-xs">Save 10%</Badge>
+                <Badge className="bg-green-100 text-green-800 text-xs px-1 py-0">Save 10%</Badge>
               </Button>
               <Button
                 variant={billingPeriod === '12-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('12-months')}
-                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
+                className="w-full sm:w-auto sm:min-w-[150px] flex items-center justify-center gap-2 px-3 py-2"
                 data-testid="button-12months-billing"
               >
                 <span>12 Months</span>
-                <Badge className="bg-green-100 text-green-800 text-xs">Save 20%</Badge>
+                <Badge className="bg-green-100 text-green-800 text-xs px-1 py-0">Save 20%</Badge>
               </Button>
             </div>
           </div>
@@ -267,24 +267,24 @@ export default function Pricing() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto px-4 sm:px-0">
+        <div className="grid md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto px-0 sm:px-4 lg:px-0">
           {/* Explorer Plan */}
-          <Card className="relative border-2 border-gray-200 hover:border-primary-purple transition-colors" data-testid="card-explorer-plan">
-            <CardHeader className="text-center pb-6 sm:pb-8">
-              <div className="mx-auto mb-3 sm:mb-4 p-2 sm:p-3 bg-gray-100 rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
-                <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-gray-600" />
+          <Card className="relative border-2 border-gray-200 hover:border-primary-purple transition-colors h-fit" data-testid="card-explorer-plan">
+            <CardHeader className="text-center pb-4 sm:pb-6">
+              <div className="mx-auto mb-2 sm:mb-3 p-2 sm:p-3 bg-gray-100 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
+                <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600" />
               </div>
-              <CardTitle className="text-xl sm:text-2xl font-bold mb-2" data-testid="text-explorer-title">Explorer</CardTitle>
-              <CardDescription className="text-sm sm:text-base text-gray-600 px-2" data-testid="text-explorer-description">
+              <CardTitle className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 sm:mb-2" data-testid="text-explorer-title">Explorer</CardTitle>
+              <CardDescription className="text-xs sm:text-sm lg:text-base text-gray-600 px-2" data-testid="text-explorer-description">
                 Perfect for getting started with worldschooling
               </CardDescription>
-              <div className="mt-3 sm:mt-4">
-                <span className="text-3xl sm:text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
-                <span className="text-sm sm:text-base text-gray-600 ml-1 sm:ml-2" data-testid="text-explorer-period">per month</span>
+              <div className="mt-2 sm:mt-3">
+                <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
+                <span className="text-xs sm:text-sm lg:text-base text-gray-600 ml-1" data-testid="text-explorer-period">per month</span>
               </div>
             </CardHeader>
-            <CardContent className="px-4 sm:px-6">
-              <ul className="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
+            <CardContent className="px-3 sm:px-4 lg:px-6">
+              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6">
                 {[
                   'Basic curriculum access',
                   'Learning activities & games',
@@ -292,9 +292,9 @@ export default function Pricing() {
                   'Community forum access',
                   'Email support'
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-2 sm:gap-3" data-testid={`feature-explorer-${index}`}>
-                    <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 flex-shrink-0" />
-                    <span className="text-sm sm:text-base text-gray-700">{feature}</span>
+                  <li key={index} className="flex items-center gap-2" data-testid={`feature-explorer-${index}`}>
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                    <span className="text-xs sm:text-sm lg:text-base text-gray-700">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -310,33 +310,33 @@ export default function Pricing() {
           </Card>
 
           {/* Global Citizen Plan */}
-          <Card className="relative border-2 border-primary-purple shadow-lg" data-testid="card-global-citizen-plan">
-            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
-              <Badge className="bg-primary-purple text-white px-3 sm:px-4 py-1 text-xs sm:text-sm" data-testid="badge-most-popular">
+          <Card className="relative border-2 border-primary-purple shadow-lg h-fit" data-testid="card-global-citizen-plan">
+            <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
+              <Badge className="bg-primary-purple text-white px-2 sm:px-3 py-0.5 text-xs" data-testid="badge-most-popular">
                 Most Popular
               </Badge>
             </div>
-            <CardHeader className="text-center pb-6 sm:pb-8 pt-8">
-              <div className="mx-auto mb-3 sm:mb-4 p-2 sm:p-3 bg-primary-purple rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
-                <Globe2 className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+            <CardHeader className="text-center pb-4 sm:pb-6 pt-6">
+              <div className="mx-auto mb-2 sm:mb-3 p-2 sm:p-3 bg-primary-purple rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
+                <Globe2 className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
-              <CardTitle className="text-xl sm:text-2xl font-bold mb-2" data-testid="text-global-citizen-title">Global Citizen</CardTitle>
-              <CardDescription className="text-sm sm:text-base text-gray-600 px-2" data-testid="text-global-citizen-description">
+              <CardTitle className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 sm:mb-2" data-testid="text-global-citizen-title">Global Citizen</CardTitle>
+              <CardDescription className="text-xs sm:text-sm lg:text-base text-gray-600 px-2" data-testid="text-global-citizen-description">
                 Unlock unlimited learning potential
               </CardDescription>
-              <div className="mt-3 sm:mt-4">
+              <div className="mt-2 sm:mt-3">
                 {isLoading || !pricingData ? (
                   <div className="animate-pulse">
-                    <div className="h-10 sm:h-12 bg-gray-200 rounded w-28 sm:w-32 mx-auto"></div>
+                    <div className="h-8 sm:h-10 bg-gray-200 rounded w-24 sm:w-28 mx-auto"></div>
                   </div>
                 ) : (
                   <>
-                    <div className="space-y-1 sm:space-y-2">
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-1">
-                        <span className="text-2xl sm:text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
+                    <div className="space-y-1">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+                        <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
                           ${pricingData.globalCitizen.finalAmount.toFixed(2)}
                         </span>
-                        <span className="text-xs sm:text-base text-gray-600" data-testid="text-global-citizen-period">
+                        <span className="text-xs sm:text-sm lg:text-base text-gray-600" data-testid="text-global-citizen-period">
                           {billingPeriod === 'monthly' ? 'per month' : 
                            billingPeriod === '3-months' ? 'for 3 months' : 
                            billingPeriod === '6-months' ? 'for 6 months' : 'for 12 months'}
@@ -376,8 +376,8 @@ export default function Pricing() {
                 )}
               </div>
             </CardHeader>
-            <CardContent className="px-4 sm:px-6">
-              <ul className="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
+            <CardContent className="px-3 sm:px-4 lg:px-6">
+              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6">
                 {[
                   'Everything in Explorer',
                   'Unlimited AI companion access',
@@ -389,9 +389,9 @@ export default function Pricing() {
                   'Portfolio exports',
                   'Priority support'
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-2 sm:gap-3" data-testid={`feature-global-citizen-${index}`}>
-                    <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 flex-shrink-0" />
-                    <span className="text-sm sm:text-base text-gray-700">{feature}</span>
+                  <li key={index} className="flex items-center gap-2" data-testid={`feature-global-citizen-${index}`}>
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                    <span className="text-xs sm:text-sm lg:text-base text-gray-700">{feature}</span>
                   </li>
                 ))}
               </ul>
