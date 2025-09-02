@@ -275,7 +275,7 @@ export default function Pricing() {
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto px-0 sm:px-4 lg:px-0">
           {/* Explorer Plan */}
-          <Card className="relative border-2 border-gray-200 hover:border-primary-purple transition-colors h-fit" data-testid="card-explorer-plan">
+          <Card className="relative border-2 border-gray-200 hover:border-primary-purple transition-colors flex flex-col h-full" data-testid="card-explorer-plan">
             <CardHeader className="text-center pb-4 sm:pb-6">
               <div className="mx-auto mb-2 sm:mb-3 p-2 sm:p-3 bg-gray-100 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
                 <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600" />
@@ -284,24 +284,34 @@ export default function Pricing() {
               <CardDescription className="text-xs sm:text-sm lg:text-base text-gray-600 px-2" data-testid="text-explorer-description">
                 Perfect for getting started with worldschooling
               </CardDescription>
-              <div className="mt-2 sm:mt-3">
-                <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
-                <span className="text-xs sm:text-sm lg:text-base text-gray-600 ml-1" data-testid="text-explorer-period">per month</span>
+              <div className="mt-2 sm:mt-3 min-h-[60px] flex flex-col justify-center">
+                <div>
+                  <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
+                  <span className="text-xs sm:text-sm lg:text-base text-gray-600 ml-1" data-testid="text-explorer-period">per month</span>
+                </div>
               </div>
             </CardHeader>
-            <CardContent className="px-3 sm:px-4 lg:px-6">
-              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6">
+            <CardContent className="px-3 sm:px-4 lg:px-6 flex-1 flex flex-col">
+              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6 flex-1">
                 {[
                   'Basic curriculum access',
                   'Learning activities & games',
                   'Progress tracking',
                   'Community forum access',
-                  'Email support'
+                  'Email support',
+                  '',
+                  '',
+                  '',
+                  ''
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-2" data-testid={`feature-explorer-${index}`}>
-                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
-                    <span className="text-xs sm:text-sm lg:text-base text-gray-700">{feature}</span>
-                  </li>
+                  feature ? (
+                    <li key={index} className="flex items-center gap-2" data-testid={`feature-explorer-${index}`}>
+                      <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                      <span className="text-xs sm:text-sm lg:text-base text-gray-700">{feature}</span>
+                    </li>
+                  ) : (
+                    <li key={index} className="h-5 sm:h-6" />
+                  )
                 ))}
               </ul>
               <Button
@@ -316,7 +326,7 @@ export default function Pricing() {
           </Card>
 
           {/* Global Citizen Plan */}
-          <Card className="relative border-2 border-primary-purple shadow-lg h-fit" data-testid="card-global-citizen-plan">
+          <Card className="relative border-2 border-primary-purple shadow-lg flex flex-col h-full" data-testid="card-global-citizen-plan">
             <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
               <Badge className="bg-primary-purple text-white px-2 sm:px-3 py-0.5 text-xs" data-testid="badge-most-popular">
                 Most Popular
@@ -330,24 +340,24 @@ export default function Pricing() {
               <CardDescription className="text-xs sm:text-sm lg:text-base text-gray-600 px-2" data-testid="text-global-citizen-description">
                 Unlock unlimited learning potential
               </CardDescription>
-              <div className="mt-2 sm:mt-3">
+              <div className="mt-2 sm:mt-3 min-h-[60px] flex flex-col justify-center">
                 {isLoading || !pricingData ? (
                   <div className="animate-pulse">
                     <div className="h-8 sm:h-10 bg-gray-200 rounded w-24 sm:w-28 mx-auto"></div>
                   </div>
                 ) : (
-                  <>
-                    <div className="space-y-1">
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
-                        <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
-                          ${pricingData.globalCitizen.finalAmount.toFixed(2)}
-                        </span>
-                        <span className="text-xs sm:text-sm lg:text-base text-gray-600" data-testid="text-global-citizen-period">
-                          {billingPeriod === 'monthly' ? 'per month' : 
-                           billingPeriod === '3-months' ? 'for 3 months' : 
-                           billingPeriod === '6-months' ? 'for 6 months' : 'for 12 months'}
-                        </span>
-                      </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1">
+                      <span className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
+                        ${pricingData.globalCitizen.finalAmount.toFixed(2)}
+                      </span>
+                      <span className="text-xs sm:text-sm lg:text-base text-gray-600" data-testid="text-global-citizen-period">
+                        {billingPeriod === 'monthly' ? 'per month' : 
+                         billingPeriod === '3-months' ? 'for 3 months' : 
+                         billingPeriod === '6-months' ? 'for 6 months' : 'for 12 months'}
+                      </span>
+                    </div>
+                    {(billingPeriod !== 'monthly' || childrenCount > 1) && (
                       <div className="text-xs sm:text-sm text-gray-500">
                         {billingPeriod !== 'monthly' && (
                           <>Only ${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child</>
@@ -359,31 +369,31 @@ export default function Pricing() {
                           )).toFixed(2)}/month total)</>
                         )}
                       </div>
-                      {(pricingData.globalCitizen.siblingDiscount.percentage > 0 || 
-                        pricingData.globalCitizen.termDiscount.percentage > 0) && (
-                        <div className="space-y-1 px-2">
-                          {pricingData.globalCitizen.termDiscount.percentage > 0 && (
-                            <div className="text-xs sm:text-sm text-green-600" data-testid="text-term-discount">
-                              ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : billingPeriod === '6-months' ? '6-month' : '12-month'} billing
-                            </div>
-                          )}
-                          {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
-                            <div className="text-xs sm:text-sm text-green-600" data-testid="text-sibling-discount">
-                              ✓ {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
-                            </div>
-                          )}
-                          <div className="text-xs sm:text-sm font-medium text-green-700">
-                            Total savings: ${pricingData.globalCitizen.totalDiscount.toFixed(2)}
+                    )}
+                    {(pricingData.globalCitizen.siblingDiscount.percentage > 0 || 
+                      pricingData.globalCitizen.termDiscount.percentage > 0) && (
+                      <div className="space-y-1 px-2 mt-2">
+                        {pricingData.globalCitizen.termDiscount.percentage > 0 && (
+                          <div className="text-xs sm:text-sm text-green-600" data-testid="text-term-discount">
+                            ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : billingPeriod === '6-months' ? '6-month' : '12-month'} billing
                           </div>
+                        )}
+                        {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
+                          <div className="text-xs sm:text-sm text-green-600" data-testid="text-sibling-discount">
+                            ✓ {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
+                          </div>
+                        )}
+                        <div className="text-xs sm:text-sm font-medium text-green-700">
+                          Total savings: ${pricingData.globalCitizen.totalDiscount.toFixed(2)}
                         </div>
-                      )}
-                    </div>
-                  </>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </CardHeader>
-            <CardContent className="px-3 sm:px-4 lg:px-6">
-              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6">
+            <CardContent className="px-3 sm:px-4 lg:px-6 flex-1 flex flex-col">
+              <ul className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6 flex-1">
                 {[
                   'Everything in Explorer',
                   'Unlimited AI companion access',
