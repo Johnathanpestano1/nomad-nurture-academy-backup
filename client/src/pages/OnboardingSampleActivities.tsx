@@ -694,7 +694,10 @@ export default function OnboardingSampleActivities() {
         const clueIndex = responses[currentActivity.id]?.clueIndex || 0;
         const mystery = activityData.mysteries?.[mysteryIndex];
         if (mystery && clueIndex === 0) {
-          speak(`Detective, here's your first mystery! Clue number 1: ${mystery.clues[0]}. Collect more clues to solve which country this is!`, 'instruction');
+          const mysteryIntro = mysteryIndex === 0 
+            ? `Detective, here's your first mystery!` 
+            : `Detective, here's mystery number ${mysteryIndex + 1}!`;
+          speak(`${mysteryIntro} Clue number 1: ${mystery.clues[0]}. Collect more clues to solve which country this is!`, 'instruction');
         }
       } else if (activityType === 'habitat_match') {
         const animalIndex = responses[currentActivity.id]?.animalIndex || 0;
@@ -711,6 +714,12 @@ export default function OnboardingSampleActivities() {
             `${['A', 'B', 'C'][idx]}: ${num} ${market.currency}`
           ).join(', ');
           speak(`Shopping in ${market.country}! Add up these prices: ${market.prices} ${market.currency}. What's the total? Your choices are: ${optionsText}`, 'question');
+        }
+      } else if (activityType === 'landmark_match') {
+        const landmarkIndex = responses[currentActivity.id]?.landmarkIndex || 0;
+        const landmark = activityData.landmarks?.[landmarkIndex];
+        if (landmark) {
+          speak(`Look at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
         }
       } else if (activityType === 'passport_easy' || activityType === 'passport_game') {
         // For passport games, only speak when moving to next country, not the first one
@@ -1570,6 +1579,100 @@ export default function OnboardingSampleActivities() {
               }}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-math"
+            >
+              <Volume2 className="w-4 h-4" />
+              Hear the question
+            </Button>
+          </div>
+        );
+        
+      case "landmark_match":
+        const landmarkIndex = responses[activity.id]?.landmarkIndex || 0;
+        const landmark = activityData.landmarks[landmarkIndex];
+        
+        if (!landmark) {
+          return (
+            <div className="text-center py-8">
+              <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold">All landmarks matched!</h3>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold">{totalXP} XP</span>
+              </div>
+              <Badge className="bg-purple-100 text-purple-800">
+                Landmark {landmarkIndex + 1} / {activityData.landmarks.length}
+              </Badge>
+            </div>
+            
+            <Card className="bg-gradient-to-br from-purple-50 to-blue-50">
+              <CardContent className="pt-6 text-center">
+                <div className="text-6xl mb-4">{landmark.emoji}</div>
+                <h3 className="text-2xl font-bold mb-2">{landmark.name}</h3>
+                <p className="text-gray-600 mb-4">{landmark.fact}</p>
+                <p className="text-lg font-bold mb-4">Which country is this landmark in?</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {["USA", "England", "Australia", "France"].map((country, idx) => {
+                    const optionLabels = ['A', 'B', 'C', 'D'];
+                    return (
+                      <Button
+                        key={country}
+                        onClick={() => {
+                          if (country === landmark.country) {
+                            speak(landmark.celebration || `Excellent! ${landmark.name} is in ${country}!`, 'celebration');
+                            toast({
+                              title: "🎉 Correct!",
+                              description: landmark.celebration
+                            });
+                            // Auto-advance after correct answer
+                            setTimeout(() => {
+                              const newIndex = landmarkIndex + 1;
+                              if (newIndex >= activityData.landmarks.length) {
+                                handleActivityResponse({ correct: true });
+                              } else {
+                                // Read next landmark question
+                                const nextLandmark = activityData.landmarks[newIndex];
+                                if (nextLandmark) {
+                                  speak(`Look at this landmark: ${nextLandmark.name}. ${nextLandmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
+                                }
+                                setResponses({
+                                  ...responses,
+                                  [activity.id]: { landmarkIndex: newIndex }
+                                });
+                              }
+                            }, 2000);
+                          } else {
+                            speak(landmark.hint || "Not quite! Think about where this famous landmark might be!", 'encouragement');
+                            toast({
+                              title: "Try again!",
+                              description: landmark.hint,
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        variant="outline"
+                        className="p-4 text-lg hover:bg-purple-50 text-left"
+                        data-testid={`button-country-${country}`}
+                      >
+                        <span className="font-bold text-purple-600 mr-2">{optionLabels[idx]}.</span>
+                        {country}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Button
+              onClick={() => speak(`Look at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question')}
+              className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
+              data-testid="button-hear-landmark"
             >
               <Volume2 className="w-4 h-4" />
               Hear the question
