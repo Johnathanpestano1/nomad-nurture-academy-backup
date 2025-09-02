@@ -44,7 +44,8 @@ export default function Home() {
         
         if (subscription.plan !== 'explorer') {
           // Redirect back to subscribe page for paid plans
-          setLocation(`/subscribe?plan=${subscription.plan}&billing=${subscription.billing}`);
+          const childrenCount = subscription.children || 1;
+          setLocation(`/subscribe?plan=${subscription.plan}&billing=${subscription.billing}&children=${childrenCount}`);
         }
       } else if (selectedPlan === 'explorer' && skipActivityOnboarding === 'true') {
         // User selected free plan from pricing

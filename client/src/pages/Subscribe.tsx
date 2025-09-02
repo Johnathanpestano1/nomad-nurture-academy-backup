@@ -23,16 +23,27 @@ export default function Subscribe() {
   const [, params] = useRoute('/subscribe');
   const searchParams = new URLSearchParams(window.location.search);
   const plan = searchParams.get('plan') || 'global-citizen';
-  const billingParam = searchParams.get('billing') as BillingCycle || 'annual';
+  const billingRaw = searchParams.get('billing') || '12-months';
   const canceled = searchParams.get('canceled') === 'true';
   const sessionId = searchParams.get('session_id');
   const subscriptionSuccess = searchParams.get('subscription') === 'success';
+  const childrenParam = searchParams.get('children');
+  
+  // Map billing periods from Pricing page to Subscribe page format
+  const billingMap: Record<string, BillingCycle> = {
+    'monthly': 'monthly',
+    '3-months': 'quarterly',
+    '6-months': 'biannual',
+    '12-months': 'annual'
+  };
+  const billingParam = billingMap[billingRaw] || 'annual';
   
   const [, setLocation] = useLocation();
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [childrenCount, setChildrenCount] = useState(1); // TODO: Get actual children count
+  const [childrenCount, setChildrenCount] = useState(parseInt(childrenParam || '1', 10));
+  const [hasInitiatedCheckout, setHasInitiatedCheckout] = useState(false)
   
   // Handle Explorer (free) plan
   useEffect(() => {
@@ -51,7 +62,7 @@ export default function Subscribe() {
     }
   }, [plan, toast]);
   
-  // Redirect to sign in if not authenticated
+  // Redirect to sign in if not authenticated, then auto-proceed to checkout
   useEffect(() => {
     if (!authLoading && !user) {
       toast({
@@ -60,14 +71,27 @@ export default function Subscribe() {
         variant: 'default'
       });
       // Save the subscription params in session storage to return after login
-      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingParam }));
+      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingRaw, children: childrenCount }));
       setTimeout(() => {
         window.location.href = '/api/login';
       }, 1000);
+    } else if (!authLoading && user && plan !== 'explorer' && !hasInitiatedCheckout && !canceled && !subscriptionSuccess) {
+      // User is authenticated and this is a paid plan, immediately initiate checkout
+      setHasInitiatedCheckout(true);
+      handleSubscribe();
     }
-  }, [user, authLoading, plan, billingParam, toast]);
+  }, [user, authLoading, plan, billingRaw, childrenCount, toast, hasInitiatedCheckout, canceled, subscriptionSuccess]);
 
-  const basePricePerMonth = 16; // Base price without any discounts
+  // Calculate the actual price based on children count and discounts
+  const getBasePricePerChild = () => {
+    if (childrenCount === 1) return 16;
+    if (childrenCount === 2) return 15.20; // 5% sibling discount
+    if (childrenCount === 3) return 14.40; // 10% sibling discount  
+    if (childrenCount >= 4) return 13.60; // 15% sibling discount
+    return 16;
+  };
+  
+  const basePricePerMonth = getBasePricePerChild() * childrenCount;
 
   const billingOptions: Record<BillingCycle, BillingOption> = {
     monthly: {
@@ -170,14 +194,17 @@ export default function Subscribe() {
     setIsProcessing(true);
     
     try {
-      // Create Stripe checkout session
+      // For now, always use monthly billing for Stripe (as that's what's configured)
+      // The actual pricing will be handled with the discount
       const response = await apiRequest('POST', '/api/stripe/create-checkout-session', {
-        billingCycle: selectedBilling.id,
+        billingCycle: 'monthly',
         childrenCount
       });
       
+      const data = await response.json();
+      
       // Check if this is demo mode
-      if ((response as any).demo) {
+      if (data.demo) {
         toast({
           title: 'Demo Mode Active',
           description: 'This is a test checkout. No real payment will be processed.',
@@ -200,9 +227,9 @@ export default function Subscribe() {
         return;
       }
       
-      if ((response as any).url) {
+      if (data.url) {
         // Redirect to Stripe Checkout
-        window.location.href = (response as any).url;
+        window.location.href = data.url;
       } else {
         throw new Error('No checkout URL received');
       }
@@ -274,13 +301,15 @@ export default function Subscribe() {
     setLocation('/pricing');
   };
 
-  // Show loading state while checking authentication
-  if (authLoading) {
+  // Show loading state while checking authentication or processing checkout
+  if (authLoading || (isProcessing && !canceled && !subscriptionSuccess)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading subscription details...</p>
+          <p className="text-muted-foreground">
+            {isProcessing ? 'Redirecting to secure checkout...' : 'Loading subscription details...'}
+          </p>
         </div>
       </div>
     );

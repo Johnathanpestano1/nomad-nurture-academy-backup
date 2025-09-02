@@ -128,12 +128,18 @@ export default function Pricing() {
       // For free plan, store intent and redirect to login
       sessionStorage.setItem('pendingSubscription', JSON.stringify({
         plan: 'explorer',
-        billing: 'monthly'
+        billing: 'monthly',
+        children: childrenCount
       }));
       // Use proper redirect to auth endpoint
       window.location.assign('/api/login');
     } else {
-      // For paid plan, go to subscribe page which will handle auth
+      // For paid plan, store subscription data and go to subscribe page which will handle auth
+      sessionStorage.setItem('pendingSubscription', JSON.stringify({
+        plan: plan,
+        billing: billingPeriod,
+        children: childrenCount
+      }));
       setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
     }
   };
