@@ -564,20 +564,20 @@ export default function OnboardingSampleActivities() {
       
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          fullMessage = "Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today! We're going to play the Passport Adventure game where you'll visit different countries and learn how to say hello in their language. Here's how to play: When you see a country, I'll teach you their special greeting. Some countries have a green button that says 'I Practiced It!' - just click it to get your passport stamp! Other countries have a fun counting game where you pick the right number. If you want to talk to me, just click the blue microphone button once and start talking - I'll listen and automatically know when you're done. You can also click the bright orange 'Hear the question' button anytime you want me to repeat something. Let's start our amazing journey!";
+          fullMessage = "Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today! We're going to play the Passport Adventure game where you'll visit different countries and learn how to say hello in their language. Here's how to play: When you see a country, I'll teach you their special greeting. Some countries have a green button that says 'I Practiced It!' - just click it to get your passport stamp! Other countries have a fun counting game where you pick the right number. If you want to talk to me, just click the blue microphone button once and start talking - I'll listen and automatically know when you're done. You can also click the bright orange 'Hear the question' button anytime you want me to repeat something. And remember, if you're not sure about an answer or want to try a different activity, you can always click the purple 'Skip this activity' button at the bottom. Let's start our amazing journey!";
         } else if (ageBand === "junior_5_7") {
-          fullMessage = "Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Here's everything you need to know: When we visit each country, I'll teach you how people say hello there. To practice speaking, simply click the blue microphone button once and start talking - I'll automatically detect when you finish and give you feedback. Some countries have a green 'Get Stamp' button to collect your passport stamp, while others have counting challenges where you pick the correct number. The bright orange 'Hear the question' button is always there if you need me to repeat anything. Are you ready to explore the world and collect all your passport stamps?";
+          fullMessage = "Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Here's everything you need to know: When we visit each country, I'll teach you how people say hello there. To practice speaking, simply click the blue microphone button once and start talking - I'll automatically detect when you finish and give you feedback. Some countries have a green 'Get Stamp' button to collect your passport stamp, while others have counting challenges where you pick the correct number. The bright orange 'Hear the question' button is always there if you need me to repeat anything. And don't worry - if you find something tricky or want to try something else, just click the purple 'Skip this activity' button at the bottom of the screen. Are you ready to explore the world and collect all your passport stamps?";
         } else if (ageBand === "tween_8_12") {
-          fullMessage = "Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant. Let's begin with the Passport Collection challenge where you'll study 5 different countries, learn their cultural greetings, and practice pronunciation. The intelligent voice interface works seamlessly - click the blue microphone icon once to begin speaking, and the system will automatically detect when you've finished. I'll provide detailed feedback on your pronunciation and cultural context. Each country has a unique challenge: either click the green stamp button after practicing, or solve the counting puzzle by selecting the correct answer. The bright orange 'Hear the question' button is available whenever you need clarification. Let's begin your world exploration and build your global knowledge!";
+          fullMessage = "Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant. Let's begin with the Passport Collection challenge where you'll study 5 different countries, learn their cultural greetings, and practice pronunciation. The intelligent voice interface works seamlessly - click the blue microphone icon once to begin speaking, and the system will automatically detect when you've finished. I'll provide detailed feedback on your pronunciation and cultural context. Each country has a unique challenge: either click the green stamp button after practicing, or solve the counting puzzle by selecting the correct answer. The bright orange 'Hear the question' button is available whenever you need clarification. If you encounter a challenging question or prefer to explore different content, feel free to use the purple 'Skip this activity' button located at the bottom. Let's begin your world exploration and build your global knowledge!";
         }
       } else if (activitySet[0]) {
         // For other activity types, combine welcome with activity prompt
         if (ageBand === "toddler_2_4") {
-          fullMessage = `Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide! ${activitySet[0].content.audioPrompt} Remember, you can click the blue button to talk to me, and the orange button if you want me to repeat anything!`;
+          fullMessage = `Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide! ${activitySet[0].content.audioPrompt} Remember, you can click the blue button to talk to me, the orange button if you want me to repeat anything, and the purple skip button at the bottom if you want to try a different activity!`;
         } else if (ageBand === "junior_5_7") {
-          fullMessage = `Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion! ${activitySet[0].content.audioPrompt} Click the blue microphone to talk to me, and the orange button to hear instructions again!`;
+          fullMessage = `Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion! ${activitySet[0].content.audioPrompt} Click the blue microphone to talk to me, the orange button to hear instructions again, and don't forget - you can skip to the next activity using the purple button at the bottom if needed!`;
         } else if (ageBand === "tween_8_12") {
-          fullMessage = `Greetings, global scholar! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning assistant. ${activitySet[0].content.audioPrompt} Use the blue microphone for voice interaction and the orange button for clarification.`;
+          fullMessage = `Greetings, global scholar! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning assistant. ${activitySet[0].content.audioPrompt} Use the blue microphone for voice interaction, the orange button for clarification, and the purple skip button if you wish to proceed to different content.`;
         }
       }
       
@@ -1784,15 +1784,16 @@ export default function OnboardingSampleActivities() {
         {/* Skip Button */}
         <div className="mt-6 text-center">
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => {
+              speak("No problem! Let's try something different. Moving to the next activity!", 'encouragement');
               if (currentActivityIndex < activities.length - 1) {
                 setCurrentActivityIndex(currentActivityIndex + 1);
               } else {
                 setShowResults(true);
               }
             }}
-            className="text-gray-500"
+            className="bg-purple-100 hover:bg-purple-200 text-purple-700 border-purple-300"
             data-testid="button-skip"
           >
             Skip this activity
