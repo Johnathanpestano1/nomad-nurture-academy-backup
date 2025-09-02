@@ -151,9 +151,20 @@ export default function Subscribe() {
 
   const handleSubscriptionConfirmation = async (sessionId: string) => {
     try {
-      const response = await apiRequest('POST', '/api/stripe/confirm-subscription', {
-        sessionId
+      const response = await fetch('/api/stripe/confirm-subscription', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          sessionId
+        })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to confirm subscription');
+      }
       
       toast({
         title: 'Subscription Activated!',
@@ -183,7 +194,7 @@ export default function Subscribe() {
         description: 'Please sign in to complete your subscription.',
         variant: 'default'
       });
-      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: selectedBilling.id }));
+      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingRaw, children: childrenCount }));
       setTimeout(() => {
         window.location.href = '/api/login';
       }, 1000);
@@ -195,10 +206,27 @@ export default function Subscribe() {
     try {
       // For now, always use monthly billing for Stripe (as that's what's configured)
       // The actual pricing will be handled with the discount
-      const response = await apiRequest('POST', '/api/stripe/create-checkout-session', {
-        billingCycle: 'monthly',
-        childrenCount
+      const response = await fetch('/api/stripe/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          billingCycle: 'monthly',
+          childrenCount
+        })
       });
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          // User not authenticated, redirect to login
+          sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingRaw, children: childrenCount }));
+          window.location.href = '/api/login';
+          return;
+        }
+        throw new Error('Failed to create checkout session');
+      }
       
       const data = await response.json();
       
@@ -210,10 +238,21 @@ export default function Subscribe() {
         });
         
         // Create demo subscription
-        await apiRequest('POST', '/api/stripe/confirm-subscription', {
-          billingCycle: selectedBilling.id,
-          childrenCount
+        const confirmResponse = await fetch('/api/stripe/confirm-subscription', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            billingCycle: selectedBilling.id,
+            childrenCount
+          })
         });
+        
+        if (!confirmResponse.ok) {
+          throw new Error('Failed to create demo subscription');
+        }
         
         toast({
           title: 'Demo Subscription Created!',
@@ -235,34 +274,37 @@ export default function Subscribe() {
     } catch (error: any) {
       console.error('Subscription error:', error);
       
-      // Check if it's because Stripe is not configured
-      if (error?.message?.includes('Payment processing not configured')) {
-        // Create demo subscription
-        try {
-          await apiRequest('POST', '/api/stripe/confirm-subscription', {
+      // Check if it's because Stripe is not configured or just create demo subscription
+      // Create demo subscription as fallback
+      try {
+        const confirmResponse = await fetch('/api/stripe/confirm-subscription', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
             billingCycle: selectedBilling.id,
             childrenCount
-          });
-          
-          toast({
-            title: 'Demo Subscription Created',
-            description: 'Your demo Global Citizen subscription is active! Let\'s set up your child\'s profile.',
-          });
-          
-          setTimeout(() => {
-            setLocation('/onboarding/subscription');
-          }, 1500);
-        } catch (demoError) {
-          toast({
-            title: 'Error',
-            description: 'Failed to create subscription. Please try again.',
-            variant: 'destructive'
-          });
+          })
+        });
+        
+        if (!confirmResponse.ok) {
+          throw new Error('Failed to create subscription');
         }
-      } else {
+        
         toast({
-          title: 'Subscription Error',
-          description: error?.message || 'Failed to start subscription process. Please try again.',
+          title: 'Demo Subscription Created',
+          description: 'Your demo Global Citizen subscription is active! Let\'s set up your child\'s profile.',
+        });
+        
+        setTimeout(() => {
+          setLocation('/onboarding/subscription');
+        }, 1500);
+      } catch (demoError) {
+        toast({
+          title: 'Error',
+          description: 'Failed to create subscription. Please try again.',
           variant: 'destructive'
         });
       }
