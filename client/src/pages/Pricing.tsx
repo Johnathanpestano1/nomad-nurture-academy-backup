@@ -142,37 +142,39 @@ export default function Pricing() {
     <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20">
       <Header activeView="parent" onViewChange={() => {}} />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
         {/* Header Section */}
-        <div className="text-center mb-16">
-          <h1 className="font-nunito font-bold text-4xl lg:text-5xl mb-6" data-testid="text-pricing-title">
+        <div className="text-center mb-8 sm:mb-16">
+          <h1 className="font-nunito font-bold text-2xl sm:text-4xl lg:text-5xl mb-4 sm:mb-6" data-testid="text-pricing-title">
             Simple, Transparent Pricing
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto" data-testid="text-pricing-subtitle">
+          <p className="text-base sm:text-xl text-gray-600 mb-6 sm:mb-8 max-w-3xl mx-auto px-4" data-testid="text-pricing-subtitle">
             Choose the plan that fits your family's worldschooling journey. Start with our free Explorer plan or unlock unlimited potential with Global Citizen.
           </p>
 
           {/* Children Count Selector */}
-          <div className="flex flex-col items-center gap-4 mb-8">
-            <label className="text-lg font-medium text-gray-700" data-testid="label-children-count">
+          <div className="flex flex-col items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <label className="text-base sm:text-lg font-medium text-gray-700" data-testid="label-children-count">
               How many children will be learning?
             </label>
             <div className="flex items-center gap-4">
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => setChildrenCount(Math.max(1, childrenCount - 1))}
                 disabled={childrenCount <= 1}
+                className="w-12 h-12 p-0"
                 data-testid="button-decrease-children"
               >
                 -
               </Button>
-              <span className="text-2xl font-bold w-12 text-center" data-testid="text-children-count">{childrenCount}</span>
+              <span className="text-xl sm:text-2xl font-bold w-12 text-center" data-testid="text-children-count">{childrenCount}</span>
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={() => setChildrenCount(Math.min(10, childrenCount + 1))}
                 disabled={childrenCount >= 10}
+                className="w-12 h-12 p-0"
                 data-testid="button-increase-children"
               >
                 +
@@ -181,13 +183,13 @@ export default function Pricing() {
           </div>
 
           {/* Billing Period Selector */}
-          <div className="flex flex-col items-center gap-4 mb-8">
-            <label className="text-lg font-medium text-gray-700">Choose your billing period:</label>
-            <div className="flex gap-4 bg-white rounded-lg border p-2">
+          <div className="flex flex-col items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <label className="text-base sm:text-lg font-medium text-gray-700">Choose your billing period:</label>
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 bg-white rounded-lg border p-2 w-full sm:w-auto max-w-lg">
               <Button
                 variant={billingPeriod === 'monthly' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('monthly')}
-                className="min-w-[120px]"
+                className="w-full sm:min-w-[120px]"
                 data-testid="button-monthly-billing"
               >
                 Monthly
@@ -195,29 +197,29 @@ export default function Pricing() {
               <Button
                 variant={billingPeriod === '3-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('3-months')}
-                className="min-w-[120px]"
+                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
                 data-testid="button-3months-billing"
               >
-                3 Months
-                <Badge className="ml-2 bg-green-100 text-green-800">Save 5%</Badge>
+                <span>3 Months</span>
+                <Badge className="bg-green-100 text-green-800 text-xs">Save 5%</Badge>
               </Button>
               <Button
                 variant={billingPeriod === '6-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('6-months')}
-                className="min-w-[120px]"
+                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
                 data-testid="button-6months-billing"
               >
-                6 Months
-                <Badge className="ml-2 bg-green-100 text-green-800">Save 10%</Badge>
+                <span>6 Months</span>
+                <Badge className="bg-green-100 text-green-800 text-xs">Save 10%</Badge>
               </Button>
               <Button
                 variant={billingPeriod === '12-months' ? 'default' : 'ghost'}
                 onClick={() => setBillingPeriod('12-months')}
-                className="min-w-[120px]"
+                className="w-full sm:min-w-[120px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
                 data-testid="button-12months-billing"
               >
-                12 Months
-                <Badge className="ml-2 bg-green-100 text-green-800">Save 20%</Badge>
+                <span>12 Months</span>
+                <Badge className="bg-green-100 text-green-800 text-xs">Save 20%</Badge>
               </Button>
             </div>
           </div>
@@ -227,23 +229,23 @@ export default function Pricing() {
             <div className="bg-white rounded-lg border-2 border-primary-purple/20 p-4 max-w-md mx-auto mb-6">
               <div className="text-center">
                 <div className="text-sm text-gray-600 mb-1">Global Citizen Plan</div>
-                <div className="flex items-center justify-center gap-2">
-                  <span className="text-2xl font-bold text-primary-purple">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                  <span className="text-xl sm:text-2xl font-bold text-primary-purple">
                     ${pricingData.globalCitizen.finalAmount.toFixed(2)}
                   </span>
-                  <span className="text-gray-600">
+                  <span className="text-sm sm:text-base text-gray-600">
                     {billingPeriod === 'monthly' ? '/month' : 
                      billingPeriod === '3-months' ? ' every 3 months' : 
                      billingPeriod === '6-months' ? ' every 6 months' : ' annually'}
                   </span>
                 </div>
                 {billingPeriod !== 'monthly' && (
-                  <div className="text-sm text-gray-500 mt-1">
+                  <div className="text-xs sm:text-sm text-gray-500 mt-1">
                     (${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child)
                   </div>
                 )}
                 {pricingData.globalCitizen.totalDiscount > 0 && (
-                  <div className="text-sm text-green-600 mt-2">
+                  <div className="text-xs sm:text-sm text-green-600 mt-2">
                     You save ${pricingData.globalCitizen.totalDiscount.toFixed(2)} with this plan!
                   </div>
                 )}
@@ -253,36 +255,36 @@ export default function Pricing() {
 
           {/* Sibling Discount Info */}
           {childrenCount > 1 && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 max-w-md mx-auto">
-              <div className="text-green-700 text-center flex items-center justify-center">
-                <Badge className="bg-green-100 text-green-800 mr-2">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4 max-w-md mx-auto">
+              <div className="text-green-700 text-center flex flex-col sm:flex-row items-center justify-center gap-2">
+                <Badge className="bg-green-100 text-green-800">
                   {Math.min((childrenCount - 1) * 5, 20)}% Sibling Discount
                 </Badge>
-                <span>Applied for {childrenCount} children</span>
+                <span className="text-sm sm:text-base">Applied for {childrenCount} children</span>
               </div>
             </div>
           )}
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto px-4 sm:px-0">
           {/* Explorer Plan */}
           <Card className="relative border-2 border-gray-200 hover:border-primary-purple transition-colors" data-testid="card-explorer-plan">
-            <CardHeader className="text-center pb-8">
-              <div className="mx-auto mb-4 p-3 bg-gray-100 rounded-full w-16 h-16 flex items-center justify-center">
-                <BookOpen className="h-8 w-8 text-gray-600" />
+            <CardHeader className="text-center pb-6 sm:pb-8">
+              <div className="mx-auto mb-3 sm:mb-4 p-2 sm:p-3 bg-gray-100 rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+                <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-gray-600" />
               </div>
-              <CardTitle className="text-2xl font-bold mb-2" data-testid="text-explorer-title">Explorer</CardTitle>
-              <CardDescription className="text-gray-600" data-testid="text-explorer-description">
+              <CardTitle className="text-xl sm:text-2xl font-bold mb-2" data-testid="text-explorer-title">Explorer</CardTitle>
+              <CardDescription className="text-sm sm:text-base text-gray-600 px-2" data-testid="text-explorer-description">
                 Perfect for getting started with worldschooling
               </CardDescription>
-              <div className="mt-4">
-                <span className="text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
-                <span className="text-gray-600 ml-2" data-testid="text-explorer-period">per month</span>
+              <div className="mt-3 sm:mt-4">
+                <span className="text-3xl sm:text-4xl font-bold text-primary-purple" data-testid="text-explorer-price">$0</span>
+                <span className="text-sm sm:text-base text-gray-600 ml-1 sm:ml-2" data-testid="text-explorer-period">per month</span>
               </div>
             </CardHeader>
-            <CardContent>
-              <ul className="space-y-3 mb-8">
+            <CardContent className="px-4 sm:px-6">
+              <ul className="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
                 {[
                   'Basic curriculum access',
                   'Learning activities & games',
@@ -290,9 +292,9 @@ export default function Pricing() {
                   'Community forum access',
                   'Email support'
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-3" data-testid={`feature-explorer-${index}`}>
-                    <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
-                    <span className="text-gray-700">{feature}</span>
+                  <li key={index} className="flex items-center gap-2 sm:gap-3" data-testid={`feature-explorer-${index}`}>
+                    <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 flex-shrink-0" />
+                    <span className="text-sm sm:text-base text-gray-700">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -309,40 +311,40 @@ export default function Pricing() {
 
           {/* Global Citizen Plan */}
           <Card className="relative border-2 border-primary-purple shadow-lg" data-testid="card-global-citizen-plan">
-            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-              <Badge className="bg-primary-purple text-white px-4 py-1" data-testid="badge-most-popular">
+            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+              <Badge className="bg-primary-purple text-white px-3 sm:px-4 py-1 text-xs sm:text-sm" data-testid="badge-most-popular">
                 Most Popular
               </Badge>
             </div>
-            <CardHeader className="text-center pb-8">
-              <div className="mx-auto mb-4 p-3 bg-primary-purple rounded-full w-16 h-16 flex items-center justify-center">
-                <Globe2 className="h-8 w-8 text-white" />
+            <CardHeader className="text-center pb-6 sm:pb-8 pt-8">
+              <div className="mx-auto mb-3 sm:mb-4 p-2 sm:p-3 bg-primary-purple rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+                <Globe2 className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
               </div>
-              <CardTitle className="text-2xl font-bold mb-2" data-testid="text-global-citizen-title">Global Citizen</CardTitle>
-              <CardDescription className="text-gray-600" data-testid="text-global-citizen-description">
+              <CardTitle className="text-xl sm:text-2xl font-bold mb-2" data-testid="text-global-citizen-title">Global Citizen</CardTitle>
+              <CardDescription className="text-sm sm:text-base text-gray-600 px-2" data-testid="text-global-citizen-description">
                 Unlock unlimited learning potential
               </CardDescription>
-              <div className="mt-4">
+              <div className="mt-3 sm:mt-4">
                 {isLoading || !pricingData ? (
                   <div className="animate-pulse">
-                    <div className="h-12 bg-gray-200 rounded w-32 mx-auto"></div>
+                    <div className="h-10 sm:h-12 bg-gray-200 rounded w-28 sm:w-32 mx-auto"></div>
                   </div>
                 ) : (
                   <>
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
+                    <div className="space-y-1 sm:space-y-2">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-1">
+                        <span className="text-2xl sm:text-4xl font-bold text-primary-purple" data-testid="text-global-citizen-price">
                           ${pricingData.globalCitizen.finalAmount.toFixed(2)}
                         </span>
-                        <span className="text-gray-600 ml-2" data-testid="text-global-citizen-period">
+                        <span className="text-xs sm:text-base text-gray-600" data-testid="text-global-citizen-period">
                           {billingPeriod === 'monthly' ? 'per month' : 
-                           billingPeriod === '3-months' ? 'total for 3 months' : 
-                           billingPeriod === '6-months' ? 'total for 6 months' : 'total for 12 months'}
+                           billingPeriod === '3-months' ? 'for 3 months' : 
+                           billingPeriod === '6-months' ? 'for 6 months' : 'for 12 months'}
                         </span>
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-xs sm:text-sm text-gray-500">
                         {billingPeriod !== 'monthly' && (
-                          <>That's only ${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child</>
+                          <>Only ${pricingData.globalCitizen.effectiveMonthlyRate.toFixed(2)}/month per child</>
                         )}
                         {childrenCount > 1 && billingPeriod !== 'monthly' && (
                           <> (${(pricingData.globalCitizen.finalAmount / (
@@ -353,18 +355,18 @@ export default function Pricing() {
                       </div>
                       {(pricingData.globalCitizen.siblingDiscount.percentage > 0 || 
                         pricingData.globalCitizen.termDiscount.percentage > 0) && (
-                        <div className="space-y-1">
+                        <div className="space-y-1 px-2">
                           {pricingData.globalCitizen.termDiscount.percentage > 0 && (
-                            <div className="text-sm text-green-600" data-testid="text-term-discount">
+                            <div className="text-xs sm:text-sm text-green-600" data-testid="text-term-discount">
                               ✓ {pricingData.globalCitizen.termDiscount.percentage}% discount for {billingPeriod === '3-months' ? '3-month' : billingPeriod === '6-months' ? '6-month' : '12-month'} billing
                             </div>
                           )}
                           {pricingData.globalCitizen.siblingDiscount.percentage > 0 && (
-                            <div className="text-sm text-green-600" data-testid="text-sibling-discount">
+                            <div className="text-xs sm:text-sm text-green-600" data-testid="text-sibling-discount">
                               ✓ {pricingData.globalCitizen.siblingDiscount.percentage}% sibling discount applied
                             </div>
                           )}
-                          <div className="text-sm font-medium text-green-700">
+                          <div className="text-xs sm:text-sm font-medium text-green-700">
                             Total savings: ${pricingData.globalCitizen.totalDiscount.toFixed(2)}
                           </div>
                         </div>
@@ -374,8 +376,8 @@ export default function Pricing() {
                 )}
               </div>
             </CardHeader>
-            <CardContent>
-              <ul className="space-y-3 mb-8">
+            <CardContent className="px-4 sm:px-6">
+              <ul className="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
                 {[
                   'Everything in Explorer',
                   'Unlimited AI companion access',
@@ -387,9 +389,9 @@ export default function Pricing() {
                   'Portfolio exports',
                   'Priority support'
                 ].map((feature, index) => (
-                  <li key={index} className="flex items-center gap-3" data-testid={`feature-global-citizen-${index}`}>
-                    <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
-                    <span className="text-gray-700">{feature}</span>
+                  <li key={index} className="flex items-center gap-2 sm:gap-3" data-testid={`feature-global-citizen-${index}`}>
+                    <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 flex-shrink-0" />
+                    <span className="text-sm sm:text-base text-gray-700">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -407,19 +409,19 @@ export default function Pricing() {
         </div>
 
         {/* FAQ Section */}
-        <div className="mt-20">
-          <h2 className="text-3xl font-bold text-center mb-12" data-testid="text-faq-title">
+        <div className="mt-12 sm:mt-20 px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12" data-testid="text-faq-title">
             Frequently Asked Questions
           </h2>
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-8 max-w-4xl mx-auto">
             <Card data-testid="card-faq-multiple-children">
-              <CardHeader>
-                <CardTitle className="text-lg" data-testid="text-faq-multiple-children-title">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg" data-testid="text-faq-multiple-children-title">
                   How does pricing work for multiple children?
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600" data-testid="text-faq-multiple-children-answer">
+                <p className="text-sm sm:text-base text-gray-600" data-testid="text-faq-multiple-children-answer">
                   Each additional child starts on the Explorer (free) plan. You
                   can upgrade individual children to Global Citizen as needed.
                 </p>
@@ -427,13 +429,13 @@ export default function Pricing() {
             </Card>
 
             <Card data-testid="card-faq-offline-support">
-              <CardHeader>
-                <CardTitle className="text-lg" data-testid="text-faq-offline-support-title">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg" data-testid="text-faq-offline-support-title">
                   Is there offline support?
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600" data-testid="text-faq-offline-support-answer">
+                <p className="text-sm sm:text-base text-gray-600" data-testid="text-faq-offline-support-answer">
                   Yes! Global Citizen subscribers get offline learning
                   capabilities, perfect for remote travel locations.
                 </p>
@@ -441,13 +443,13 @@ export default function Pricing() {
             </Card>
 
             <Card data-testid="card-faq-cancel-anytime">
-              <CardHeader>
-                <CardTitle className="text-lg" data-testid="text-faq-cancel-anytime-title">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg" data-testid="text-faq-cancel-anytime-title">
                   Can I cancel anytime?
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600" data-testid="text-faq-cancel-anytime-answer">
+                <p className="text-sm sm:text-base text-gray-600" data-testid="text-faq-cancel-anytime-answer">
                   Absolutely! You can cancel your subscription at any time.
                   Your access continues until the end of your billing period.
                 </p>
@@ -455,13 +457,13 @@ export default function Pricing() {
             </Card>
 
             <Card data-testid="card-faq-curriculum-access">
-              <CardHeader>
-                <CardTitle className="text-lg" data-testid="text-faq-curriculum-access-title">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg" data-testid="text-faq-curriculum-access-title">
                   What curriculum do you offer?
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600" data-testid="text-faq-curriculum-access-answer">
+                <p className="text-sm sm:text-base text-gray-600" data-testid="text-faq-curriculum-access-answer">
                   We offer internationally recognized curricula including
                   standards-based learning paths for all core subjects.
                 </p>
