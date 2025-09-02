@@ -22,9 +22,12 @@ export default function OnboardingEmailCapture() {
 
   useEffect(() => {
     // Get child's name from localStorage (saved during onboarding)
-    const savedChildName = localStorage.getItem("child_name") || "";
+    // Try to get it with session ID first, then fallback to simple key
+    const savedSessionId = localStorage.getItem("onboarding_session") || sessionId;
+    const savedChildName = localStorage.getItem(`child_name_${savedSessionId}`) || 
+                          localStorage.getItem("child_name") || "";
     setChildName(savedChildName);
-  }, []);
+  }, [sessionId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

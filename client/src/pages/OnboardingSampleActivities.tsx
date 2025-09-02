@@ -1987,6 +1987,7 @@ export default function OnboardingSampleActivities() {
                   if (e.key === 'Enter' && nameInput.trim()) {
                     setChildName(nameInput.trim());
                     localStorage.setItem(`child_name_${sessionId}`, nameInput.trim());
+                    localStorage.setItem("child_name", nameInput.trim()); // Also save without session for easy access
                     setShowNameDialog(false);
                   }
                 }}
@@ -1998,6 +1999,7 @@ export default function OnboardingSampleActivities() {
                 if (nameInput.trim()) {
                   setChildName(nameInput.trim());
                   localStorage.setItem(`child_name_${sessionId}`, nameInput.trim());
+                  localStorage.setItem("child_name", nameInput.trim()); // Also save without session for easy access
                   setShowNameDialog(false);
                 }
               }}
