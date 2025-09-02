@@ -1207,7 +1207,10 @@ export default function OnboardingSampleActivities() {
                     
                     <Button
                       onClick={() => {
-                        speak(`Think you know the answer already? Here are your answer choices!`);
+                        const optionsText = mystery.options.map((opt: string, idx: number) => 
+                          `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                        ).join(', ');
+                        speak(`Think you know the answer already? Which country is it? Your choices are: ${optionsText}`, 'question');
                         setResponses({
                           ...responses,
                           [activity.id]: { 
@@ -1283,11 +1286,19 @@ export default function OnboardingSampleActivities() {
             
             <Button
               onClick={() => {
-                const cluesText = mystery.clues.slice(0, clueIndex + 1).join('. ');
-                const optionsText = mystery.options.map((opt: string, idx: number) => 
-                  `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
-                ).join(', ');
-                speak(`Here are your clues: ${cluesText}. Which country is it? Your choices are: ${optionsText}`, 'question');
+                const cluesText = mystery.clues.slice(0, clueIndex + 1).map((clue: string, i: number) => 
+                  `Clue ${i + 1}: ${clue}`
+                ).join('. ');
+                if (clueIndex >= mystery.clues.length - 1) {
+                  // If showing answer choices, read them
+                  const optionsText = mystery.options.map((opt: string, idx: number) => 
+                    `${['A', 'B', 'C', 'D'][idx]}: ${opt}`
+                  ).join(', ');
+                  speak(`Here are your clues: ${cluesText}. Which country is it? Your choices are: ${optionsText}`, 'question');
+                } else {
+                  // Just read the clues if not showing answer choices yet
+                  speak(`Here are your clues so far: ${cluesText}. Click 'Reveal Next Clue' for more hints or 'I Know the Answer' if you're ready to guess!`, 'instruction');
+                }
               }}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-clues"

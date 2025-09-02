@@ -123,9 +123,9 @@ export default function VoiceInteractionWidget({
       setVisualFeedback('listening');
       
       // Auto-stop after maximum time (safety fallback)
-      const maxTimeout = ageGroup === '2-4' ? 10000 : ageGroup === '5-7' ? 15000 : 20000;
+      const maxTimeout = ageGroup === '2-4' ? 8000 : ageGroup === '5-7' ? 10000 : 12000; // Shorter max times
       setTimeout(() => {
-        if (isListening) {
+        if (isListening && mediaRecorderRef.current) {
           stopListening();
         }
       }, maxTimeout);
@@ -144,16 +144,23 @@ export default function VoiceInteractionWidget({
   };
 
   const stopListening = () => {
-    if (mediaRecorderRef.current && isListening) {
-      mediaRecorderRef.current.stop();
-      setIsListening(false);
-      setVisualFeedback('processing');
-      
-      // Clear silence timeout
-      if (silenceTimeoutRef.current) {
-        clearTimeout(silenceTimeoutRef.current);
-        silenceTimeoutRef.current = null;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      try {
+        mediaRecorderRef.current.stop();
+        setIsListening(false);
+        setVisualFeedback('processing');
+        
+        // Clear silence timeout
+        if (silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
+      } catch (error) {
+        console.error('Error stopping recording:', error);
+        setIsListening(false);
       }
+    } else {
+      setIsListening(false);
     }
   };
 
@@ -283,8 +290,8 @@ export default function VoiceInteractionWidget({
           setAudioLevel(normalizedLevel);
           
           // Silence detection for auto-stop
-          const speechThreshold = 0.02; // Adjust this value as needed
-          const silenceDelay = ageGroup === '2-4' ? 2000 : ageGroup === '5-7' ? 1500 : 1000; // Shorter delay for older kids
+          const speechThreshold = 0.015; // Lower threshold for better speech detection
+          const silenceDelay = ageGroup === '2-4' ? 1800 : ageGroup === '5-7' ? 1200 : 800; // Shorter delays for quicker response
           
           if (normalizedLevel > speechThreshold) {
             // Speech detected
