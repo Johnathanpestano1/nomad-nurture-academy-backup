@@ -557,31 +557,38 @@ export default function OnboardingSampleActivities() {
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
 
-    // Welcome and tutorial messages
-    setTimeout(() => {
-      if (ageBand === "toddler_2_4") {
-        speak("Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today. Here's how the magic blue button works: just click the blue button once and start talking to me. I'll listen and automatically stop when you're done speaking. It's that easy! Are you ready for an amazing journey?", 'instruction');
-      } else if (ageBand === "junior_5_7") {
-        speak("Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on an incredible journey around the world. Here's how our smart voice chat works: simply click the blue microphone button once and start speaking to me. I'll automatically detect when you finish talking and stop listening. No need to click again! You can also click the bright orange 'Hear the question' button anytime you need me to repeat something. Ready to explore?", 'instruction');
-      } else if (ageBand === "tween_8_12") {
-        speak("Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant, designed to guide you through interactive educational adventures. Here's how to use the intelligent voice interface: click the blue microphone icon once to begin speaking. The system will automatically detect when you've finished and stop recording, making interaction seamless. You can request clarification by clicking the bright orange 'Hear the question' button whenever needed, and remember that I'm here to support your learning journey every step of the way. Let's begin your world exploration!", 'instruction');
-      }
-    }, 1000);
-
-    // Activity-specific instructions  
-    setTimeout(() => {
+    // Start speaking immediately when page loads
+    const initializeVoice = async () => {
+      // Combine welcome and activity instructions into one comprehensive message
+      let fullMessage = "";
+      
       if (activitySet[0]?.type === 'passport_game' || activitySet[0]?.type === 'passport_easy') {
         if (ageBand === "toddler_2_4") {
-          speak("We're starting with the Passport Adventure! You'll visit different countries and learn how to say hello in their language. Some countries have a green 'I Practiced It!' button to get your stamp, and others have fun counting games where you pick the right number. If you need help, just click the blue voice button and I'll help you. You can also click the bright orange 'Hear the question' button if you want me to repeat anything.", 'instruction');
+          fullMessage = "Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide, and I'm so excited to travel the world with you today! We're going to play the Passport Adventure game where you'll visit different countries and learn how to say hello in their language. Here's how to play: When you see a country, I'll teach you their special greeting. Some countries have a green button that says 'I Practiced It!' - just click it to get your passport stamp! Other countries have a fun counting game where you pick the right number. If you want to talk to me, just click the blue microphone button once and start talking - I'll listen and automatically know when you're done. You can also click the bright orange 'Hear the question' button anytime you want me to repeat something. Let's start our amazing journey!";
         } else if (ageBand === "junior_5_7") {
-          speak("First up: the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Click the blue voice icon to practice speaking with me, and I'll tell you if you got it right. Some countries have a green 'Get Stamp' button, while others have counting challenges where you pick the correct number. Remember, you can always click the bright orange 'Hear the question' button if you need me to repeat anything.", 'instruction');
+          fullMessage = "Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion, and we're about to embark on the Passport Challenge! You'll travel to 5 amazing countries and learn their traditional greetings. Here's everything you need to know: When we visit each country, I'll teach you how people say hello there. To practice speaking, simply click the blue microphone button once and start talking - I'll automatically detect when you finish and give you feedback. Some countries have a green 'Get Stamp' button to collect your passport stamp, while others have counting challenges where you pick the correct number. The bright orange 'Hear the question' button is always there if you need me to repeat anything. Are you ready to explore the world and collect all your passport stamps?";
         } else if (ageBand === "tween_8_12") {
-          speak("Your first challenge is the Passport Collection activity! You'll study 5 different countries, learn their cultural greetings, and practice pronunciation. Use the voice interaction feature by clicking the blue microphone to practice speaking with me. I'll provide feedback on your pronunciation and cultural context. Complete each country's challenge - either by clicking the green stamp button or answering the counting question - to earn your passport stamp.", 'instruction');
+          fullMessage = "Greetings, global scholar! Welcome to your advanced learning experience at Nomad Nurture Academy. I'm Mya, your AI learning assistant. Let's begin with the Passport Collection challenge where you'll study 5 different countries, learn their cultural greetings, and practice pronunciation. The intelligent voice interface works seamlessly - click the blue microphone icon once to begin speaking, and the system will automatically detect when you've finished. I'll provide detailed feedback on your pronunciation and cultural context. Each country has a unique challenge: either click the green stamp button after practicing, or solve the counting puzzle by selecting the correct answer. The bright orange 'Hear the question' button is available whenever you need clarification. Let's begin your world exploration and build your global knowledge!";
         }
       } else if (activitySet[0]) {
-        speak(activitySet[0].content.audioPrompt, 'instruction');
+        // For other activity types, combine welcome with activity prompt
+        if (ageBand === "toddler_2_4") {
+          fullMessage = `Hello there, little explorer! Welcome to your magical learning adventure. I'm Mya, your friendly AI guide! ${activitySet[0].content.audioPrompt} Remember, you can click the blue button to talk to me, and the orange button if you want me to repeat anything!`;
+        } else if (ageBand === "junior_5_7") {
+          fullMessage = `Hey there, young adventurer! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning companion! ${activitySet[0].content.audioPrompt} Click the blue microphone to talk to me, and the orange button to hear instructions again!`;
+        } else if (ageBand === "tween_8_12") {
+          fullMessage = `Greetings, global scholar! Welcome to Nomad Nurture Academy. I'm Mya, your AI learning assistant. ${activitySet[0].content.audioPrompt} Use the blue microphone for voice interaction and the orange button for clarification.`;
+        }
       }
-    }, 8000);
+      
+      // Speak immediately (no delay)
+      if (fullMessage) {
+        await speak(fullMessage, 'instruction');
+      }
+    };
+    
+    // Call the async function immediately
+    initializeVoice();
 
     return () => {
       clearInterval(interval);
@@ -795,11 +802,17 @@ export default function OnboardingSampleActivities() {
                             setTimeout(() => {
                               const newIndex = currentCountryIndex + 1;
                               if (newIndex >= activityData.countries.length) {
-                                handleActivityResponse({ 
-                                  correct: isCorrect,
-                                  allStampsCollected: true 
-                                });
+                                speak(`Amazing work, world traveler! You've collected all your passport stamps. You're now ready for your next adventure!`, 'celebration');
+                                setTimeout(() => {
+                                  handleActivityResponse({ 
+                                    correct: isCorrect,
+                                    allStampsCollected: true 
+                                  });
+                                }, 3000);
                               } else {
+                                const nextCountry = activityData.countries[newIndex];
+                                const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
+                                speak(transition, 'instruction');
                                 setResponses({
                                   ...responses,
                                   [activity.id]: { countryIndex: newIndex }
@@ -839,11 +852,17 @@ export default function OnboardingSampleActivities() {
                         setTimeout(() => {
                           const newIndex = currentCountryIndex + 1;
                           if (newIndex >= activityData.countries.length) {
-                            handleActivityResponse({ 
-                              correct: true,
-                              allStampsCollected: true 
-                            });
+                            speak(`Amazing work, world traveler! You've collected all your passport stamps. You're now ready for your next adventure!`, 'celebration');
+                            setTimeout(() => {
+                              handleActivityResponse({ 
+                                correct: true,
+                                allStampsCollected: true 
+                              });
+                            }, 3000);
                           } else {
+                            const nextCountry = activityData.countries[newIndex];
+                            const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
+                            speak(transition, 'instruction');
                             setResponses({
                               ...responses,
                               [activity.id]: { countryIndex: newIndex }
