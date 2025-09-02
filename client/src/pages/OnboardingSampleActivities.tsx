@@ -719,7 +719,7 @@ export default function OnboardingSampleActivities() {
         const landmarkIndex = responses[currentActivity.id]?.landmarkIndex || 0;
         const landmark = activityData.landmarks?.[landmarkIndex];
         if (landmark) {
-          speak(`Look at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
+          speak(`${childName ? `${childName}, look` : 'Look'} at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
         }
       } else if (activityType === 'passport_easy' || activityType === 'passport_game') {
         // For passport games, only speak when moving to next country, not the first one
@@ -809,7 +809,7 @@ export default function OnboardingSampleActivities() {
       });
     } else {
       setShowResults(true);
-      speak("Amazing explorer! You completed all challenges. You're ready for incredible learning adventures!", 'celebration');
+      speak(`Amazing explorer${childName ? ` ${childName}` : ''}! You completed all challenges. You're ready for incredible learning adventures!`, 'celebration');
     }
   };
 
@@ -941,7 +941,7 @@ export default function OnboardingSampleActivities() {
                           onClick={() => {
                             const isCorrect = num === country.answer;
                             if (isCorrect) {
-                              speak(`Excellent! Welcome to ${country.name}!`);
+                              speak(`Excellent${childName ? ` ${childName}` : ''}! Welcome to ${country.name}!`);
                               toast({
                                 title: "🎉 Stamp Collected!",
                                 description: `${country.name} stamp earned!`
@@ -1436,7 +1436,7 @@ export default function OnboardingSampleActivities() {
                         key={habitat}
                         onClick={() => {
                           if (habitat === animal.home) {
-                            speak(`Excellent! That's exactly where this animal lives! You're a nature expert!`, 'celebration');
+                            speak(`Excellent${childName ? ` ${childName}` : ''}! That's exactly where this animal lives! You're a nature expert!`, 'celebration');
                             toast({
                               title: "🎆 Correct!",
                               description: `The animal lives in ${habitat}!`
@@ -1635,7 +1635,7 @@ export default function OnboardingSampleActivities() {
                         key={country}
                         onClick={() => {
                           if (country === landmark.country) {
-                            speak(landmark.celebration || `Excellent! ${landmark.name} is in ${country}!`, 'celebration');
+                            speak(landmark.celebration || `Excellent${childName ? ` ${childName}` : ''}! ${landmark.name} is in ${country}!`, 'celebration');
                             toast({
                               title: "🎉 Correct!",
                               description: landmark.celebration
@@ -1649,7 +1649,7 @@ export default function OnboardingSampleActivities() {
                                 // Read next landmark question
                                 const nextLandmark = activityData.landmarks[newIndex];
                                 if (nextLandmark) {
-                                  speak(`Look at this landmark: ${nextLandmark.name}. ${nextLandmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
+                                  speak(`${childName ? `${childName}, look` : 'Look'} at this landmark: ${nextLandmark.name}. ${nextLandmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
                                 }
                                 setResponses({
                                   ...responses,
@@ -1680,7 +1680,7 @@ export default function OnboardingSampleActivities() {
             </Card>
             
             <Button
-              onClick={() => speak(`Look at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question')}
+              onClick={() => speak(`${childName ? `${childName}, look` : 'Look'} at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question')}
               className="gap-2 bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
               data-testid="button-hear-landmark"
             >
@@ -1816,7 +1816,7 @@ export default function OnboardingSampleActivities() {
                       onClick={() => {
                         const isCorrect = answer === scenario.answer;
                         if (isCorrect) {
-                          speak(`Excellent budgeting! You're right that they ${answer.toLowerCase()} afford it. ${scenario.tip}`);
+                          speak(`Excellent budgeting${childName ? ` ${childName}` : ''}! You're right that they ${answer.toLowerCase()} afford it. ${scenario.tip}`);
                           toast({
                             title: "💰 Budget Master!",
                             description: scenario.tip
