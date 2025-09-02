@@ -62,9 +62,9 @@ export default function Subscribe() {
     }
   }, [plan, toast]);
   
-  // Redirect to sign in if not authenticated, then auto-proceed to checkout
+  // Redirect to sign in if not authenticated
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!authLoading && !user && !canceled && !subscriptionSuccess) {
       toast({
         title: 'Sign In Required',
         description: 'Please sign in to complete your subscription.',
@@ -75,12 +75,8 @@ export default function Subscribe() {
       setTimeout(() => {
         window.location.href = '/api/login';
       }, 1000);
-    } else if (!authLoading && user && plan !== 'explorer' && !hasInitiatedCheckout && !canceled && !subscriptionSuccess) {
-      // User is authenticated and this is a paid plan, immediately initiate checkout
-      setHasInitiatedCheckout(true);
-      handleSubscribe();
     }
-  }, [user, authLoading, plan, billingRaw, childrenCount, toast, hasInitiatedCheckout, canceled, subscriptionSuccess]);
+  }, [user, authLoading, plan, billingRaw, childrenCount, toast, canceled, subscriptionSuccess]);
 
   // Calculate the actual price based on children count and discounts
   // Base price is $37.50 per child per month
@@ -132,8 +128,8 @@ export default function Subscribe() {
   };
 
   const selectedBilling = billingOptions[billingParam] || billingOptions.annual;
-  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months * childrenCount;
-  const savings = (basePricePerMonth * selectedBilling.months * childrenCount) - totalAmount;
+  const totalAmount = selectedBilling.pricePerMonth * selectedBilling.months;
+  const savings = (basePricePerMonth * selectedBilling.months) - totalAmount;
 
   // Handle successful subscription confirmation
   useEffect(() => {
@@ -429,19 +425,19 @@ export default function Subscribe() {
                 {/* Billing Summary */}
                 <div className="p-3 bg-primary/5 rounded-lg space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span>Base price ({selectedBilling.label})</span>
-                    <span>${(basePricePerMonth * selectedBilling.months * childrenCount).toFixed(2)}</span>
+                    <span>Base price ({childrenCount} child{childrenCount > 1 ? 'ren' : ''}, {selectedBilling.label})</span>
+                    <span>${(basePerChildPerMonth * childrenCount * selectedBilling.months).toFixed(2)}</span>
                   </div>
                   {selectedBilling.discount > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
-                      <span>Discount ({selectedBilling.discount}% off)</span>
+                      <span>Term discount ({selectedBilling.discount}% off)</span>
                       <span>-${savings.toFixed(2)}</span>
                     </div>
                   )}
                   {childrenCount > 1 && (
                     <div className="flex justify-between text-sm text-green-600">
-                      <span>Sibling discount ({Math.min((childrenCount - 1) * 5, 20)}%)</span>
-                      <span>-${((childrenCount - 1) * 5 * totalAmount / 100).toFixed(2)}</span>
+                      <span>Sibling discount ({Math.min((childrenCount - 1) * 5, 15)}%)</span>
+                      <span>-${((basePerChildPerMonth * childrenCount * selectedBilling.months) - (basePricePerMonth * selectedBilling.months)).toFixed(2)}</span>
                     </div>
                   )}
                   <div className="border-t pt-2 flex justify-between font-bold">
