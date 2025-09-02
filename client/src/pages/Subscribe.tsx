@@ -83,12 +83,15 @@ export default function Subscribe() {
   }, [user, authLoading, plan, billingRaw, childrenCount, toast, hasInitiatedCheckout, canceled, subscriptionSuccess]);
 
   // Calculate the actual price based on children count and discounts
+  // Base price is $37.50 per child per month
+  const basePerChildPerMonth = 37.50;
+  
   const getBasePricePerChild = () => {
-    if (childrenCount === 1) return 16;
-    if (childrenCount === 2) return 15.20; // 5% sibling discount
-    if (childrenCount === 3) return 14.40; // 10% sibling discount  
-    if (childrenCount >= 4) return 13.60; // 15% sibling discount
-    return 16;
+    if (childrenCount === 1) return basePerChildPerMonth;
+    if (childrenCount === 2) return basePerChildPerMonth * 0.95; // 5% sibling discount
+    if (childrenCount === 3) return basePerChildPerMonth * 0.90; // 10% sibling discount  
+    if (childrenCount >= 4) return basePerChildPerMonth * 0.85; // 15% sibling discount
+    return basePerChildPerMonth;
   };
   
   const basePricePerMonth = getBasePricePerChild() * childrenCount;
