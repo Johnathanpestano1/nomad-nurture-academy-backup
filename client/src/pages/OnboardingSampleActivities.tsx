@@ -722,13 +722,28 @@ export default function OnboardingSampleActivities() {
           speak(`${childName ? `${childName}, look` : 'Look'} at this landmark: ${landmark.name}. ${landmark.fact} Which country is it in? Your choices are: A: USA, B: England, C: Australia, D: France.`, 'question');
         }
       } else if (activityType === 'passport_easy' || activityType === 'passport_game') {
-        // For passport games, only speak when moving to next country, not the first one
+        // For passport games, read the greeting instruction AND the question if there is one
         const countryIndex = responses[currentActivity.id]?.countryIndex || 0;
         const country = activityData.countries?.[countryIndex];
-        // Only speak if it's not the first country (countryIndex > 0)
-        // The first country is already introduced in the main welcome message
-        if (country && countryIndex > 0) {
-          speak(`Now we're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`, 'instruction');
+        if (country) {
+          // Read the greeting instruction based on whether it's the first country or not
+          const greetingText = countryIndex === 0 
+            ? `Welcome to ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`
+            : `Now we're visiting ${country.name}! In ${country.name}, people say ${country.greeting} to say hello. Can you try saying ${country.greeting}?`;
+          
+          // If there's a counting question, add it to the speech
+          if (country.question) {
+            speak(`${greetingText} Also, look at the picture. ${country.question}`, 'question');
+          } else {
+            speak(greetingText, 'instruction');
+          }
+        }
+      } else if (activityType === 'color_match') {
+        const colorIndex = responses[currentActivity.id]?.colorIndex || 0;
+        const colorItem = activityData.items?.[colorIndex];
+        if (colorItem) {
+          const colorsText = colorItem.colors.join(', ');
+          speak(`Look at the ${colorItem.country} flag! Can you find these colors: ${colorsText}? Look carefully and press the button when you've found all the colors!`, 'question');
         }
       }
     }, 2000); // Shorter delay as we're skipping first activity
