@@ -66,7 +66,7 @@ export default function OnboardingSampleActivities() {
         body: JSON.stringify({
           text,
           voice: 'shimmer', // Playful voice for free tier
-          rate: 1.2, // Increased from 1.0 to 1.2 for faster speech
+          rate: 1.08, // Reduced from 1.2 to 1.08 for 10% slower speech
           ageGroup,
           personality: 'playful',
           style: style === 'instruction' ? 'lesson' : style
@@ -796,7 +796,7 @@ export default function OnboardingSampleActivities() {
           speak(`Look at the ${colorItem.country} flag! Can you find these colors: ${colorsText}? Look carefully and press the button when you've found all the colors!`, 'question');
         }
       }
-    }, 3000); // 3 second delay to ensure smooth transitions
+    }, 4500); // 4.5 second delay to ensure voice completes before reading new activity
     
     return () => clearTimeout(readTimer);
   }, [currentActivityIndex, activities, responses]);
@@ -865,7 +865,7 @@ export default function OnboardingSampleActivities() {
         // Clear transcript when moving to new activity
         setVoiceTranscript("");
         setCurrentActivityIndex(currentActivityIndex + 1);
-      }, 4000); // Increased to 4 seconds to allow celebration/encouragement to complete
+      }, 6000); // 6 seconds to ensure voice response completes before changing activity
       
       const starLabel = ageBand === '2-4' ? '⭐ Stars' : ageBand === '5-7' ? '🌟 Adventure Points' : '💎 Explorer Gems';
       toast({
