@@ -639,8 +639,8 @@ export default function OnboardingSampleActivities() {
       if (fullMessage) {
         await speak(fullMessage, 'instruction');
         
-        // After introduction, immediately read the first question/task for ALL activities
-        // Read questions right after intro for better flow
+        // After introduction is FULLY complete, read the first question/task
+        // Wait longer to ensure intro doesn't get cut off
         setTimeout(async () => {
           if (activitySet[0]) {
             const firstActivity = activitySet[0];
@@ -650,14 +650,23 @@ export default function OnboardingSampleActivities() {
             if (firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') {
               const firstCountry = activityData.countries?.[0];
               if (firstCountry) {
-                // Read the greeting instruction
-                await speak(`Every country has different ways to greet each other. Let's learn how to say hello in ${firstCountry.name === 'Thailand' ? 'Thai' : firstCountry.name === 'Japan' ? 'Japanese' : firstCountry.name === 'Brazil' ? 'Portuguese' : firstCountry.name === 'Kenya' ? 'Swahili' : firstCountry.name === 'France' ? 'French' : firstCountry.name === 'Mexico' ? 'Spanish' : firstCountry.name === 'China' ? 'Chinese' : firstCountry.name === 'Egypt' ? 'Arabic' : firstCountry.name}. Try saying: ${firstCountry.greeting}`, 'instruction');
+                // Read the greeting instruction after a delay
+                const language = firstCountry.name === 'Thailand' ? 'Thai' : 
+                               firstCountry.name === 'Japan' ? 'Japanese' : 
+                               firstCountry.name === 'Brazil' ? 'Portuguese' : 
+                               firstCountry.name === 'Kenya' ? 'Swahili' : 
+                               firstCountry.name === 'France' ? 'French' : 
+                               firstCountry.name === 'Mexico' ? 'Spanish' : 
+                               firstCountry.name === 'China' ? 'Chinese' : 
+                               firstCountry.name === 'Egypt' ? 'Arabic' : 
+                               firstCountry.name;
+                await speak(`Every country has different ways to greet each other. Let's learn how to say hello in ${language}. Try saying: ${firstCountry.greeting}`, 'instruction');
                 
                 // If there's also a counting question, read it after
                 if (firstCountry.question) {
                   setTimeout(async () => {
                     await speak(`Now look at the picture! ${firstCountry.question}`, 'question');
-                  }, 200);
+                  }, 2000); // Longer delay to not interrupt
                 }
               }
               return;
@@ -692,7 +701,7 @@ export default function OnboardingSampleActivities() {
               }
             }
           }
-        }, 200); // Minimal 200ms delay after introduction for natural flow
+        }, 8000); // Wait 8 seconds to ensure full intro completes before reading questions
       }
     };
     
