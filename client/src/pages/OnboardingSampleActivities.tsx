@@ -103,10 +103,10 @@ export default function OnboardingSampleActivities() {
         if (country.items && country.question) {
           // First celebrate the greeting, then immediately ask the question
           speak(`Fantastic! You said ${country.greeting} perfectly!`, 'celebration');
-          // Read the question right after with minimal delay
+          // Read the question after celebration with proper delay
           setTimeout(() => {
             speak(`Now look at the picture! ${country.question}`, 'question');
-          }, 100);
+          }, 3000); // 3 second delay to let celebration finish
         } else {
           speak(`Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`, 'celebration');
         }
@@ -122,7 +122,7 @@ export default function OnboardingSampleActivities() {
                 allStampsCollected: true,
                 voiceUsed: true
               });
-            }, 3000);
+            }, 5000); // 5 second delay for celebration to complete
           } else {
             const nextCountry = activity.content.countries[newIndex];
             const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
@@ -145,9 +145,9 @@ export default function OnboardingSampleActivities() {
               if (nextCountry.items && nextCountry.question) {
                 setTimeout(() => {
                   speak(`Now look at the picture! ${nextCountry.question}`, 'question');
-                }, 200);
+                }, 3000); // 3 second delay to let greeting instruction finish
               }
-            }, 200); // Short delay after transition for natural flow
+            }, 5000); // 5 second delay after transition to ensure it completes
             
             // Clear previous transcript when moving to new country
             setVoiceTranscript("");
@@ -610,8 +610,8 @@ export default function OnboardingSampleActivities() {
       // Only speak if we have the child's name
       if (!childName) return;
       
-      // Speak with minimal delay for faster experience
-      await new Promise(resolve => setTimeout(resolve, 100)); // Minimal 100ms delay instead of waiting
+      // Small delay to allow the component to fully render
+      await new Promise(resolve => setTimeout(resolve, 500)); // 500ms to ensure UI is ready
       
       // Combine welcome and activity instructions into one comprehensive message
       let fullMessage = "";
@@ -666,7 +666,7 @@ export default function OnboardingSampleActivities() {
                 if (firstCountry.question) {
                   setTimeout(async () => {
                     await speak(`Now look at the picture! ${firstCountry.question}`, 'question');
-                  }, 2000); // Longer delay to not interrupt
+                  }, 4000); // 4 second delay to ensure greeting instruction completes
                 }
               }
               return;
@@ -701,7 +701,7 @@ export default function OnboardingSampleActivities() {
               }
             }
           }
-        }, 20000); // Wait 20 seconds to ensure full intro completes with buffer before reading questions
+        }, 25000); // Wait 25 seconds to ensure full intro completes with buffer before reading questions
       }
     };
     
@@ -796,7 +796,7 @@ export default function OnboardingSampleActivities() {
           speak(`Look at the ${colorItem.country} flag! Can you find these colors: ${colorsText}? Look carefully and press the button when you've found all the colors!`, 'question');
         }
       }
-    }, 2000); // Shorter delay as we're skipping first activity
+    }, 3000); // 3 second delay to ensure smooth transitions
     
     return () => clearTimeout(readTimer);
   }, [currentActivityIndex, activities, responses]);
@@ -865,7 +865,7 @@ export default function OnboardingSampleActivities() {
         // Clear transcript when moving to new activity
         setVoiceTranscript("");
         setCurrentActivityIndex(currentActivityIndex + 1);
-      }, 1500);
+      }, 4000); // Increased to 4 seconds to allow celebration/encouragement to complete
       
       const starLabel = ageBand === '2-4' ? '⭐ Stars' : ageBand === '5-7' ? '🌟 Adventure Points' : '💎 Explorer Gems';
       toast({
