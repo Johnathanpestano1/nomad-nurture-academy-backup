@@ -48,7 +48,7 @@ export default function Footer() {
               <li><Link href="/getting-started" className="text-gray-400 hover:text-white transition-colors" data-testid="link-getting-started">Getting Started</Link></li>
               <li><Link href="/contact" className="text-gray-400 hover:text-white transition-colors" data-testid="link-contact">Contact Us</Link></li>
               <li><Link href="/terms" className="text-gray-400 hover:text-white transition-colors" data-testid="link-terms">Terms of Service</Link></li>
-              <li><Link href="/privacy" className="text-gray-400 hover:text-white transition-colors" data-testid="link-privacy">Privacy Policy</Link></li>
+              <li><Link href="/privacy-policy" className="text-gray-400 hover:text-white transition-colors" data-testid="link-privacy">Privacy Policy</Link></li>
             </ul>
           </div>
         </div>
