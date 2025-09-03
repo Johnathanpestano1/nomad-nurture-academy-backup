@@ -501,7 +501,14 @@ export default function Subscribe() {
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground mt-4">
-                  By subscribing, you agree to our Terms of Service and Privacy Policy
+                  By subscribing, you agree to our{' '}
+                  <a href="/terms" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+                    Terms of Service
+                  </a>{' '}
+                  and{' '}
+                  <a href="/privacy" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </a>
                 </p>
               </div>
             </CardContent>
