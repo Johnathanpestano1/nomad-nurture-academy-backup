@@ -34,6 +34,7 @@ import { ImprovedAICompanionPage } from "@/pages/ImprovedAICompanionPage";
 import { AICompanionDemo } from "@/components/demo/AICompanionDemo";
 import MonitoringDashboard from './pages/MonitoringDashboard';
 import ChildProfileManagement from './pages/ChildProfileManagement';
+import ParentDashboardSetup from './pages/ParentDashboardSetup';
 import LessonDelivery from './pages/LessonDelivery';
 import AIUsageDashboard from './pages/AIUsageDashboard';
 import AssessmentList from './pages/AssessmentList';
@@ -57,6 +58,8 @@ function Router() {
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />
       <Route path="/ai-dashboard" component={ParentAiDashboard} />
       <Route path="/child-profiles" component={ChildProfileManagement} />
+      <Route path="/child-profile-management" component={ChildProfileManagement} />
+      <Route path="/parent-dashboard-setup" component={ParentDashboardSetup} />
       <Route path="/enhanced-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/optimized-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/monitoring" component={MonitoringDashboard} />

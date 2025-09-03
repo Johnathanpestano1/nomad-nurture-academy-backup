@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import LearningActivities from "@/components/child/learning-activities";
@@ -8,23 +11,112 @@ import AchievementPassport from "@/components/child/achievement-passport";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Star, 
   Trophy,
   Target,
   Sparkles,
   BookOpen,
-  Play
+  Play,
+  Settings,
+  Eye,
+  EyeOff,
+  Shield
 } from "lucide-react";
 
 export default function ChildLearning() {
   const { user, isLoading: authLoading } = useAuth();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('child');
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [showParentAccess, setShowParentAccess] = useState(false);
+  const [parentPassword, setParentPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [childName, setChildName] = useState('');
+  const [isFirstTime, setIsFirstTime] = useState(false);
 
   const { data: childProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/child-profiles"],
     enabled: !!user,
   });
+
+  // Check for first-time user parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const childIdParam = urlParams.get('childId');
+    const firstTimeParam = urlParams.get('first');
+    
+    if (firstTimeParam === 'true') {
+      setIsFirstTime(true);
+      // Get child name from profiles if available
+      if (childProfiles && childProfiles.length > 0) {
+        const child = childIdParam 
+          ? childProfiles.find(c => c.id === childIdParam)
+          : childProfiles[0];
+        if (child) {
+          setChildName(child.name);
+          // Show welcome message
+          setTimeout(() => {
+            toast({
+              title: `Welcome to your learning adventure, ${child.name}! 🌟`,
+              description: "Your personalized lessons are ready. Let's start exploring!",
+            });
+          }, 1000);
+        }
+      }
+      // Remove the parameter from URL
+      const newUrl = window.location.pathname;
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, [childProfiles, toast]);
+
+  // Parent access verification
+  const verifyParentPasswordMutation = useMutation({
+    mutationFn: async ({ password }: { password: string }) => {
+      return await apiRequest('POST', '/api/parent-dashboard/verify-password', {
+        password
+      });
+    },
+    onSuccess: () => {
+      setShowParentAccess(false);
+      setParentPassword('');
+      toast({
+        title: "Access Granted! 🔓",
+        description: "Redirecting to parent dashboard...",
+      });
+      setTimeout(() => {
+        setLocation('/parent-dashboard');
+      }, 1000);
+    },
+    onError: () => {
+      toast({
+        title: "Access Denied",
+        description: "Incorrect password. Please try again.",
+        variant: "destructive"
+      });
+      setParentPassword('');
+    }
+  });
+
+  const handleParentAccess = () => {
+    setShowParentAccess(true);
+  };
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (parentPassword.length >= 6) {
+      verifyParentPasswordMutation.mutate({ password: parentPassword });
+    } else {
+      toast({
+        title: "Invalid Password",
+        description: "Password must be at least 6 characters.",
+        variant: "destructive"
+      });
+    }
+  };
 
   if (authLoading || profilesLoading) {
     return (
@@ -37,6 +129,18 @@ export default function ChildLearning() {
   return (
     <div className="min-h-screen bg-background">
       <Header activeView={activeView} onViewChange={setActiveView} />
+      
+      {/* Parent Access Button - Fixed position */}
+      <div className="fixed bottom-6 right-6 z-40">
+        <Button
+          onClick={handleParentAccess}
+          className="bg-gray-600 hover:bg-gray-700 text-white rounded-full p-3 shadow-lg"
+          data-testid="button-parent-access"
+          title="Parent Dashboard Access"
+        >
+          <Settings className="w-5 h-5" />
+        </Button>
+      </div>
 
       {/* Hero Welcome */}
       <section className="py-16 bg-gradient-to-br from-primary-purple to-coral-pink text-white">
@@ -163,6 +267,77 @@ export default function ChildLearning() {
       </section>
 
       <Footer />
+      
+      {/* Parent Access Dialog */}
+      <Dialog open={showParentAccess} onOpenChange={setShowParentAccess}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-blue-600" />
+              Parent Dashboard Access
+            </DialogTitle>
+            <DialogDescription>
+              Enter your parent dashboard password to access progress reports and settings.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="parentPassword">Password</Label>
+              <div className="relative">
+                <Input
+                  id="parentPassword"
+                  type={showPassword ? "text" : "password"}
+                  value={parentPassword}
+                  onChange={(e) => setParentPassword(e.target.value)}
+                  placeholder="Enter parent password"
+                  className="pr-10"
+                  data-testid="input-parent-access-password"
+                  autoFocus
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowParentAccess(false);
+                  setParentPassword('');
+                }}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={parentPassword.length < 6 || verifyParentPasswordMutation.isPending}
+                className="flex-1 bg-blue-600 hover:bg-blue-700"
+                data-testid="button-verify-parent-password"
+              >
+                {verifyParentPasswordMutation.isPending ? (
+                  <>
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                    Verifying...
+                  </>
+                ) : (
+                  'Access Dashboard'
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,22 @@ export default function ChildProfileManagement() {
   const [activeTab, setActiveTab] = useState('overview');
   const [showPlanDialog, setShowPlanDialog] = useState(false);
   const [newChildName, setNewChildName] = useState('');
+  const [isFirstTimeSetup, setIsFirstTimeSetup] = useState(false);
+
+  // Check for first-time user parameter
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isFirstTime = urlParams.get('first') === 'true';
+    
+    if (isFirstTime && !isLoading && children.length === 0) {
+      // Auto-open create dialog for first-time users
+      setIsFirstTimeSetup(true);
+      setShowCreateDialog(true);
+      // Remove the parameter from URL
+      const newUrl = window.location.pathname;
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, [children, isLoading]);
 
   // Fetch children profiles (including archived)
   const { data: allChildren = [], isLoading } = useQuery<Child[]>({
@@ -524,9 +540,21 @@ export default function ChildProfileManagement() {
                 title: "Profile Created",
                 description: "The child profile has been created successfully.",
               });
-              // Show plan selection dialog after successful profile creation
-              setNewChildName(child?.name || 'your child');
-              setShowPlanDialog(true);
+              
+              if (isFirstTimeSetup) {
+                // For first-time users, redirect to parent dashboard password setup
+                toast({
+                  title: "Next: Set up parent access",
+                  description: "Let's create your secure parent dashboard password.",
+                });
+                setTimeout(() => {
+                  setLocation(`/parent-dashboard-setup?childId=${child.id}&childName=${encodeURIComponent(child.name)}`);
+                }, 1500);
+              } else {
+                // For existing users, show plan selection dialog
+                setNewChildName(child?.name || 'your child');
+                setShowPlanDialog(true);
+              }
             }}
           />
         </DialogContent>

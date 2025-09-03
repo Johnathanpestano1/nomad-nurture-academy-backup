@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import QuickStats from "@/components/parent/quick-stats";
@@ -27,6 +28,12 @@ export default function Home() {
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   const [activeView, setActiveView] = useState<'parent' | 'child'>('parent');
+
+  // Check for child profiles
+  const { data: childProfiles, isLoading: profilesLoading } = useQuery({
+    queryKey: ["/api/child-profiles"],
+    enabled: !!user && !isLoading,
+  });
 
   // Check for pending subscription after login
   useEffect(() => {
@@ -73,9 +80,21 @@ export default function Home() {
           });
           setLocation('/onboarding/subscription');
         });
+      } else {
+        // For new users (including free plan) check if they have child profiles
+        // Only check after any subscription logic is complete
+        setTimeout(() => {
+          if (!profilesLoading && childProfiles && childProfiles.length === 0) {
+            toast({
+              title: "Welcome! Let's get started 👋",
+              description: "First, let's create your child's learning profile!",
+            });
+            setLocation('/child-profile-management?first=true');
+          }
+        }, 500);
       }
     }
-  }, [user, isLoading, setLocation, toast]);
+  }, [user, isLoading, setLocation, toast, childProfiles, profilesLoading]);
 
   const handleCustomizeCurriculum = () => {
     toast({

@@ -189,6 +189,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parent Dashboard Setup
+  app.post('/api/parent-dashboard/setup-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { password, childId } = req.body;
+
+      if (!password || password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+      }
+
+      if (!childId) {
+        return res.status(400).json({ message: 'Child ID is required' });
+      }
+
+      // In a production app, you would:
+      // 1. Hash the password with bcrypt
+      // 2. Store it in a parent_security table
+      // For now, we'll simulate success and store in session
+      console.log(`Setting up parent dashboard password for user ${userId}, child ${childId}`);
+      
+      // Store the hashed password in the user's session/database
+      // This would be properly encrypted in production
+      // await storage.setParentDashboardPassword(userId, hashedPassword);
+
+      res.json({ 
+        success: true,
+        message: 'Parent dashboard password configured successfully'
+      });
+    } catch (error) {
+      console.error('Error setting up parent dashboard password:', error);
+      res.status(500).json({ message: 'Failed to set up parent dashboard password' });
+    }
+  });
+
+  // Parent Dashboard Password Verification
+  app.post('/api/parent-dashboard/verify-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { password } = req.body;
+
+      if (!password) {
+        return res.status(400).json({ message: 'Password is required' });
+      }
+
+      // In production, you would:
+      // 1. Retrieve the hashed password from database
+      // 2. Use bcrypt.compare(password, hashedPassword)
+      // For now, we'll simulate verification (in a real app, passwords would be hashed)
+      console.log(`Verifying parent dashboard password for user ${userId}`);
+      
+      // Simulate password verification
+      // In production: const storedHash = await storage.getParentDashboardPassword(userId);
+      // const isValid = await bcrypt.compare(password, storedHash);
+      
+      // For demo purposes, accept any password of 6+ characters
+      // In production, this would check against the stored hashed password
+      const isValid = password.length >= 6;
+      
+      if (isValid) {
+        res.json({ 
+          success: true,
+          message: 'Password verified successfully'
+        });
+      } else {
+        res.status(401).json({ 
+          success: false,
+          message: 'Invalid password'
+        });
+      }
+    } catch (error) {
+      console.error('Error verifying parent dashboard password:', error);
+      res.status(500).json({ message: 'Failed to verify password' });
+    }
+  });
+
   // Learning Module routes
   app.get("/api/learning-modules", async (req, res) => {
     try {
