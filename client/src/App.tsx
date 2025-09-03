@@ -43,7 +43,8 @@ import AssessmentAnalytics from './pages/AssessmentAnalytics';
 import ContentManagement from './pages/ContentManagement';
 import PostSubscriptionOnboarding from './pages/PostSubscriptionOnboarding';
 import FirstLesson from './pages/FirstLesson';
-import { lazy } from "react";
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -87,9 +88,9 @@ function Router() {
       <Route path="/ai-companion" component={() => <ImprovedAICompanionPage childId="demo-child-1" childName="Alex" />} />
       <Route path="/success" component={Success} />
       <Route path="/about" component={About} />
-      <Route path="/terms" component={lazy(() => import('./pages/TermsOfService'))} />
-      <Route path="/privacy" component={lazy(() => import('./pages/PrivacyPolicy'))} />
-      <Route path="/privacy-policy" component={lazy(() => import('./pages/PrivacyPolicy'))} />
+      <Route path="/terms" component={TermsOfService} />
+      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route component={NotFound} />
     </Switch>
   );
