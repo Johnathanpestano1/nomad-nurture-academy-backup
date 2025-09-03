@@ -701,7 +701,7 @@ export default function OnboardingSampleActivities() {
               }
             }
           }
-        }, 15000); // Wait 15 seconds to ensure full intro completes before reading questions
+        }, 20000); // Wait 20 seconds to ensure full intro completes with buffer before reading questions
       }
     };
     
