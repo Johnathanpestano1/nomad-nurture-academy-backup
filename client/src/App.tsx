@@ -75,7 +75,8 @@ function Router() {
       <Route path="/assessments/results/:id" component={AssessmentResults} />
       <Route path="/assessments/analytics/:childId" component={AssessmentAnalytics} />
       <Route path="/content-management" component={ContentManagement} />
-      <Route path="/onboarding" component={OnboardingLanding} />
+      <Route path="/onboarding" component={Onboarding} />
+      <Route path="/onboarding/landing" component={OnboardingLanding} />
       <Route path="/onboarding/age-selection" component={OnboardingAgeSelection} />
       <Route path="/onboarding/sample-activities/:ageBand" component={OnboardingSampleActivities} />
       <Route path="/onboarding/email-capture" component={OnboardingEmailCapture} />

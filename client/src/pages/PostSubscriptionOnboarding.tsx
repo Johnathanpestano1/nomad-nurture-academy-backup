@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -22,7 +24,12 @@ import {
   CheckCircle,
   Calendar,
   Globe,
-  Sparkles
+  Sparkles,
+  Star,
+  Play,
+  Settings,
+  Eye,
+  Lock
 } from 'lucide-react';
 
 interface OnboardingStep {
@@ -33,10 +40,12 @@ interface OnboardingStep {
 }
 
 const ONBOARDING_STEPS: OnboardingStep[] = [
+  { id: 'welcome', title: 'Welcome!', description: 'Let\'s get started', icon: Star },
   { id: 'child-profile', title: 'Child Profile', description: 'Tell us about your learner', icon: Heart },
-  { id: 'parent-security', title: 'Parent Security', description: 'Set up your dashboard password', icon: Shield },
   { id: 'learning-preferences', title: 'Learning Preferences', description: 'Customize the experience', icon: BookOpen },
-  { id: 'ready', title: 'Ready to Learn!', description: 'Start your first lesson', icon: Rocket }
+  { id: 'parent-security', title: 'Parent Dashboard', description: 'Secure parent controls', icon: Shield },
+  { id: 'app-tour', title: 'App Tour', description: 'How to use the app', icon: Eye },
+  { id: 'first-lesson', title: 'First Lesson!', description: 'Start learning journey', icon: Rocket }
 ];
 
 export default function PostSubscriptionOnboarding() {
@@ -59,19 +68,21 @@ export default function PostSubscriptionOnboarding() {
     childGender: 'prefer_not_to_say',
     learningGoals: '',
     interests: [] as string[],
-    
-    // Parent Security
-    dashboardPassword: '',
-    confirmPassword: '',
-    securityQuestion: '',
-    securityAnswer: '',
+    learningStyle: [] as string[],
     
     // Learning Preferences
     primaryLanguage: 'English',
     educationalStandard: 'US',
     preferredSchedule: 'flexible',
     weeklyGoal: '5',
-    voicePreference: 'alloy'
+    voicePreference: 'alloy',
+    focusAreas: [] as string[],
+    
+    // Parent Security
+    dashboardPassword: '',
+    confirmPassword: '',
+    securityQuestion: '',
+    securityAnswer: '',
   });
 
   const progress = ((currentStep + 1) / ONBOARDING_STEPS.length) * 100;
@@ -98,11 +109,13 @@ export default function PostSubscriptionOnboarding() {
         gender: formData.childGender,
         learningGoals: formData.learningGoals,
         interests: formData.interests,
+        learningStyle: formData.learningStyle,
         primaryLanguage: formData.primaryLanguage,
         educationalStandard: formData.educationalStandard,
         preferredSchedule: formData.preferredSchedule,
         weeklyGoal: parseInt(formData.weeklyGoal),
-        voicePreference: formData.voicePreference
+        voicePreference: formData.voicePreference,
+        focusAreas: formData.focusAreas
       }) as any;
 
       // Set parent dashboard password
@@ -122,12 +135,12 @@ export default function PostSubscriptionOnboarding() {
 
       toast({
         title: "Welcome to Nomad Nurture Academy! 🎉",
-        description: "Your child's learning journey begins now!",
+        description: `${formData.childName}'s learning journey begins now!`,
       });
 
-      // Redirect to child's first lesson
+      // Redirect to child's dashboard
       setTimeout(() => {
-        setLocation(`/lesson/${childResponse.id}/first`);
+        setLocation('/child-learning');
       }, 1500);
 
     } catch (error) {
@@ -146,6 +159,75 @@ export default function PostSubscriptionOnboarding() {
     const step = ONBOARDING_STEPS[currentStep];
     
     switch (step.id) {
+      case 'welcome':
+        return (
+          <Card className="text-center">
+            <CardHeader className="space-y-6">
+              <div className="mx-auto w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                <Star className="w-10 h-10 text-white" />
+              </div>
+              
+              <div>
+                <CardTitle className="text-3xl font-bold text-gray-900 mb-4">
+                  Welcome to Your Learning Adventure! 🌍
+                </CardTitle>
+                <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                  Congratulations on joining {(subscriptionInfo as any)?.plan === 'explorer' ? 'Explorer' : 'Global Citizen'}! 
+                  Let's create a personalized learning experience for your child in just a few steps.
+                </p>
+              </div>
+            </CardHeader>
+            
+            <CardContent className="space-y-8">
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="text-center space-y-3">
+                  <Heart className="w-12 h-12 text-pink-500 mx-auto" />
+                  <h3 className="font-semibold">Child Profile</h3>
+                  <p className="text-sm text-gray-600">
+                    Tell us about your child's interests and learning style
+                  </p>
+                </div>
+                
+                <div className="text-center space-y-3">
+                  <Shield className="w-12 h-12 text-blue-500 mx-auto" />
+                  <h3 className="font-semibold">Secure Controls</h3>
+                  <p className="text-sm text-gray-600">
+                    Set up parent dashboard with secure access
+                  </p>
+                </div>
+                
+                <div className="text-center space-y-3">
+                  <Rocket className="w-12 h-12 text-green-500 mx-auto" />
+                  <h3 className="font-semibold">Start Learning</h3>
+                  <p className="text-sm text-gray-600">
+                    Begin with personalized lessons and activities
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
+                <div className="flex items-center gap-3 mb-3">
+                  <Calendar className="w-5 h-5 text-blue-600" />
+                  <span className="font-medium text-blue-800">Quick Setup</span>
+                </div>
+                <p className="text-blue-700 text-sm">
+                  This setup takes about 5-7 minutes. You can always update preferences later!
+                </p>
+              </div>
+
+              <Button 
+                onClick={handleNext}
+                size="lg"
+                className="w-full sm:w-auto mx-auto flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                data-testid="button-start-onboarding"
+              >
+                Let's Create Your Child's Profile!
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </CardContent>
+          </Card>
+        );
+
       case 'child-profile':
         return (
           <Card>
@@ -158,21 +240,21 @@ export default function PostSubscriptionOnboarding() {
                 Let's personalize the learning experience for your child
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="childName">Child's Name</Label>
+                  <Label htmlFor="childName">Child's Name *</Label>
                   <Input
                     id="childName"
                     value={formData.childName}
                     onChange={(e) => setFormData({ ...formData, childName: e.target.value })}
-                    placeholder="Enter name"
+                    placeholder="Enter your child's name"
                     data-testid="input-child-name"
                   />
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="childAge">Age</Label>
+                  <Label htmlFor="childAge">Age *</Label>
                   <Select 
                     value={formData.childAge} 
                     onValueChange={(value) => setFormData({ ...formData, childAge: value })}
@@ -193,8 +275,8 @@ export default function PostSubscriptionOnboarding() {
 
               <div className="space-y-2">
                 <Label>What are your child's interests? (Select all that apply)</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['Animals', 'Art', 'Music', 'Science', 'Sports', 'Reading', 'Building', 'Nature', 'Technology'].map((interest) => (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {['Animals & Nature', 'Art & Creativity', 'Music & Dance', 'Science & Discovery', 'Sports & Movement', 'Reading & Stories', 'Building & Engineering', 'Cooking & Food', 'Languages', 'History & Culture', 'Math & Numbers', 'Technology'].map((interest) => (
                     <Button
                       key={interest}
                       variant={formData.interests.includes(interest) ? 'default' : 'outline'}
@@ -205,7 +287,8 @@ export default function PostSubscriptionOnboarding() {
                           : [...formData.interests, interest];
                         setFormData({ ...formData, interests: newInterests });
                       }}
-                      data-testid={`button-interest-${interest.toLowerCase()}`}
+                      className="h-auto p-2 text-xs"
+                      data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                     >
                       {interest}
                     </Button>
@@ -214,88 +297,37 @@ export default function PostSubscriptionOnboarding() {
               </div>
 
               <div className="space-y-2">
+                <Label>How does your child learn best? (Select learning styles)</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {['Visual Learner', 'Auditory Learner', 'Hands-on Learning', 'Reading & Writing', 'Social Learning', 'Independent Learning', 'Creative Expression', 'Logical Thinking'].map((style) => (
+                    <Button
+                      key={style}
+                      variant={formData.learningStyle.includes(style) ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => {
+                        const newStyles = formData.learningStyle.includes(style)
+                          ? formData.learningStyle.filter(s => s !== style)
+                          : [...formData.learningStyle, style];
+                        setFormData({ ...formData, learningStyle: newStyles });
+                      }}
+                      className="h-auto p-2 text-xs"
+                      data-testid={`button-learning-style-${style.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                    >
+                      {style}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="learningGoals">Learning Goals (Optional)</Label>
-                <Input
+                <Textarea
                   id="learningGoals"
                   value={formData.learningGoals}
                   onChange={(e) => setFormData({ ...formData, learningGoals: e.target.value })}
-                  placeholder="e.g., Improve reading skills, explore new cultures"
-                  data-testid="input-learning-goals"
-                />
-              </div>
-            </CardContent>
-          </Card>
-        );
-
-      case 'parent-security':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-500" />
-                Secure Your Parent Dashboard
-              </CardTitle>
-              <CardDescription>
-                Set up a password to protect your parent dashboard and settings
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="p-4 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-700">
-                  This password is separate from your account login and provides an extra layer of security for parent-only features.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="dashboardPassword">Dashboard Password</Label>
-                <Input
-                  id="dashboardPassword"
-                  type="password"
-                  value={formData.dashboardPassword}
-                  onChange={(e) => setFormData({ ...formData, dashboardPassword: e.target.value })}
-                  placeholder="Enter a secure password"
-                  data-testid="input-dashboard-password"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  placeholder="Re-enter password"
-                  data-testid="input-confirm-password"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="securityQuestion">Security Question</Label>
-                <Select 
-                  value={formData.securityQuestion} 
-                  onValueChange={(value) => setFormData({ ...formData, securityQuestion: value })}
-                >
-                  <SelectTrigger data-testid="select-security-question">
-                    <SelectValue placeholder="Choose a security question" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pet">What was your first pet's name?</SelectItem>
-                    <SelectItem value="school">What elementary school did you attend?</SelectItem>
-                    <SelectItem value="city">In what city were you born?</SelectItem>
-                    <SelectItem value="friend">What is your oldest friend's name?</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="securityAnswer">Security Answer</Label>
-                <Input
-                  id="securityAnswer"
-                  value={formData.securityAnswer}
-                  onChange={(e) => setFormData({ ...formData, securityAnswer: e.target.value })}
-                  placeholder="Your answer"
-                  data-testid="input-security-answer"
+                  placeholder="e.g., Improve reading skills, learn about different cultures, develop math confidence..."
+                  rows={3}
+                  data-testid="textarea-learning-goals"
                 />
               </div>
             </CardContent>
@@ -314,8 +346,8 @@ export default function PostSubscriptionOnboarding() {
                 Customize how your child learns best
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Educational Standard</Label>
                   <Select 
@@ -327,8 +359,8 @@ export default function PostSubscriptionOnboarding() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="US">🇺🇸 US Common Core</SelectItem>
-                      <SelectItem value="UK">🇬🇧 UK National</SelectItem>
-                      <SelectItem value="AU">🇦🇺 Australian</SelectItem>
+                      <SelectItem value="UK">🇬🇧 UK National Curriculum</SelectItem>
+                      <SelectItem value="AU">🇦🇺 Australian Curriculum</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -343,11 +375,34 @@ export default function PostSubscriptionOnboarding() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="3">3 days per week</SelectItem>
-                      <SelectItem value="5">5 days per week</SelectItem>
-                      <SelectItem value="7">Every day</SelectItem>
+                      <SelectItem value="3">3 days per week (Relaxed pace)</SelectItem>
+                      <SelectItem value="5">5 days per week (Recommended)</SelectItem>
+                      <SelectItem value="7">Every day (Intensive)</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Learning Focus Areas (Select priorities)</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {['Reading & Language', 'Mathematics', 'Science Discovery', 'Creative Arts', 'Cultural Studies', 'Physical Education', 'Problem Solving', 'Critical Thinking'].map((area) => (
+                    <Button
+                      key={area}
+                      variant={formData.focusAreas.includes(area) ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => {
+                        const newAreas = formData.focusAreas.includes(area)
+                          ? formData.focusAreas.filter(a => a !== area)
+                          : [...formData.focusAreas, area];
+                        setFormData({ ...formData, focusAreas: newAreas });
+                      }}
+                      className="h-auto p-2 text-xs"
+                      data-testid={`button-focus-${area.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                    >
+                      {area}
+                    </Button>
+                  ))}
                 </div>
               </div>
 
@@ -355,26 +410,27 @@ export default function PostSubscriptionOnboarding() {
                 <Label>AI Voice Preference</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'alloy', name: 'Alex (Friendly)' },
-                    { id: 'nova', name: 'Nova (Energetic)' },
-                    { id: 'shimmer', name: 'Shimmer (Warm)' },
-                    { id: 'echo', name: 'Echo (Calm)' }
+                    { id: 'alloy', name: 'Alex (Friendly & Clear)', description: 'Great for instructions' },
+                    { id: 'nova', name: 'Nova (Energetic & Fun)', description: 'Perfect for younger kids' },
+                    { id: 'shimmer', name: 'Shimmer (Warm & Gentle)', description: 'Calming and supportive' },
+                    { id: 'echo', name: 'Echo (Calm & Patient)', description: 'Ideal for focus time' }
                   ].map((voice) => (
                     <Button
                       key={voice.id}
                       variant={formData.voicePreference === voice.id ? 'default' : 'outline'}
-                      size="sm"
+                      className="h-auto p-3 flex flex-col items-start text-left"
                       onClick={() => setFormData({ ...formData, voicePreference: voice.id })}
                       data-testid={`button-voice-${voice.id}`}
                     >
-                      {voice.name}
+                      <span className="font-medium">{voice.name}</span>
+                      <span className="text-xs text-gray-500">{voice.description}</span>
                     </Button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Preferred Schedule</Label>
+                <Label>Preferred Learning Schedule</Label>
                 <Select 
                   value={formData.preferredSchedule} 
                   onValueChange={(value) => setFormData({ ...formData, preferredSchedule: value })}
@@ -386,7 +442,7 @@ export default function PostSubscriptionOnboarding() {
                     <SelectItem value="morning">Morning (8am - 12pm)</SelectItem>
                     <SelectItem value="afternoon">Afternoon (12pm - 5pm)</SelectItem>
                     <SelectItem value="evening">Evening (5pm - 8pm)</SelectItem>
-                    <SelectItem value="flexible">Flexible</SelectItem>
+                    <SelectItem value="flexible">Flexible (Anytime)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -394,7 +450,207 @@ export default function PostSubscriptionOnboarding() {
           </Card>
         );
 
-      case 'ready':
+      case 'parent-security':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-blue-500" />
+                Secure Your Parent Dashboard
+              </CardTitle>
+              <CardDescription>
+                Set up a password to protect your parent dashboard and settings
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-start gap-3">
+                  <Lock className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-blue-700 font-medium mb-1">Why is this important?</p>
+                    <p className="text-sm text-blue-700">
+                      This password protects parent-only features like usage analytics, spending controls, 
+                      and settings from being accessed by your child. It's separate from your account login.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="dashboardPassword">Dashboard Password *</Label>
+                  <Input
+                    id="dashboardPassword"
+                    type="password"
+                    value={formData.dashboardPassword}
+                    onChange={(e) => setFormData({ ...formData, dashboardPassword: e.target.value })}
+                    placeholder="Enter a secure password"
+                    data-testid="input-dashboard-password"
+                  />
+                  <p className="text-xs text-gray-500">Minimum 6 characters</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    placeholder="Re-enter password"
+                    data-testid="input-confirm-password"
+                  />
+                  {formData.confirmPassword && formData.dashboardPassword !== formData.confirmPassword && (
+                    <p className="text-xs text-red-500">Passwords don't match</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="securityQuestion">Security Question *</Label>
+                  <Select 
+                    value={formData.securityQuestion} 
+                    onValueChange={(value) => setFormData({ ...formData, securityQuestion: value })}
+                  >
+                    <SelectTrigger data-testid="select-security-question">
+                      <SelectValue placeholder="Choose a security question" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pet">What was your first pet's name?</SelectItem>
+                      <SelectItem value="school">What elementary school did you attend?</SelectItem>
+                      <SelectItem value="city">In what city were you born?</SelectItem>
+                      <SelectItem value="friend">What is your oldest friend's name?</SelectItem>
+                      <SelectItem value="book">What is your favorite book?</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="securityAnswer">Security Answer *</Label>
+                  <Input
+                    id="securityAnswer"
+                    value={formData.securityAnswer}
+                    onChange={(e) => setFormData({ ...formData, securityAnswer: e.target.value })}
+                    placeholder="Your answer"
+                    data-testid="input-security-answer"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+                <div className="flex items-start gap-3">
+                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-green-700 font-medium mb-1">Parent Dashboard Features</p>
+                    <ul className="text-sm text-green-700 space-y-1">
+                      <li>• Monitor learning progress and time spent</li>
+                      <li>• Set daily/weekly usage limits</li>
+                      <li>• View AI interaction summaries</li>
+                      <li>• Manage subscription and billing</li>
+                      <li>• Control content and age-appropriateness</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+
+      case 'app-tour':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Eye className="w-5 h-5 text-purple-500" />
+                How to Use the App
+              </CardTitle>
+              <CardDescription>
+                Quick tour of key features for you and {formData.childName}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg text-gray-900">For Your Child</h3>
+                  
+                  <div className="space-y-4">
+                    <div className="flex gap-3 p-3 bg-pink-50 rounded-lg">
+                      <Heart className="w-6 h-6 text-pink-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-pink-800">Child Dashboard</p>
+                        <p className="text-sm text-pink-700">Personalized activities, progress tracking, and achievements</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 p-3 bg-blue-50 rounded-lg">
+                      <Sparkles className="w-6 h-6 text-blue-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-blue-800">AI Learning Companion</p>
+                        <p className="text-sm text-blue-700">Voice and text chat for help, questions, and learning support</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 p-3 bg-green-50 rounded-lg">
+                      <BookOpen className="w-6 h-6 text-green-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-green-800">Interactive Lessons</p>
+                        <p className="text-sm text-green-700">Age-appropriate activities with immediate feedback</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg text-gray-900">For You (Parent)</h3>
+                  
+                  <div className="space-y-4">
+                    <div className="flex gap-3 p-3 bg-indigo-50 rounded-lg">
+                      <Settings className="w-6 h-6 text-indigo-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-indigo-800">Parent Dashboard</p>
+                        <p className="text-sm text-indigo-700">Monitor progress, set limits, and manage preferences</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 p-3 bg-orange-50 rounded-lg">
+                      <Calendar className="w-6 h-6 text-orange-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-orange-800">Usage Analytics</p>
+                        <p className="text-sm text-orange-700">Detailed reports on learning time and progress</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 p-3 bg-purple-50 rounded-lg">
+                      <Shield className="w-6 h-6 text-purple-500 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-purple-800">Safety Controls</p>
+                        <p className="text-sm text-purple-700">Content filtering and interaction monitoring</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-6 border border-yellow-200">
+                <div className="text-center space-y-3">
+                  <Rocket className="w-12 h-12 text-yellow-600 mx-auto" />
+                  <div>
+                    <h4 className="font-semibold text-yellow-800">Quick Start Tips</h4>
+                    <div className="text-sm text-yellow-700 space-y-2 mt-3">
+                      <p>• Start with 15-20 minute sessions to build habits</p>
+                      <p>• Let {formData.childName} explore the AI companion - it's safe and monitored</p>
+                      <p>• Check the parent dashboard weekly to track progress</p>
+                      <p>• Adjust difficulty and focus areas based on {formData.childName}'s interests</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+
+      case 'first-lesson':
         return (
           <Card>
             <CardHeader className="text-center">
@@ -403,38 +659,57 @@ export default function PostSubscriptionOnboarding() {
               </div>
               <CardTitle className="text-2xl">All Set! 🎉</CardTitle>
               <CardDescription className="text-lg">
-                {formData.childName}'s personalized learning journey is ready
+                {formData.childName}'s personalized learning journey is ready to begin!
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="bg-green-50 rounded-lg p-4">
-                <h3 className="font-semibold text-green-800 mb-2">What happens next:</h3>
-                <ul className="space-y-2 text-sm text-green-700">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5" />
-                    <span>{formData.childName} will start with a fun welcome activity</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5" />
-                    <span>AI tutor will adapt to their learning style</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5" />
-                    <span>You can track progress in your parent dashboard</span>
-                  </li>
-                </ul>
+              <div className="bg-green-50 rounded-lg p-6 border border-green-200">
+                <h3 className="font-semibold text-green-800 mb-4">What happens next:</h3>
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-green-800">{formData.childName} will start with a welcome activity</p>
+                      <p className="text-sm text-green-700">A fun introduction to their AI learning companion</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-green-800">Personalized lessons begin immediately</p>
+                      <p className="text-sm text-green-700">Based on age, interests, and learning preferences</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-green-800">Parent dashboard is ready</p>
+                      <p className="text-sm text-green-700">Monitor progress and adjust settings anytime</p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-center">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div className="p-4 bg-blue-50 rounded-lg">
                   <Calendar className="w-8 h-8 text-blue-500 mx-auto mb-2" />
                   <p className="text-sm font-medium">Weekly Goal</p>
                   <p className="text-lg font-bold text-blue-700">{formData.weeklyGoal} days</p>
                 </div>
                 <div className="p-4 bg-purple-50 rounded-lg">
-                  <Sparkles className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+                  <Heart className="w-8 h-8 text-purple-500 mx-auto mb-2" />
                   <p className="text-sm font-medium">Interests</p>
-                  <p className="text-lg font-bold text-purple-700">{formData.interests.length} selected</p>
+                  <p className="text-lg font-bold text-purple-700">{formData.interests.length}</p>
+                </div>
+                <div className="p-4 bg-green-50 rounded-lg">
+                  <BookOpen className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                  <p className="text-sm font-medium">Focus Areas</p>
+                  <p className="text-lg font-bold text-green-700">{formData.focusAreas.length}</p>
+                </div>
+                <div className="p-4 bg-orange-50 rounded-lg">
+                  <Globe className="w-8 h-8 text-orange-500 mx-auto mb-2" />
+                  <p className="text-sm font-medium">Standard</p>
+                  <p className="text-lg font-bold text-orange-700">{formData.educationalStandard}</p>
                 </div>
               </div>
 
@@ -445,9 +720,22 @@ export default function PostSubscriptionOnboarding() {
                 disabled={isSubmitting}
                 data-testid="button-start-learning"
               >
-                {isSubmitting ? 'Setting up...' : `Start ${formData.childName}'s First Lesson`}
-                <ArrowRight className="ml-2 w-4 h-4" />
+                {isSubmitting ? (
+                  <>
+                    <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2" />
+                    Setting up {formData.childName}'s profile...
+                  </>
+                ) : (
+                  <>
+                    <Play className="mr-2 w-5 h-5" />
+                    Start {formData.childName}'s First Lesson!
+                  </>
+                )}
               </Button>
+
+              <p className="text-center text-sm text-gray-500">
+                You can access the parent dashboard anytime by entering your dashboard password
+              </p>
             </CardContent>
           </Card>
         );
@@ -460,15 +748,19 @@ export default function PostSubscriptionOnboarding() {
   // Validation for current step
   const canProceed = () => {
     switch (ONBOARDING_STEPS[currentStep].id) {
+      case 'welcome':
+        return true;
       case 'child-profile':
         return formData.childName && formData.childAge && formData.interests.length > 0;
+      case 'learning-preferences':
+        return formData.focusAreas.length > 0;
       case 'parent-security':
         return formData.dashboardPassword === formData.confirmPassword && 
                formData.dashboardPassword.length >= 6 &&
                formData.securityQuestion && 
                formData.securityAnswer;
-      case 'learning-preferences':
-        return true; // All fields have defaults
+      case 'app-tour':
+        return true;
       default:
         return true;
     }
@@ -476,7 +768,7 @@ export default function PostSubscriptionOnboarding() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-6">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* Progress Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
@@ -489,7 +781,7 @@ export default function PostSubscriptionOnboarding() {
           <Progress value={progress} className="h-3 mb-2" />
           
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>{ONBOARDING_STEPS[currentStep].title}</span>
+            <span>{ONBOARDING_STEPS[currentStep].title}: {ONBOARDING_STEPS[currentStep].description}</span>
             <span>{Math.round(progress)}% complete</span>
           </div>
         </div>
