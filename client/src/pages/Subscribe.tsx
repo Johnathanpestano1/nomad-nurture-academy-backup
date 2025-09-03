@@ -62,21 +62,7 @@ export default function Subscribe() {
     }
   }, [plan, toast]);
   
-  // Redirect to sign in if not authenticated
-  useEffect(() => {
-    if (!authLoading && !user && !canceled && !subscriptionSuccess) {
-      toast({
-        title: 'Sign In Required',
-        description: 'Please sign in to complete your subscription.',
-        variant: 'default'
-      });
-      // Save the subscription params in session storage to return after login
-      sessionStorage.setItem('pendingSubscription', JSON.stringify({ plan, billing: billingRaw, children: childrenCount }));
-      setTimeout(() => {
-        window.location.href = '/api/login';
-      }, 1000);
-    }
-  }, [user, authLoading, plan, billingRaw, childrenCount, toast, canceled, subscriptionSuccess]);
+  // Remove automatic redirect - let user view the page and decide when to subscribe
 
   // Calculate the actual price based on children count and discounts
   // Base price is $37.50 per child per month
@@ -342,15 +328,13 @@ export default function Subscribe() {
     setLocation('/pricing');
   };
 
-  // Show loading state while checking authentication or processing checkout
-  if (authLoading || (isProcessing && !canceled && !subscriptionSuccess)) {
+  // Only show loading spinner when actively processing payment, not when checking auth
+  if (isProcessing && !canceled && !subscriptionSuccess) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">
-            {isProcessing ? 'Redirecting to secure checkout...' : 'Loading subscription details...'}
-          </p>
+          <p className="text-muted-foreground">Redirecting to secure checkout...</p>
         </div>
       </div>
     );
