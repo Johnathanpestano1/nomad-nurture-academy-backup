@@ -255,6 +255,94 @@ export default function OnboardingSampleActivities() {
     }
   };
 
+  // Function to get country flag emoji
+  const getCountryFlag = (countryName: string): string => {
+    const countryFlags: { [key: string]: string } = {
+      'Japan': '🇯🇵',
+      'Brazil': '🇧🇷',
+      'Kenya': '🇰🇪',
+      'Thailand': '🇹🇭',
+      'France': '🇫🇷',
+      'Mexico': '🇲🇽',
+      'China': '🇨🇳',
+      'Egypt': '🇪🇬',
+      'Italy': '🇮🇹',
+      'USA': '🇺🇸',
+      'England': '🇬🇧',
+      'Australia': '🇦🇺',
+      'Spain': '🇪🇸',
+      'Greece': '🇬🇷',
+      'Korea': '🇰🇷',
+      'Argentina': '🇦🇷',
+      'Colombia': '🇨🇴',
+      'Peru': '🇵🇪',
+      'India': '🇮🇳',
+      'Germany': '🇩🇪',
+      'Canada': '🇨🇦',
+      'Russia': '🇷🇺',
+      'South Africa': '🇿🇦',
+      'Turkey': '🇹🇷',
+      'Netherlands': '🇳🇱',
+      'Sweden': '🇸🇪',
+      'Norway': '🇳🇴',
+      'Denmark': '🇩🇰',
+      'Finland': '🇫🇮',
+      'Poland': '🇵🇱',
+      'Ukraine': '🇺🇦',
+      'Portugal': '🇵🇹',
+      'Ireland': '🇮🇪',
+      'Scotland': '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+      'Wales': '🏴󠁧󠁢󠁷󠁬󠁳󠁿',
+      'New Zealand': '🇳🇿',
+      'Switzerland': '🇨🇭',
+      'Belgium': '🇧🇪',
+      'Austria': '🇦🇹',
+      'Czech Republic': '🇨🇿',
+      'Hungary': '🇭🇺',
+      'Romania': '🇷🇴',
+      'Bulgaria': '🇧🇬',
+      'Croatia': '🇭🇷',
+      'Serbia': '🇷🇸',
+      'Slovenia': '🇸🇮',
+      'Slovakia': '🇸🇰',
+      'Iceland': '🇮🇸',
+      'Israel': '🇮🇱',
+      'UAE': '🇦🇪',
+      'Saudi Arabia': '🇸🇦',
+      'Jordan': '🇯🇴',
+      'Lebanon': '🇱🇧',
+      'Morocco': '🇲🇦',
+      'Tunisia': '🇹🇳',
+      'Algeria': '🇩🇿',
+      'Nigeria': '🇳🇬',
+      'Ethiopia': '🇪🇹',
+      'Ghana': '🇬🇭',
+      'Singapore': '🇸🇬',
+      'Malaysia': '🇲🇾',
+      'Indonesia': '🇮🇩',
+      'Philippines': '🇵🇭',
+      'Vietnam': '🇻🇳',
+      'Pakistan': '🇵🇰',
+      'Bangladesh': '🇧🇩',
+      'Sri Lanka': '🇱🇰',
+      'Nepal': '🇳🇵',
+      'Mongolia': '🇲🇳',
+      'Chile': '🇨🇱',
+      'Venezuela': '🇻🇪',
+      'Ecuador': '🇪🇨',
+      'Bolivia': '🇧🇴',
+      'Paraguay': '🇵🇾',
+      'Uruguay': '🇺🇾',
+      'Cuba': '🇨🇺',
+      'Jamaica': '🇯🇲',
+      'Dominican Republic': '🇩🇴',
+      'Costa Rica': '🇨🇷',
+      'Panama': '🇵🇦',
+      'Guatemala': '🇬🇹'
+    };
+    return countryFlags[countryName] || '🌍';
+  };
+
   // Gamified activities data
   const sampleActivitiesData = {
     toddler_2_4: [
@@ -952,8 +1040,8 @@ export default function OnboardingSampleActivities() {
               <CardContent className="pt-6">
                 <div className="text-center">
                   <div className="mb-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl mx-auto mb-3">
-                      🌍
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-4xl mx-auto mb-3">
+                      {getCountryFlag(country.name)}
                     </div>
                     <h3 className="text-2xl font-bold">{country.name}</h3>
                     <Badge className="bg-blue-100 text-blue-800 mt-2">
