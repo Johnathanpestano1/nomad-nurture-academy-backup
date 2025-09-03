@@ -290,8 +290,8 @@ export default function VoiceInteractionWidget({
           setAudioLevel(normalizedLevel);
           
           // Silence detection for auto-stop
-          const speechThreshold = 0.015; // Lower threshold for better speech detection
-          const silenceDelay = ageGroup === '2-4' ? 1800 : ageGroup === '5-7' ? 1200 : 800; // Shorter delays for quicker response
+          const speechThreshold = 0.01; // Even lower threshold for more sensitive speech detection
+          const silenceDelay = ageGroup === '2-4' ? 1000 : ageGroup === '5-7' ? 800 : 600; // Faster auto-stop after speech ends
           
           if (normalizedLevel > speechThreshold) {
             // Speech detected
