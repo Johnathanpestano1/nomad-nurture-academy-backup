@@ -162,7 +162,7 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
 
     const userId = req.user.claims.sub;
     const userEmail = req.user.claims.email;
-    const { billingCycle = 'annual', childrenCount = 1 } = req.body;
+    const { billingCycle = 'monthly', childrenCount = 1 } = req.body;
     
     // Handle demo mode for when database is down
     if (userId === 'demo-user-123') {
@@ -175,10 +175,9 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
       });
     }
     
-    // Validate billing cycle
-    if (!BILLING_CYCLES[billingCycle as keyof typeof BILLING_CYCLES]) {
-      return res.status(400).json({ error: 'Invalid billing cycle' });
-    }
+    // Validate billing cycle (default to monthly if invalid)
+    const validBillingCycle = BILLING_CYCLES[billingCycle as keyof typeof BILLING_CYCLES] ? billingCycle : 'monthly';
+    console.log('Using billing cycle:', validBillingCycle, 'for user:', userId);
     
     // Get or create Stripe customer
     let stripeCustomerId: string;
@@ -208,8 +207,8 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
         .where(eq(users.id, userId));
     }
     
-    // Calculate pricing
-    const pricing = calculatePrice(billingCycle, childrenCount);
+    // Calculate pricing using validated billing cycle
+    const pricing = calculatePrice(validBillingCycle, childrenCount);
     
     // Create Stripe checkout session with dynamic pricing
     const session = await stripe.checkout.sessions.create({
