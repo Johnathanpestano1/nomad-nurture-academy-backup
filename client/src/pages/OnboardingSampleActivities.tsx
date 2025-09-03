@@ -128,12 +128,26 @@ export default function OnboardingSampleActivities() {
             const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
             speak(transition, 'instruction');
             
-            // If the next country has a question, read it after the transition
-            if (nextCountry.items && nextCountry.question) {
-              setTimeout(() => {
-                speak(`Now look at the picture! ${nextCountry.question}`, 'question');
-              }, 200); // Short delay after transition for natural flow
-            }
+            // Read the greeting instruction after transition
+            setTimeout(() => {
+              const language = nextCountry.name === 'Thailand' ? 'Thai' : 
+                             nextCountry.name === 'Japan' ? 'Japanese' : 
+                             nextCountry.name === 'Brazil' ? 'Portuguese' : 
+                             nextCountry.name === 'Kenya' ? 'Swahili' : 
+                             nextCountry.name === 'France' ? 'French' : 
+                             nextCountry.name === 'Mexico' ? 'Spanish' : 
+                             nextCountry.name === 'China' ? 'Chinese' : 
+                             nextCountry.name === 'Egypt' ? 'Arabic' : 
+                             nextCountry.name;
+              speak(`Let's learn how to say hello in ${language}. Try saying: ${nextCountry.greeting}`, 'instruction');
+              
+              // If there's also a counting question, read it after
+              if (nextCountry.items && nextCountry.question) {
+                setTimeout(() => {
+                  speak(`Now look at the picture! ${nextCountry.question}`, 'question');
+                }, 200);
+              }
+            }, 200); // Short delay after transition for natural flow
             
             // Clear previous transcript when moving to new country
             setVoiceTranscript("");
@@ -632,12 +646,19 @@ export default function OnboardingSampleActivities() {
             const firstActivity = activitySet[0];
             const activityData = firstActivity.content as any;
             
-            // For passport games, also read the first country's question if it has one
+            // For passport games, read the greeting instruction AND question if it has one
             if (firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') {
               const firstCountry = activityData.countries?.[0];
-              if (firstCountry && firstCountry.question) {
-                // Read the counting question for passport activities
-                await speak(`Now look at the picture! ${firstCountry.question}`, 'question');
+              if (firstCountry) {
+                // Read the greeting instruction
+                await speak(`Every country has different ways to greet each other. Let's learn how to say hello in ${firstCountry.name === 'Thailand' ? 'Thai' : firstCountry.name === 'Japan' ? 'Japanese' : firstCountry.name === 'Brazil' ? 'Portuguese' : firstCountry.name === 'Kenya' ? 'Swahili' : firstCountry.name === 'France' ? 'French' : firstCountry.name === 'Mexico' ? 'Spanish' : firstCountry.name === 'China' ? 'Chinese' : firstCountry.name === 'Egypt' ? 'Arabic' : firstCountry.name}. Try saying: ${firstCountry.greeting}`, 'instruction');
+                
+                // If there's also a counting question, read it after
+                if (firstCountry.question) {
+                  setTimeout(async () => {
+                    await speak(`Now look at the picture! ${firstCountry.question}`, 'question');
+                  }, 200);
+                }
               }
               return;
             }
