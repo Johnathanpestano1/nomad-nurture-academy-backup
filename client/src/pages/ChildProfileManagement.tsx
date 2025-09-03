@@ -56,6 +56,18 @@ export default function ChildProfileManagement() {
   const [newChildName, setNewChildName] = useState('');
   const [isFirstTimeSetup, setIsFirstTimeSetup] = useState(false);
 
+  // Fetch children profiles (including archived)
+  const { data: allChildren = [], isLoading } = useQuery<Child[]>({
+    queryKey: ['/api/children', { includeArchived: true }],
+    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  // Filter children based on archive status
+  const children = allChildren.filter(child => !child.archived);
+  const archivedChildren = allChildren.filter(child => child.archived);
+
   // Check for first-time user parameter
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -70,17 +82,6 @@ export default function ChildProfileManagement() {
       window.history.replaceState({}, '', newUrl);
     }
   }, [children, isLoading]);
-
-  // Fetch children profiles (including archived)
-  const { data: allChildren = [], isLoading } = useQuery<Child[]>({
-    queryKey: ['/api/children', { includeArchived: true }],
-    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
-    enabled: isAuthenticated,
-    retry: false,
-  });
-
-  // Filter children based on archive status
-  const children = allChildren.filter(child => !child.archived);
   const archivedChildren = allChildren.filter(child => child.archived);
 
   // Archive mutation
