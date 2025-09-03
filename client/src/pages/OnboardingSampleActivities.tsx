@@ -53,7 +53,7 @@ export default function OnboardingSampleActivities() {
   const sessionId = localStorage.getItem("onboarding_session");
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Advanced OpenAI text-to-speech function
+  // Advanced OpenAI text-to-speech function with faster speech
   const speak = async (text: string, style: 'instruction' | 'encouragement' | 'celebration' | 'question' = 'instruction') => {
     if (!voiceEnabled) return;
     
@@ -66,7 +66,7 @@ export default function OnboardingSampleActivities() {
         body: JSON.stringify({
           text,
           voice: 'shimmer', // Playful voice for free tier
-          rate: 1.0,
+          rate: 1.2, // Increased from 1.0 to 1.2 for faster speech
           ageGroup,
           personality: 'playful',
           style: style === 'instruction' ? 'lesson' : style
@@ -99,12 +99,17 @@ export default function OnboardingSampleActivities() {
       const country = activity.content.countries[currentCountryIndex];
       
       if (country && transcript.toLowerCase().includes(country.greeting.toLowerCase())) {
-        // If country has a counting question, include it in the success message
-        const successMessage = country.items && country.question 
-          ? `Fantastic! You said ${country.greeting} perfectly! Now let's count together. ${country.question}`
-          : `Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`;
-        
-        speak(successMessage, 'celebration');
+        // Always read the question if there is one, immediately after greeting success
+        if (country.items && country.question) {
+          // First celebrate the greeting, then immediately ask the question
+          speak(`Fantastic! You said ${country.greeting} perfectly!`, 'celebration');
+          // Read the question right after with minimal delay
+          setTimeout(() => {
+            speak(`Now look at the picture! ${country.question}`, 'question');
+          }, 100);
+        } else {
+          speak(`Fantastic! You said ${country.greeting} perfectly! You've earned your ${country.name} passport stamp!`, 'celebration');
+        }
         
         // Auto-advance to next country with engaging transition
         setTimeout(() => {
@@ -122,6 +127,13 @@ export default function OnboardingSampleActivities() {
             const nextCountry = activity.content.countries[newIndex];
             const transition = getCountryTransition(nextCountry, ageBand || 'junior_5_7');
             speak(transition, 'instruction');
+            
+            // If the next country has a question, read it after the transition
+            if (nextCountry.items && nextCountry.question) {
+              setTimeout(() => {
+                speak(`Now look at the picture! ${nextCountry.question}`, 'question');
+              }, 200); // Short delay after transition for natural flow
+            }
             
             // Clear previous transcript when moving to new country
             setVoiceTranscript("");
@@ -579,10 +591,13 @@ export default function OnboardingSampleActivities() {
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
 
-    // Start speaking immediately when page loads
+    // Start speaking immediately when page loads with faster response
     const initializeVoice = async () => {
       // Only speak if we have the child's name
       if (!childName) return;
+      
+      // Speak with minimal delay for faster experience
+      await new Promise(resolve => setTimeout(resolve, 100)); // Minimal 100ms delay instead of waiting
       
       // Combine welcome and activity instructions into one comprehensive message
       let fullMessage = "";
@@ -610,16 +625,21 @@ export default function OnboardingSampleActivities() {
       if (fullMessage) {
         await speak(fullMessage, 'instruction');
         
-        // After introduction, read the first question/task for non-passport activities
-        // (Passport activities already have their first country introduction in the main message)
+        // After introduction, immediately read the first question/task for ALL activities
+        // Read questions right after intro for better flow
         setTimeout(async () => {
           if (activitySet[0]) {
             const firstActivity = activitySet[0];
             const activityData = firstActivity.content as any;
             
-            // Skip passport games as they're already introduced in the main message
+            // For passport games, also read the first country's question if it has one
             if (firstActivity.type === 'passport_easy' || firstActivity.type === 'passport_game') {
-              return; // Already covered in the personalized introduction
+              const firstCountry = activityData.countries?.[0];
+              if (firstCountry && firstCountry.question) {
+                // Read the counting question for passport activities
+                await speak(`Now look at the picture! ${firstCountry.question}`, 'question');
+              }
+              return;
             }
             
             if (firstActivity.type === 'timezone_challenge' && activityData.challenges) {
@@ -651,7 +671,7 @@ export default function OnboardingSampleActivities() {
               }
             }
           }
-        }, 500); // Small delay after introduction
+        }, 200); // Minimal 200ms delay after introduction for natural flow
       }
     };
     
