@@ -247,8 +247,12 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
           billingDiscount: pricing.billingDiscount.toString()
         }
       },
-      success_url: `${process.env.REPLIT_DOMAINS?.split(',')[0] || 'http://localhost:5000'}/dashboard?subscription=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.REPLIT_DOMAINS?.split(',')[0] || 'http://localhost:5000'}/subscribe?canceled=true`,
+      success_url: process.env.REPLIT_DOMAINS?.split(',')[0] 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/onboarding/subscription?subscription=success&session_id={CHECKOUT_SESSION_ID}`
+        : `http://localhost:5000/onboarding/subscription?subscription=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: process.env.REPLIT_DOMAINS?.split(',')[0] 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/subscribe?canceled=true`
+        : `http://localhost:5000/subscribe?canceled=true`,
       metadata: {
         userId,
         billingCycle,
