@@ -89,6 +89,7 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/terms" component={lazy(() => import('./pages/TermsOfService'))} />
       <Route path="/privacy" component={lazy(() => import('./pages/PrivacyPolicy'))} />
+      <Route path="/privacy-policy" component={lazy(() => import('./pages/PrivacyPolicy'))} />
       <Route component={NotFound} />
     </Switch>
   );
