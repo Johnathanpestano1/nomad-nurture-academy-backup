@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Check, ArrowRight, Globe2, Users, Brain, BookOpen, Trophy, WifiOff, Star } from 'lucide-react';
+import { Check, ArrowRight, Globe2, Users, Brain, BookOpen, Trophy, WifiOff, Star, ArrowLeft } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { apiRequest } from '@/lib/queryClient';
@@ -149,6 +149,18 @@ export default function Pricing() {
       <Header activeView="parent" onViewChange={() => {}} />
       
       <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
+        {/* Home Button - Subtle return button in top left */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation('/')}
+          className="mb-4 text-muted-foreground hover:text-foreground"
+          data-testid="button-home"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Home
+        </Button>
+        
         {/* Header Section */}
         <div className="text-center mb-6 sm:mb-10">
           <h1 className="font-nunito font-bold text-2xl sm:text-4xl lg:text-5xl mb-3 sm:mb-4" data-testid="text-pricing-title">
