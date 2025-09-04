@@ -280,7 +280,7 @@ export default function ClimateChangeResearcher() {
   };
 
   const goHome = () => {
-    setLocation("/onboarding/sample-activities/tween_8_12");
+    setLocation("/");
   };
 
   const getChallengeIcon = (type: string) => {

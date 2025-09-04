@@ -224,7 +224,7 @@ export default function AnimalSafariCount() {
   };
 
   const goHome = () => {
-    setLocation("/onboarding/sample-activities/toddler_2_4");
+    setLocation("/");
   };
 
   return (

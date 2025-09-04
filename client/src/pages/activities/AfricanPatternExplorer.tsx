@@ -257,7 +257,7 @@ export default function AfricanPatternExplorer() {
   };
 
   const goHome = () => {
-    setLocation("/onboarding/sample-activities/junior_5_7");
+    setLocation("/");
   };
 
   const renderPattern = (pattern: Pattern, hiddenIndex?: number) => {
