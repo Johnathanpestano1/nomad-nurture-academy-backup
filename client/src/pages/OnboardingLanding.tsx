@@ -270,7 +270,7 @@ export default function OnboardingLanding() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-stretch">
-          {/* Activity 1: Color Magic Garden - Toddler Explorer */}
+          {/* Activity 1: Animal Safari Count - Toddler Explorer */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -288,14 +288,14 @@ export default function OnboardingLanding() {
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
                   <div className="flex gap-1 justify-center mb-2">
-                    <span className="text-3xl">🌈</span>
-                    <span className="text-3xl">🌻</span>
-                    <span className="text-3xl">🎨</span>
+                    <span className="text-3xl">🦁</span>
+                    <span className="text-3xl">🐘</span>
+                    <span className="text-3xl">🔢</span>
                   </div>
-                  <p className="font-bold text-lg">Color Magic Garden</p>
+                  <p className="font-bold text-lg">Animal Safari Count</p>
                   <div className="flex items-center justify-center gap-1 mt-2">
                     <span className="text-yellow-300">⚡</span>
-                    <span className="text-xs">+30 XP</span>
+                    <span className="text-xs">+25 XP</span>
                   </div>
                 </div>
               </div>
@@ -309,18 +309,18 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Plant colorful flowers and count friendly garden animals! Match colors, learn shapes, and help magical creatures grow in your very own rainbow garden.
+                    Go on a fun safari adventure! Count adorable animals, learn their sounds, and discover simple numbers through playful stories with lions, elephants, and zebras.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-xs text-gray-500">⏱️ 2 min</span>
-                  <span className="text-xs font-semibold text-green-600">96% giggle with joy!</span>
+                  <span className="text-xs text-gray-500">⏱️ 3 min</span>
+                  <span className="text-xs font-semibold text-green-600">98% love the animals!</span>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
 
-          {/* Activity 2: Thai Market Math - Junior Adventurer */}
+          {/* Activity 2: African Pattern Explorer - Junior Adventurer */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -338,11 +338,11 @@ export default function OnboardingLanding() {
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
                   <div className="flex gap-1 justify-center mb-2">
-                    <span className="text-3xl">🛒</span>
-                    <span className="text-3xl">🥭</span>
-                    <span className="text-3xl">🧮</span>
+                    <span className="text-3xl">🎨</span>
+                    <span className="text-3xl">🌍</span>
+                    <span className="text-3xl">🔺</span>
                   </div>
-                  <p className="font-bold text-lg">Thai Market Math</p>
+                  <p className="font-bold text-lg">African Pattern Explorer</p>
                   <div className="flex items-center justify-center gap-1 mt-2">
                     <span className="text-yellow-300">⚡</span>
                     <span className="text-xs">+50 XP</span>
@@ -359,12 +359,12 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Shop for tropical fruits at a bustling Thai market! Count coins, solve addition puzzles, and discover beautiful patterns in traditional crafts.
+                    Discover amazing patterns from African cultures! Create geometric designs, learn traditional crafts, and explore the mathematics hidden in beautiful art.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-xs text-gray-500">⏱️ 4 min</span>
-                  <span className="text-xs font-semibold text-green-600">91% master it!</span>
+                  <span className="text-xs text-gray-500">⏱️ 5 min</span>
+                  <span className="text-xs font-semibold text-green-600">93% become artists!</span>
                 </div>
               </CardContent>
             </Card>
