@@ -82,7 +82,6 @@ export default function ChildProfileManagement() {
       window.history.replaceState({}, '', newUrl);
     }
   }, [children, isLoading]);
-  const archivedChildren = allChildren.filter(child => child.archived);
 
   // Archive mutation
   const archiveMutation = useMutation({
