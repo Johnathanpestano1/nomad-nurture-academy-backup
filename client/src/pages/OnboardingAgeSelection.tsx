@@ -96,7 +96,7 @@ export default function OnboardingAgeSelection() {
   };
 
   const handleBack = () => {
-    setLocation("/onboarding");
+    setLocation("/");
   };
 
   return (

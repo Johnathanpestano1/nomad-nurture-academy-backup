@@ -29,7 +29,7 @@ export default function Header({ activeView, onViewChange }: {
 
   const handleStartFree = () => {
     setMobileMenuOpen(false);
-    setLocation("/onboarding");
+    setLocation("/onboarding/age-selection");
   };
 
   return (
