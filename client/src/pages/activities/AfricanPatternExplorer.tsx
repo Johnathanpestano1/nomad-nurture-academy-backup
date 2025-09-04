@@ -121,13 +121,22 @@ export default function AfricanPatternExplorer() {
     const wrongOptions = allShapes.filter(s => s !== correct).slice(0, 2);
     const options = [correct, ...wrongOptions].sort(() => Math.random() - 0.5);
 
-    setCurrentChallenge({
+    const newChallenge = {
       id: `${pattern.id}-${Date.now()}`,
       pattern,
       missing: missingIndex,
       options,
       correct
-    });
+    };
+    
+    setCurrentChallenge(newChallenge);
+    
+    // Automatic question reading for new challenges
+    if (!showNameInput && childName) {
+      setTimeout(() => {
+        speakText(`${childName}, look at this ${pattern.name} pattern from ${pattern.culture} culture. What comes next in the sequence?`);
+      }, 300);
+    }
   };
 
   const speakText = async (text: string) => {
@@ -235,9 +244,10 @@ export default function AfricanPatternExplorer() {
   const handleNameSubmit = () => {
     if (childName.trim()) {
       setShowNameInput(false);
+      // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your AI learning friend. You'll discover the beautiful patterns from African cultures and learn about their meanings. Let's start exploring these amazing designs!`);
-      }, 500);
+      }, 200);
     }
   };
 

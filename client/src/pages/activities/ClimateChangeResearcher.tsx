@@ -145,6 +145,13 @@ export default function ClimateChangeResearcher() {
     const challenge = availableChallenges[Math.floor(Math.random() * availableChallenges.length)];
     setCurrentChallenge(challenge);
     setShowExplanation(false);
+    
+    // Automatic question reading for new challenges
+    if (!showNameInput && childName) {
+      setTimeout(() => {
+        speakText(`${childName}, ${challenge.description} Look at the evidence carefully and choose your answer.`);
+      }, 300);
+    }
   };
 
   const speakText = async (text: string) => {
@@ -258,9 +265,10 @@ export default function ClimateChangeResearcher() {
   const handleNameSubmit = () => {
     if (childName.trim()) {
       setShowNameInput(false);
+      // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. You'll analyze real climate data, check facts, and find solutions to help our planet. Ready to become a climate scientist?`);
-      }, 500);
+      }, 200);
     }
   };
 

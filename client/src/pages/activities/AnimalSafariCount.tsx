@@ -69,10 +69,10 @@ export default function AnimalSafariCount() {
     setSelectedAnimal(animal);
     setQuestionHints(0);
     
-    if (soundEnabled) {
-      // Play animal sound through TTS
-      speakText(`${animal.sound} I'm a ${animal.name}! Hi ${childName}, how many ${animal.name}s can you count?`);
-    }
+    // Automatic and swift audio response when animal is selected
+    setTimeout(() => {
+      speakText(`${animal.sound} I'm a ${animal.name}! Hi ${childName || 'friend'}, how many ${animal.name}s can you count?`);
+    }, 100);
   };
 
   const speakText = async (text: string) => {
@@ -201,10 +201,10 @@ export default function AnimalSafariCount() {
   const handleNameSubmit = () => {
     if (childName.trim()) {
       setShowNameInput(false);
-      // Introduction speech
+      // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this game, you'll count adorable safari animals and learn their sounds. Click on any animal to start counting!`);
-      }, 500);
+      }, 200);
     }
   };
 
