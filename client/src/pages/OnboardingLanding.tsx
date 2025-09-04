@@ -270,7 +270,7 @@ export default function OnboardingLanding() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-stretch">
-          {/* Activity 1: Passport Stamps Challenge */}
+          {/* Activity 1: Color Magic Garden - Toddler Explorer */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -283,25 +283,25 @@ export default function OnboardingLanding() {
                 🔥 Most Popular
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-pink-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-pink-400 group h-full flex flex-col" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-pink-400 via-purple-400 to-violet-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
                   <div className="flex gap-1 justify-center mb-2">
-                    <span className="text-3xl">🛂</span>
-                    <span className="text-3xl">✈️</span>
-                    <span className="text-3xl">🗺️</span>
+                    <span className="text-3xl">🌈</span>
+                    <span className="text-3xl">🌻</span>
+                    <span className="text-3xl">🎨</span>
                   </div>
-                  <p className="font-bold text-lg">Passport Stamps Challenge</p>
+                  <p className="font-bold text-lg">Color Magic Garden</p>
                   <div className="flex items-center justify-center gap-1 mt-2">
                     <span className="text-yellow-300">⚡</span>
-                    <span className="text-xs">+50 XP</span>
+                    <span className="text-xs">+30 XP</span>
                   </div>
                 </div>
               </div>
               <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
-                  <Badge className="bg-orange-100 text-orange-800">Ages 5-7</Badge>
+                  <Badge className="bg-pink-100 text-pink-800">Ages 2-4</Badge>
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                     <span className="text-sm font-semibold">4.9</span>
@@ -309,18 +309,18 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Travel to 5 amazing countries! Learn real greetings, discover fun facts, and practice saying hello like a local to earn your passport stamps.
+                    Plant colorful flowers and count friendly garden animals! Match colors, learn shapes, and help magical creatures grow in your very own rainbow garden.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-xs text-gray-500">⏱️ 3 min</span>
-                  <span className="text-xs font-semibold text-green-600">89% love this!</span>
+                  <span className="text-xs text-gray-500">⏱️ 2 min</span>
+                  <span className="text-xs font-semibold text-green-600">96% giggle with joy!</span>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
 
-          {/* Activity 2: Time Zone Race */}
+          {/* Activity 2: Thai Market Math - Junior Adventurer */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -333,25 +333,25 @@ export default function OnboardingLanding() {
                 ⭐ Editor's Choice
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-purple-400 group h-full flex flex-col" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-blue-400 group h-full flex flex-col" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-blue-400 via-teal-400 to-green-400 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
                   <div className="flex gap-1 justify-center mb-2">
-                    <span className="text-3xl">🌍</span>
-                    <span className="text-3xl">⏰</span>
-                    <span className="text-3xl">🏃‍♂️</span>
+                    <span className="text-3xl">🛒</span>
+                    <span className="text-3xl">🥭</span>
+                    <span className="text-3xl">🧮</span>
                   </div>
-                  <p className="font-bold text-lg">Time Zone Race</p>
+                  <p className="font-bold text-lg">Thai Market Math</p>
                   <div className="flex items-center justify-center gap-1 mt-2">
                     <span className="text-yellow-300">⚡</span>
-                    <span className="text-xs">+75 XP</span>
+                    <span className="text-xs">+50 XP</span>
                   </div>
                 </div>
               </div>
               <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
-                  <Badge className="bg-purple-100 text-purple-800">Ages 8-12</Badge>
+                  <Badge className="bg-blue-100 text-blue-800">Ages 5-7</Badge>
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                     <span className="text-sm font-semibold">4.8</span>
@@ -359,18 +359,18 @@ export default function OnboardingLanding() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Help nomad families coordinate meetings across the globe! Calculate time differences, schedule video calls, and become a time zone master.
+                    Shop for tropical fruits at a bustling Thai market! Count coins, solve addition puzzles, and discover beautiful patterns in traditional crafts.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-xs text-gray-500">⏱️ 5 min</span>
-                  <span className="text-xs font-semibold text-green-600">92% complete it!</span>
+                  <span className="text-xs text-gray-500">⏱️ 4 min</span>
+                  <span className="text-xs font-semibold text-green-600">91% master it!</span>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
 
-          {/* Activity 3: Culture Detective */}
+          {/* Activity 3: Climate Change Researcher - Global Scholar */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -383,38 +383,38 @@ export default function OnboardingLanding() {
                 🆕 Just Added
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-green-400 group h-full flex flex-col" onClick={handleStartJourney}>
-              <div className="h-48 bg-gradient-to-br from-green-400 via-teal-500 to-blue-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
+              <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-rose-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
                   <div className="flex gap-1 justify-center mb-2">
-                    <span className="text-3xl">🕵️</span>
-                    <span className="text-3xl">🌎</span>
-                    <span className="text-3xl">💎</span>
+                    <span className="text-3xl">🔬</span>
+                    <span className="text-3xl">🌍</span>
+                    <span className="text-3xl">📊</span>
                   </div>
-                  <p className="font-bold text-lg">Culture Detective</p>
+                  <p className="font-bold text-lg">Climate Change Researcher</p>
                   <div className="flex items-center justify-center gap-1 mt-2">
                     <span className="text-yellow-300">⚡</span>
-                    <span className="text-xs">+100 XP</span>
+                    <span className="text-xs">+75 XP</span>
                   </div>
                 </div>
               </div>
               <CardContent className="pt-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
-                  <Badge className="bg-green-100 text-green-800">All Ages</Badge>
+                  <Badge className="bg-orange-100 text-orange-800">Ages 8-12</Badge>
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm font-semibold">5.0</span>
+                    <span className="text-sm font-semibold">4.7</span>
                   </div>
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-4">
-                    Become a culture detective! Use mysterious clues about food, landmarks, animals, and traditions to identify secret countries.
+                    Analyze real climate data from around the world! Research temperature trends, fact-check environmental claims, and propose solutions to global challenges.
                   </p>
                 </div>
                 <div className="flex items-center justify-between mt-auto">
-                  <span className="text-xs text-gray-500">⏱️ 4 min</span>
-                  <span className="text-xs font-semibold text-green-600">95% want more!</span>
+                  <span className="text-xs text-gray-500">⏱️ 6 min</span>
+                  <span className="text-xs font-semibold text-green-600">88% become activists!</span>
                 </div>
               </CardContent>
             </Card>
