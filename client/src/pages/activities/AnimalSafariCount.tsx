@@ -224,9 +224,12 @@ export default function AnimalSafariCount() {
 
   const skipQuestion = () => {
     if (selectedAnimal) {
-      speakText(`That's okay ${childName}! Let's try a different animal. Click on another one!`);
+      // Reset selection first
       setSelectedAnimal(null);
       setQuestionHints(0);
+      // Then speak (audio is optional)
+      const name = childName || 'there';
+      speakText(`That's okay ${name}! Let's try a different animal. Click on another one!`);
     }
   };
 

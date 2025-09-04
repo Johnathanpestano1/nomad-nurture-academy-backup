@@ -257,9 +257,12 @@ export default function AfricanPatternExplorer() {
 
   const skipQuestion = () => {
     if (currentChallenge) {
-      speakText(`That's okay ${childName}! Let's try a new pattern. Here's another beautiful design to explore!`);
+      // Generate new challenge first
       generateChallenge();
       setQuestionHints(0);
+      // Then speak (audio is optional)
+      const name = childName || 'there';
+      speakText(`That's okay ${name}! Let's try a new pattern. Here's another beautiful design to explore!`);
     }
   };
 

@@ -280,9 +280,12 @@ export default function ClimateChangeResearcher() {
 
   const skipQuestion = () => {
     if (currentChallenge) {
-      speakText(`That's okay ${childName}! Let's try a different research challenge. Here's another climate mystery to solve!`);
+      // Generate new challenge first
       generateChallenge();
       setQuestionHints(0);
+      // Then speak (audio is optional)
+      const name = childName || 'there';
+      speakText(`That's okay ${name}! Let's try a different research challenge. Here's another climate mystery to solve!`);
     }
   };
 
