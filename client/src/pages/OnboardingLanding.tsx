@@ -30,14 +30,15 @@ export default function OnboardingLanding() {
   }, []);
 
   const handleStartJourney = () => {
-    // Track conversion to age selection
+    // Track conversion to activity selection
     apiRequest('POST', '/api/onboarding/track', {
       sessionId,
       event: "start_journey_clicked",
       timestamp: new Date().toISOString()
     }).catch(console.error);
 
-    setLocation("/onboarding/age-selection");
+    // Direct users to the most popular activity to get started quickly
+    setLocation("/activities/animal-safari-count");
   };
 
   const handleActivityClick = (activityPath: string) => {
