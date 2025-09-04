@@ -14,10 +14,14 @@ import {
   RotateCcw,
   Home,
   Palette,
-  Target
+  Target,
+  Play,
+  SkipForward,
+  Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+import { Input } from "@/components/ui/input";
 
 interface Pattern {
   id: string;
@@ -82,6 +86,11 @@ export default function AfricanPatternExplorer() {
   const [showCelebration, setShowCelebration] = useState(false);
   const [gameCompleted, setGameCompleted] = useState(false);
   const [completedPatterns, setCompletedPatterns] = useState<string[]>([]);
+  const [childName, setChildName] = useState('');
+  const [showNameInput, setShowNameInput] = useState(true);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [questionHints, setQuestionHints] = useState(0);
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     generateChallenge();
@@ -122,19 +131,45 @@ export default function AfricanPatternExplorer() {
   };
 
   const speakText = async (text: string) => {
+    if (!soundEnabled || isSpeaking) return;
+    
+    // Stop any current audio
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    
     try {
-      await fetch('/api/voice/tts', {
+      setIsSpeaking(true);
+      const response = await fetch('/api/voice/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text,
           ageGroup: '5-7',
           personality: 'energetic',
-          speed: 0.9
+          speed: 0.9,
+          voice: 'nova'
         })
       });
+      
+      if (response.ok) {
+        const audioBuffer = await response.arrayBuffer();
+        const audio = new Audio();
+        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+        
+        setCurrentAudio(audio);
+        
+        audio.onended = () => {
+          setIsSpeaking(false);
+          setCurrentAudio(null);
+        };
+        
+        await audio.play();
+      }
     } catch (error) {
       console.error('TTS error:', error);
+      setIsSpeaking(false);
     }
   };
 
@@ -147,9 +182,10 @@ export default function AfricanPatternExplorer() {
       setScore(score + (currentLevel * 10));
       setStars(stars + 1);
       setShowCelebration(true);
+      setQuestionHints(0);
       
       if (soundEnabled) {
-        speakText(`Excellent! You completed the ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture!`);
+        speakText(`Excellent work, ${childName}! You completed the ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture! You're becoming a pattern master!`);
       }
       
       toast({
@@ -165,7 +201,7 @@ export default function AfricanPatternExplorer() {
       }, 3000);
     } else {
       if (soundEnabled) {
-        speakText(`Try again! Look at the pattern carefully and find what comes next.`);
+        speakText(`Try again, ${childName}! Look at the pattern carefully and find what comes next. You can do it!`);
       }
       
       toast({
@@ -184,6 +220,40 @@ export default function AfricanPatternExplorer() {
     setCompletedPatterns([]);
     setCurrentChallenge(null);
     setShowCelebration(false);
+    setShowNameInput(true);
+    setChildName('');
+    setQuestionHints(0);
+  };
+
+  const handleNameSubmit = () => {
+    if (childName.trim()) {
+      setShowNameInput(false);
+      setTimeout(() => {
+        speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your AI learning friend. You'll discover the beautiful patterns from African cultures and learn about their meanings. Let's start exploring these amazing designs!`);
+      }, 500);
+    }
+  };
+
+  const readCurrentQuestion = () => {
+    if (currentChallenge) {
+      const hints = [
+        `${childName}, look at this ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. What comes next in the sequence?`,
+        `Study the pattern carefully, ${childName}. Look at how the shapes repeat and find what should come next!`,
+        `Each shape follows a pattern, ${childName}. Count the shapes and see if you can predict what comes next in the sequence!`
+      ];
+      
+      const currentHint = Math.min(questionHints, hints.length - 1);
+      speakText(hints[currentHint]);
+      setQuestionHints(prev => prev + 1);
+    }
+  };
+
+  const skipQuestion = () => {
+    if (currentChallenge) {
+      speakText(`That's okay ${childName}! Let's try a new pattern. Here's another beautiful design to explore!`);
+      generateChallenge();
+      setQuestionHints(0);
+    }
   };
 
   const goHome = () => {
@@ -256,7 +326,42 @@ export default function AfricanPatternExplorer() {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        {gameCompleted ? (
+        {showNameInput ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-amber-200 to-orange-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🎨</div>
+                <h2 className="text-2xl font-bold text-amber-800">
+                  Welcome to Pattern Explorer!
+                </h2>
+                <p className="text-amber-700">
+                  What's your name, young artist?
+                </p>
+                <Input
+                  type="text"
+                  placeholder="Enter your name"
+                  value={childName}
+                  onChange={(e) => setChildName(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleNameSubmit()}
+                  className="text-center text-lg"
+                  data-testid="input-child-name"
+                />
+                <Button 
+                  onClick={handleNameSubmit}
+                  disabled={!childName.trim()}
+                  className="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 text-lg"
+                  data-testid="button-start-explorer"
+                >
+                  Start My Pattern Adventure!
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : gameCompleted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -349,6 +454,45 @@ export default function AfricanPatternExplorer() {
 
                     <div className="text-center">
                       <p className="text-gray-600 mb-4">What comes next in this pattern?</p>
+                      
+                      {/* Control Buttons */}
+                      <div className="flex justify-center gap-2 mb-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={readCurrentQuestion}
+                          disabled={isSpeaking}
+                          className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                          data-testid="button-read-question"
+                        >
+                          <Play className="w-4 h-4" />
+                          Listen to Question
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={skipQuestion}
+                          className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                          data-testid="button-skip-question"
+                        >
+                          <SkipForward className="w-4 h-4" />
+                          Skip Pattern
+                        </Button>
+                        {questionHints > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={readCurrentQuestion}
+                            disabled={isSpeaking}
+                            className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                            data-testid="button-hint"
+                          >
+                            <Lightbulb className="w-4 h-4" />
+                            Hint
+                          </Button>
+                        )}
+                      </div>
+                      
                       <div className="flex gap-4 justify-center">
                         {currentChallenge.options.map((option, index) => (
                           <Button

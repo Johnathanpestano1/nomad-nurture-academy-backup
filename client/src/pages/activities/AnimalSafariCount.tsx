@@ -12,10 +12,14 @@ import {
   Volume2, 
   VolumeX,
   RotateCcw,
-  Home
+  Home,
+  Play,
+  SkipForward,
+  Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+import { Input } from "@/components/ui/input";
 
 interface Animal {
   id: string;
@@ -46,6 +50,11 @@ export default function AnimalSafariCount() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showCelebration, setShowCelebration] = useState(false);
   const [gameCompleted, setGameCompleted] = useState(false);
+  const [childName, setChildName] = useState('');
+  const [showNameInput, setShowNameInput] = useState(true);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [questionHints, setQuestionHints] = useState(0);
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     // Initialize animals with random counts for current level
@@ -58,27 +67,54 @@ export default function AnimalSafariCount() {
 
   const handleAnimalClick = (animal: Animal) => {
     setSelectedAnimal(animal);
+    setQuestionHints(0);
     
     if (soundEnabled) {
       // Play animal sound through TTS
-      speakText(`${animal.sound} I'm a ${animal.name}!`);
+      speakText(`${animal.sound} I'm a ${animal.name}! Hi ${childName}, how many ${animal.name}s can you count?`);
     }
   };
 
   const speakText = async (text: string) => {
+    if (!soundEnabled || isSpeaking) return;
+    
+    // Stop any current audio
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    
     try {
-      await fetch('/api/voice/tts', {
+      setIsSpeaking(true);
+      const response = await fetch('/api/voice/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text,
           ageGroup: '2-4',
           personality: 'playful',
-          speed: 0.8
+          speed: 0.8,
+          voice: 'shimmer'
         })
       });
+      
+      if (response.ok) {
+        const audioBuffer = await response.arrayBuffer();
+        const audio = new Audio();
+        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+        
+        setCurrentAudio(audio);
+        
+        audio.onended = () => {
+          setIsSpeaking(false);
+          setCurrentAudio(null);
+        };
+        
+        await audio.play();
+      }
     } catch (error) {
       console.error('TTS error:', error);
+      setIsSpeaking(false);
     }
   };
 
@@ -150,6 +186,41 @@ export default function AnimalSafariCount() {
     setGameCompleted(false);
     setSelectedAnimal(null);
     setShowCelebration(false);
+    setShowNameInput(true);
+    setChildName('');
+    setQuestionHints(0);
+  };
+
+  const handleNameSubmit = () => {
+    if (childName.trim()) {
+      setShowNameInput(false);
+      // Introduction speech
+      setTimeout(() => {
+        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this game, you'll count adorable safari animals and learn their sounds. Click on any animal to start counting!`);
+      }, 500);
+    }
+  };
+
+  const readCurrentQuestion = () => {
+    if (selectedAnimal) {
+      const hints = [
+        `How many ${selectedAnimal.name}s can you count, ${childName}?`,
+        `Look carefully at all the ${selectedAnimal.name}s and count them one by one!`,
+        `Point at each ${selectedAnimal.name} and count: one, two, three... How many do you see?`
+      ];
+      
+      const currentHint = Math.min(questionHints, hints.length - 1);
+      speakText(hints[currentHint]);
+      setQuestionHints(prev => prev + 1);
+    }
+  };
+
+  const skipQuestion = () => {
+    if (selectedAnimal) {
+      speakText(`That's okay ${childName}! Let's try a different animal. Click on another one!`);
+      setSelectedAnimal(null);
+      setQuestionHints(0);
+    }
   };
 
   const goHome = () => {
@@ -196,7 +267,42 @@ export default function AnimalSafariCount() {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        {gameCompleted ? (
+        {showNameInput ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-yellow-200 to-orange-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🦁</div>
+                <h2 className="text-2xl font-bold text-orange-800">
+                  Welcome to Safari Count!
+                </h2>
+                <p className="text-orange-700">
+                  What's your name, little explorer?
+                </p>
+                <Input
+                  type="text"
+                  placeholder="Enter your name"
+                  value={childName}
+                  onChange={(e) => setChildName(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleNameSubmit()}
+                  className="text-center text-lg"
+                  data-testid="input-child-name"
+                />
+                <Button 
+                  onClick={handleNameSubmit}
+                  disabled={!childName.trim()}
+                  className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 text-lg"
+                  data-testid="button-start-safari"
+                >
+                  Start My Safari Adventure!
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : gameCompleted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -294,6 +400,44 @@ export default function AnimalSafariCount() {
                       <h3 className="text-xl font-bold text-orange-800">
                         How many {selectedAnimal.name}s do you see?
                       </h3>
+                    </div>
+                    
+                    {/* Control Buttons */}
+                    <div className="flex justify-center gap-2 mb-4">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={readCurrentQuestion}
+                        disabled={isSpeaking}
+                        className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                        data-testid="button-read-question"
+                      >
+                        <Play className="w-4 h-4" />
+                        Listen to Question
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={skipQuestion}
+                        className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                        data-testid="button-skip-question"
+                      >
+                        <SkipForward className="w-4 h-4" />
+                        Skip
+                      </Button>
+                      {questionHints > 0 && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={readCurrentQuestion}
+                          disabled={isSpeaking}
+                          className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                          data-testid="button-hint"
+                        >
+                          <Lightbulb className="w-4 h-4" />
+                          Hint
+                        </Button>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-5 gap-2">

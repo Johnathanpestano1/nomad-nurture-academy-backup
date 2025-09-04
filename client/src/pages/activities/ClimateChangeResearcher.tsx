@@ -17,10 +17,14 @@ import {
   TrendingDown,
   Search,
   CheckCircle,
-  XCircle
+  XCircle,
+  Play,
+  SkipForward,
+  Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+import { Input } from "@/components/ui/input";
 
 interface ClimateData {
   id: string;
@@ -118,6 +122,11 @@ export default function ClimateChangeResearcher() {
   const [gameCompleted, setGameCompleted] = useState(false);
   const [completedChallenges, setCompletedChallenges] = useState<string[]>([]);
   const [showExplanation, setShowExplanation] = useState(false);
+  const [childName, setChildName] = useState('');
+  const [showNameInput, setShowNameInput] = useState(true);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [questionHints, setQuestionHints] = useState(0);
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     generateChallenge();
@@ -139,19 +148,45 @@ export default function ClimateChangeResearcher() {
   };
 
   const speakText = async (text: string) => {
+    if (!soundEnabled || isSpeaking) return;
+    
+    // Stop any current audio
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    
     try {
-      await fetch('/api/voice/tts', {
+      setIsSpeaking(true);
+      const response = await fetch('/api/voice/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text,
           ageGroup: '8-12',
           personality: 'encouraging',
-          speed: 0.95
+          speed: 0.95,
+          voice: 'onyx'
         })
       });
+      
+      if (response.ok) {
+        const audioBuffer = await response.arrayBuffer();
+        const audio = new Audio();
+        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+        
+        setCurrentAudio(audio);
+        
+        audio.onended = () => {
+          setIsSpeaking(false);
+          setCurrentAudio(null);
+        };
+        
+        await audio.play();
+      }
     } catch (error) {
       console.error('TTS error:', error);
+      setIsSpeaking(false);
     }
   };
 
@@ -165,9 +200,10 @@ export default function ClimateChangeResearcher() {
       setStars(stars + 1);
       setShowCelebration(true);
       setShowExplanation(true);
+      setQuestionHints(0);
       
       if (soundEnabled) {
-        speakText(`Excellent research! ${currentChallenge.explanation}`);
+        speakText(`Excellent research, ${childName}! ${currentChallenge.explanation} You're thinking like a real scientist!`);
       }
       
       toast({
@@ -187,7 +223,7 @@ export default function ClimateChangeResearcher() {
       }, 4000);
     } else {
       if (soundEnabled) {
-        speakText(`That's not quite right. Think about the evidence and try again.`);
+        speakText(`That's not quite right, ${childName}. Think about the evidence and try again. Scientists learn from every attempt!`);
       }
       
       toast({
@@ -207,6 +243,40 @@ export default function ClimateChangeResearcher() {
     setCurrentChallenge(null);
     setShowCelebration(false);
     setShowExplanation(false);
+    setShowNameInput(true);
+    setChildName('');
+    setQuestionHints(0);
+  };
+
+  const handleNameSubmit = () => {
+    if (childName.trim()) {
+      setShowNameInput(false);
+      setTimeout(() => {
+        speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. You'll analyze real climate data, check facts, and find solutions to help our planet. Ready to become a climate scientist?`);
+      }, 500);
+    }
+  };
+
+  const readCurrentQuestion = () => {
+    if (currentChallenge) {
+      const hints = [
+        `${childName}, ${currentChallenge.description} Look at the evidence carefully and choose your answer.`,
+        `Think like a scientist, ${childName}. What does the data tell you? Analyze it step by step.`,
+        `Use your critical thinking skills, ${childName}. Consider all the evidence before making your conclusion.`
+      ];
+      
+      const currentHint = Math.min(questionHints, hints.length - 1);
+      speakText(hints[currentHint]);
+      setQuestionHints(prev => prev + 1);
+    }
+  };
+
+  const skipQuestion = () => {
+    if (currentChallenge) {
+      speakText(`That's okay ${childName}! Let's try a different research challenge. Here's another climate mystery to solve!`);
+      generateChallenge();
+      setQuestionHints(0);
+    }
   };
 
   const goHome = () => {
@@ -291,7 +361,42 @@ export default function ClimateChangeResearcher() {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        {gameCompleted ? (
+        {showNameInput ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-blue-200 to-green-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🔬</div>
+                <h2 className="text-2xl font-bold text-blue-800">
+                  Welcome to Climate Research!
+                </h2>
+                <p className="text-blue-700">
+                  What's your name, future scientist?
+                </p>
+                <Input
+                  type="text"
+                  placeholder="Enter your name"
+                  value={childName}
+                  onChange={(e) => setChildName(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleNameSubmit()}
+                  className="text-center text-lg"
+                  data-testid="input-child-name"
+                />
+                <Button 
+                  onClick={handleNameSubmit}
+                  disabled={!childName.trim()}
+                  className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-3 text-lg"
+                  data-testid="button-start-researcher"
+                >
+                  Start My Research Journey!
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : gameCompleted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -377,6 +482,44 @@ export default function ClimateChangeResearcher() {
                         <p className="text-gray-700 italic">"{currentChallenge.claim}"</p>
                       </div>
                     )}
+
+                    {/* Control Buttons */}
+                    <div className="flex justify-center gap-2 mb-6">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={readCurrentQuestion}
+                        disabled={isSpeaking}
+                        className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                        data-testid="button-read-question"
+                      >
+                        <Play className="w-4 h-4" />
+                        Listen to Question
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={skipQuestion}
+                        className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                        data-testid="button-skip-question"
+                      >
+                        <SkipForward className="w-4 h-4" />
+                        Skip Challenge
+                      </Button>
+                      {questionHints > 0 && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={readCurrentQuestion}
+                          disabled={isSpeaking}
+                          className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                          data-testid="button-hint"
+                        >
+                          <Lightbulb className="w-4 h-4" />
+                          Research Hint
+                        </Button>
+                      )}
+                    </div>
 
                     {/* Answer Options */}
                     <div className="space-y-3">
