@@ -1,0 +1,349 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { 
+  ArrowLeft, 
+  Star, 
+  Heart, 
+  Volume2, 
+  VolumeX,
+  RotateCcw,
+  Home
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+
+interface Animal {
+  id: string;
+  name: string;
+  emoji: string;
+  sound: string;
+  count: number;
+  habitat: string;
+  completed?: boolean;
+}
+
+const safariAnimals: Animal[] = [
+  { id: "lion", name: "Lion", emoji: "🦁", sound: "Roar!", count: 0, habitat: "Savanna" },
+  { id: "elephant", name: "Elephant", emoji: "🐘", sound: "Trumpet!", count: 0, habitat: "Plains" },
+  { id: "zebra", name: "Zebra", emoji: "🦓", sound: "Neigh!", count: 0, habitat: "Grasslands" },
+  { id: "giraffe", name: "Giraffe", emoji: "🦒", sound: "Hum!", count: 0, habitat: "Acacia Trees" },
+  { id: "monkey", name: "Monkey", emoji: "🐵", sound: "Ooh ooh!", count: 0, habitat: "Trees" }
+];
+
+export default function AnimalSafariCount() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [animals, setAnimals] = useState(safariAnimals);
+  const [selectedAnimal, setSelectedAnimal] = useState<Animal | null>(null);
+  const [score, setScore] = useState(0);
+  const [stars, setStars] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [gameCompleted, setGameCompleted] = useState(false);
+
+  useEffect(() => {
+    // Initialize animals with random counts for current level
+    const newAnimals = safariAnimals.map(animal => ({
+      ...animal,
+      count: Math.floor(Math.random() * Math.min(currentLevel + 2, 5)) + 1
+    }));
+    setAnimals(newAnimals);
+  }, [currentLevel]);
+
+  const handleAnimalClick = (animal: Animal) => {
+    setSelectedAnimal(animal);
+    
+    if (soundEnabled) {
+      // Play animal sound through TTS
+      speakText(`${animal.sound} I'm a ${animal.name}!`);
+    }
+  };
+
+  const speakText = async (text: string) => {
+    try {
+      await fetch('/api/voice/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          ageGroup: '2-4',
+          personality: 'playful',
+          speed: 0.8
+        })
+      });
+    } catch (error) {
+      console.error('TTS error:', error);
+    }
+  };
+
+  const handleCountAttempt = (guessedCount: number) => {
+    if (!selectedAnimal) return;
+
+    const isCorrect = guessedCount === selectedAnimal.count;
+    
+    if (isCorrect) {
+      setScore(score + 10);
+      setStars(stars + 1);
+      setShowCelebration(true);
+      
+      if (soundEnabled) {
+        speakText(`Excellent! There are ${selectedAnimal.count} ${selectedAnimal.name}s! Well done!`);
+      }
+      
+      toast({
+        title: "🎉 Great job!",
+        description: `You counted ${selectedAnimal.count} ${selectedAnimal.name}s correctly!`,
+      });
+
+      // Mark animal as completed
+      setAnimals(prev => prev.map(a => 
+        a.id === selectedAnimal.id ? { ...a, completed: true } : a
+      ));
+
+      setTimeout(() => {
+        setShowCelebration(false);
+        setSelectedAnimal(null);
+        
+        // Check if level completed
+        const completedCount = animals.filter(a => a.completed).length;
+        if (completedCount >= 3) {
+          handleLevelComplete();
+        }
+      }, 2000);
+    } else {
+      if (soundEnabled) {
+        speakText(`Try again! Count the ${selectedAnimal.name}s carefully.`);
+      }
+      
+      toast({
+        title: "Try again!",
+        description: `Count the ${selectedAnimal.name}s carefully and try once more.`,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleLevelComplete = () => {
+    if (currentLevel >= 3) {
+      setGameCompleted(true);
+      if (soundEnabled) {
+        speakText("Amazing! You've completed the Safari Count adventure! You're a counting champion!");
+      }
+    } else {
+      setCurrentLevel(prev => prev + 1);
+      if (soundEnabled) {
+        speakText(`Level ${currentLevel + 1} unlocked! Let's find more safari animals!`);
+      }
+    }
+  };
+
+  const resetGame = () => {
+    setCurrentLevel(1);
+    setScore(0);
+    setStars(0);
+    setGameCompleted(false);
+    setSelectedAnimal(null);
+    setShowCelebration(false);
+  };
+
+  const goHome = () => {
+    setLocation("/onboarding/sample-activities/toddler_2_4");
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-yellow-50 to-green-100">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-orange-200 p-4">
+        <div className="container mx-auto flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={goHome}
+            className="flex items-center gap-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back
+          </Button>
+          
+          <div className="flex items-center gap-4">
+            <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+              Ages 2-4 • Level {currentLevel}
+            </Badge>
+            <div className="flex items-center gap-2">
+              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              <span className="font-semibold">{stars}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Heart className="w-5 h-5 fill-red-400 text-red-400" />
+              <span className="font-semibold">{score}</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              data-testid="button-sound-toggle"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        {gameCompleted ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-yellow-200 to-orange-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🏆</div>
+                <h2 className="text-2xl font-bold text-orange-800">
+                  Safari Champion!
+                </h2>
+                <p className="text-orange-700">
+                  You've mastered counting safari animals! You earned {stars} stars and {score} points!
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={resetGame} className="bg-orange-500 hover:bg-orange-600">
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Play Again
+                  </Button>
+                  <Button variant="outline" onClick={goHome}>
+                    <Home className="w-4 h-4 mr-2" />
+                    More Activities
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <>
+            {/* Game Instructions */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-8"
+            >
+              <h1 className="text-4xl font-bold mb-4 text-orange-800">
+                🦁 Animal Safari Count 🐘
+              </h1>
+              <p className="text-lg text-orange-700 mb-4">
+                Click on each animal to hear their sound, then count how many you see!
+              </p>
+              <Progress value={(stars / 15) * 100} className="w-full max-w-md mx-auto" />
+            </motion.div>
+
+            {/* Animals Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+              {animals.map((animal, index) => (
+                <motion.div
+                  key={animal.id}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card 
+                    className={`cursor-pointer transition-all hover:scale-105 ${
+                      selectedAnimal?.id === animal.id 
+                        ? 'ring-4 ring-orange-400 bg-orange-50' 
+                        : 'hover:shadow-lg'
+                    } ${animal.completed ? 'opacity-50' : ''}`}
+                    onClick={() => !(animal.completed) && handleAnimalClick(animal)}
+                    data-testid={`animal-${animal.id}`}
+                  >
+                    <CardContent className="p-4 text-center">
+                      <div className="text-4xl mb-2">{animal.emoji}</div>
+                      {/* Show multiple animals for counting */}
+                      <div className="flex flex-wrap justify-center gap-1 mb-2">
+                        {Array.from({ length: animal.count }, (_, i) => (
+                          <span key={i} className="text-2xl opacity-80">
+                            {animal.emoji}
+                          </span>
+                        ))}
+                      </div>
+                      <h3 className="font-semibold text-sm">{animal.name}</h3>
+                      <p className="text-xs text-gray-500">{animal.habitat}</p>
+                      {animal.completed && (
+                        <div className="text-green-500 text-xl mt-2">✓</div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Counting Interface */}
+            {selectedAnimal && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-md mx-auto"
+              >
+                <Card className="p-6 bg-gradient-to-br from-yellow-100 to-orange-100">
+                  <CardContent className="space-y-4">
+                    <div className="text-center">
+                      <div className="text-6xl mb-2">{selectedAnimal.emoji}</div>
+                      <h3 className="text-xl font-bold text-orange-800">
+                        How many {selectedAnimal.name}s do you see?
+                      </h3>
+                    </div>
+                    
+                    <div className="grid grid-cols-5 gap-2">
+                      {[1, 2, 3, 4, 5].map(num => (
+                        <Button
+                          key={num}
+                          variant="outline"
+                          size="lg"
+                          className="aspect-square text-xl font-bold hover:bg-orange-200"
+                          onClick={() => handleCountAttempt(num)}
+                          data-testid={`count-${num}`}
+                        >
+                          {num}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Voice Interaction Widget */}
+            <div className="fixed bottom-4 right-4">
+              <VoiceInteractionWidget
+                ageGroup="2-4"
+                tier="free"
+                context="Animal Safari Count"
+                country="Africa"
+                expectedWords={["lion", "elephant", "zebra", "giraffe", "monkey", "one", "two", "three", "four", "five"]}
+              />
+            </div>
+
+            {/* Celebration Animation */}
+            <AnimatePresence>
+              {showCelebration && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  className="fixed inset-0 flex items-center justify-center pointer-events-none z-50"
+                >
+                  <div className="text-8xl">🎉</div>
+                  <div className="text-8xl">⭐</div>
+                  <div className="text-8xl">🎊</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

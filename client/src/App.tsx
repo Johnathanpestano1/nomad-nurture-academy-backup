@@ -46,6 +46,9 @@ import PostSubscriptionOnboarding from './pages/PostSubscriptionOnboarding';
 import FirstLesson from './pages/FirstLesson';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
+import AnimalSafariCount from './pages/activities/AnimalSafariCount';
+import AfricanPatternExplorer from './pages/activities/AfricanPatternExplorer';
+import ClimateChangeResearcher from './pages/activities/ClimateChangeResearcher';
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -94,6 +97,9 @@ function Router() {
       <Route path="/terms" component={TermsOfService} />
       <Route path="/privacy" component={PrivacyPolicy} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/activities/animal-safari-count" component={AnimalSafariCount} />
+      <Route path="/activities/african-pattern-explorer" component={AfricanPatternExplorer} />
+      <Route path="/activities/climate-change-researcher" component={ClimateChangeResearcher} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,459 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { 
+  ArrowLeft, 
+  Star, 
+  Heart, 
+  Volume2, 
+  VolumeX,
+  RotateCcw,
+  Home,
+  TrendingUp,
+  TrendingDown,
+  Search,
+  CheckCircle,
+  XCircle
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+
+interface ClimateData {
+  id: string;
+  location: string;
+  year: number;
+  temperature: number;
+  trend: 'up' | 'down' | 'stable';
+  fact: string;
+  isReal: boolean;
+}
+
+interface ResearchChallenge {
+  id: string;
+  type: 'data-analysis' | 'fact-check' | 'solution-design';
+  title: string;
+  description: string;
+  data?: ClimateData[];
+  claim?: string;
+  options: string[];
+  correct: string;
+  explanation: string;
+}
+
+const climateDataSets: ClimateData[] = [
+  {
+    id: "arctic-1",
+    location: "Arctic Ocean",
+    year: 2023,
+    temperature: -1.2,
+    trend: 'up',
+    fact: "Arctic sea ice extent reached near-record lows in 2023",
+    isReal: true
+  },
+  {
+    id: "sahara-1", 
+    location: "Sahara Desert",
+    year: 2023,
+    temperature: 48.5,
+    trend: 'up',
+    fact: "The Sahara Desert is experiencing more frequent extreme heat events",
+    isReal: true
+  },
+  {
+    id: "antarctic-1",
+    location: "Antarctica",
+    year: 2023,
+    temperature: -15.3,
+    trend: 'up',
+    fact: "Antarctica's ice sheets are melting faster than previously predicted",
+    isReal: true
+  }
+];
+
+const researchChallenges: ResearchChallenge[] = [
+  {
+    id: "data-1",
+    type: "data-analysis",
+    title: "Temperature Trend Analysis",
+    description: "Look at this climate data from the Arctic. What trend do you see?",
+    data: [climateDataSets[0]],
+    options: ["Temperature is rising", "Temperature is falling", "Temperature is stable"],
+    correct: "Temperature is rising",
+    explanation: "Arctic temperatures have been rising due to climate change, causing ice to melt."
+  },
+  {
+    id: "fact-1",
+    type: "fact-check",
+    title: "Climate Fact Check",
+    description: "Is this climate claim true or false?",
+    claim: "Polar bears are losing their habitat due to melting sea ice",
+    options: ["True", "False"],
+    correct: "True", 
+    explanation: "This is true. Polar bears depend on sea ice for hunting, and climate change is reducing their habitat."
+  },
+  {
+    id: "solution-1",
+    type: "solution-design",
+    title: "Climate Solutions",
+    description: "What's the best way to reduce carbon emissions from transportation?",
+    options: ["Use more electric vehicles", "Build more roads", "Use more gasoline"],
+    correct: "Use more electric vehicles",
+    explanation: "Electric vehicles produce fewer emissions than gasoline cars, especially when powered by renewable energy."
+  }
+];
+
+export default function ClimateChangeResearcher() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [currentChallenge, setCurrentChallenge] = useState<ResearchChallenge | null>(null);
+  const [score, setScore] = useState(0);
+  const [stars, setStars] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [gameCompleted, setGameCompleted] = useState(false);
+  const [completedChallenges, setCompletedChallenges] = useState<string[]>([]);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  useEffect(() => {
+    generateChallenge();
+  }, [currentLevel]);
+
+  const generateChallenge = () => {
+    const availableChallenges = researchChallenges.filter(c => 
+      !completedChallenges.includes(c.id)
+    );
+    
+    if (availableChallenges.length === 0) {
+      setGameCompleted(true);
+      return;
+    }
+
+    const challenge = availableChallenges[Math.floor(Math.random() * availableChallenges.length)];
+    setCurrentChallenge(challenge);
+    setShowExplanation(false);
+  };
+
+  const speakText = async (text: string) => {
+    try {
+      await fetch('/api/voice/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          ageGroup: '8-12',
+          personality: 'encouraging',
+          speed: 0.95
+        })
+      });
+    } catch (error) {
+      console.error('TTS error:', error);
+    }
+  };
+
+  const handleAnswerChoice = (choice: string) => {
+    if (!currentChallenge) return;
+
+    const isCorrect = choice === currentChallenge.correct;
+    
+    if (isCorrect) {
+      setScore(score + (currentLevel * 15));
+      setStars(stars + 1);
+      setShowCelebration(true);
+      setShowExplanation(true);
+      
+      if (soundEnabled) {
+        speakText(`Excellent research! ${currentChallenge.explanation}`);
+      }
+      
+      toast({
+        title: "🔬 Great Research!",
+        description: `You analyzed the climate data correctly!`,
+      });
+
+      setCompletedChallenges(prev => [...prev, currentChallenge.id]);
+
+      setTimeout(() => {
+        setShowCelebration(false);
+        if (completedChallenges.length + 1 >= researchChallenges.length) {
+          setGameCompleted(true);
+        } else {
+          generateChallenge();
+        }
+      }, 4000);
+    } else {
+      if (soundEnabled) {
+        speakText(`That's not quite right. Think about the evidence and try again.`);
+      }
+      
+      toast({
+        title: "Keep investigating!",
+        description: "Look at the evidence more carefully and try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const resetGame = () => {
+    setCurrentLevel(1);
+    setScore(0);
+    setStars(0);
+    setGameCompleted(false);
+    setCompletedChallenges([]);
+    setCurrentChallenge(null);
+    setShowCelebration(false);
+    setShowExplanation(false);
+  };
+
+  const goHome = () => {
+    setLocation("/onboarding/sample-activities/tween_8_12");
+  };
+
+  const getChallengeIcon = (type: string) => {
+    switch (type) {
+      case 'data-analysis':
+        return <TrendingUp className="w-6 h-6" />;
+      case 'fact-check':
+        return <Search className="w-6 h-6" />;
+      case 'solution-design':
+        return <CheckCircle className="w-6 h-6" />;
+      default:
+        return <Star className="w-6 h-6" />;
+    }
+  };
+
+  const renderDataVisualization = (data: ClimateData[]) => {
+    return (
+      <div className="space-y-4">
+        {data.map((item, index) => (
+          <Card key={item.id} className="bg-blue-50">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-semibold">{item.location}</h4>
+                  <p className="text-sm text-gray-600">{item.year}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-bold">{item.temperature}°C</span>
+                  {item.trend === 'up' && <TrendingUp className="w-5 h-5 text-red-500" />}
+                  {item.trend === 'down' && <TrendingDown className="w-5 h-5 text-blue-500" />}
+                </div>
+              </div>
+              <p className="text-sm mt-2 text-gray-700">{item.fact}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-green-50 to-emerald-100">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-blue-200 p-4">
+        <div className="container mx-auto flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={goHome}
+            className="flex items-center gap-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back
+          </Button>
+          
+          <div className="flex items-center gap-4">
+            <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+              Ages 8-12 • Level {currentLevel}
+            </Badge>
+            <div className="flex items-center gap-2">
+              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              <span className="font-semibold">{stars}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Heart className="w-5 h-5 fill-red-400 text-red-400" />
+              <span className="font-semibold">{score}</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              data-testid="button-sound-toggle"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        {gameCompleted ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-green-200 to-blue-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🔬</div>
+                <h2 className="text-2xl font-bold text-green-800">
+                  Climate Researcher!
+                </h2>
+                <p className="text-green-700">
+                  You've mastered climate research! You earned {stars} stars and {score} points! You're ready to help solve climate challenges!
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={resetGame} className="bg-green-500 hover:bg-green-600">
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Research Again
+                  </Button>
+                  <Button variant="outline" onClick={goHome}>
+                    <Home className="w-4 h-4 mr-2" />
+                    More Activities
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <>
+            {/* Game Instructions */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-8"
+            >
+              <h1 className="text-4xl font-bold mb-4 text-blue-800">
+                🔬 Climate Change Researcher 🌍
+              </h1>
+              <p className="text-lg text-blue-700 mb-4">
+                Analyze real climate data, fact-check claims, and propose solutions to global challenges!
+              </p>
+              <Progress value={(stars / researchChallenges.length) * 100} className="w-full max-w-md mx-auto" />
+            </motion.div>
+
+            {currentChallenge && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-4xl mx-auto space-y-6"
+              >
+                {/* Challenge Header */}
+                <Card className="bg-gradient-to-r from-blue-50 to-green-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-4 mb-4">
+                      {getChallengeIcon(currentChallenge.type)}
+                      <div>
+                        <h2 className="text-xl font-bold text-blue-800">
+                          {currentChallenge.title}
+                        </h2>
+                        <p className="text-blue-700">
+                          {currentChallenge.description}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Challenge Content */}
+                <Card className="bg-white shadow-lg">
+                  <CardContent className="p-8">
+                    {/* Data Visualization for data-analysis type */}
+                    {currentChallenge.type === 'data-analysis' && currentChallenge.data && (
+                      <div className="mb-6">
+                        <h3 className="text-lg font-semibold mb-4 text-gray-800">Climate Data</h3>
+                        {renderDataVisualization(currentChallenge.data)}
+                      </div>
+                    )}
+
+                    {/* Claim for fact-check type */}
+                    {currentChallenge.type === 'fact-check' && currentChallenge.claim && (
+                      <div className="mb-6 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                        <h3 className="text-lg font-semibold mb-2 text-gray-800">Claim to Verify:</h3>
+                        <p className="text-gray-700 italic">"{currentChallenge.claim}"</p>
+                      </div>
+                    )}
+
+                    {/* Answer Options */}
+                    <div className="space-y-3">
+                      {currentChallenge.options.map((option, index) => (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          size="lg"
+                          className="w-full text-left justify-start p-4 hover:bg-blue-50"
+                          onClick={() => handleAnswerChoice(option)}
+                          data-testid={`option-${index}`}
+                        >
+                          <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-sm font-semibold flex items-center justify-center mr-3">
+                            {String.fromCharCode(65 + index)}
+                          </span>
+                          {option}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Explanation */}
+                {showExplanation && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-3">
+                          <CheckCircle className="w-6 h-6 text-green-600 mt-1 flex-shrink-0" />
+                          <div>
+                            <h3 className="text-lg font-semibold mb-2 text-green-800">
+                              Research Explanation
+                            </h3>
+                            <p className="text-green-700">
+                              {currentChallenge.explanation}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </motion.div>
+            )}
+
+            {/* Voice Interaction Widget */}
+            <div className="fixed bottom-4 right-4">
+              <VoiceInteractionWidget
+                ageGroup="8-12"
+                tier="free"
+                context="Climate Change Researcher"
+                country="Global"
+                expectedWords={["climate", "temperature", "data", "research", "analysis", "true", "false", "evidence"]}
+              />
+            </div>
+
+            {/* Celebration Animation */}
+            <AnimatePresence>
+              {showCelebration && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  className="fixed inset-0 flex items-center justify-center pointer-events-none z-50"
+                >
+                  <div className="text-8xl">🔬</div>
+                  <div className="text-8xl">⭐</div>
+                  <div className="text-8xl">🌍</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

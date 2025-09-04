@@ -40,6 +40,18 @@ export default function OnboardingLanding() {
     setLocation("/onboarding/age-selection");
   };
 
+  const handleActivityClick = (activityPath: string) => {
+    // Track activity click
+    apiRequest('POST', '/api/onboarding/track', {
+      sessionId,
+      event: "activity_clicked",
+      data: { activity: activityPath },
+      timestamp: new Date().toISOString()
+    }).catch(console.error);
+
+    setLocation(activityPath);
+  };
+
   const features = [
     {
       icon: <Globe className="w-5 h-5" />,
@@ -283,7 +295,7 @@ export default function OnboardingLanding() {
                 🔥 Most Popular
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-pink-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-pink-400 group h-full flex flex-col" onClick={() => handleActivityClick('/activities/animal-safari-count')}>
               <div className="h-48 bg-gradient-to-br from-pink-400 via-purple-400 to-violet-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -333,7 +345,7 @@ export default function OnboardingLanding() {
                 ⭐ Editor's Choice
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-blue-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-blue-400 group h-full flex flex-col" onClick={() => handleActivityClick('/activities/african-pattern-explorer')}>
               <div className="h-48 bg-gradient-to-br from-blue-400 via-teal-400 to-green-400 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">
@@ -383,7 +395,7 @@ export default function OnboardingLanding() {
                 🆕 Just Added
               </div>
             </div>
-            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={handleStartJourney}>
+            <Card className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-orange-400 group h-full flex flex-col" onClick={() => handleActivityClick('/activities/climate-change-researcher')}>
               <div className="h-48 bg-gradient-to-br from-orange-400 via-red-400 to-rose-500 rounded-t-lg flex flex-col items-center justify-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all"></div>
                 <div className="text-white text-center relative z-10">

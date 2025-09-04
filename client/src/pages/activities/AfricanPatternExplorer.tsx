@@ -1,0 +1,419 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { 
+  ArrowLeft, 
+  Star, 
+  Heart, 
+  Volume2, 
+  VolumeX,
+  RotateCcw,
+  Home,
+  Palette,
+  Target
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
+
+interface Pattern {
+  id: string;
+  name: string;
+  culture: string;
+  colors: string[];
+  shapes: string[];
+  sequence: string[];
+  description: string;
+  difficulty: number;
+}
+
+interface PatternChallenge {
+  id: string;
+  pattern: Pattern;
+  missing: number;
+  options: string[];
+  correct: string;
+}
+
+const africanPatterns: Pattern[] = [
+  {
+    id: "kente",
+    name: "Kente Cloth",
+    culture: "Ghanaian",
+    colors: ["#FFD700", "#FF4500", "#228B22", "#000000"],
+    shapes: ["▬", "◆", "▲", "■"],
+    sequence: ["▬", "◆", "▬", "◆", "▬"],
+    description: "Royal cloth with geometric patterns representing wisdom and strength",
+    difficulty: 1
+  },
+  {
+    id: "mudcloth",
+    name: "Mudcloth",
+    culture: "Malian", 
+    colors: ["#8B4513", "#DEB887", "#000000", "#FFFFFF"],
+    shapes: ["○", "✕", "△", "▢"],
+    sequence: ["○", "✕", "△", "○", "✕", "△"],
+    description: "Traditional fabric painted with mud and natural dyes",
+    difficulty: 2
+  },
+  {
+    id: "adinkra",
+    name: "Adinkra Symbols",
+    culture: "Akan",
+    colors: ["#000000", "#8B0000", "#DAA520"],
+    shapes: ["✦", "⚡", "◈", "※"],
+    sequence: ["✦", "⚡", "◈", "✦", "⚡", "◈"],
+    description: "Symbols representing concepts and wisdom of West African culture",
+    difficulty: 3
+  }
+];
+
+export default function AfricanPatternExplorer() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [currentChallenge, setCurrentChallenge] = useState<PatternChallenge | null>(null);
+  const [score, setScore] = useState(0);
+  const [stars, setStars] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [gameCompleted, setGameCompleted] = useState(false);
+  const [completedPatterns, setCompletedPatterns] = useState<string[]>([]);
+
+  useEffect(() => {
+    generateChallenge();
+  }, [currentLevel]);
+
+  const generateChallenge = () => {
+    const availablePatterns = africanPatterns.filter(p => 
+      p.difficulty <= currentLevel && !completedPatterns.includes(p.id)
+    );
+    
+    if (availablePatterns.length === 0) {
+      if (currentLevel >= 3) {
+        setGameCompleted(true);
+        return;
+      } else {
+        setCurrentLevel(prev => prev + 1);
+        setCompletedPatterns([]);
+        return;
+      }
+    }
+
+    const pattern = availablePatterns[Math.floor(Math.random() * availablePatterns.length)];
+    const missingIndex = Math.floor(Math.random() * pattern.sequence.length);
+    const correct = pattern.sequence[missingIndex];
+    
+    // Generate options including the correct answer
+    const allShapes = Array.from(new Set(africanPatterns.flatMap(p => p.shapes)));
+    const wrongOptions = allShapes.filter(s => s !== correct).slice(0, 2);
+    const options = [correct, ...wrongOptions].sort(() => Math.random() - 0.5);
+
+    setCurrentChallenge({
+      id: `${pattern.id}-${Date.now()}`,
+      pattern,
+      missing: missingIndex,
+      options,
+      correct
+    });
+  };
+
+  const speakText = async (text: string) => {
+    try {
+      await fetch('/api/voice/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          ageGroup: '5-7',
+          personality: 'energetic',
+          speed: 0.9
+        })
+      });
+    } catch (error) {
+      console.error('TTS error:', error);
+    }
+  };
+
+  const handlePatternChoice = (choice: string) => {
+    if (!currentChallenge) return;
+
+    const isCorrect = choice === currentChallenge.correct;
+    
+    if (isCorrect) {
+      setScore(score + (currentLevel * 10));
+      setStars(stars + 1);
+      setShowCelebration(true);
+      
+      if (soundEnabled) {
+        speakText(`Excellent! You completed the ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture!`);
+      }
+      
+      toast({
+        title: "🎨 Perfect Pattern!",
+        description: `You mastered the ${currentChallenge.pattern.name} from ${currentChallenge.pattern.culture} culture!`,
+      });
+
+      setCompletedPatterns(prev => [...prev, currentChallenge.pattern.id]);
+
+      setTimeout(() => {
+        setShowCelebration(false);
+        generateChallenge();
+      }, 3000);
+    } else {
+      if (soundEnabled) {
+        speakText(`Try again! Look at the pattern carefully and find what comes next.`);
+      }
+      
+      toast({
+        title: "Keep trying!",
+        description: "Look at the pattern sequence and try to find what comes next.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const resetGame = () => {
+    setCurrentLevel(1);
+    setScore(0);
+    setStars(0);
+    setGameCompleted(false);
+    setCompletedPatterns([]);
+    setCurrentChallenge(null);
+    setShowCelebration(false);
+  };
+
+  const goHome = () => {
+    setLocation("/onboarding/sample-activities/junior_5_7");
+  };
+
+  const renderPattern = (pattern: Pattern, hiddenIndex?: number) => {
+    return (
+      <div className="flex items-center justify-center gap-2 flex-wrap">
+        {pattern.sequence.map((shape, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: index * 0.1 }}
+            className={`w-12 h-12 flex items-center justify-center text-2xl font-bold rounded-lg border-2 ${
+              hiddenIndex === index 
+                ? 'bg-gray-200 border-dashed border-gray-400' 
+                : 'bg-white border-gray-300'
+            }`}
+            style={hiddenIndex === index ? {} : { 
+              color: pattern.colors[index % pattern.colors.length],
+              borderColor: pattern.colors[index % pattern.colors.length]
+            }}
+          >
+            {hiddenIndex === index ? '?' : shape}
+          </motion.div>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-100 via-orange-50 to-red-100">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-amber-200 p-4">
+        <div className="container mx-auto flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={goHome}
+            className="flex items-center gap-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back
+          </Button>
+          
+          <div className="flex items-center gap-4">
+            <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+              Ages 5-7 • Level {currentLevel}
+            </Badge>
+            <div className="flex items-center gap-2">
+              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              <span className="font-semibold">{stars}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Heart className="w-5 h-5 fill-red-400 text-red-400" />
+              <span className="font-semibold">{score}</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              data-testid="button-sound-toggle"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        {gameCompleted ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center max-w-md mx-auto"
+          >
+            <Card className="p-8 bg-gradient-to-br from-yellow-200 to-orange-200">
+              <CardContent className="space-y-6">
+                <div className="text-6xl">🎨</div>
+                <h2 className="text-2xl font-bold text-orange-800">
+                  Pattern Master!
+                </h2>
+                <p className="text-orange-700">
+                  You've mastered African cultural patterns! You earned {stars} stars and {score} points!
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={resetGame} className="bg-orange-500 hover:bg-orange-600">
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Explore Again
+                  </Button>
+                  <Button variant="outline" onClick={goHome}>
+                    <Home className="w-4 h-4 mr-2" />
+                    More Activities
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <>
+            {/* Game Instructions */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-8"
+            >
+              <h1 className="text-4xl font-bold mb-4 text-amber-800">
+                🎨 African Pattern Explorer 🌍
+              </h1>
+              <p className="text-lg text-amber-700 mb-4">
+                Discover the beauty of African patterns! Find the missing piece to complete each design.
+              </p>
+              <Progress value={(stars / 9) * 100} className="w-full max-w-md mx-auto" />
+            </motion.div>
+
+            {currentChallenge && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-4xl mx-auto space-y-6"
+              >
+                {/* Pattern Information */}
+                <Card className="bg-gradient-to-r from-amber-50 to-orange-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-4 mb-4">
+                      <Palette className="w-8 h-8 text-amber-600" />
+                      <div>
+                        <h2 className="text-xl font-bold text-amber-800">
+                          {currentChallenge.pattern.name}
+                        </h2>
+                        <p className="text-amber-700">
+                          {currentChallenge.pattern.culture} • {currentChallenge.pattern.description}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {/* Color Palette */}
+                    <div className="flex gap-2 mb-4">
+                      {currentChallenge.pattern.colors.map((color, index) => (
+                        <div
+                          key={index}
+                          className="w-6 h-6 rounded-full border-2 border-white shadow-md"
+                          style={{ backgroundColor: color }}
+                        />
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Pattern Challenge */}
+                <Card className="bg-white shadow-lg">
+                  <CardContent className="p-8">
+                    <div className="text-center mb-6">
+                      <div className="flex items-center justify-center gap-2 mb-4">
+                        <Target className="w-6 h-6 text-amber-600" />
+                        <h3 className="text-lg font-semibold">Complete the Pattern</h3>
+                      </div>
+                      
+                      {renderPattern(currentChallenge.pattern, currentChallenge.missing)}
+                    </div>
+
+                    <div className="text-center">
+                      <p className="text-gray-600 mb-4">What comes next in this pattern?</p>
+                      <div className="flex gap-4 justify-center">
+                        {currentChallenge.options.map((option, index) => (
+                          <Button
+                            key={index}
+                            variant="outline"
+                            size="lg"
+                            className="w-16 h-16 text-2xl hover:bg-amber-100"
+                            onClick={() => handlePatternChoice(option)}
+                            data-testid={`option-${index}`}
+                            style={{ 
+                              color: currentChallenge.pattern.colors[currentChallenge.missing % currentChallenge.pattern.colors.length],
+                              borderColor: currentChallenge.pattern.colors[currentChallenge.missing % currentChallenge.pattern.colors.length]
+                            }}
+                          >
+                            {option}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Cultural Learning */}
+                <Card className="bg-gradient-to-r from-green-50 to-blue-50">
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-2 text-green-800">
+                      🌍 Cultural Connection
+                    </h3>
+                    <p className="text-green-700">
+                      {currentChallenge.pattern.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Voice Interaction Widget */}
+            <div className="fixed bottom-4 right-4">
+              <VoiceInteractionWidget
+                ageGroup="5-7"
+                tier="free"
+                context="African Pattern Explorer"
+                country="Africa"
+                expectedWords={["pattern", "shape", "color", "next", "complete", "kente", "adinkra", "mudcloth"]}
+              />
+            </div>
+
+            {/* Celebration Animation */}
+            <AnimatePresence>
+              {showCelebration && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  className="fixed inset-0 flex items-center justify-center pointer-events-none z-50"
+                >
+                  <div className="text-8xl">🎨</div>
+                  <div className="text-8xl">⭐</div>
+                  <div className="text-8xl">🌟</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
