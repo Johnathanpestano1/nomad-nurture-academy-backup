@@ -98,7 +98,15 @@ export default function Header({ activeView, onViewChange }: {
                   Login
                 </Button>
                 <Button 
-                  onClick={() => setLocation("/onboarding/age-selection")}
+                  onClick={() => {
+                    const activitiesSection = document.getElementById('activities-section');
+                    if (activitiesSection) {
+                      activitiesSection.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                      });
+                    }
+                  }}
                   data-testid="button-start-free"
                   className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
                 >
@@ -202,7 +210,13 @@ export default function Header({ activeView, onViewChange }: {
                     <Button 
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        setLocation("/onboarding/age-selection");
+                        const activitiesSection = document.getElementById('activities-section');
+                        if (activitiesSection) {
+                          activitiesSection.scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'start'
+                          });
+                        }
                       }}
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"

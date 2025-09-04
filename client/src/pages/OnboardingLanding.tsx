@@ -37,8 +37,14 @@ export default function OnboardingLanding() {
       timestamp: new Date().toISOString()
     }).catch(console.error);
 
-    // Direct users to the most popular activity to get started quickly
-    setLocation("/activities/animal-safari-count");
+    // Scroll to the activities section
+    const activitiesSection = document.getElementById('activities-section');
+    if (activitiesSection) {
+      activitiesSection.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
   };
 
   const handleActivityClick = (activityPath: string) => {
@@ -249,7 +255,7 @@ export default function OnboardingLanding() {
       </div>
 
       {/* Sample Activities Preview - Gamified Version */}
-      <div className="container mx-auto px-4 py-16">
+      <div id="activities-section" className="container mx-auto px-4 py-16">
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
