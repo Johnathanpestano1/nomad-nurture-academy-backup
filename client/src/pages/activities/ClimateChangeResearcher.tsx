@@ -569,7 +569,7 @@ export default function ClimateChangeResearcher() {
             )}
 
             {/* Voice Interaction Widget */}
-            <div className="fixed bottom-4 right-4">
+            <div className="fixed bottom-4 right-4 z-40">
               <VoiceInteractionWidget
                 ageGroup="8-12"
                 tier="free"

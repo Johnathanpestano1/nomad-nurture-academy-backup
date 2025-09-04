@@ -63,6 +63,7 @@ export default function VoiceInteractionWidget({
   });
   const [availableVoices, setAvailableVoices] = useState<any[]>([]);
   const [visualFeedback, setVisualFeedback] = useState<'idle' | 'listening' | 'processing' | 'speaking'>('idle');
+  const [isExpanded, setIsExpanded] = useState(false);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -393,8 +394,43 @@ export default function VoiceInteractionWidget({
   };
 
   return (
-    <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200">
-      <CardContent className="p-6">
+    <>
+      {/* Mobile: Compact floating button */}
+      <div className="md:hidden">
+        {!isExpanded ? (
+          <Button
+            onClick={() => setIsExpanded(true)}
+            className="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 shadow-lg flex items-center justify-center"
+            data-testid="voice-expand-button"
+          >
+            {visualFeedback === 'listening' ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+          </Button>
+        ) : (
+          <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200 w-80 max-w-[calc(100vw-2rem)]">
+            <CardContent className="p-4">
+              {/* Close button for mobile */}
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold text-sm">Voice Assistant</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsExpanded(false)}
+                  className="h-8 w-8 p-0"
+                  data-testid="voice-collapse-button"
+                >
+                  ×
+                </Button>
+              </div>
+              {renderMobileContent()}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+      
+      {/* Desktop: Full widget */}
+      <div className="hidden md:block">
+        <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200">
+          <CardContent className="p-6">
         {/* Visual Feedback Area */}
         <div className="flex flex-col items-center mb-6">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-4 transition-all duration-300 ${
@@ -529,8 +565,70 @@ export default function VoiceInteractionWidget({
               <p className="text-sm font-medium" data-testid="voice-transcript">"{transcript}"</p>
             </div>
           )}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        </CardContent>
+      </Card>
+      </div>
+    </>
   );
+
+  function renderMobileContent() {
+    return (
+      <div className="space-y-3">
+        {/* Compact Visual Feedback */}
+        <div className="flex items-center justify-center">
+          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+            visualFeedback === 'listening' ? 'bg-blue-100' :
+            visualFeedback === 'processing' ? 'bg-yellow-100' :
+            visualFeedback === 'speaking' ? 'bg-green-100' :
+            'bg-gray-100'
+          }`}>
+            {getVisualFeedbackIcon()}
+          </div>
+        </div>
+        
+        {/* Status Text */}
+        <p className="text-xs font-medium text-gray-600 text-center" data-testid="voice-status-mobile">
+          {visualFeedback === 'listening' && `🎤 Listening...`}
+          {visualFeedback === 'processing' && `🤔 Thinking...`}
+          {visualFeedback === 'speaking' && `🗣️ Speaking...`}
+          {visualFeedback === 'idle' && `👋 Ready to chat!`}
+        </p>
+
+        {/* Audio Level Indicator for mobile */}
+        {isListening && (
+          <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-blue-500 transition-all duration-100"
+              style={{ width: `${audioLevel * 100}%` }}
+            />
+          </div>
+        )}
+
+        {/* Main Control Button */}
+        <div className="flex justify-center">
+          <Button
+            onClick={isListening ? stopListening : startListening}
+            disabled={isSpeaking}
+            className={`w-12 h-12 rounded-full ${
+              isListening 
+                ? 'bg-red-500 hover:bg-red-600' 
+                : 'bg-blue-500 hover:bg-blue-600'
+            }`}
+            data-testid="voice-record-button-mobile"
+          >
+            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          </Button>
+        </div>
+
+        {/* Recent Transcript - Mobile */}
+        {transcript && (
+          <div className="bg-white p-2 rounded-lg border">
+            <p className="text-xs text-gray-600 mb-1">You said:</p>
+            <p className="text-xs font-medium" data-testid="voice-transcript-mobile">"{transcript}"</p>
+          </div>
+        )}
+      </div>
+    );
+  }
 }

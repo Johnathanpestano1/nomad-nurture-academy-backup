@@ -460,7 +460,7 @@ export default function AnimalSafariCount() {
             )}
 
             {/* Voice Interaction Widget */}
-            <div className="fixed bottom-4 right-4">
+            <div className="fixed bottom-4 right-4 z-40">
               <VoiceInteractionWidget
                 ageGroup="2-4"
                 tier="free"
