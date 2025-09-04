@@ -111,10 +111,17 @@ export default function AnimalSafariCount() {
         };
         
         await audio.play();
+      } else {
+        console.log('TTS service unavailable');
+        setIsSpeaking(false);
       }
     } catch (error) {
       console.error('TTS error:', error);
       setIsSpeaking(false);
+      // Show user-friendly message when voice isn't available
+      if (soundEnabled) {
+        alert('Voice not available right now, but you can still play!');
+      }
     }
   };
 
