@@ -214,10 +214,8 @@ export default function ClimateChangeResearcher() {
     } catch (error) {
       console.error('TTS error:', error);
       setIsSpeaking(false);
-      // Show user-friendly message when voice isn't available
-      if (soundEnabled) {
-        alert('Voice not available right now, but you can still play!');
-      }
+      // Don't show alert for every TTS failure to avoid spam
+      // Activities work perfectly without voice
     }
   };
 
@@ -285,6 +283,14 @@ export default function ClimateChangeResearcher() {
       localStorage.setItem('child_name', childName.trim());
       localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
+      
+      // Show immediate welcome message
+      toast({
+        title: `Hello ${childName}! 🔬`,
+        description: "Welcome to Climate Research Lab! Let's save our planet together!",
+        duration: 4000,
+      });
+      
       // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. You'll analyze real climate data, check facts, and find solutions to help our planet. Ready to become a climate scientist?`);
@@ -301,6 +307,14 @@ export default function ClimateChangeResearcher() {
       ];
       
       const currentHint = Math.min(questionHints, hints.length - 1);
+      
+      // Show visual feedback immediately
+      toast({
+        title: "🔬 Research Challenge",
+        description: hints[currentHint],
+        duration: 3000,
+      });
+      
       speakText(hints[currentHint]);
       setQuestionHints(prev => prev + 1);
     }

@@ -86,6 +86,13 @@ export default function AnimalSafariCount() {
     setSelectedAnimal(animal);
     setQuestionHints(0);
     
+    // Show immediate visual feedback
+    toast({
+      title: `${animal.sound} I'm a ${animal.name}!`,
+      description: `Hi ${childName || 'friend'}, how many ${animal.name}s can you count?`,
+      duration: 3000,
+    });
+    
     // Automatic and swift audio response when animal is selected
     setTimeout(() => {
       speakText(`${animal.sound} I'm a ${animal.name}! Hi ${childName || 'friend'}, how many ${animal.name}s can you count?`);
@@ -135,10 +142,8 @@ export default function AnimalSafariCount() {
     } catch (error) {
       console.error('TTS error:', error);
       setIsSpeaking(false);
-      // Show user-friendly message when voice isn't available
-      if (soundEnabled) {
-        alert('Voice not available right now, but you can still play!');
-      }
+      // Don't show alert for every TTS failure to avoid spam
+      // Activities work perfectly without voice
     }
   };
 
@@ -221,6 +226,14 @@ export default function AnimalSafariCount() {
       localStorage.setItem('child_name', childName.trim());
       localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
+      
+      // Show immediate welcome message
+      toast({
+        title: `Hello ${childName}! 🦁`,
+        description: "Welcome to Animal Safari Count! Click on any animal to start counting!",
+        duration: 4000,
+      });
+      
       // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this game, you'll count adorable safari animals and learn their sounds. Click on any animal to start counting!`);
@@ -237,6 +250,14 @@ export default function AnimalSafariCount() {
       ];
       
       const currentHint = Math.min(questionHints, hints.length - 1);
+      
+      // Show visual feedback immediately
+      toast({
+        title: selectedAnimal.sound,
+        description: hints[currentHint],
+        duration: 3000,
+      });
+      
       speakText(hints[currentHint]);
       setQuestionHints(prev => prev + 1);
     }

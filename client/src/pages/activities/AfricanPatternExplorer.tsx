@@ -199,10 +199,8 @@ export default function AfricanPatternExplorer() {
     } catch (error) {
       console.error('TTS error:', error);
       setIsSpeaking(false);
-      // Show user-friendly message when voice isn't available
-      if (soundEnabled) {
-        alert('Voice not available right now, but you can still play!');
-      }
+      // Don't show alert for every TTS failure to avoid spam
+      // Activities work perfectly without voice
     }
   };
 
@@ -264,6 +262,14 @@ export default function AfricanPatternExplorer() {
       localStorage.setItem('child_name', childName.trim());
       localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
+      
+      // Show immediate welcome message
+      toast({
+        title: `Hello ${childName}! 🎨`,
+        description: "Welcome to African Pattern Explorer! Let's discover amazing designs together!",
+        duration: 4000,
+      });
+      
       // Immediate and swift introduction speech
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your AI learning friend. You'll discover the beautiful patterns from African cultures and learn about their meanings. Let's start exploring these amazing designs!`);
@@ -280,6 +286,14 @@ export default function AfricanPatternExplorer() {
       ];
       
       const currentHint = Math.min(questionHints, hints.length - 1);
+      
+      // Show visual feedback immediately
+      toast({
+        title: `${currentChallenge.pattern.name} Pattern`,
+        description: hints[currentHint],
+        duration: 3000,
+      });
+      
       speakText(hints[currentHint]);
       setQuestionHints(prev => prev + 1);
     }
