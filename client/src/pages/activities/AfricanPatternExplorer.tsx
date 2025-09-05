@@ -194,13 +194,23 @@ export default function AfricanPatternExplorer() {
         await audio.play();
       } else {
         console.log('TTS service unavailable');
+        // Fallback: Show visual message when TTS fails
+        toast({
+          title: "🔊 Mya says:",
+          description: text,
+          duration: 4000,
+        });
         setIsSpeaking(false);
       }
     } catch (error) {
       console.error('TTS error:', error);
+      // Fallback: Show visual message when TTS fails
+      toast({
+        title: "🔊 Mya says:",
+        description: text,
+        duration: 4000,
+      });
       setIsSpeaking(false);
-      // Don't show alert for every TTS failure to avoid spam
-      // Activities work perfectly without voice
     }
   };
 

@@ -83,19 +83,21 @@ export default function AnimalSafariCount() {
   }, []);
 
   const handleAnimalClick = (animal: Animal) => {
-    setSelectedAnimal(animal);
+    // Find the correct animal with updated count from state
+    const currentAnimal = animals.find(a => a.id === animal.id) || animal;
+    setSelectedAnimal(currentAnimal);
     setQuestionHints(0);
     
     // Show immediate visual feedback
     toast({
-      title: `${animal.sound} I'm a ${animal.name}!`,
-      description: `Hi ${childName || 'friend'}, how many ${animal.name}s can you count?`,
-      duration: 3000,
+      title: `${currentAnimal.sound} I'm a ${currentAnimal.name}!`,
+      description: `Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count? (Answer: ${currentAnimal.count})`,
+      duration: 4000,
     });
     
     // Automatic and swift audio response when animal is selected
     setTimeout(() => {
-      speakText(`${animal.sound} I'm a ${animal.name}! Hi ${childName || 'friend'}, how many ${animal.name}s can you count?`);
+      speakText(`${currentAnimal.sound} I'm a ${currentAnimal.name}! Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count?`);
     }, 100);
   };
 
@@ -137,13 +139,23 @@ export default function AnimalSafariCount() {
         await audio.play();
       } else {
         console.log('TTS service unavailable');
+        // Fallback: Show visual message when TTS fails
+        toast({
+          title: "🔊 Mya says:",
+          description: text,
+          duration: 4000,
+        });
         setIsSpeaking(false);
       }
     } catch (error) {
       console.error('TTS error:', error);
+      // Fallback: Show visual message when TTS fails
+      toast({
+        title: "🔊 Mya says:",
+        description: text,
+        duration: 4000,
+      });
       setIsSpeaking(false);
-      // Don't show alert for every TTS failure to avoid spam
-      // Activities work perfectly without voice
     }
   };
 
@@ -157,13 +169,18 @@ export default function AnimalSafariCount() {
       setStars(stars + 1);
       setShowCelebration(true);
       
-      if (soundEnabled) {
-        speakText(`Excellent! There are ${selectedAnimal.count} ${selectedAnimal.name}s! Well done!`);
-      }
+      const encouragingMessages = [
+        `Excellent ${childName || 'friend'}! There are ${selectedAnimal.count} ${selectedAnimal.name}s! You're such a smart counter!`,
+        `Amazing work ${childName || 'friend'}! You found all ${selectedAnimal.count} ${selectedAnimal.name}s! Keep going!`,
+        `Fantastic ${childName || 'friend'}! You counted ${selectedAnimal.count} ${selectedAnimal.name}s perfectly! You're getting better!`
+      ];
+      const randomMessage = encouragingMessages[Math.floor(Math.random() * encouragingMessages.length)];
+      
+      speakText(randomMessage);
       
       toast({
-        title: "🎉 Great job!",
-        description: `You counted ${selectedAnimal.count} ${selectedAnimal.name}s correctly!`,
+        title: "🎉 Perfect Count!",
+        description: `Amazing! You found all ${selectedAnimal.count} ${selectedAnimal.name}s!`,
       });
 
       // Mark animal as completed
@@ -182,13 +199,18 @@ export default function AnimalSafariCount() {
         }
       }, 2000);
     } else {
-      if (soundEnabled) {
-        speakText(`Try again! Count the ${selectedAnimal.name}s carefully.`);
-      }
+      const encouragingMessages = [
+        `Not quite ${childName || 'friend'}! Look again and count the ${selectedAnimal.name}s one by one. You can do it!`,
+        `Try again ${childName || 'friend'}! Count each ${selectedAnimal.name} slowly. Point at each one!`,
+        `Good try ${childName || 'friend'}! Look carefully at all the ${selectedAnimal.name}s and count again!`
+      ];
+      const randomMessage = encouragingMessages[Math.floor(Math.random() * encouragingMessages.length)];
+      
+      speakText(randomMessage);
       
       toast({
-        title: "Try again!",
-        description: `Count the ${selectedAnimal.name}s carefully and try once more.`,
+        title: "Keep trying!",
+        description: `Look carefully and count each ${selectedAnimal.name} one by one!`,
         variant: "destructive"
       });
     }
