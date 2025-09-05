@@ -99,14 +99,14 @@ export default function AnimalSafariCount() {
     
     // Show immediate visual feedback
     toast({
-      title: `${currentAnimal.sound} I'm a ${currentAnimal.name}!`,
-      description: `Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count? (Answer: ${currentAnimal.count})`,
+      title: `${currentAnimal.emoji} ${currentAnimal.name} selected!`,
+      description: `Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count?`,
       duration: 4000,
     });
     
     // Automatic and swift audio response when animal is selected
     setTimeout(() => {
-      speakText(`${currentAnimal.sound} I'm a ${currentAnimal.name}! Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count?`);
+      speakText(`You chose the ${currentAnimal.name}! Hi ${childName || 'friend'}, how many ${currentAnimal.name}s can you count?`);
     }, 100);
   };
 
@@ -224,10 +224,11 @@ export default function AnimalSafariCount() {
         setShowCelebration(false);
         setSelectedAnimal(null);
         
-        // Check if level completed
-        const completedCount = animals.filter(a => a.completed).length;
-        if (completedCount >= 3) {
-          handleLevelComplete();
+        // Check if all animals are completed after this one
+        const completedAnimals = animals.filter(a => a.completed).length + 1; // +1 for current completion
+        
+        if (completedAnimals >= animals.length) { // Complete all animals
+          setTimeout(() => handleLevelComplete(), 1000);
         }
       }, 2000);
     } else {
@@ -256,8 +257,16 @@ export default function AnimalSafariCount() {
       }
     } else {
       setCurrentLevel(prev => prev + 1);
+      // Reset animals with new counts for next level
+      const newAnimals = safariAnimals.map(animal => ({
+        ...animal,
+        count: Math.floor(Math.random() * Math.min(currentLevel + 3, 5)) + 1,
+        completed: false
+      }));
+      setAnimals(newAnimals);
+      
       if (soundEnabled) {
-        speakText(`Level ${currentLevel + 1} unlocked! Let's find more safari animals!`);
+        speakText(`Level ${currentLevel + 1} unlocked! Let's find more safari animals with new counting challenges!`);
       }
     }
   };
