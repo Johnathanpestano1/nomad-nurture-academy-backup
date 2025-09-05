@@ -38,7 +38,7 @@ export default function ChildLearning() {
   const [childName, setChildName] = useState('');
   const [isFirstTime, setIsFirstTime] = useState(false);
 
-  const { data: childProfiles, isLoading: profilesLoading } = useQuery({
+  const { data: childProfiles, isLoading: profilesLoading } = useQuery<any[]>({
     queryKey: ["/api/child-profiles"],
     enabled: !!user,
   });
@@ -58,11 +58,11 @@ export default function ChildLearning() {
           : childProfiles[0];
         if (child) {
           setChildName(child.name);
-          // Show welcome message
+          // Show welcome message and suggest first lesson
           setTimeout(() => {
             toast({
               title: `Welcome to your learning adventure, ${child.name}! 🌟`,
-              description: "Your personalized lessons are ready. Let's start exploring!",
+              description: "Your personalized lessons are ready. Look for the 'Start First Lesson' button to begin!",
             });
           }, 1000);
         }
@@ -152,11 +152,26 @@ export default function ChildLearning() {
               </div>
             </div>
             <h1 className="font-nunito font-bold text-3xl lg:text-5xl mb-4" data-testid="text-child-welcome">
-              Hi Explorer! Ready to Learn?
+              {isFirstTime && childName ? `Hi ${childName}! Ready to Learn?` : 'Hi Explorer! Ready to Learn?'}
             </h1>
             <p className="text-xl mb-8 text-white drop-shadow-lg" data-testid="text-child-subtitle">
-              Choose your adventure and discover amazing things!
+              {isFirstTime ? "Let's start with your very first lesson!" : "Choose your adventure and discover amazing things!"}
             </p>
+            
+            {/* First Time User - Start First Lesson Button */}
+            {isFirstTime && (
+              <div className="mb-8">
+                <Button 
+                  size="lg" 
+                  className="bg-white text-primary-purple hover:bg-white/90 font-bold px-8 py-3 text-lg shadow-lg"
+                  onClick={() => setLocation(`/activities/animal-safari-count`)}
+                  data-testid="button-start-first-lesson"
+                >
+                  <Play className="w-6 h-6 mr-3" />
+                  Start Your First Lesson!
+                </Button>
+              </div>
+            )}
             
             {/* Daily Goals */}
             <Card className="max-w-2xl mx-auto bg-white/10 backdrop-blur-sm border-white/20">

@@ -138,9 +138,9 @@ export default function PostSubscriptionOnboarding() {
         description: `${formData.childName}'s learning journey begins now!`,
       });
 
-      // Redirect to child's dashboard
+      // Redirect to child's dashboard with first-time parameters
       setTimeout(() => {
-        setLocation('/child-learning');
+        setLocation(`/child-learning?childId=${childResponse.id}&first=true`);
       }, 1500);
 
     } catch (error) {
