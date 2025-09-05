@@ -74,7 +74,8 @@ export default function PostSubscriptionOnboarding() {
         return;
       }
       
-      if (subscriptionInfo && !(subscriptionInfo as any).subscription) {
+      // Allow access for users with any subscription (including free Explorer) or demo users
+      if (subscriptionInfo && !(subscriptionInfo as any).subscription && !(subscriptionInfo as any).plan) {
         toast({
           title: 'Subscription Required',
           description: 'Please complete your subscription to access onboarding.',
@@ -98,8 +99,8 @@ export default function PostSubscriptionOnboarding() {
     );
   }
   
-  // If no user or subscription, the useEffect above will redirect
-  if (!user || !(subscriptionInfo as any)?.subscription) {
+  // If no user or subscription info, the useEffect above will redirect
+  if (!user || (!subscriptionInfo || (!(subscriptionInfo as any)?.subscription && !(subscriptionInfo as any)?.plan))) {
     return null;
   }
   

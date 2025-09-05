@@ -51,7 +51,7 @@ export default function Home() {
         
         if (subscription.plan === 'explorer') {
           // Handle Explorer (free) plan
-          apiRequest('POST', '/api/stripe/confirm-subscription', {
+          apiRequest('POST', '/api/stripe/create-free-subscription', {
             billingCycle: 'monthly',
             childrenCount: subscription.children || 1,
             plan: 'explorer'
@@ -82,7 +82,7 @@ export default function Home() {
         sessionStorage.removeItem('skipActivityOnboarding');
         
         // Create free subscription and redirect to onboarding
-        apiRequest('POST', '/api/stripe/confirm-subscription', {
+        apiRequest('POST', '/api/stripe/create-free-subscription', {
           billingCycle: 'monthly',
           childrenCount: 1,
           plan: 'explorer'
