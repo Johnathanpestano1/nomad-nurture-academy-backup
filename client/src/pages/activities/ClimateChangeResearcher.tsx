@@ -143,7 +143,7 @@ export default function ClimateChangeResearcher() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm so excited to continue our climate research together! Ready to investigate more climate mysteries and analyze important scientific data? We have fascinating new challenges that will help us better understand and protect our planet!`);
+        speakText(`Welcome back ${savedName}! I'm Onyx, your dedicated climate research assistant! Ready to investigate more climate mysteries and analyze important scientific data? Here's how to be a great researcher: Look at the data carefully, read the evidence, and choose the best answer! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new challenge, and the YELLOW button gives you research hints. We have fascinating new challenges that will help us better understand and protect our planet!`);
       }, 1000);
     }
     // For new users or first time accessing activities, always show name input
@@ -179,12 +179,42 @@ export default function ClimateChangeResearcher() {
       
       // Always show visual feedback immediately
       toast({
-        title: "🔊 Mya says:",
+        title: "🔊 Onyx says:",
         description: text,
         duration: 5000,
       });
       
-      // Try browser-based speech first (immediate)
+      // Try OpenAI TTS first for high-quality voice
+      try {
+        const response = await fetch('/api/voice/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            ageGroup: '8-12',
+            personality: 'encouraging',
+            speed: 0.95,
+            voice: 'onyx'
+          })
+        });
+        
+        if (response.ok) {
+          const audioBuffer = await response.arrayBuffer();
+          const audio = new Audio();
+          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+          
+          audio.onended = () => {
+            setIsSpeaking(false);
+          };
+          
+          await audio.play();
+          return; // Successfully used OpenAI TTS
+        }
+      } catch (apiError) {
+        console.log('OpenAI TTS unavailable, using browser voice');
+      }
+      
+      // Fallback to browser-based speech
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = 0.95;
@@ -212,10 +242,9 @@ export default function ClimateChangeResearcher() {
         };
         
         speechSynthesis.speak(utterance);
-        return;
+      } else {
+        setIsSpeaking(false);
       }
-      
-      setIsSpeaking(false);
       
     } catch (error) {
       console.error('Speech error:', error);
@@ -295,9 +324,16 @@ export default function ClimateChangeResearcher() {
         duration: 4000,
       });
       
-      // Comprehensive automatic introduction
+      // Comprehensive automatic introduction with instructions
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. In this important mission, you'll analyze real climate data from around the world, check scientific facts, and help find solutions to protect our beautiful planet. Are you ready to become a climate scientist and help save the Earth?`);
+        speakText(`Hello ${childName}! Welcome to the Climate Change Research Lab! I'm Onyx, your dedicated climate research assistant! In this important mission, you'll analyze real climate data, fact-check environmental claims, and propose solutions to protect our planet. Here's how to be a great researcher: Look at the data carefully, read the evidence, and choose the best answer based on science! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new challenge, and the YELLOW button gives you research hints. You'll be a real climate scientist! Are you ready to help save our Earth?`);
+        
+        // Then ask about first challenge after instructions
+        setTimeout(() => {
+          if (currentChallenge) {
+            speakText(`Let's start with your first research challenge! ${currentChallenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`);
+          }
+        }, 13000);
       }, 500);
     }
   };
@@ -539,28 +575,28 @@ export default function ClimateChangeResearcher() {
                       </div>
                     )}
 
-                    {/* Control Buttons */}
-                    <div className="flex justify-center gap-2 mb-6">
+                    {/* Control Buttons - Color Coded for Children */}
+                    <div className="flex justify-center gap-3 mb-6 flex-wrap">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={readCurrentQuestion}
                         disabled={isSpeaking}
-                        className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                        className="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800 font-semibold px-4 py-2"
                         data-testid="button-read-question"
                       >
-                        <Play className="w-4 h-4" />
-                        Listen to Question
+                        <Volume2 className="w-5 h-5" />
+                        🔵 Listen Again
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={skipQuestion}
-                        className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                        className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800 font-semibold px-4 py-2"
                         data-testid="button-skip-question"
                       >
-                        <SkipForward className="w-4 h-4" />
-                        Skip Challenge
+                        <SkipForward className="w-5 h-5" />
+                        🟠 Skip Challenge
                       </Button>
                       {questionHints > 0 && (
                         <Button
@@ -568,11 +604,11 @@ export default function ClimateChangeResearcher() {
                           size="sm"
                           onClick={readCurrentQuestion}
                           disabled={isSpeaking}
-                          className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                          className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
                           data-testid="button-hint"
                         >
-                          <Lightbulb className="w-4 h-4" />
-                          Research Hint
+                          <Lightbulb className="w-5 h-5" />
+                          🟡 Get Hint
                         </Button>
                       )}
                     </div>

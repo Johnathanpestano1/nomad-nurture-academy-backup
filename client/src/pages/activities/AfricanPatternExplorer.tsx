@@ -107,7 +107,7 @@ export default function AfricanPatternExplorer() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm so happy you're here again! Ready to explore more fascinating African patterns? We have some amazing new designs to discover from different cultures. Let's dive into the world of beautiful patterns together!`);
+        speakText(`Welcome back ${savedName}! I'm Nova, your energetic pattern explorer! Ready to discover more fascinating African patterns? Here's how to play: Look at the colorful patterns and find which shape is missing! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new pattern, and the YELLOW button gives you a helpful hint. We have amazing new designs to discover from different cultures. Let's dive into the world of beautiful patterns together!`);
       }, 1000);
     }
     // For new users or first time accessing activities, always show name input
@@ -164,12 +164,42 @@ export default function AfricanPatternExplorer() {
       
       // Always show visual feedback immediately
       toast({
-        title: "🔊 Mya says:",
+        title: "🔊 Nova says:",
         description: text,
         duration: 5000,
       });
       
-      // Try browser-based speech first (immediate)
+      // Try OpenAI TTS first for high-quality voice
+      try {
+        const response = await fetch('/api/voice/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            ageGroup: '5-7',
+            personality: 'energetic',
+            speed: 0.9,
+            voice: 'nova'
+          })
+        });
+        
+        if (response.ok) {
+          const audioBuffer = await response.arrayBuffer();
+          const audio = new Audio();
+          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+          
+          audio.onended = () => {
+            setIsSpeaking(false);
+          };
+          
+          await audio.play();
+          return; // Successfully used OpenAI TTS
+        }
+      } catch (apiError) {
+        console.log('OpenAI TTS unavailable, using browser voice');
+      }
+      
+      // Fallback to browser-based speech
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = 0.9;
@@ -197,10 +227,9 @@ export default function AfricanPatternExplorer() {
         };
         
         speechSynthesis.speak(utterance);
-        return;
+      } else {
+        setIsSpeaking(false);
       }
-      
-      setIsSpeaking(false);
       
     } catch (error) {
       console.error('Speech error:', error);
@@ -274,9 +303,16 @@ export default function AfricanPatternExplorer() {
         duration: 4000,
       });
       
-      // Comprehensive automatic introduction
+      // Comprehensive automatic introduction with instructions
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your creative learning friend. In this exciting adventure, you'll discover the beautiful patterns from African cultures and learn about their special meanings. Each pattern tells a story and has been used for hundreds of years! Are you ready to become a pattern detective?`);
+        speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Nova, your energetic pattern detective! In this exciting adventure, you'll discover the beautiful patterns from African cultures and learn about their special meanings. Here's how to play: Look at the colorful patterns and find which shape is missing! Each pattern tells a story and has been used for hundreds of years! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new pattern, and the YELLOW button gives you a helpful hint. Are you ready to become a pattern detective and explore amazing African designs?`);
+        
+        // Then ask about first pattern after instructions
+        setTimeout(() => {
+          if (currentChallenge) {
+            speakText(`Let's start with your first pattern! This is a ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. Look carefully at the sequence and tell me: what shape comes next in this beautiful pattern?`);
+          }
+        }, 12000);
       }, 500);
     }
   };
@@ -513,28 +549,28 @@ export default function AfricanPatternExplorer() {
                     <div className="text-center">
                       <p className="text-gray-600 mb-4">What comes next in this pattern?</p>
                       
-                      {/* Control Buttons */}
-                      <div className="flex justify-center gap-2 mb-4">
+                      {/* Control Buttons - Color Coded for Children */}
+                      <div className="flex justify-center gap-3 mb-4 flex-wrap">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={readCurrentQuestion}
                           disabled={isSpeaking}
-                          className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                          className="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800 font-semibold px-4 py-2"
                           data-testid="button-read-question"
                         >
-                          <Play className="w-4 h-4" />
-                          Listen to Question
+                          <Volume2 className="w-5 h-5" />
+                          🔵 Listen Again
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={skipQuestion}
-                          className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                          className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800 font-semibold px-4 py-2"
                           data-testid="button-skip-question"
                         >
-                          <SkipForward className="w-4 h-4" />
-                          Skip Pattern
+                          <SkipForward className="w-5 h-5" />
+                          🟠 Skip Pattern
                         </Button>
                         {questionHints > 0 && (
                           <Button
@@ -542,11 +578,11 @@ export default function AfricanPatternExplorer() {
                             size="sm"
                             onClick={readCurrentQuestion}
                             disabled={isSpeaking}
-                            className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                            className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
                             data-testid="button-hint"
                           >
-                            <Lightbulb className="w-4 h-4" />
-                            Hint
+                            <Lightbulb className="w-5 h-5" />
+                            🟡 Get Hint
                           </Button>
                         )}
                       </div>

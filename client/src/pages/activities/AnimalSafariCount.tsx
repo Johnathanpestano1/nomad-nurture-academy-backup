@@ -85,7 +85,7 @@ export default function AnimalSafariCount() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm so excited to see you again! Ready for another amazing Animal Safari Count adventure? I see all our animal friends are waiting for you. Pick any animal and let's start counting together!`);
+        speakText(`Welcome back ${savedName}! I'm Shimmer, your playful safari guide! Ready for another amazing Animal Safari Count adventure? Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. Pick any animal and let's start counting together!`);
       }, 1000);
     }
     // For new users or first time accessing activities, always show name input
@@ -118,12 +118,42 @@ export default function AnimalSafariCount() {
       
       // Always show visual feedback immediately
       toast({
-        title: "🔊 Mya says:",
+        title: "🔊 Shimmer says:",
         description: text,
         duration: 5000,
       });
       
-      // Try browser-based speech first (immediate)
+      // Try OpenAI TTS first for high-quality voice
+      try {
+        const response = await fetch('/api/voice/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            ageGroup: '2-4',
+            personality: 'playful',
+            speed: 0.8,
+            voice: 'shimmer'
+          })
+        });
+        
+        if (response.ok) {
+          const audioBuffer = await response.arrayBuffer();
+          const audio = new Audio();
+          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+          
+          audio.onended = () => {
+            setIsSpeaking(false);
+          };
+          
+          await audio.play();
+          return; // Successfully used OpenAI TTS
+        }
+      } catch (apiError) {
+        console.log('OpenAI TTS unavailable, using browser voice');
+      }
+      
+      // Fallback to browser-based speech
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = 0.8;
@@ -151,37 +181,9 @@ export default function AnimalSafariCount() {
         };
         
         speechSynthesis.speak(utterance);
-        return;
-      }
-      
-      // Fallback to OpenAI TTS (but don't wait for it)
-      fetch('/api/voice/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text,
-          ageGroup: '2-4',
-          personality: 'playful',
-          speed: 0.8,
-          voice: 'shimmer'
-        })
-      }).then(async response => {
-        if (response.ok) {
-          const audioBuffer = await response.arrayBuffer();
-          const audio = new Audio();
-          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-          
-          audio.onended = () => {
-            setIsSpeaking(false);
-          };
-          
-          await audio.play();
-        } else {
-          setIsSpeaking(false);
-        }
-      }).catch(() => {
+      } else {
         setIsSpeaking(false);
-      });
+      }
       
     } catch (error) {
       console.error('Speech error:', error);
@@ -286,9 +288,9 @@ export default function AnimalSafariCount() {
         duration: 4000,
       });
       
-      // Comprehensive automatic introduction and first question
+      // Comprehensive automatic introduction and first question  
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this fun game, you'll count adorable safari animals and learn their amazing sounds. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
+        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Shimmer, your playful safari guide! In this fun game, you'll count adorable safari animals and learn their amazing sounds. Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
       }, 500);
     }
   };
@@ -505,28 +507,28 @@ export default function AnimalSafariCount() {
                       </h3>
                     </div>
                     
-                    {/* Control Buttons */}
-                    <div className="flex justify-center gap-2 mb-4">
+                    {/* Control Buttons - Color Coded for Children */}
+                    <div className="flex justify-center gap-3 mb-4 flex-wrap">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={readCurrentQuestion}
                         disabled={isSpeaking}
-                        className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100"
+                        className="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800 font-semibold px-4 py-2"
                         data-testid="button-read-question"
                       >
-                        <Play className="w-4 h-4" />
-                        Listen to Question
+                        <Volume2 className="w-5 h-5" />
+                        🔵 Listen Again
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={skipQuestion}
-                        className="flex items-center gap-1 bg-gray-50 hover:bg-gray-100"
+                        className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800 font-semibold px-4 py-2"
                         data-testid="button-skip-question"
                       >
-                        <SkipForward className="w-4 h-4" />
-                        Skip
+                        <SkipForward className="w-5 h-5" />
+                        🟠 Skip Animal
                       </Button>
                       {questionHints > 0 && (
                         <Button
@@ -534,11 +536,11 @@ export default function AnimalSafariCount() {
                           size="sm"
                           onClick={readCurrentQuestion}
                           disabled={isSpeaking}
-                          className="flex items-center gap-1 bg-yellow-50 hover:bg-yellow-100"
+                          className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
                           data-testid="button-hint"
                         >
-                          <Lightbulb className="w-4 h-4" />
-                          Hint
+                          <Lightbulb className="w-5 h-5" />
+                          🟡 Get Hint
                         </Button>
                       )}
                     </div>
