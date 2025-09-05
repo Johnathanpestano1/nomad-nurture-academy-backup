@@ -292,6 +292,14 @@ export default function AnimalSafariCount() {
       if (soundEnabled) {
         speakText(`Level ${currentLevel + 1} unlocked! Let's find more safari animals with new counting challenges!`);
       }
+      
+      // Auto-introduce the new level animals
+      setTimeout(() => {
+        if (soundEnabled && newAnimals.length > 0) {
+          const animalNames = newAnimals.map(a => `${a.count} ${a.name}s`).join(', ');
+          speakText(`Welcome to Level ${currentLevel + 1}! On this safari adventure, find and count: ${animalNames}. Click on each animal to start counting!`);
+        }
+      }, 2000);
     }
   };
 

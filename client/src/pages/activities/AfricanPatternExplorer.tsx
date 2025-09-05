@@ -299,6 +299,12 @@ export default function AfricanPatternExplorer() {
       setTimeout(() => {
         setShowCelebration(false);
         generateChallenge();
+        // Auto-start reading the next question
+        setTimeout(() => {
+          if (soundEnabled) {
+            readCurrentQuestion();
+          }
+        }, 1000);
       }, 3000);
     } else {
       if (soundEnabled) {
