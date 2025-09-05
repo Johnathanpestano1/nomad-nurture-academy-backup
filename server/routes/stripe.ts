@@ -5,6 +5,7 @@ import { userSubscriptions, pricingPlans, billingTransactions, users } from '@sh
 import { eq, and } from 'drizzle-orm';
 import { isAuthenticated } from '../replitAuth';
 import { nanoid } from 'nanoid';
+import { sendSubscriptionNotification } from '../services/slackNotifications';
 
 const router = express.Router();
 
@@ -121,6 +122,16 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
       }).returning();
       
       console.log('Free Explorer subscription created successfully:', newSubscription);
+      
+      // Send Slack notification for free subscription
+      await sendSubscriptionNotification({
+        userEmail: userEmail,
+        plan: 'explorer',
+        billingPeriod: 'Free - Annual',
+        childrenCount: 1,
+        totalAmount: 0,
+        status: 'active'
+      }, req);
       
       return res.json({
         success: true,
@@ -302,6 +313,19 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
         currentPeriodEnd: new Date(Date.now() + pricing.months * 30 * 24 * 60 * 60 * 1000)
       }).returning();
       
+      // Get user email for notification
+      const userEmail = req.user.claims.email;
+      
+      // Send Slack notification for demo subscription
+      await sendSubscriptionNotification({
+        userEmail: userEmail,
+        plan: 'global-citizen',
+        billingPeriod: billingCycle,
+        childrenCount: childrenCount,
+        totalAmount: pricing.totalAmount,
+        status: 'active'
+      }, req);
+      
       return res.json({ 
         success: true,
         subscription: { id: newSubscription.id, status: 'active' },
@@ -351,6 +375,19 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
       currentPeriodStart: new Date(subscription.currentPeriodStart * 1000),
       currentPeriodEnd: new Date(subscription.currentPeriodEnd * 1000)
     }).returning();
+    
+    // Get user email for notification
+    const userEmail = req.user.claims.email;
+    
+    // Send Slack notification for paid subscription
+    await sendSubscriptionNotification({
+      userEmail: userEmail,
+      plan: 'global-citizen',
+      billingPeriod: metadata.billingCycle || 'annual',
+      childrenCount: parseInt(metadata.childrenCount || '1'),
+      totalAmount: pricing.totalAmount,
+      status: subscription.status
+    }, req);
     
     res.json({
       success: true,

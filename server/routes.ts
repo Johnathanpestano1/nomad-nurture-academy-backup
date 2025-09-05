@@ -54,6 +54,7 @@ import { voiceRoutes } from './routes/voice';
 import { nluRoutes } from './routes/nlu';
 import { parentalPoliciesRoutes } from './routes/parental-policies';
 import { notifyEmailCapture, notifyNewSubscription } from './services/slack';
+import { sendUserSignupNotification, sendSubscriptionNotification } from './services/slackNotifications';
 import { analyticsRoutes } from './routes/analytics';
 import aiRoutes from './routes/ai';
 import aiAnalyticsRoutes from './routes/ai-analytics';
@@ -1626,34 +1627,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp
       });
 
-      // Send Slack notification for email captures
+      // Send enhanced Slack notification for email captures
       if (event === 'email_captured' && data?.email) {
-        // Get IP address for geo detection
-        const forwardedFor = req.headers['x-forwarded-for'] as string;
-        const ip = forwardedFor ? forwardedFor.split(',')[0].trim() : req.socket.remoteAddress;
-        
-        // Get country from IP (basic detection using public API)
-        let country = 'Unknown';
-        try {
-          if (ip && ip !== '127.0.0.1' && ip !== '::1') {
-            const geoResponse = await fetch(`https://ipapi.co/${ip}/country_name/`);
-            if (geoResponse.ok) {
-              country = await geoResponse.text();
-            }
-          }
-        } catch (geoError) {
-          console.log('Could not detect country:', geoError);
-        }
-
-        // Get child name from session storage
-        const childName = req.session?.onboardingProgress?.childName || data?.childName;
-        
-        await notifyEmailCapture({
-          email: data.email,
-          childName,
-          country,
-          sessionId
-        });
+        await sendUserSignupNotification(data.email, req);
       }
 
       res.json({ success: true });
