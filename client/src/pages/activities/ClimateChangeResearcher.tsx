@@ -177,10 +177,19 @@ export default function ClimateChangeResearcher() {
           fullQuestionText += ` Think about the best solutions to help fight climate change.`;
         }
         
+        // Add the multiple choice options with A, B, C format
+        if (challenge.options && challenge.options.length > 0) {
+          fullQuestionText += ` Your options are: `;
+          challenge.options.forEach((option, index) => {
+            const letter = String.fromCharCode(65 + index); // A, B, C, D...
+            fullQuestionText += `${letter}: ${option}. `;
+          });
+        }
+        
         fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`;
         
         speakText(fullQuestionText);
-      }, 500);
+      }, 1000);
     }
   };
 
@@ -355,11 +364,20 @@ export default function ClimateChangeResearcher() {
               fullQuestionText += ` Think about the best solutions to help fight climate change.`;
             }
             
+            // Add the multiple choice options with A, B, C format
+            if (currentChallenge.options && currentChallenge.options.length > 0) {
+              fullQuestionText += ` Your options are: `;
+              currentChallenge.options.forEach((option, index) => {
+                const letter = String.fromCharCode(65 + index); // A, B, C, D...
+                fullQuestionText += `${letter}: ${option}. `;
+              });
+            }
+            
             fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`;
             
             speakText(fullQuestionText);
           }
-        }, 13000);
+        }, 15000);
       }, 500);
     }
   };
@@ -377,13 +395,22 @@ export default function ClimateChangeResearcher() {
         fullQuestionText += ` Think about the best solutions to help fight climate change.`;
       }
       
+      // Add the multiple choice options with A, B, C format
+      if (currentChallenge.options && currentChallenge.options.length > 0) {
+        fullQuestionText += ` Your options are: `;
+        currentChallenge.options.forEach((option, index) => {
+          const letter = String.fromCharCode(65 + index); // A, B, C, D...
+          fullQuestionText += `${letter}: ${option}. `;
+        });
+      }
+      
       fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer.`;
       
       // Show visual feedback immediately
       toast({
         title: "🔬 Research Challenge",
         description: fullQuestionText,
-        duration: 5000,
+        duration: 6000,
       });
       
       speakText(fullQuestionText);
