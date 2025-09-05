@@ -302,19 +302,35 @@ export default function AnimalSafariCount() {
 
   const readCurrentQuestion = () => {
     if (selectedAnimal) {
+      const questionText = `How many ${selectedAnimal.name}s can you count, ${childName}? Look at all the ${selectedAnimal.name}s and count them one by one!`;
+      
+      // Show visual feedback immediately
+      toast({
+        title: selectedAnimal.sound,
+        description: questionText,
+        duration: 4000,
+      });
+      
+      speakText(questionText);
+    }
+  };
+
+  const giveHint = () => {
+    if (selectedAnimal) {
       const hints = [
-        `How many ${selectedAnimal.name}s can you count, ${childName}?`,
-        `Look carefully at all the ${selectedAnimal.name}s and count them one by one!`,
-        `Point at each ${selectedAnimal.name} and count: one, two, three... How many do you see?`
+        `Look carefully ${childName}! I can see one big ${selectedAnimal.name} and some smaller ones. Count them all together!`,
+        `Try pointing at each ${selectedAnimal.name} with your finger, ${childName}! Start with the big one, then count the little ones!`,
+        `Great job trying, ${childName}! Count slowly: one... two... three... How many ${selectedAnimal.name}s do you see in total?`,
+        `You're doing amazing ${childName}! Look at the big ${selectedAnimal.name} first, then count all the smaller ${selectedAnimal.name}s underneath!`
       ];
       
       const currentHint = Math.min(questionHints, hints.length - 1);
       
       // Show visual feedback immediately
       toast({
-        title: selectedAnimal.sound,
+        title: "💡 Helpful Hint!",
         description: hints[currentHint],
-        duration: 3000,
+        duration: 5000,
       });
       
       speakText(hints[currentHint]);
@@ -535,19 +551,17 @@ export default function AnimalSafariCount() {
                         <SkipForward className="w-5 h-5" />
                         🟠 Skip Animal
                       </Button>
-                      {questionHints > 0 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={readCurrentQuestion}
-                          disabled={isSpeaking}
-                          className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
-                          data-testid="button-hint"
-                        >
-                          <Lightbulb className="w-5 h-5" />
-                          🟡 Get Hint
-                        </Button>
-                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={giveHint}
+                        disabled={isSpeaking}
+                        className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
+                        data-testid="button-hint"
+                      >
+                        <Lightbulb className="w-5 h-5" />
+                        🟡 Get Hint
+                      </Button>
                     </div>
                     
                     <div className="grid grid-cols-5 gap-2">
