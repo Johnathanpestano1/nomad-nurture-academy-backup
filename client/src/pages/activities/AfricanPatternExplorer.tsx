@@ -92,6 +92,8 @@ export default function AfricanPatternExplorer() {
   const [questionHints, setQuestionHints] = useState(0);
   const [skipCount, setSkipCount] = useState(0);
   const [isSkipping, setIsSkipping] = useState(false);
+  const [showEmailCapture, setShowEmailCapture] = useState(false);
+  const [parentEmail, setParentEmail] = useState('');
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -523,16 +525,86 @@ export default function AfricanPatternExplorer() {
                 <p className="text-orange-700">
                   You've mastered African cultural patterns! You earned {stars} stars and {score} points!
                 </p>
-                <div className="flex gap-2 justify-center">
-                  <Button onClick={resetGame} className="bg-orange-500 hover:bg-orange-600">
-                    <RotateCcw className="w-4 h-4 mr-2" />
-                    Explore Again
-                  </Button>
-                  <Button variant="outline" onClick={goHome}>
-                    <Home className="w-4 h-4 mr-2" />
-                    More Activities
-                  </Button>
-                </div>
+                
+                {!showEmailCapture ? (
+                  <>
+                    <div className="bg-orange-50 p-4 rounded-lg mb-4">
+                      <p className="text-orange-800 text-sm mb-3">
+                        🎉 Fantastic exploration! Ready to unlock more cultural adventures?
+                      </p>
+                      <Button 
+                        onClick={() => setShowEmailCapture(true)}
+                        className="bg-orange-500 hover:bg-orange-600 text-white w-full mb-2"
+                      >
+                        Get Full Access - Sign Up
+                      </Button>
+                    </div>
+                    <div className="flex gap-2 justify-center">
+                      <Button onClick={resetGame} className="bg-orange-500 hover:bg-orange-600">
+                        <RotateCcw className="w-4 h-4 mr-2" />
+                        Explore Again
+                      </Button>
+                      <Button variant="outline" onClick={goHome}>
+                        <Home className="w-4 h-4 mr-2" />
+                        More Activities
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="text-center mb-4">
+                      <h3 className="text-lg font-semibold text-orange-800 mb-2">
+                        Unlock the Full Experience!
+                      </h3>
+                      <p className="text-orange-700 text-sm">
+                        Enter your email to access all activities, track progress, and choose your subscription.
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <input
+                        type="email"
+                        placeholder="Enter parent's email address"
+                        value={parentEmail}
+                        onChange={(e) => setParentEmail(e.target.value)}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        data-testid="parent-email-input"
+                      />
+                      <Button 
+                        onClick={() => {
+                          if (parentEmail.includes('@')) {
+                            // Store email and navigate to subscription
+                            localStorage.setItem('parent_email', parentEmail);
+                            toast({
+                              title: "Email Saved! 📧",
+                              description: "Redirecting to choose your plan...",
+                              duration: 2000,
+                            });
+                            setTimeout(() => {
+                              setLocation('/subscription');
+                            }, 1500);
+                          } else {
+                            toast({
+                              title: "Invalid Email",
+                              description: "Please enter a valid email address",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        disabled={!parentEmail.includes('@')}
+                        className="bg-orange-500 hover:bg-orange-600 text-white w-full"
+                      >
+                        Continue to Choose Plan
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setShowEmailCapture(false)}
+                        className="w-full"
+                      >
+                        Back to Activities
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </motion.div>
