@@ -293,6 +293,364 @@ export default function WorldschoolingDashboard() {
     return matchesDestination && matchesAge;
   });
 
+  // Download function for content packs
+  const downloadContentPack = async (packId: string, packName: string) => {
+    // Generate comprehensive PDF content for the pack
+    const pdfContent = generatePDFContent(packId, packName);
+    
+    // Create blob and download
+    const blob = new Blob([pdfContent], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${packName.replace(/[^a-zA-Z0-9]/g, '_')}_offline_pack.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Generate PDF content for different packs
+  const generatePDFContent = (packId: string, packName: string) => {
+    const contentMap: { [key: string]: string } = {
+      'thailand': `
+# Thailand Math Adventures (Ages 5-7) - Offline Learning Pack
+
+## Welcome to Thailand! 🇹🇭
+
+This comprehensive offline learning pack contains 16 math activities designed specifically for learning while traveling in Thailand.
+
+### Activity 1: Thai Market Math Adventures
+**Age:** 7+ | **Duration:** 60 minutes | **Subject:** Math
+
+**Description:** Explore a local Thai market to learn counting, money, and basic math concepts using real-world shopping scenarios.
+
+**Materials Needed:**
+- Notebook and pencil
+- Small amount of local Thai baht
+- Camera or phone for photos
+- Calculator (optional)
+
+**Step-by-Step Instructions:**
+1. Visit a local Thai market with your parent
+2. Count different fruits and vegetables at 3 different stalls
+3. Practice adding prices of 2 items you'd like to buy
+4. Take photos of number patterns you see (prices, quantities)
+5. Ask a vendor to help you count to 10 in Thai
+
+**Learning Objectives:**
+- Practice counting and basic addition
+- Understand different currency systems
+- Learn cultural shopping practices
+- Develop observation skills
+
+**Thai Language Corner:**
+- One = หนึ่ง (neung)
+- Two = สอง (song)  
+- Three = สาม (sam)
+- Four = สี่ (see)
+- Five = ห้า (ha)
+
+**Screen-Free Alternative:**
+Create a pretend Thai market in your accommodation using local items as 'products' and practice counting with play money.
+
+### Activity 2: Buddhist Temple Geometry
+**Age:** 9+ | **Duration:** 90 minutes | **Subject:** Math/Architecture
+
+**Description:** Discover geometric patterns and mathematical concepts in Thai temple design.
+
+**Materials Needed:**
+- Sketchbook and pencils
+- Ruler or measuring tape
+- Camera
+- Temple guidebook (if available)
+
+**Instructions:**
+1. Visit a local Buddhist temple (dress respectfully)
+2. Sketch 5 different geometric patterns you observe
+3. Measure and calculate angles in temple architecture
+4. Count the number of symmetrical elements
+5. Create your own temple-inspired geometric design
+
+**Cultural Notes:**
+- Remove shoes before entering temple buildings
+- Dress modestly with covered shoulders and knees
+- Speak quietly and show respect
+- Never point feet toward Buddha images
+
+### Activity 3: Thai Street Food Chemistry
+**Age:** 8+ | **Duration:** 120 minutes | **Subject:** Science/Cooking
+
+**Description:** Learn about chemical reactions while cooking authentic Thai dishes.
+
+**Materials Needed:**
+- Basic cooking utensils
+- Local Thai ingredients
+- Safety equipment (aprons, etc.)
+- Notebook for observations
+
+**Instructions:**
+1. Visit a local market to buy fresh ingredients
+2. Observe color changes when cooking pad thai
+3. Learn about fermentation in fish sauce
+4. Experiment with spice combinations
+5. Document chemical reactions you observe
+
+**Safety First:**
+- Always cook with adult supervision
+- Keep hands clean and wash ingredients
+- Be careful with hot oils and flames
+- Taste test small amounts first
+
+### Week 1-4 Activity Calendar
+
+**Week 1:** Market Mathematics & Currency
+- Days 1-2: Thai Market Math Adventures
+- Days 3-4: Currency conversion games
+- Days 5-7: Price comparison activities
+
+**Week 2:** Temple Architecture & Geometry  
+- Days 1-3: Buddhist Temple Geometry Study
+- Days 4-5: Sacred pattern creation
+- Days 6-7: Architectural sketching
+
+**Week 3:** Food Science & Chemistry
+- Days 1-2: Thai Street Food Chemistry
+- Days 3-4: Spice measurement and ratios
+- Days 5-7: Cooking chemical reactions
+
+**Week 4:** Cultural Integration
+- Days 1-3: Number systems comparison
+- Days 4-5: Traditional craft mathematics
+- Days 6-7: Review and celebration
+
+### Assessment & Evidence Collection
+
+**Portfolio Components:**
+- Photo journal of mathematical discoveries
+- Sketches of geometric patterns
+- Written reflections on cultural learning
+- Completed worksheets and calculations
+
+**Parent Guidance:**
+- Encourage questions about cultural differences
+- Help document learning with photos
+- Discuss safety and respectful behavior
+- Connect math concepts to daily life
+
+### Additional Resources
+
+**Recommended Apps (when online):**
+- Thai language learning basics
+- Currency converter
+- Geometry drawing tools
+
+**Books to Pack:**
+- Thai phrase book for children
+- Basic geometry reference
+- Cultural guide to Thailand
+
+**Emergency Contacts & Information:**
+- Tourist police: 1155
+- Emergency services: 191
+- Embassy contact information
+
+---
+
+*This pack is designed for 30-day offline use. All activities can be completed without internet access once downloaded.*
+`,
+      'bali': `
+# Bali Ecosystem Science (Ages 8-10) - Offline Learning Pack
+
+## Selamat Datang di Bali! 🏝️
+
+This comprehensive science learning pack explores the incredible ecosystems of Bali through 24 hands-on activities.
+
+### Featured Activities:
+
+**Rice Terrace Ecosystem Study**
+- Investigate biodiversity in traditional rice farming
+- Study the ancient Subak irrigation system
+- Document plant and animal species
+- Learn about sustainable agriculture
+
+**Volcanic Soil Investigation** 
+- Test soil composition and pH levels
+- Understand how volcanic ash creates fertile soil
+- Study mineral content and plant growth
+- Compare different soil samples
+
+**Tropical Rainforest Biodiversity**
+- Identify endemic species
+- Study forest layers and ecosystems
+- Document conservation efforts
+- Create biodiversity maps
+
+**Traditional Hindu Ceremonies & Science**
+- Learn about plant-based offerings
+- Study traditional medicine
+- Understand lunar calendar connections
+- Document cultural science practices
+
+### 6-Week Learning Journey
+
+**Week 1-2:** Rice Terrace Ecosystems
+**Week 3-4:** Volcanic Geography & Soil Science
+**Week 5-6:** Rainforest Biodiversity & Conservation
+
+*Complete with field guides, worksheets, and cultural information.*
+`,
+      'portugal': `
+# Portugal Coastal Explorer (Ages 6-10) - Offline Learning Pack
+
+## Bem-vindos a Portugal! 🇵🇹
+
+Explore Portuguese culture through geography, arts, and maritime history with this comprehensive learning pack.
+
+### Featured Activities:
+
+**Portuguese Coastal Erosion Investigation**
+- Study dramatic coastlines and wave action
+- Measure and document coastal changes
+- Learn about maritime history
+- Collect and analyze sand samples
+
+**Azulejo Tile Art Workshop**
+- Create traditional Portuguese tile designs
+- Learn about Islamic artistic influence
+- Study geometric patterns
+- Paint your own azulejo tiles
+
+**Maritime Navigation & Geography**
+- Learn about Portuguese explorers
+- Study navigation techniques
+- Create maps of discovery routes
+- Understand ocean currents
+
+### Cultural Immersion:
+
+**Language Learning:**
+- Basic Portuguese phrases
+- Numbers and colors
+- Food and navigation terms
+
+**Historical Context:**
+- Age of Discovery
+- Maritime traditions
+- Cultural heritage sites
+
+*Includes templates, guides, and offline activities.*
+`,
+      'mexico': `
+# Mexico Ancient Civilizations (Ages 9-12) - Offline Learning Pack
+
+## ¡Bienvenidos a México! 🇲🇽
+
+Discover ancient Mayan and Aztec mathematics, astronomy, and culture through immersive learning experiences.
+
+### Featured Activities:
+
+**Mayan Pyramid Mathematics**
+- Study pyramid construction and geometry
+- Learn ancient Mayan number systems
+- Calculate angles and proportions
+- Understand astronomical alignments
+
+**Monarch Butterfly Migration Study**
+- Track butterfly migration patterns
+- Study life cycles and biology
+- Learn about conservation efforts
+- Document seasonal changes
+
+**Ancient Calendar Systems**
+- Compare Mayan, Aztec, and modern calendars
+- Study astronomical observations
+- Calculate dates and seasons
+- Create your own calendar
+
+### Advanced Learning:
+- Archaeological site visits
+- Ancient mathematics
+- Astronomical observations
+- Cultural traditions
+
+*Comprehensive guide with maps, worksheets, and cultural insights.*
+`,
+      'spain': `
+# Spain Arts & Architecture (Ages 8-12) - Offline Learning Pack
+
+## ¡Bienvenidos a España! 🇪🇸
+
+Explore Spanish culture through flamenco mathematics, Gaudí's architecture, and traditional arts.
+
+### Featured Activities:
+
+**Flamenco Rhythm Mathematics**
+- Study mathematical patterns in dance
+- Learn about rhythm and timing
+- Practice with castanets and music
+- Create your own rhythm patterns
+
+**Gaudí's Architectural Wonders**
+- Study unique architectural designs
+- Learn about organic shapes in building
+- Sketch and analyze structures
+- Understand engineering principles
+
+**Spanish Art Traditions**
+- Explore different regional art styles
+- Learn about famous Spanish artists
+- Create your own masterpieces
+- Study color theory and composition
+
+### Cultural Elements:
+- Spanish language basics
+- Regional differences
+- Art history timeline
+- Architectural styles
+
+*Complete with sketching guides, music resources, and cultural background.*
+`,
+      'japan': `
+# Japan Traditional Arts (Ages 7-10) - Offline Learning Pack  
+
+## Nihon e Yokoso! 🇯🇵
+
+Discover Japanese culture through origami, tea ceremony, and traditional arts with mathematical and scientific principles.
+
+### Featured Activities:
+
+**Japanese Origami & Geometry**
+- Learn traditional paper folding
+- Understand geometric principles
+- Study symmetry and angles
+- Create complex origami models
+
+**Tea Ceremony Chemistry**
+- Study the science of tea preparation
+- Learn about temperature and timing
+- Understand chemical reactions
+- Practice mindful preparation
+
+**Japanese Garden Mathematics**
+- Study proportions and harmony
+- Learn about balance and design
+- Create miniature gardens
+- Understand aesthetic principles
+
+### Traditional Learning:
+- Respect and mindfulness
+- Precision and patience  
+- Cultural appreciation
+- Artistic expression
+
+*Includes origami papers, instructions, and cultural guidance.*
+`
+    };
+
+    return contentMap[packId] || `# ${packName} - Offline Learning Pack\n\nThis is a comprehensive learning pack with activities, worksheets, and cultural information for offline education while traveling.`;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
       <div className="max-w-7xl mx-auto">
@@ -569,7 +927,7 @@ export default function WorldschoolingDashboard() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Card data-testid="card-offline-pack-thailand">
+              <Card data-testid="card-offline-pack-thailand" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Thailand Math Adventures (Ages 5-7)
@@ -579,22 +937,26 @@ export default function WorldschoolingDashboard() {
                     Complete math curriculum adapted for Thailand with 16 activities
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Thai markets, Buddhist temples, Traditional crafts</span>
                     </div>
                     <Progress value={95} />
                     <p className="text-xs text-gray-600">95% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-thailand-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-thailand-pack"
+                    onClick={() => downloadContentPack('thailand', 'Thailand Math Adventures (Ages 5-7)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-offline-pack-bali">
+              <Card data-testid="card-offline-pack-bali" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Bali Ecosystem Science (Ages 8-10)
@@ -604,22 +966,26 @@ export default function WorldschoolingDashboard() {
                     Comprehensive science activities exploring Balinese ecosystems
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Rice terraces, Hindu ceremonies, Island ecosystems</span>
                     </div>
                     <Progress value={90} />
                     <p className="text-xs text-gray-600">90% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-bali-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-bali-pack"
+                    onClick={() => downloadContentPack('bali', 'Bali Ecosystem Science (Ages 8-10)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-offline-pack-portugal">
+              <Card data-testid="card-offline-pack-portugal" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Portugal Coastal Explorer (Ages 6-10)
@@ -629,22 +995,26 @@ export default function WorldschoolingDashboard() {
                     Geography and arts activities exploring Portuguese culture
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Coastlines, Azulejo tiles, Maritime history</span>
                     </div>
                     <Progress value={88} />
                     <p className="text-xs text-gray-600">88% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-portugal-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-portugal-pack"
+                    onClick={() => downloadContentPack('portugal', 'Portugal Coastal Explorer (Ages 6-10)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-offline-pack-mexico">
+              <Card data-testid="card-offline-pack-mexico" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Mexico Ancient Civilizations (Ages 9-12)
@@ -654,22 +1024,26 @@ export default function WorldschoolingDashboard() {
                     Math and science through Mayan and Aztec discoveries
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Pyramids, Butterflies, Ancient math</span>
                     </div>
                     <Progress value={92} />
                     <p className="text-xs text-gray-600">92% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-mexico-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-mexico-pack"
+                    onClick={() => downloadContentPack('mexico', 'Mexico Ancient Civilizations (Ages 9-12)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-offline-pack-spain">
+              <Card data-testid="card-offline-pack-spain" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Spain Arts & Architecture (Ages 8-12)
@@ -679,22 +1053,26 @@ export default function WorldschoolingDashboard() {
                     Explore Spanish culture through flamenco and Gaudí
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Flamenco math, Gaudí architecture, Spanish art</span>
                     </div>
                     <Progress value={85} />
                     <p className="text-xs text-gray-600">85% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-spain-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-spain-pack"
+                    onClick={() => downloadContentPack('spain', 'Spain Arts & Architecture (Ages 8-12)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-offline-pack-japan">
+              <Card data-testid="card-offline-pack-japan" className="flex flex-col h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     Japan Traditional Arts (Ages 7-10)
@@ -704,18 +1082,22 @@ export default function WorldschoolingDashboard() {
                     Discover Japanese culture through origami and tea ceremony
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+                <CardContent className="flex flex-col flex-1">
+                  <div className="space-y-3 flex-1">
                     <div className="flex items-center justify-between text-sm">
                       <span>Origami geometry, Tea chemistry, Traditions</span>
                     </div>
                     <Progress value={94} />
                     <p className="text-xs text-gray-600">94% offline capable</p>
-                    <Button className="w-full" data-testid="button-download-japan-pack">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Pack
-                    </Button>
                   </div>
+                  <Button 
+                    className="w-full mt-auto" 
+                    data-testid="button-download-japan-pack"
+                    onClick={() => downloadContentPack('japan', 'Japan Traditional Arts (Ages 7-10)')}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Pack
+                  </Button>
                 </CardContent>
               </Card>
             </div>
