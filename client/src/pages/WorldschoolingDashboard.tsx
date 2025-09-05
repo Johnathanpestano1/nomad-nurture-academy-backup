@@ -364,7 +364,7 @@ export default function WorldschoolingDashboard() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredActivities.length > 0 ? filteredActivities.map((activity) => (
-                <Card key={activity.id} className="hover:shadow-lg transition-shadow" data-testid={`card-activity-${activity.id}`}>
+                <Card key={activity.id} className="hover:shadow-lg transition-shadow flex flex-col h-full" data-testid={`card-activity-${activity.id}`}>
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -379,7 +379,7 @@ export default function WorldschoolingDashboard() {
                     </div>
                   </CardHeader>
                   
-                  <CardContent className="pt-0">
+                  <CardContent className="pt-0 flex flex-col flex-1">
                     <div className="flex flex-wrap gap-2 mb-4">
                       <Badge variant="secondary" data-testid={`badge-subject-${activity.subject}`}>
                         {activity.subject}
@@ -404,7 +404,7 @@ export default function WorldschoolingDashboard() {
                       </Badge>
                     </div>
 
-                    <div className="mb-4">
+                    <div className="mb-4 flex-1">
                       <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Materials needed:</p>
                       <div className="flex flex-wrap gap-1">
                         {activity.materials.slice(0, 3).map((material, idx) => (
@@ -420,7 +420,7 @@ export default function WorldschoolingDashboard() {
                       </div>
                     </div>
 
-                    <Button className="w-full" data-testid={`button-start-activity-${activity.id}`}>
+                    <Button className="w-full mt-auto" data-testid={`button-start-activity-${activity.id}`}>
                       Start Adventure
                     </Button>
                   </CardContent>
