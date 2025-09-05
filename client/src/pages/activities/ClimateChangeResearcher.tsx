@@ -174,57 +174,51 @@ export default function ClimateChangeResearcher() {
   const speakText = async (text: string) => {
     if (!soundEnabled || isSpeaking) return;
     
-    // Stop any current audio
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    }
-    
     try {
       setIsSpeaking(true);
-      const response = await fetch('/api/voice/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text,
-          ageGroup: '8-12',
-          personality: 'encouraging',
-          speed: 0.95,
-          voice: 'onyx'
-        })
-      });
       
-      if (response.ok) {
-        const audioBuffer = await response.arrayBuffer();
-        const audio = new Audio();
-        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-        
-        setCurrentAudio(audio);
-        
-        audio.onended = () => {
-          setIsSpeaking(false);
-          setCurrentAudio(null);
-        };
-        
-        await audio.play();
-      } else {
-        console.log('TTS service unavailable');
-        // Fallback: Show visual message when TTS fails
-        toast({
-          title: "🔊 Mya says:",
-          description: text,
-          duration: 4000,
-        });
-        setIsSpeaking(false);
-      }
-    } catch (error) {
-      console.error('TTS error:', error);
-      // Fallback: Show visual message when TTS fails
+      // Always show visual feedback immediately
       toast({
         title: "🔊 Mya says:",
         description: text,
-        duration: 4000,
+        duration: 5000,
       });
+      
+      // Try browser-based speech first (immediate)
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+        utterance.volume = 0.8;
+        
+        // Use a professional voice if available
+        const voices = speechSynthesis.getVoices();
+        const professionalVoice = voices.find(voice => 
+          voice.name.toLowerCase().includes('female') || 
+          voice.name.toLowerCase().includes('woman') ||
+          voice.name.toLowerCase().includes('aria') ||
+          voice.name.toLowerCase().includes('eva')
+        );
+        if (professionalVoice) {
+          utterance.voice = professionalVoice;
+        }
+        
+        utterance.onend = () => {
+          setIsSpeaking(false);
+        };
+        
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+        };
+        
+        speechSynthesis.speak(utterance);
+        return;
+      }
+      
+      setIsSpeaking(false);
+      
+    } catch (error) {
+      console.error('Speech error:', error);
       setIsSpeaking(false);
     }
   };

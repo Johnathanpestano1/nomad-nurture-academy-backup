@@ -159,57 +159,51 @@ export default function AfricanPatternExplorer() {
   const speakText = async (text: string) => {
     if (!soundEnabled || isSpeaking) return;
     
-    // Stop any current audio
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    }
-    
     try {
       setIsSpeaking(true);
-      const response = await fetch('/api/voice/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text,
-          ageGroup: '5-7',
-          personality: 'energetic',
-          speed: 0.9,
-          voice: 'nova'
-        })
-      });
       
-      if (response.ok) {
-        const audioBuffer = await response.arrayBuffer();
-        const audio = new Audio();
-        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-        
-        setCurrentAudio(audio);
-        
-        audio.onended = () => {
-          setIsSpeaking(false);
-          setCurrentAudio(null);
-        };
-        
-        await audio.play();
-      } else {
-        console.log('TTS service unavailable');
-        // Fallback: Show visual message when TTS fails
-        toast({
-          title: "🔊 Mya says:",
-          description: text,
-          duration: 4000,
-        });
-        setIsSpeaking(false);
-      }
-    } catch (error) {
-      console.error('TTS error:', error);
-      // Fallback: Show visual message when TTS fails
+      // Always show visual feedback immediately
       toast({
         title: "🔊 Mya says:",
         description: text,
-        duration: 4000,
+        duration: 5000,
       });
+      
+      // Try browser-based speech first (immediate)
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1.1;
+        utterance.volume = 0.8;
+        
+        // Use a child-friendly voice if available
+        const voices = speechSynthesis.getVoices();
+        const energeticVoice = voices.find(voice => 
+          voice.name.toLowerCase().includes('female') || 
+          voice.name.toLowerCase().includes('woman') ||
+          voice.name.toLowerCase().includes('zira') ||
+          voice.name.toLowerCase().includes('hazel')
+        );
+        if (energeticVoice) {
+          utterance.voice = energeticVoice;
+        }
+        
+        utterance.onend = () => {
+          setIsSpeaking(false);
+        };
+        
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+        };
+        
+        speechSynthesis.speak(utterance);
+        return;
+      }
+      
+      setIsSpeaking(false);
+      
+    } catch (error) {
+      console.error('Speech error:', error);
       setIsSpeaking(false);
     }
   };

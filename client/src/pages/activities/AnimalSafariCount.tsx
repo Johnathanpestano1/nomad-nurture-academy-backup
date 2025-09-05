@@ -63,6 +63,15 @@ export default function AnimalSafariCount() {
       count: Math.floor(Math.random() * Math.min(currentLevel + 2, 5)) + 1
     }));
     setAnimals(newAnimals);
+    
+    // Initialize speech synthesis voices
+    if ('speechSynthesis' in window) {
+      speechSynthesis.getVoices();
+      // Ensure voices are loaded
+      speechSynthesis.onvoiceschanged = () => {
+        speechSynthesis.getVoices();
+      };
+    }
   }, [currentLevel]);
 
   useEffect(() => {
@@ -104,15 +113,49 @@ export default function AnimalSafariCount() {
   const speakText = async (text: string) => {
     if (!soundEnabled || isSpeaking) return;
     
-    // Stop any current audio
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    }
-    
     try {
       setIsSpeaking(true);
-      const response = await fetch('/api/voice/tts', {
+      
+      // Always show visual feedback immediately
+      toast({
+        title: "🔊 Mya says:",
+        description: text,
+        duration: 5000,
+      });
+      
+      // Try browser-based speech first (immediate)
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.8;
+        utterance.pitch = 1.2;
+        utterance.volume = 0.8;
+        
+        // Use a child-friendly voice if available
+        const voices = speechSynthesis.getVoices();
+        const femaleVoice = voices.find(voice => 
+          voice.name.toLowerCase().includes('female') || 
+          voice.name.toLowerCase().includes('woman') ||
+          voice.name.toLowerCase().includes('karen') ||
+          voice.name.toLowerCase().includes('alice')
+        );
+        if (femaleVoice) {
+          utterance.voice = femaleVoice;
+        }
+        
+        utterance.onend = () => {
+          setIsSpeaking(false);
+        };
+        
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+        };
+        
+        speechSynthesis.speak(utterance);
+        return;
+      }
+      
+      // Fallback to OpenAI TTS (but don't wait for it)
+      fetch('/api/voice/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -122,39 +165,26 @@ export default function AnimalSafariCount() {
           speed: 0.8,
           voice: 'shimmer'
         })
+      }).then(async response => {
+        if (response.ok) {
+          const audioBuffer = await response.arrayBuffer();
+          const audio = new Audio();
+          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
+          
+          audio.onended = () => {
+            setIsSpeaking(false);
+          };
+          
+          await audio.play();
+        } else {
+          setIsSpeaking(false);
+        }
+      }).catch(() => {
+        setIsSpeaking(false);
       });
       
-      if (response.ok) {
-        const audioBuffer = await response.arrayBuffer();
-        const audio = new Audio();
-        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-        
-        setCurrentAudio(audio);
-        
-        audio.onended = () => {
-          setIsSpeaking(false);
-          setCurrentAudio(null);
-        };
-        
-        await audio.play();
-      } else {
-        console.log('TTS service unavailable');
-        // Fallback: Show visual message when TTS fails
-        toast({
-          title: "🔊 Mya says:",
-          description: text,
-          duration: 4000,
-        });
-        setIsSpeaking(false);
-      }
     } catch (error) {
-      console.error('TTS error:', error);
-      // Fallback: Show visual message when TTS fails
-      toast({
-        title: "🔊 Mya says:",
-        description: text,
-        duration: 4000,
-      });
+      console.error('Speech error:', error);
       setIsSpeaking(false);
     }
   };
