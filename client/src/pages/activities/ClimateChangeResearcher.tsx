@@ -84,7 +84,7 @@ const researchChallenges: ResearchChallenge[] = [
     type: "data-analysis",
     title: "Temperature Trend Analysis",
     description: "Look at this climate data from the Arctic. What trend do you see?",
-    data: [climateDataSets[0]],
+    data: climateDataSets.slice(0, 3), // Show multiple data points for better analysis
     options: ["Temperature is rising", "Temperature is falling", "Temperature is stable"],
     correct: "Temperature is rising",
     explanation: "Arctic temperatures have been rising due to climate change, causing ice to melt."
@@ -487,24 +487,48 @@ export default function ClimateChangeResearcher() {
   const renderDataVisualization = (data: ClimateData[]) => {
     return (
       <div className="space-y-4">
-        {data.map((item, index) => (
-          <Card key={item.id} className="bg-blue-50">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-semibold">{item.location}</h4>
-                  <p className="text-sm text-gray-600">{item.year}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold">{item.temperature}°C</span>
-                  {item.trend === 'up' && <TrendingUp className="w-5 h-5 text-red-500" />}
-                  {item.trend === 'down' && <TrendingDown className="w-5 h-5 text-blue-500" />}
-                </div>
-              </div>
-              <p className="text-sm mt-2 text-gray-700">{item.fact}</p>
-            </CardContent>
-          </Card>
-        ))}
+        {/* Table Header */}
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="text-lg font-semibold mb-3 text-gray-800">Climate Data Analysis Table</h4>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-blue-100">
+                  <th className="border border-gray-300 p-3 text-left font-semibold">Location</th>
+                  <th className="border border-gray-300 p-3 text-left font-semibold">Year</th>
+                  <th className="border border-gray-300 p-3 text-left font-semibold">Temperature</th>
+                  <th className="border border-gray-300 p-3 text-left font-semibold">Trend</th>
+                  <th className="border border-gray-300 p-3 text-left font-semibold">Key Facts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((item, index) => (
+                  <tr key={item.id} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                    <td className="border border-gray-300 p-3 font-medium">{item.location}</td>
+                    <td className="border border-gray-300 p-3">{item.year}</td>
+                    <td className="border border-gray-300 p-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold">{item.temperature}°C</span>
+                        {item.trend === 'up' && <TrendingUp className="w-4 h-4 text-red-500" />}
+                        {item.trend === 'down' && <TrendingDown className="w-4 h-4 text-blue-500" />}
+                      </div>
+                    </td>
+                    <td className="border border-gray-300 p-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                        item.trend === 'up' ? 'bg-red-100 text-red-700' :
+                        item.trend === 'down' ? 'bg-blue-100 text-blue-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {item.trend === 'up' ? '↗ Rising' : item.trend === 'down' ? '↘ Falling' : '→ Stable'}
+                      </span>
+                    </td>
+                    <td className="border border-gray-300 p-3 text-sm">{item.fact}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     );
   };
