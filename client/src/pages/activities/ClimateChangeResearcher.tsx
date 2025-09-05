@@ -340,19 +340,47 @@ export default function ClimateChangeResearcher() {
 
   const readCurrentQuestion = () => {
     if (currentChallenge) {
-      const hints = [
-        `${childName}, ${currentChallenge.description} Look at the evidence carefully and choose your answer.`,
-        `Think like a scientist, ${childName}. What does the data tell you? Analyze it step by step.`,
-        `Use your critical thinking skills, ${childName}. Consider all the evidence before making your conclusion.`
-      ];
-      
-      const currentHint = Math.min(questionHints, hints.length - 1);
+      const questionText = `${childName}, here's your research challenge: ${currentChallenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer.`;
       
       // Show visual feedback immediately
       toast({
         title: "🔬 Research Challenge",
+        description: questionText,
+        duration: 4000,
+      });
+      
+      speakText(questionText);
+    }
+  };
+
+  const giveHint = () => {
+    if (currentChallenge) {
+      const researchHints = {
+        'data-analysis': [
+          `${childName}, look at the temperature trends in the data. Do you see if temperatures are going up or down over time?`,
+          `Think like a scientist, ${childName}. What story do these numbers tell about climate change?`,
+          `Look carefully at the evidence, ${childName}. The data shows clear patterns about our planet's temperature.`
+        ],
+        'fact-check': [
+          `${childName}, think about what you know about climate science. What does the evidence say about this claim?`,
+          `Use your critical thinking, ${childName}. Does this statement match what scientists have observed?`,
+          `Consider the scientific evidence, ${childName}. What do climate researchers tell us about this topic?`
+        ],
+        'solution-design': [
+          `${childName}, think about solutions that could really help our planet. What actions make the biggest difference?`,
+          `Consider practical solutions, ${childName}. What can people and governments do to fight climate change?`,
+          `Think about effective climate action, ${childName}. Which solution would have the most positive impact?`
+        ]
+      };
+      
+      const hints = researchHints[currentChallenge.type] || researchHints['data-analysis'];
+      const currentHint = Math.min(questionHints, hints.length - 1);
+      
+      // Show visual feedback immediately
+      toast({
+        title: "💡 Research Hint",
         description: hints[currentHint],
-        duration: 3000,
+        duration: 4000,
       });
       
       speakText(hints[currentHint]);
@@ -598,19 +626,17 @@ export default function ClimateChangeResearcher() {
                         <SkipForward className="w-5 h-5" />
                         🟠 Skip Challenge
                       </Button>
-                      {questionHints > 0 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={readCurrentQuestion}
-                          disabled={isSpeaking}
-                          className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
-                          data-testid="button-hint"
-                        >
-                          <Lightbulb className="w-5 h-5" />
-                          🟡 Get Hint
-                        </Button>
-                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={giveHint}
+                        disabled={isSpeaking}
+                        className="flex items-center gap-2 bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-800 font-semibold px-4 py-2"
+                        data-testid="button-hint"
+                      >
+                        <Lightbulb className="w-5 h-5" />
+                        🟡 Research Hint
+                      </Button>
                     </div>
 
                     {/* Answer Options */}
