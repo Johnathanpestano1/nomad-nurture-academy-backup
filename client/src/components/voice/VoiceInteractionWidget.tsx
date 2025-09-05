@@ -167,6 +167,8 @@ export default function VoiceInteractionWidget({
 
   const processAudio = async (audioBlob: Blob) => {
     try {
+      setVisualFeedback('processing');
+      
       const formData = new FormData();
       formData.append('audio', audioBlob);
       formData.append('language', 'en-US');
@@ -206,16 +208,29 @@ export default function VoiceInteractionWidget({
           title: getAgeAppropriateSuccessMessage(),
           description: `I heard: "${result.transcript}"`,
         });
+        
+        // Auto-stop listening after getting transcript
+        setIsListening(false);
+        setVisualFeedback('idle');
+      } else {
+        // Handle no transcript case
+        setIsListening(false);
+        setVisualFeedback('idle');
+        toast({
+          title: "Please try again",
+          description: "I couldn't hear you clearly. Try speaking louder!",
+          variant: "destructive"
+        });
       }
     } catch (error) {
       console.error('Speech processing failed:', error);
+      setIsListening(false);
+      setVisualFeedback('idle');
       toast({
         title: "Speech Error",
         description: "Sorry, I couldn't understand that. Try again!",
         variant: "destructive"
       });
-    } finally {
-      setVisualFeedback('idle');
     }
   };
 

@@ -291,6 +291,11 @@ export default function AnimalSafariCount() {
       // Comprehensive automatic introduction and first question  
       setTimeout(() => {
         speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Shimmer, your playful safari guide! In this fun game, you'll count adorable safari animals and learn their amazing sounds. Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
+        
+        // Then automatically ask about first animal after instructions
+        setTimeout(() => {
+          speakText(`${childName}, I see some amazing animals waiting for you! Try clicking on any animal to start counting. Which safari animal would you like to meet first?`);
+        }, 15000);
       }, 500);
     }
   };

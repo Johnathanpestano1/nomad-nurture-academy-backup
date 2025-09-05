@@ -151,8 +151,20 @@ export default function AfricanPatternExplorer() {
     // Automatic question reading for new challenges
     if (!showNameInput && childName) {
       setTimeout(() => {
-        speakText(`${childName}, look at this beautiful ${pattern.name} pattern from ${pattern.culture} culture! Each shape has a special meaning. Study the sequence carefully and tell me - what comes next in this amazing pattern?`);
-      }, 500);
+        let fullQuestionText = `${childName}, look at this beautiful ${pattern.name} pattern from ${pattern.culture} culture! Each shape has a special meaning. Study the sequence carefully and tell me - what comes next in this amazing pattern?`;
+        
+        // Add the multiple choice options with A, B, C format
+        if (newChallenge.options && newChallenge.options.length > 0) {
+          fullQuestionText += ` Your options are: `;
+          newChallenge.options.forEach((option, index) => {
+            const letter = String.fromCharCode(65 + index); // A, B, C, D...
+            fullQuestionText += `${letter}: ${option}. `;
+          });
+        }
+        
+        fullQuestionText += ` What do you think comes next?`;
+        speakText(fullQuestionText);
+      }, 1000);
     }
   };
 
@@ -310,31 +322,48 @@ export default function AfricanPatternExplorer() {
         // Then ask about first pattern after instructions
         setTimeout(() => {
           if (currentChallenge) {
-            speakText(`Let's start with your first pattern! This is a ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. Look carefully at the sequence and tell me: what shape comes next in this beautiful pattern?`);
+            let fullQuestionText = `Let's start with your first pattern! This is a ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. Look carefully at the sequence and tell me: what shape comes next in this beautiful pattern?`;
+            
+            // Add the multiple choice options with A, B, C format
+            if (currentChallenge.options && currentChallenge.options.length > 0) {
+              fullQuestionText += ` Your options are: `;
+              currentChallenge.options.forEach((option, index) => {
+                const letter = String.fromCharCode(65 + index); // A, B, C, D...
+                fullQuestionText += `${letter}: ${option}. `;
+              });
+            }
+            
+            fullQuestionText += ` What do you think comes next?`;
+            speakText(fullQuestionText);
           }
-        }, 12000);
+        }, 15000);
       }, 500);
     }
   };
 
   const readCurrentQuestion = () => {
     if (currentChallenge) {
-      const hints = [
-        `${childName}, look at this ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. What comes next in the sequence?`,
-        `Study the pattern carefully, ${childName}. Look at how the shapes repeat and find what should come next!`,
-        `Each shape follows a pattern, ${childName}. Count the shapes and see if you can predict what comes next in the sequence!`
-      ];
+      let fullQuestionText = `${childName}, look at this ${currentChallenge.pattern.name} pattern from ${currentChallenge.pattern.culture} culture. What comes next in the sequence?`;
       
-      const currentHint = Math.min(questionHints, hints.length - 1);
+      // Add the multiple choice options with A, B, C format
+      if (currentChallenge.options && currentChallenge.options.length > 0) {
+        fullQuestionText += ` Your options are: `;
+        currentChallenge.options.forEach((option, index) => {
+          const letter = String.fromCharCode(65 + index); // A, B, C, D...
+          fullQuestionText += `${letter}: ${option}. `;
+        });
+      }
+      
+      fullQuestionText += ` What do you think comes next?`;
       
       // Show visual feedback immediately
       toast({
         title: `${currentChallenge.pattern.name} Pattern`,
-        description: hints[currentHint],
-        duration: 3000,
+        description: fullQuestionText,
+        duration: 5000,
       });
       
-      speakText(hints[currentHint]);
+      speakText(fullQuestionText);
       setQuestionHints(prev => prev + 1);
     }
   };
