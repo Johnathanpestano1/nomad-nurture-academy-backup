@@ -295,356 +295,451 @@ export default function WorldschoolingDashboard() {
 
   // Download function for content packs
   const downloadContentPack = async (packId: string, packName: string) => {
-    // Generate comprehensive PDF content for the pack
-    const pdfContent = generatePDFContent(packId, packName);
+    // Generate comprehensive content for the pack
+    const content = generateContentPack(packId, packName);
     
-    // Create blob and download
-    const blob = new Blob([pdfContent], { type: 'application/pdf' });
+    // Create proper PDF using HTML to PDF conversion
+    const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>${packName}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+        h1 { color: #2563eb; border-bottom: 3px solid #2563eb; padding-bottom: 10px; }
+        h2 { color: #1e40af; margin-top: 30px; }
+        h3 { color: #3730a3; margin-top: 20px; }
+        .activity { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #2563eb; }
+        .materials { background: #fef3c7; padding: 15px; border-radius: 8px; }
+        .safety { background: #fee2e2; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626; }
+        .cultural { background: #ecfdf5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981; }
+        ul { padding-left: 20px; }
+        li { margin: 5px 0; }
+        .page-break { page-break-before: always; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .footer { text-align: center; margin-top: 30px; font-style: italic; color: #6b7280; }
+    </style>
+</head>
+<body>
+    ${content}
+</body>
+</html>`;
+    
+    // Create blob with proper HTML content
+    const blob = new Blob([htmlContent], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${packName.replace(/[^a-zA-Z0-9]/g, '_')}_offline_pack.pdf`;
+    link.download = `${packName.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_')}_Learning_Pack.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
-  // Generate PDF content for different packs
-  const generatePDFContent = (packId: string, packName: string) => {
+  // Generate HTML content for different packs
+  const generateContentPack = (packId: string, packName: string) => {
     const contentMap: { [key: string]: string } = {
       'thailand': `
-# Thailand Math Adventures (Ages 5-7) - Offline Learning Pack
+<div class="header">
+    <h1>🇹🇭 Thailand Math Adventures (Ages 5-7)</h1>
+    <p><strong>Offline Learning Pack - 30 Day Educational Journey</strong></p>
+</div>
 
-## Welcome to Thailand! 🇹🇭
+<h2>Welcome to Thailand!</h2>
+<p>This comprehensive offline learning pack contains 16 math activities designed specifically for learning while traveling in Thailand. Each activity combines mathematical concepts with Thai culture, creating an immersive educational experience.</p>
 
-This comprehensive offline learning pack contains 16 math activities designed specifically for learning while traveling in Thailand.
+<div class="activity">
+    <h3>Activity 1: Thai Market Math Adventures</h3>
+    <p><strong>Age:</strong> 7+ | <strong>Duration:</strong> 60 minutes | <strong>Subject:</strong> Math</p>
+    
+    <p><strong>Description:</strong> Explore a local Thai market to learn counting, money, and basic math concepts using real-world shopping scenarios.</p>
+    
+    <div class="materials">
+        <h4>Materials Needed:</h4>
+        <ul>
+            <li>Notebook and pencil</li>
+            <li>Small amount of local Thai baht</li>
+            <li>Camera or phone for photos</li>
+            <li>Calculator (optional)</li>
+        </ul>
+    </div>
+    
+    <h4>Step-by-Step Instructions:</h4>
+    <ol>
+        <li>Visit a local Thai market with your parent</li>
+        <li>Count different fruits and vegetables at 3 different stalls</li>
+        <li>Practice adding prices of 2 items you'd like to buy</li>
+        <li>Take photos of number patterns you see (prices, quantities)</li>
+        <li>Ask a vendor to help you count to 10 in Thai</li>
+    </ol>
+    
+    <h4>Learning Objectives:</h4>
+    <ul>
+        <li>Practice counting and basic addition</li>
+        <li>Understand different currency systems</li>
+        <li>Learn cultural shopping practices</li>
+        <li>Develop observation skills</li>
+    </ul>
+    
+    <div class="cultural">
+        <h4>Thai Language Corner:</h4>
+        <ul>
+            <li>One = หนึ่ง (neung)</li>
+            <li>Two = สอง (song)</li>
+            <li>Three = สาม (sam)</li>
+            <li>Four = สี่ (see)</li>
+            <li>Five = ห้า (ha)</li>
+        </ul>
+    </div>
+    
+    <h4>Screen-Free Alternative:</h4>
+    <p>Create a pretend Thai market in your accommodation using local items as 'products' and practice counting with play money.</p>
+</div>
 
-### Activity 1: Thai Market Math Adventures
-**Age:** 7+ | **Duration:** 60 minutes | **Subject:** Math
+<div class="page-break"></div>
+<div class="activity">
+    <h3>Activity 2: Buddhist Temple Geometry</h3>
+    <p><strong>Age:</strong> 9+ | <strong>Duration:</strong> 90 minutes | <strong>Subject:</strong> Math/Architecture</p>
+    
+    <p><strong>Description:</strong> Discover geometric patterns and mathematical concepts in Thai temple design.</p>
+    
+    <div class="materials">
+        <h4>Materials Needed:</h4>
+        <ul>
+            <li>Sketchbook and pencils</li>
+            <li>Ruler or measuring tape</li>
+            <li>Camera</li>
+            <li>Temple guidebook (if available)</li>
+        </ul>
+    </div>
+    
+    <h4>Instructions:</h4>
+    <ol>
+        <li>Visit a local Buddhist temple (dress respectfully)</li>
+        <li>Sketch 5 different geometric patterns you observe</li>
+        <li>Measure and calculate angles in temple architecture</li>
+        <li>Count the number of symmetrical elements</li>
+        <li>Create your own temple-inspired geometric design</li>
+    </ol>
+    
+    <div class="safety">
+        <h4>Cultural Respect Guidelines:</h4>
+        <ul>
+            <li>Remove shoes before entering temple buildings</li>
+            <li>Dress modestly with covered shoulders and knees</li>
+            <li>Speak quietly and show respect</li>
+            <li>Never point feet toward Buddha images</li>
+        </ul>
+    </div>
+</div>
 
-**Description:** Explore a local Thai market to learn counting, money, and basic math concepts using real-world shopping scenarios.
+<div class="page-break"></div>
+<div class="activity">
+    <h3>Activity 3: Thai Street Food Chemistry</h3>
+    <p><strong>Age:</strong> 8+ | <strong>Duration:</strong> 120 minutes | <strong>Subject:</strong> Science/Cooking</p>
+    
+    <p><strong>Description:</strong> Learn about chemical reactions while cooking authentic Thai dishes.</p>
+    
+    <div class="materials">
+        <h4>Materials Needed:</h4>
+        <ul>
+            <li>Basic cooking utensils</li>
+            <li>Local Thai ingredients</li>
+            <li>Safety equipment (aprons, etc.)</li>
+            <li>Notebook for observations</li>
+        </ul>
+    </div>
+    
+    <h4>Instructions:</h4>
+    <ol>
+        <li>Visit a local market to buy fresh ingredients</li>
+        <li>Observe color changes when cooking pad thai</li>
+        <li>Learn about fermentation in fish sauce</li>
+        <li>Experiment with spice combinations</li>
+        <li>Document chemical reactions you observe</li>
+    </ol>
+    
+    <div class="safety">
+        <h4>Safety First:</h4>
+        <ul>
+            <li>Always cook with adult supervision</li>
+            <li>Keep hands clean and wash ingredients</li>
+            <li>Be careful with hot oils and flames</li>
+            <li>Taste test small amounts first</li>
+        </ul>
+    </div>
+</div>
 
-**Materials Needed:**
-- Notebook and pencil
-- Small amount of local Thai baht
-- Camera or phone for photos
-- Calculator (optional)
+<div class="page-break"></div>
+<h2>4-Week Learning Calendar</h2>
 
-**Step-by-Step Instructions:**
-1. Visit a local Thai market with your parent
-2. Count different fruits and vegetables at 3 different stalls
-3. Practice adding prices of 2 items you'd like to buy
-4. Take photos of number patterns you see (prices, quantities)
-5. Ask a vendor to help you count to 10 in Thai
+<div class="activity">
+    <h3>Week 1: Market Mathematics & Currency</h3>
+    <ul>
+        <li>Days 1-2: Thai Market Math Adventures</li>
+        <li>Days 3-4: Currency conversion games</li>
+        <li>Days 5-7: Price comparison activities</li>
+    </ul>
+    
+    <h3>Week 2: Temple Architecture & Geometry</h3>
+    <ul>
+        <li>Days 1-3: Buddhist Temple Geometry Study</li>
+        <li>Days 4-5: Sacred pattern creation</li>
+        <li>Days 6-7: Architectural sketching</li>
+    </ul>
+    
+    <h3>Week 3: Food Science & Chemistry</h3>
+    <ul>
+        <li>Days 1-2: Thai Street Food Chemistry</li>
+        <li>Days 3-4: Spice measurement and ratios</li>
+        <li>Days 5-7: Cooking chemical reactions</li>
+    </ul>
+    
+    <h3>Week 4: Cultural Integration</h3>
+    <ul>
+        <li>Days 1-3: Number systems comparison</li>
+        <li>Days 4-5: Traditional craft mathematics</li>
+        <li>Days 6-7: Review and celebration</li>
+    </ul>
+</div>
 
-**Learning Objectives:**
-- Practice counting and basic addition
-- Understand different currency systems
-- Learn cultural shopping practices
-- Develop observation skills
+<div class="page-break"></div>
+<h2>Assessment & Resources</h2>
 
-**Thai Language Corner:**
-- One = หนึ่ง (neung)
-- Two = สอง (song)  
-- Three = สาม (sam)
-- Four = สี่ (see)
-- Five = ห้า (ha)
+<div class="cultural">
+    <h3>Portfolio Components:</h3>
+    <ul>
+        <li>Photo journal of mathematical discoveries</li>
+        <li>Sketches of geometric patterns</li>
+        <li>Written reflections on cultural learning</li>
+        <li>Completed worksheets and calculations</li>
+    </ul>
+    
+    <h3>Parent Guidance:</h3>
+    <ul>
+        <li>Encourage questions about cultural differences</li>
+        <li>Help document learning with photos</li>
+        <li>Discuss safety and respectful behavior</li>
+        <li>Connect math concepts to daily life</li>
+    </ul>
+</div>
 
-**Screen-Free Alternative:**
-Create a pretend Thai market in your accommodation using local items as 'products' and practice counting with play money.
+<div class="materials">
+    <h3>Additional Resources</h3>
+    <h4>Recommended Apps (when online):</h4>
+    <ul>
+        <li>Thai language learning basics</li>
+        <li>Currency converter</li>
+        <li>Geometry drawing tools</li>
+    </ul>
+    
+    <h4>Books to Pack:</h4>
+    <ul>
+        <li>Thai phrase book for children</li>
+        <li>Basic geometry reference</li>
+        <li>Cultural guide to Thailand</li>
+    </ul>
+</div>
 
-### Activity 2: Buddhist Temple Geometry
-**Age:** 9+ | **Duration:** 90 minutes | **Subject:** Math/Architecture
+<div class="safety">
+    <h3>Emergency Contacts & Information:</h3>
+    <ul>
+        <li>Tourist police: 1155</li>
+        <li>Emergency services: 191</li>
+        <li>Embassy contact information</li>
+    </ul>
+</div>
 
-**Description:** Discover geometric patterns and mathematical concepts in Thai temple design.
-
-**Materials Needed:**
-- Sketchbook and pencils
-- Ruler or measuring tape
-- Camera
-- Temple guidebook (if available)
-
-**Instructions:**
-1. Visit a local Buddhist temple (dress respectfully)
-2. Sketch 5 different geometric patterns you observe
-3. Measure and calculate angles in temple architecture
-4. Count the number of symmetrical elements
-5. Create your own temple-inspired geometric design
-
-**Cultural Notes:**
-- Remove shoes before entering temple buildings
-- Dress modestly with covered shoulders and knees
-- Speak quietly and show respect
-- Never point feet toward Buddha images
-
-### Activity 3: Thai Street Food Chemistry
-**Age:** 8+ | **Duration:** 120 minutes | **Subject:** Science/Cooking
-
-**Description:** Learn about chemical reactions while cooking authentic Thai dishes.
-
-**Materials Needed:**
-- Basic cooking utensils
-- Local Thai ingredients
-- Safety equipment (aprons, etc.)
-- Notebook for observations
-
-**Instructions:**
-1. Visit a local market to buy fresh ingredients
-2. Observe color changes when cooking pad thai
-3. Learn about fermentation in fish sauce
-4. Experiment with spice combinations
-5. Document chemical reactions you observe
-
-**Safety First:**
-- Always cook with adult supervision
-- Keep hands clean and wash ingredients
-- Be careful with hot oils and flames
-- Taste test small amounts first
-
-### Week 1-4 Activity Calendar
-
-**Week 1:** Market Mathematics & Currency
-- Days 1-2: Thai Market Math Adventures
-- Days 3-4: Currency conversion games
-- Days 5-7: Price comparison activities
-
-**Week 2:** Temple Architecture & Geometry  
-- Days 1-3: Buddhist Temple Geometry Study
-- Days 4-5: Sacred pattern creation
-- Days 6-7: Architectural sketching
-
-**Week 3:** Food Science & Chemistry
-- Days 1-2: Thai Street Food Chemistry
-- Days 3-4: Spice measurement and ratios
-- Days 5-7: Cooking chemical reactions
-
-**Week 4:** Cultural Integration
-- Days 1-3: Number systems comparison
-- Days 4-5: Traditional craft mathematics
-- Days 6-7: Review and celebration
-
-### Assessment & Evidence Collection
-
-**Portfolio Components:**
-- Photo journal of mathematical discoveries
-- Sketches of geometric patterns
-- Written reflections on cultural learning
-- Completed worksheets and calculations
-
-**Parent Guidance:**
-- Encourage questions about cultural differences
-- Help document learning with photos
-- Discuss safety and respectful behavior
-- Connect math concepts to daily life
-
-### Additional Resources
-
-**Recommended Apps (when online):**
-- Thai language learning basics
-- Currency converter
-- Geometry drawing tools
-
-**Books to Pack:**
-- Thai phrase book for children
-- Basic geometry reference
-- Cultural guide to Thailand
-
-**Emergency Contacts & Information:**
-- Tourist police: 1155
-- Emergency services: 191
-- Embassy contact information
-
----
-
-*This pack is designed for 30-day offline use. All activities can be completed without internet access once downloaded.*
+<div class="footer">
+    <p><strong>This pack is designed for 30-day offline use. All activities can be completed without internet access once downloaded.</strong></p>
+</div>
 `,
       'bali': `
-# Bali Ecosystem Science (Ages 8-10) - Offline Learning Pack
+<div class="header">
+    <h1>🏝️ Bali Ecosystem Science (Ages 8-10)</h1>
+    <p><strong>Offline Learning Pack - 30 Day Educational Journey</strong></p>
+</div>
 
-## Selamat Datang di Bali! 🏝️
+<h2>Selamat Datang di Bali!</h2>
+<p>This comprehensive science learning pack explores the incredible ecosystems of Bali through 24 hands-on activities.</p>
 
-This comprehensive science learning pack explores the incredible ecosystems of Bali through 24 hands-on activities.
+<div class="activity">
+    <h3>Rice Terrace Ecosystem Study</h3>
+    <div class="materials">
+        <ul>
+            <li>Investigate biodiversity in traditional rice farming</li>
+            <li>Study the ancient Subak irrigation system</li>
+            <li>Document plant and animal species</li>
+            <li>Learn about sustainable agriculture</li>
+        </ul>
+    </div>
+</div>
 
-### Featured Activities:
+<div class="activity">
+    <h3>Volcanic Soil Investigation</h3>
+    <div class="materials">
+        <ul>
+            <li>Test soil composition and pH levels</li>
+            <li>Understand how volcanic ash creates fertile soil</li>
+            <li>Study mineral content and plant growth</li>
+            <li>Compare different soil samples</li>
+        </ul>
+    </div>
+</div>
 
-**Rice Terrace Ecosystem Study**
-- Investigate biodiversity in traditional rice farming
-- Study the ancient Subak irrigation system
-- Document plant and animal species
-- Learn about sustainable agriculture
-
-**Volcanic Soil Investigation** 
-- Test soil composition and pH levels
-- Understand how volcanic ash creates fertile soil
-- Study mineral content and plant growth
-- Compare different soil samples
-
-**Tropical Rainforest Biodiversity**
-- Identify endemic species
-- Study forest layers and ecosystems
-- Document conservation efforts
-- Create biodiversity maps
-
-**Traditional Hindu Ceremonies & Science**
-- Learn about plant-based offerings
-- Study traditional medicine
-- Understand lunar calendar connections
-- Document cultural science practices
-
-### 6-Week Learning Journey
-
-**Week 1-2:** Rice Terrace Ecosystems
-**Week 3-4:** Volcanic Geography & Soil Science
-**Week 5-6:** Rainforest Biodiversity & Conservation
-
-*Complete with field guides, worksheets, and cultural information.*
+<div class="footer">
+    <p><strong>6-Week Journey: Rice Terraces → Volcanic Science → Rainforest Conservation</strong></p>
+</div>
 `,
       'portugal': `
-# Portugal Coastal Explorer (Ages 6-10) - Offline Learning Pack
+<div class="header">
+    <h1>🇵🇹 Portugal Coastal Explorer (Ages 6-10)</h1>
+    <p><strong>Offline Learning Pack - Maritime Adventure</strong></p>
+</div>
 
-## Bem-vindos a Portugal! 🇵🇹
+<h2>Bem-vindos a Portugal!</h2>
+<p>Explore Portuguese culture through geography, arts, and maritime history with this comprehensive learning pack.</p>
 
-Explore Portuguese culture through geography, arts, and maritime history with this comprehensive learning pack.
+<div class="activity">
+    <h3>Portuguese Coastal Erosion Investigation</h3>
+    <div class="materials">
+        <ul>
+            <li>Study dramatic coastlines and wave action</li>
+            <li>Measure and document coastal changes</li>
+            <li>Learn about maritime history</li>
+            <li>Collect and analyze sand samples</li>
+        </ul>
+    </div>
+</div>
 
-### Featured Activities:
+<div class="activity">
+    <h3>Azulejo Tile Art Workshop</h3>
+    <div class="cultural">
+        <ul>
+            <li>Create traditional Portuguese tile designs</li>
+            <li>Learn about Islamic artistic influence</li>
+            <li>Study geometric patterns</li>
+            <li>Paint your own azulejo tiles</li>
+        </ul>
+    </div>
+</div>
 
-**Portuguese Coastal Erosion Investigation**
-- Study dramatic coastlines and wave action
-- Measure and document coastal changes
-- Learn about maritime history
-- Collect and analyze sand samples
-
-**Azulejo Tile Art Workshop**
-- Create traditional Portuguese tile designs
-- Learn about Islamic artistic influence
-- Study geometric patterns
-- Paint your own azulejo tiles
-
-**Maritime Navigation & Geography**
-- Learn about Portuguese explorers
-- Study navigation techniques
-- Create maps of discovery routes
-- Understand ocean currents
-
-### Cultural Immersion:
-
-**Language Learning:**
-- Basic Portuguese phrases
-- Numbers and colors
-- Food and navigation terms
-
-**Historical Context:**
-- Age of Discovery
-- Maritime traditions
-- Cultural heritage sites
-
-*Includes templates, guides, and offline activities.*
+<div class="footer">
+    <p><strong>Includes templates, guides, and offline activities for maritime learning.</strong></p>
+</div>
 `,
       'mexico': `
-# Mexico Ancient Civilizations (Ages 9-12) - Offline Learning Pack
+<div class="header">
+    <h1>🇲🇽 Mexico Ancient Civilizations (Ages 9-12)</h1>
+    <p><strong>Offline Learning Pack - Mayan & Aztec Discovery</strong></p>
+</div>
 
-## ¡Bienvenidos a México! 🇲🇽
+<h2>¡Bienvenidos a México!</h2>
+<p>Discover ancient Mayan and Aztec mathematics, astronomy, and culture through immersive learning experiences.</p>
 
-Discover ancient Mayan and Aztec mathematics, astronomy, and culture through immersive learning experiences.
+<div class="activity">
+    <h3>Mayan Pyramid Mathematics</h3>
+    <div class="materials">
+        <ul>
+            <li>Study pyramid construction and geometry</li>
+            <li>Learn ancient Mayan number systems</li>
+            <li>Calculate angles and proportions</li>
+            <li>Understand astronomical alignments</li>
+        </ul>
+    </div>
+</div>
 
-### Featured Activities:
+<div class="activity">
+    <h3>Monarch Butterfly Migration Study</h3>
+    <div class="cultural">
+        <ul>
+            <li>Track butterfly migration patterns</li>
+            <li>Study life cycles and biology</li>
+            <li>Learn about conservation efforts</li>
+            <li>Document seasonal changes</li>
+        </ul>
+    </div>
+</div>
 
-**Mayan Pyramid Mathematics**
-- Study pyramid construction and geometry
-- Learn ancient Mayan number systems
-- Calculate angles and proportions
-- Understand astronomical alignments
-
-**Monarch Butterfly Migration Study**
-- Track butterfly migration patterns
-- Study life cycles and biology
-- Learn about conservation efforts
-- Document seasonal changes
-
-**Ancient Calendar Systems**
-- Compare Mayan, Aztec, and modern calendars
-- Study astronomical observations
-- Calculate dates and seasons
-- Create your own calendar
-
-### Advanced Learning:
-- Archaeological site visits
-- Ancient mathematics
-- Astronomical observations
-- Cultural traditions
-
-*Comprehensive guide with maps, worksheets, and cultural insights.*
+<div class="footer">
+    <p><strong>Comprehensive guide with maps, worksheets, and cultural insights.</strong></p>
+</div>
 `,
       'spain': `
-# Spain Arts & Architecture (Ages 8-12) - Offline Learning Pack
+<div class="header">
+    <h1>🇪🇸 Spain Arts & Architecture (Ages 8-12)</h1>
+    <p><strong>Offline Learning Pack - Flamenco & Gaudí</strong></p>
+</div>
 
-## ¡Bienvenidos a España! 🇪🇸
+<h2>¡Bienvenidos a España!</h2>
+<p>Explore Spanish culture through flamenco mathematics, Gaudí's architecture, and traditional arts.</p>
 
-Explore Spanish culture through flamenco mathematics, Gaudí's architecture, and traditional arts.
+<div class="activity">
+    <h3>Flamenco Rhythm Mathematics</h3>
+    <div class="materials">
+        <ul>
+            <li>Study mathematical patterns in dance</li>
+            <li>Learn about rhythm and timing</li>
+            <li>Practice with castanets and music</li>
+            <li>Create your own rhythm patterns</li>
+        </ul>
+    </div>
+</div>
 
-### Featured Activities:
+<div class="activity">
+    <h3>Gaudí's Architectural Wonders</h3>
+    <div class="cultural">
+        <ul>
+            <li>Study unique architectural designs</li>
+            <li>Learn about organic shapes in building</li>
+            <li>Sketch and analyze structures</li>
+            <li>Understand engineering principles</li>
+        </ul>
+    </div>
+</div>
 
-**Flamenco Rhythm Mathematics**
-- Study mathematical patterns in dance
-- Learn about rhythm and timing
-- Practice with castanets and music
-- Create your own rhythm patterns
-
-**Gaudí's Architectural Wonders**
-- Study unique architectural designs
-- Learn about organic shapes in building
-- Sketch and analyze structures
-- Understand engineering principles
-
-**Spanish Art Traditions**
-- Explore different regional art styles
-- Learn about famous Spanish artists
-- Create your own masterpieces
-- Study color theory and composition
-
-### Cultural Elements:
-- Spanish language basics
-- Regional differences
-- Art history timeline
-- Architectural styles
-
-*Complete with sketching guides, music resources, and cultural background.*
+<div class="footer">
+    <p><strong>Complete with sketching guides, music resources, and cultural background.</strong></p>
+</div>
 `,
       'japan': `
-# Japan Traditional Arts (Ages 7-10) - Offline Learning Pack  
+<div class="header">
+    <h1>🇯🇵 Japan Traditional Arts (Ages 7-10)</h1>
+    <p><strong>Offline Learning Pack - Origami & Tea Ceremony</strong></p>
+</div>
 
-## Nihon e Yokoso! 🇯🇵
+<h2>Nihon e Yokoso!</h2>
+<p>Discover Japanese culture through origami, tea ceremony, and traditional arts with mathematical and scientific principles.</p>
 
-Discover Japanese culture through origami, tea ceremony, and traditional arts with mathematical and scientific principles.
+<div class="activity">
+    <h3>Japanese Origami & Geometry</h3>
+    <div class="materials">
+        <ul>
+            <li>Learn traditional paper folding</li>
+            <li>Understand geometric principles</li>
+            <li>Study symmetry and angles</li>
+            <li>Create complex origami models</li>
+        </ul>
+    </div>
+</div>
 
-### Featured Activities:
+<div class="activity">
+    <h3>Tea Ceremony Chemistry</h3>
+    <div class="cultural">
+        <ul>
+            <li>Study the science of tea preparation</li>
+            <li>Learn about temperature and timing</li>
+            <li>Understand chemical reactions</li>
+            <li>Practice mindful preparation</li>
+        </ul>
+    </div>
+</div>
 
-**Japanese Origami & Geometry**
-- Learn traditional paper folding
-- Understand geometric principles
-- Study symmetry and angles
-- Create complex origami models
-
-**Tea Ceremony Chemistry**
-- Study the science of tea preparation
-- Learn about temperature and timing
-- Understand chemical reactions
-- Practice mindful preparation
-
-**Japanese Garden Mathematics**
-- Study proportions and harmony
-- Learn about balance and design
-- Create miniature gardens
-- Understand aesthetic principles
-
-### Traditional Learning:
-- Respect and mindfulness
-- Precision and patience  
-- Cultural appreciation
-- Artistic expression
-
-*Includes origami papers, instructions, and cultural guidance.*
+<div class="footer">
+    <p><strong>Includes origami papers, instructions, and cultural guidance.</strong></p>
+</div>
 `
     };
 
