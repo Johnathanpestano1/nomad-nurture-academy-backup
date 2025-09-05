@@ -29,7 +29,9 @@ import {
   Play,
   Settings,
   Eye,
-  Lock
+  Lock,
+  MapPin,
+  Plane
 } from 'lucide-react';
 
 interface OnboardingStep {
@@ -42,6 +44,7 @@ interface OnboardingStep {
 const ONBOARDING_STEPS: OnboardingStep[] = [
   { id: 'welcome', title: 'Welcome!', description: 'Let\'s get started', icon: Star },
   { id: 'child-profile', title: 'Child Profile', description: 'Tell us about your learner', icon: Heart },
+  { id: 'worldschooling-context', title: 'Worldschooling Journey', description: 'Cultural immersion settings', icon: Globe },
   { id: 'learning-preferences', title: 'Learning Preferences', description: 'Customize the experience', icon: BookOpen },
   { id: 'parent-security', title: 'Parent Dashboard', description: 'Secure parent controls', icon: Shield },
   { id: 'app-tour', title: 'App Tour', description: 'How to use the app', icon: Eye },
@@ -113,6 +116,12 @@ export default function PostSubscriptionOnboarding() {
     interests: [] as string[],
     learningStyle: [] as string[],
     
+    // Worldschooling Context
+    homeCountry: '',
+    currentLocation: '',
+    plannedDestinations: [] as string[],
+    culturalInterests: [] as string[],
+    
     // Learning Preferences
     primaryLanguage: 'English',
     educationalStandard: 'US',
@@ -152,6 +161,8 @@ export default function PostSubscriptionOnboarding() {
         gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`, // Approximate grade based on age
         learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
+        homeCountry: formData.homeCountry || 'US',
+        currentLocation: formData.currentLocation || formData.homeCountry || 'US',
         aiPreferences: {
           companion: {
             name: 'Lyla',
@@ -170,6 +181,10 @@ export default function PostSubscriptionOnboarding() {
             challengeLevel: 'medium' as const,
             preferredSubjects: formData.focusAreas,
             interests: formData.interests
+          },
+          contentFilters: {
+            culturalConsiderations: formData.culturalInterests,
+            approvedTopics: [...formData.interests, ...formData.culturalInterests]
           }
         }
       }) as any;
@@ -385,6 +400,123 @@ export default function PostSubscriptionOnboarding() {
                   rows={3}
                   data-testid="textarea-learning-goals"
                 />
+              </div>
+            </CardContent>
+          </Card>
+        );
+
+      case 'worldschooling-context':
+        return (
+          <Card>
+            <CardHeader className="space-y-4">
+              <div className="mx-auto w-16 h-16 bg-gradient-to-br from-green-500 to-blue-600 rounded-full flex items-center justify-center">
+                <Globe className="w-8 h-8 text-white" />
+              </div>
+              
+              <div className="text-center">
+                <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
+                  Worldschooling Journey 🌍
+                </CardTitle>
+                <CardDescription className="text-gray-600">
+                  Help us create culturally immersive learning experiences tailored to your travels
+                </CardDescription>
+              </div>
+            </CardHeader>
+            
+            <CardContent className="space-y-6">
+              {/* Home Country */}
+              <div className="space-y-2">
+                <Label htmlFor="home-country">Home Country</Label>
+                <Select 
+                  value={formData.homeCountry} 
+                  onValueChange={(value) => setFormData({...formData, homeCountry: value})}
+                >
+                  <SelectTrigger data-testid="select-home-country">
+                    <SelectValue placeholder="Select home country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="US">🇺🇸 United States</SelectItem>
+                    <SelectItem value="CA">🇨🇦 Canada</SelectItem>
+                    <SelectItem value="AU">🇦🇺 Australia</SelectItem>
+                    <SelectItem value="UK">🇬🇧 United Kingdom</SelectItem>
+                    <SelectItem value="DE">🇩🇪 Germany</SelectItem>
+                    <SelectItem value="FR">🇫🇷 France</SelectItem>
+                    <SelectItem value="ES">🇪🇸 Spain</SelectItem>
+                    <SelectItem value="IT">🇮🇹 Italy</SelectItem>
+                    <SelectItem value="NZ">🇳🇿 New Zealand</SelectItem>
+                    <SelectItem value="JP">🇯🇵 Japan</SelectItem>
+                    <SelectItem value="NL">🇳🇱 Netherlands</SelectItem>
+                    <SelectItem value="PT">🇵🇹 Portugal</SelectItem>
+                    <SelectItem value="MX">🇲🇽 Mexico</SelectItem>
+                    <SelectItem value="TH">🇹🇭 Thailand</SelectItem>
+                    <SelectItem value="BR">🇧🇷 Brazil</SelectItem>
+                    <SelectItem value="other">🌍 Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Current Location */}
+              <div className="space-y-2">
+                <Label htmlFor="current-location">
+                  <MapPin className="inline w-4 h-4 mr-1" />
+                  Current Location (Country/City)
+                </Label>
+                <Input
+                  id="current-location"
+                  value={formData.currentLocation}
+                  onChange={(e) => setFormData({...formData, currentLocation: e.target.value})}
+                  placeholder="e.g., Barcelona, Spain or Thailand"
+                  data-testid="input-current-location"
+                />
+              </div>
+
+              {/* Planned Destinations */}
+              <div className="space-y-2">
+                <Label htmlFor="planned-destinations">
+                  <Plane className="inline w-4 h-4 mr-1" />
+                  Planned Destinations <span className="text-gray-500">(Optional)</span>
+                </Label>
+                <Input
+                  id="planned-destinations"
+                  value={formData.plannedDestinations.join(', ')}
+                  onChange={(e) => setFormData({
+                    ...formData, 
+                    plannedDestinations: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                  })}
+                  placeholder="e.g., Italy, Japan, Peru"
+                  data-testid="input-planned-destinations"
+                />
+                <p className="text-xs text-gray-500">
+                  We'll prepare culturally relevant learning activities for these destinations
+                </p>
+              </div>
+
+              {/* Cultural Learning Interests */}
+              <div className="space-y-3">
+                <Label>Cultural Learning Interests</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {['Local History', 'Traditional Foods', 'Arts & Crafts', 'Music & Dance', 
+                    'Languages', 'Festivals', 'Architecture', 'Nature & Geography'].map((interest) => (
+                    <Button
+                      key={interest}
+                      variant={formData.culturalInterests.includes(interest) ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => {
+                        const updated = formData.culturalInterests.includes(interest)
+                          ? formData.culturalInterests.filter(i => i !== interest)
+                          : [...formData.culturalInterests, interest];
+                        setFormData({...formData, culturalInterests: updated});
+                      }}
+                      className="h-auto p-2 text-xs"
+                      data-testid={`button-cultural-${interest.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                    >
+                      {interest}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                  Select areas that interest your family for culturally immersive learning experiences
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -808,6 +940,8 @@ export default function PostSubscriptionOnboarding() {
         return true;
       case 'child-profile':
         return formData.childName && formData.childAge && formData.interests.length > 0;
+      case 'worldschooling-context':
+        return formData.homeCountry && formData.currentLocation;
       case 'learning-preferences':
         return formData.focusAreas.length > 0;
       case 'parent-security':
