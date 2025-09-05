@@ -49,30 +49,30 @@ interface ResearchChallenge {
 
 const climateDataSets: ClimateData[] = [
   {
-    id: "arctic-1",
+    id: "arctic-1990",
+    location: "Arctic Ocean",
+    year: 1990,
+    temperature: -2.8,
+    trend: 'up',
+    fact: "Arctic baseline temperature from 1990 for comparison",
+    isReal: true
+  },
+  {
+    id: "arctic-2010",
+    location: "Arctic Ocean", 
+    year: 2010,
+    temperature: -1.9,
+    trend: 'up',
+    fact: "Arctic warming accelerated between 1990-2010",
+    isReal: true
+  },
+  {
+    id: "arctic-2023",
     location: "Arctic Ocean",
     year: 2023,
     temperature: -1.2,
     trend: 'up',
-    fact: "Arctic sea ice extent reached near-record lows in 2023",
-    isReal: true
-  },
-  {
-    id: "sahara-1", 
-    location: "Sahara Desert",
-    year: 2023,
-    temperature: 48.5,
-    trend: 'up',
-    fact: "The Sahara Desert is experiencing more frequent extreme heat events",
-    isReal: true
-  },
-  {
-    id: "antarctic-1",
-    location: "Antarctica",
-    year: 2023,
-    temperature: -15.3,
-    trend: 'up',
-    fact: "Antarctica's ice sheets are melting faster than previously predicted",
+    fact: "Arctic sea ice extent reached near-record lows showing clear warming trend over 30+ years",
     isReal: true
   }
 ];
@@ -82,11 +82,11 @@ const researchChallenges: ResearchChallenge[] = [
     id: "data-1",
     type: "data-analysis",
     title: "Temperature Trend Analysis",
-    description: "Look at this climate data from the Arctic. What trend do you see?",
+    description: "Look at this Arctic temperature data from 1990 to 2023. What trend do you see over time?",
     data: climateDataSets.slice(0, 3), // Show multiple data points for better analysis
     options: ["Temperature is rising", "Temperature is falling", "Temperature is stable"],
     correct: "Temperature is rising",
-    explanation: "Arctic temperatures have been rising due to climate change, causing ice to melt."
+    explanation: "The data shows Arctic temperatures have risen 1.6°C from 1990 to 2023, demonstrating clear climate change warming trends over time."
   },
   {
     id: "fact-1",
