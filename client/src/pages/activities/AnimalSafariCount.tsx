@@ -479,7 +479,7 @@ export default function AnimalSafariCount() {
                       <div className="text-4xl mb-2">{animal.emoji}</div>
                       {/* Show multiple animals for counting */}
                       <div className="flex flex-wrap justify-center gap-1 mb-2">
-                        {Array.from({ length: animal.count }, (_, i) => (
+                        {Array.from({ length: animal.count - 1 }, (_, i) => (
                           <span key={i} className="text-2xl opacity-80">
                             {animal.emoji}
                           </span>
