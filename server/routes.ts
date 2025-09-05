@@ -40,12 +40,16 @@ import Stripe from "stripe";
 import { nanoid } from "nanoid";
 import { PricingCalculator, type PricingInput } from "./lib/pricing/calculator";
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+// Initialize Stripe only if key is available
+let stripe: Stripe | null = null;
+if (process.env.STRIPE_SECRET_KEY) {
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-08-27.basil",
+  });
+  console.log('✓ Stripe initialized');
+} else {
+  console.warn('⚠️  STRIPE_SECRET_KEY not found, payment features will be disabled');
 }
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
-});
 import { Router } from 'express';
 import { CurriculumImporter } from './contentImporter';
 import { assessmentEngine } from './assessmentEngine';
@@ -859,6 +863,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create Stripe checkout session for paid plans
+      if (!stripe) {
+        return res.status(500).json({ 
+          error: 'Payment processing not available. Stripe is not configured.' 
+        });
+      }
+
       const successUrl = `${req.protocol}://${req.get('host')}/success?session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = `${req.protocol}://${req.get('host')}/pricing`;
 
@@ -948,6 +958,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pricing = calculator.calculate({ planName, childrenCount, billingPeriod });
 
       // Get or create Stripe customer
+      if (!stripe) {
+        return res.status(500).json({ 
+          error: 'Payment processing not available. Stripe is not configured.' 
+        });
+      }
+
       const user = await storage.getUser(userId);
       let customerId = user?.stripeCustomerId;
 
