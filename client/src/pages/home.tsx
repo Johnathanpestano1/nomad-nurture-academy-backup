@@ -49,13 +49,35 @@ export default function Home() {
         sessionStorage.removeItem('selectedPlan');
         sessionStorage.removeItem('skipActivityOnboarding');
         
-        if (subscription.plan !== 'explorer') {
+        if (subscription.plan === 'explorer') {
+          // Handle Explorer (free) plan
+          apiRequest('POST', '/api/stripe/confirm-subscription', {
+            billingCycle: 'monthly',
+            childrenCount: subscription.children || 1,
+            plan: 'explorer'
+          }).then(() => {
+            toast({
+              title: "Welcome to Explorer Plan! 🎉",
+              description: "Your free account is active. Let's set up your child's profile!",
+            });
+            setTimeout(() => {
+              setLocation('/onboarding/subscription');
+            }, 1500);
+          }).catch((error) => {
+            console.error('Error creating Explorer subscription:', error);
+            toast({
+              title: "Welcome to Explorer Plan!",
+              description: "Please complete your profile setup.",
+            });
+            setLocation('/onboarding/subscription');
+          });
+        } else {
           // Redirect back to subscribe page for paid plans
           const childrenCount = subscription.children || 1;
           setLocation(`/subscribe?plan=${subscription.plan}&billing=${subscription.billing}&children=${childrenCount}`);
         }
       } else if (selectedPlan === 'explorer' && skipActivityOnboarding === 'true') {
-        // User selected free plan from pricing
+        // User selected free plan from pricing (legacy path)
         sessionStorage.removeItem('selectedPlan');
         sessionStorage.removeItem('skipActivityOnboarding');
         

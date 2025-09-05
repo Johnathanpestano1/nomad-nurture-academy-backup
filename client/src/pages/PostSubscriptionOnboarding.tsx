@@ -74,7 +74,7 @@ export default function PostSubscriptionOnboarding() {
         return;
       }
       
-      if (subscriptionInfo && !subscriptionInfo.subscription) {
+      if (subscriptionInfo && !(subscriptionInfo as any).subscription) {
         toast({
           title: 'Subscription Required',
           description: 'Please complete your subscription to access onboarding.',
@@ -99,7 +99,7 @@ export default function PostSubscriptionOnboarding() {
   }
   
   // If no user or subscription, the useEffect above will redirect
-  if (!user || !subscriptionInfo?.subscription) {
+  if (!user || !(subscriptionInfo as any)?.subscription) {
     return null;
   }
   
