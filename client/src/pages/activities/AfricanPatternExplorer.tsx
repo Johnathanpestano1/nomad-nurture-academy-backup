@@ -99,7 +99,10 @@ export default function AfricanPatternExplorer() {
   useEffect(() => {
     // Check for saved child name on component mount
     const savedName = localStorage.getItem('child_name');
-    if (savedName) {
+    const hasCompletedNameEntry = localStorage.getItem('completed_name_entry');
+    
+    // Only skip name input if user has previously completed name entry AND has saved name
+    if (savedName && hasCompletedNameEntry) {
       setChildName(savedName);
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
@@ -107,6 +110,7 @@ export default function AfricanPatternExplorer() {
         speakText(`Welcome back ${savedName}! Ready to explore more African patterns? Let's discover the beautiful designs from different cultures!`);
       }, 500);
     }
+    // For new users or first time accessing activities, always show name input
   }, []);
 
   const generateChallenge = () => {
@@ -256,8 +260,9 @@ export default function AfricanPatternExplorer() {
 
   const handleNameSubmit = () => {
     if (childName.trim()) {
-      // Save name to localStorage for future sessions
+      // Save name and completion status to localStorage for future sessions
       localStorage.setItem('child_name', childName.trim());
+      localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
       // Immediate and swift introduction speech
       setTimeout(() => {

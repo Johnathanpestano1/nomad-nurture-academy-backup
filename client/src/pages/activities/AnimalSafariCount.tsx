@@ -68,7 +68,10 @@ export default function AnimalSafariCount() {
   useEffect(() => {
     // Check for saved child name on component mount
     const savedName = localStorage.getItem('child_name');
-    if (savedName) {
+    const hasCompletedNameEntry = localStorage.getItem('completed_name_entry');
+    
+    // Only skip name input if user has previously completed name entry AND has saved name
+    if (savedName && hasCompletedNameEntry) {
       setChildName(savedName);
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
@@ -76,6 +79,7 @@ export default function AnimalSafariCount() {
         speakText(`Welcome back ${savedName}! Ready for another Animal Safari Count adventure? Click on any animal to start counting!`);
       }, 500);
     }
+    // For new users or first time accessing activities, always show name input
   }, []);
 
   const handleAnimalClick = (animal: Animal) => {
@@ -213,8 +217,9 @@ export default function AnimalSafariCount() {
 
   const handleNameSubmit = () => {
     if (childName.trim()) {
-      // Save name to localStorage for future sessions
+      // Save name and completion status to localStorage for future sessions
       localStorage.setItem('child_name', childName.trim());
+      localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
       // Immediate and swift introduction speech
       setTimeout(() => {
