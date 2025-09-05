@@ -166,7 +166,20 @@ export default function ClimateChangeResearcher() {
     // Automatic question reading for new challenges
     if (!showNameInput && childName) {
       setTimeout(() => {
-        speakText(`${childName}, here's an important climate research challenge! ${challenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`);
+        let fullQuestionText = `${childName}, here's an important climate research challenge! ${challenge.description}`;
+        
+        // Add specific content based on challenge type
+        if (challenge.type === 'fact-check' && challenge.claim) {
+          fullQuestionText += ` The claim to verify is: ${challenge.claim}. Is this climate claim true or false?`;
+        } else if (challenge.type === 'data-analysis' && challenge.data) {
+          fullQuestionText += ` Look at the climate data carefully and analyze what it tells us about our planet.`;
+        } else if (challenge.type === 'solution-design') {
+          fullQuestionText += ` Think about the best solutions to help fight climate change.`;
+        }
+        
+        fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`;
+        
+        speakText(fullQuestionText);
       }, 500);
     }
   };
@@ -331,7 +344,20 @@ export default function ClimateChangeResearcher() {
         // Then ask about first challenge after instructions
         setTimeout(() => {
           if (currentChallenge) {
-            speakText(`Let's start with your first research challenge! ${currentChallenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`);
+            let fullQuestionText = `Let's start with your first research challenge! ${currentChallenge.description}`;
+            
+            // Add specific content based on challenge type
+            if (currentChallenge.type === 'fact-check' && currentChallenge.claim) {
+              fullQuestionText += ` The claim to verify is: ${currentChallenge.claim}. Is this climate claim true or false?`;
+            } else if (currentChallenge.type === 'data-analysis' && currentChallenge.data) {
+              fullQuestionText += ` Look at the climate data carefully and analyze what it tells us about our planet.`;
+            } else if (currentChallenge.type === 'solution-design') {
+              fullQuestionText += ` Think about the best solutions to help fight climate change.`;
+            }
+            
+            fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`;
+            
+            speakText(fullQuestionText);
           }
         }, 13000);
       }, 500);
@@ -340,16 +366,27 @@ export default function ClimateChangeResearcher() {
 
   const readCurrentQuestion = () => {
     if (currentChallenge) {
-      const questionText = `${childName}, here's your research challenge: ${currentChallenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer.`;
+      let fullQuestionText = `${childName}, here's your research challenge: ${currentChallenge.description}`;
+      
+      // Add specific content based on challenge type
+      if (currentChallenge.type === 'fact-check' && currentChallenge.claim) {
+        fullQuestionText += ` The claim to verify is: ${currentChallenge.claim}. Is this climate claim true or false?`;
+      } else if (currentChallenge.type === 'data-analysis' && currentChallenge.data) {
+        fullQuestionText += ` Look at the climate data carefully and analyze what it tells us about our planet.`;
+      } else if (currentChallenge.type === 'solution-design') {
+        fullQuestionText += ` Think about the best solutions to help fight climate change.`;
+      }
+      
+      fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer.`;
       
       // Show visual feedback immediately
       toast({
         title: "🔬 Research Challenge",
-        description: questionText,
-        duration: 4000,
+        description: fullQuestionText,
+        duration: 5000,
       });
       
-      speakText(questionText);
+      speakText(fullQuestionText);
     }
   };
 
