@@ -143,8 +143,8 @@ export default function ClimateChangeResearcher() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! Ready to investigate more climate mysteries? Let's analyze data and help protect our planet!`);
-      }, 500);
+        speakText(`Welcome back ${savedName}! I'm so excited to continue our climate research together! Ready to investigate more climate mysteries and analyze important scientific data? We have fascinating new challenges that will help us better understand and protect our planet!`);
+      }, 1000);
     }
     // For new users or first time accessing activities, always show name input
   }, []);
@@ -166,8 +166,8 @@ export default function ClimateChangeResearcher() {
     // Automatic question reading for new challenges
     if (!showNameInput && childName) {
       setTimeout(() => {
-        speakText(`${childName}, ${challenge.description} Look at the evidence carefully and choose your answer.`);
-      }, 300);
+        speakText(`${childName}, here's an important climate research challenge! ${challenge.description} Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`);
+      }, 500);
     }
   };
 
@@ -301,10 +301,10 @@ export default function ClimateChangeResearcher() {
         duration: 4000,
       });
       
-      // Immediate and swift introduction speech
+      // Comprehensive automatic introduction
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. You'll analyze real climate data, check facts, and find solutions to help our planet. Ready to become a climate scientist?`);
-      }, 200);
+        speakText(`Hello ${childName}! Welcome to the Climate Change Researcher lab! I'm Mya, your AI research assistant. In this important mission, you'll analyze real climate data from around the world, check scientific facts, and help find solutions to protect our beautiful planet. Are you ready to become a climate scientist and help save the Earth?`);
+      }, 500);
     }
   };
 

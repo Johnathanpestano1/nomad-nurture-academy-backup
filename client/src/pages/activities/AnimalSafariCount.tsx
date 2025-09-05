@@ -76,8 +76,8 @@ export default function AnimalSafariCount() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! Ready for another Animal Safari Count adventure? Click on any animal to start counting!`);
-      }, 500);
+        speakText(`Welcome back ${savedName}! I'm so excited to see you again! Ready for another amazing Animal Safari Count adventure? I see all our animal friends are waiting for you. Pick any animal and let's start counting together!`);
+      }, 1000);
     }
     // For new users or first time accessing activities, always show name input
   }, []);
@@ -252,14 +252,14 @@ export default function AnimalSafariCount() {
       // Show immediate welcome message
       toast({
         title: `Hello ${childName}! 🦁`,
-        description: "Welcome to Animal Safari Count! Click on any animal to start counting!",
+        description: "Welcome to Animal Safari Count! Let's start our safari adventure!",
         duration: 4000,
       });
       
-      // Immediate and swift introduction speech
+      // Comprehensive automatic introduction and first question
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this game, you'll count adorable safari animals and learn their sounds. Click on any animal to start counting!`);
-      }, 200);
+        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Mya, your AI learning friend. In this fun game, you'll count adorable safari animals and learn their amazing sounds. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
+      }, 500);
     }
   };
 

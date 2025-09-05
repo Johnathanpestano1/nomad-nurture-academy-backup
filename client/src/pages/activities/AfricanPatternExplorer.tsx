@@ -107,8 +107,8 @@ export default function AfricanPatternExplorer() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! Ready to explore more African patterns? Let's discover the beautiful designs from different cultures!`);
-      }, 500);
+        speakText(`Welcome back ${savedName}! I'm so happy you're here again! Ready to explore more fascinating African patterns? We have some amazing new designs to discover from different cultures. Let's dive into the world of beautiful patterns together!`);
+      }, 1000);
     }
     // For new users or first time accessing activities, always show name input
   }, []);
@@ -151,8 +151,8 @@ export default function AfricanPatternExplorer() {
     // Automatic question reading for new challenges
     if (!showNameInput && childName) {
       setTimeout(() => {
-        speakText(`${childName}, look at this ${pattern.name} pattern from ${pattern.culture} culture. What comes next in the sequence?`);
-      }, 300);
+        speakText(`${childName}, look at this beautiful ${pattern.name} pattern from ${pattern.culture} culture! Each shape has a special meaning. Study the sequence carefully and tell me - what comes next in this amazing pattern?`);
+      }, 500);
     }
   };
 
@@ -280,10 +280,10 @@ export default function AfricanPatternExplorer() {
         duration: 4000,
       });
       
-      // Immediate and swift introduction speech
+      // Comprehensive automatic introduction
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your AI learning friend. You'll discover the beautiful patterns from African cultures and learn about their meanings. Let's start exploring these amazing designs!`);
-      }, 200);
+        speakText(`Hello ${childName}! Welcome to the African Pattern Explorer! I'm Mya, your creative learning friend. In this exciting adventure, you'll discover the beautiful patterns from African cultures and learn about their special meanings. Each pattern tells a story and has been used for hundreds of years! Are you ready to become a pattern detective?`);
+      }, 500);
     }
   };
 
