@@ -132,6 +132,19 @@ export default function ClimateChangeResearcher() {
     generateChallenge();
   }, [currentLevel]);
 
+  useEffect(() => {
+    // Check for saved child name on component mount
+    const savedName = localStorage.getItem('child_name');
+    if (savedName) {
+      setChildName(savedName);
+      setShowNameInput(false);
+      // Give immediate welcome when returning with saved name
+      setTimeout(() => {
+        speakText(`Welcome back ${savedName}! Ready to investigate more climate mysteries? Let's analyze data and help protect our planet!`);
+      }, 500);
+    }
+  }, []);
+
   const generateChallenge = () => {
     const availableChallenges = researchChallenges.filter(c => 
       !completedChallenges.includes(c.id)
@@ -264,6 +277,8 @@ export default function ClimateChangeResearcher() {
 
   const handleNameSubmit = () => {
     if (childName.trim()) {
+      // Save name to localStorage for future sessions
+      localStorage.setItem('child_name', childName.trim());
       setShowNameInput(false);
       // Immediate and swift introduction speech
       setTimeout(() => {

@@ -65,6 +65,19 @@ export default function AnimalSafariCount() {
     setAnimals(newAnimals);
   }, [currentLevel]);
 
+  useEffect(() => {
+    // Check for saved child name on component mount
+    const savedName = localStorage.getItem('child_name');
+    if (savedName) {
+      setChildName(savedName);
+      setShowNameInput(false);
+      // Give immediate welcome when returning with saved name
+      setTimeout(() => {
+        speakText(`Welcome back ${savedName}! Ready for another Animal Safari Count adventure? Click on any animal to start counting!`);
+      }, 500);
+    }
+  }, []);
+
   const handleAnimalClick = (animal: Animal) => {
     setSelectedAnimal(animal);
     setQuestionHints(0);
@@ -200,6 +213,8 @@ export default function AnimalSafariCount() {
 
   const handleNameSubmit = () => {
     if (childName.trim()) {
+      // Save name to localStorage for future sessions
+      localStorage.setItem('child_name', childName.trim());
       setShowNameInput(false);
       // Immediate and swift introduction speech
       setTimeout(() => {
