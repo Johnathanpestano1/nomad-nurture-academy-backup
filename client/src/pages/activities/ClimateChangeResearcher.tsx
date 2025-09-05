@@ -229,8 +229,17 @@ export default function ClimateChangeResearcher() {
           const audio = new Audio();
           audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
           
+          // Store reference to current audio for pausing
+          setCurrentAudio(audio);
+          
           audio.onended = () => {
             setIsSpeaking(false);
+            setCurrentAudio(null);
+          };
+          
+          audio.onerror = () => {
+            setIsSpeaking(false);
+            setCurrentAudio(null);
           };
           
           await audio.play();
@@ -586,7 +595,20 @@ export default function ClimateChangeResearcher() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setSoundEnabled(!soundEnabled)}
+              onClick={() => {
+                if (isSpeaking || soundEnabled) {
+                  // Stop any current speech and pause voice
+                  if (currentAudio) {
+                    currentAudio.pause();
+                    setCurrentAudio(null);
+                  }
+                  if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                  }
+                  setIsSpeaking(false);
+                }
+                setSoundEnabled(!soundEnabled);
+              }}
               data-testid="button-sound-toggle"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
