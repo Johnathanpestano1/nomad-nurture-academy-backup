@@ -149,16 +149,29 @@ export default function PostSubscriptionOnboarding() {
       const childResponse = await apiRequest('POST', '/api/children', {
         name: formData.childName,
         age: parseInt(formData.childAge),
-        gender: formData.childGender,
-        learningGoals: formData.learningGoals,
+        gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`, // Approximate grade based on age
+        learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
-        learningStyle: formData.learningStyle,
-        primaryLanguage: formData.primaryLanguage,
-        educationalStandard: formData.educationalStandard,
-        preferredSchedule: formData.preferredSchedule,
-        weeklyGoal: parseInt(formData.weeklyGoal),
-        voicePreference: formData.voicePreference,
-        focusAreas: formData.focusAreas
+        aiPreferences: {
+          companion: {
+            name: 'Lyla',
+            personality: 'encouraging' as const,
+            avatar: 'default'
+          },
+          voiceSettings: {
+            enabled: true,
+            style: 'warm' as const,
+            speed: 1.0,
+            pitch: 1.0
+          },
+          learningPreferences: {
+            explanationDepth: 'detailed' as const,
+            encouragementLevel: 'moderate' as const,
+            challengeLevel: 'medium' as const,
+            preferredSubjects: formData.focusAreas,
+            interests: formData.interests
+          }
+        }
       }) as any;
 
       // Set parent dashboard password

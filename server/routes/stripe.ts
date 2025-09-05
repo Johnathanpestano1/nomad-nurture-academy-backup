@@ -106,6 +106,7 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
         userId: userId,
         planId: 'explorer',
         status: 'active',
+        baseAmountUsd: 0, // Free plan
         currentPeriodStart: new Date(),
         currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year from now
         stripeCustomerId: null, // No Stripe customer for free plan
