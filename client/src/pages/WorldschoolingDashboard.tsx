@@ -52,6 +52,7 @@ export default function WorldschoolingDashboard() {
   const { user, isAuthenticated } = useAuth();
   const [selectedChild, setSelectedChild] = useState<string | null>(null);
   const [selectedDestination, setSelectedDestination] = useState<string>("Thailand");
+  const [activeTab, setActiveTab] = useState<string>("activities");
 
   // Mock data for demonstration - will be replaced with real API calls
   const mockChildren: ChildProgress[] = [
@@ -324,7 +325,7 @@ export default function WorldschoolingDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="activities" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="activities" data-testid="tab-activities">
               <BookOpen className="h-4 w-4 mr-2" />
@@ -544,11 +545,7 @@ export default function WorldschoolingDashboard() {
                         className="mt-2 w-full"
                         onClick={() => {
                           setSelectedDestination(destination);
-                          // Switch to Activities tab to show the filtered results
-                          const activitiesTab = document.querySelector('[data-testid="tab-activities"]') as HTMLElement;
-                          if (activitiesTab) {
-                            activitiesTab.click();
-                          }
+                          setActiveTab("activities");
                         }}
                         data-testid={`button-explore-${destination}`}
                       >
