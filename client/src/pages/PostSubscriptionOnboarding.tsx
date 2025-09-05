@@ -50,16 +50,58 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
 
 export default function PostSubscriptionOnboarding() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Check subscription status
-  const { data: subscriptionInfo } = useQuery({
+  const { data: subscriptionInfo, isLoading: subscriptionLoading } = useQuery({
     queryKey: ['/api/subscription/info'],
     enabled: !!user
   });
+  
+  // Protection: Redirect if not authenticated or no valid subscription
+  useEffect(() => {
+    if (!authLoading && !subscriptionLoading) {
+      if (!user) {
+        toast({
+          title: 'Sign In Required',
+          description: 'Please sign in to access onboarding.',
+          variant: 'destructive'
+        });
+        setLocation('/pricing');
+        return;
+      }
+      
+      if (subscriptionInfo && !subscriptionInfo.subscription) {
+        toast({
+          title: 'Subscription Required',
+          description: 'Please complete your subscription to access onboarding.',
+          variant: 'destructive'
+        });
+        setLocation('/pricing');
+        return;
+      }
+    }
+  }, [user, subscriptionInfo, authLoading, subscriptionLoading, setLocation, toast]);
+  
+  // Show loading while checking authentication and subscription
+  if (authLoading || subscriptionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-gray-600">Verifying your subscription...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  // If no user or subscription, the useEffect above will redirect
+  if (!user || !subscriptionInfo?.subscription) {
+    return null;
+  }
   
   const [formData, setFormData] = useState({
     // Child Profile

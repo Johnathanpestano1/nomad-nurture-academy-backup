@@ -354,11 +354,11 @@ export default function Subscribe() {
       <div className="max-w-4xl mx-auto">
         <Button
           variant="ghost"
-          onClick={() => setLocation('/dashboard')}
+          onClick={() => setLocation('/pricing')}
           className="mb-6"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
+          Back to Pricing
         </Button>
 
         <div className="text-center mb-8">
