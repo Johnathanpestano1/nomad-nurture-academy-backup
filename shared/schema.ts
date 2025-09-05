@@ -1,0 +1,946 @@
+import { pgTable, uuid, text, integer, boolean, timestamp, date, jsonb, serial, varchar, decimal, index, primaryKey } from 'drizzle-orm/pg-core';
+import { createInsertSchema } from 'drizzle-zod';
+import { z } from 'zod';
+import { sql } from 'drizzle-orm';
+
+// Enhanced Users table (keeping existing structure)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey(),
+  email: varchar("email").notNull(),
+  name: varchar("name").notNull(),
+  role: varchar("role").notNull(),
+  stripeCustomerId: varchar("stripe_customer_id"),
+  familyType: varchar("family_type"),
+  subscriptionStatus: varchar("subscription_status"),
+  billingInfo: jsonb("billing_info"),
+  currentLocation: jsonb("current_location"), // city, country, lat/lon
+  travelPlans: jsonb("travel_plans"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow()
+});
+
+// Enhanced Children table with worldschooling features
+export const children = pgTable("children", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  parentId: varchar("parent_id").references(() => users.id),
+  name: text("name").notNull(),
+  birthDate: date("birth_date"),
+  age: integer("age").notNull(),
+  preferredCurriculum: text("preferred_curriculum"), // AU, UK, US
+  learningStyle: text("learning_style"),
+  screenTimeLimit: integer("screen_time_limit"),
+  wellbeingSettings: jsonb("wellbeing_settings"),
+  currentLocation: jsonb("current_location"),
+  locationHistory: jsonb("location_history"),
+  culturalInterests: jsonb("cultural_interests"),
+  languagePreferences: jsonb("language_preferences"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Enhanced Activities table with location and age-specific features
+export const worldschoolingActivities = pgTable("worldschooling_activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  age: integer("age").notNull(), // Specific age 2-12, not bands
+  subject: text("subject").notNull(),
+  curriculum: text("curriculum"), // AU/UK/US
+  standards: jsonb("standards"), // Mapped curriculum standards
+  destination: text("destination"), // e.g. "Thailand", "Portugal"
+  locationAdaptations: jsonb("location_adaptations"),
+  materials: jsonb("materials"),
+  stepByStep: jsonb("step_by_step"),
+  isOfflineCapable: boolean("is_offline_capable").default(true),
+  screenFreeAlternative: jsonb("screen_free_alternative"),
+  gamification: jsonb("gamification"),
+  duration: integer("duration"), // minutes
+  difficulty: integer("difficulty"), // 1-5
+  extensions: jsonb("extensions"),
+  culturalContext: jsonb("cultural_context"),
+  localResources: jsonb("local_resources"),
+  week: integer("week"), // 1-52 for yearly curriculum
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Activity Completions with evidence collection
+export const activityCompletions = pgTable("activity_completions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  activityId: uuid("activity_id").references(() => worldschoolingActivities.id),
+  completedAt: timestamp("completed_at").defaultNow(),
+  evidence: jsonb("evidence"), // photos, recordings, creations
+  parentReflection: text("parent_reflection"),
+  childReflection: text("child_reflection"),
+  points: integer("points").default(0),
+  badges: jsonb("badges"),
+  location: jsonb("location"),
+  isOffline: boolean("is_offline").default(false),
+  timeSpent: integer("time_spent"),
+  engagementLevel: text("engagement_level"),
+  culturalConnections: jsonb("cultural_connections"),
+  mode: text("mode") // 'digital' or 'screen-free'
+});
+
+// Achievements and Gamification
+export const achievements = pgTable("achievements", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  type: text("type"), // badge, streak, explorer, cultural_connection
+  name: text("name"),
+  description: text("description"),
+  icon: text("icon"),
+  awardedAt: timestamp("awarded_at").defaultNow(),
+  age: integer("age"),
+  destination: text("destination"),
+  metadata: jsonb("metadata")
+});
+
+// Progress tracking with gamification
+export const progress = pgTable("progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  date: date("date").defaultNow(),
+  totalPoints: integer("total_points").default(0),
+  badges: jsonb("badges"),
+  currentStreak: integer("current_streak").default(0),
+  longestStreak: integer("longest_streak").default(0),
+  weekActivities: jsonb("week_activities"),
+  screenFreeTime: integer("screen_free_time").default(0),
+  culturalExplorations: jsonb("cultural_explorations"),
+  destinationProgress: jsonb("destination_progress")
+});
+
+// Offline Content Packs for worldschooling
+export const offlineContentPacks = pgTable("offline_content_packs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  packId: varchar("pack_id", { length: 100 }).unique().notNull(),
+  packName: varchar("pack_name", { length: 200 }).notNull(),
+  ageGroup: varchar("age_group", { length: 10 }).notNull(),
+  subjectFocus: varchar("subject_focus", { length: 50 }),
+  destination: text("destination"),
+  weekRange: varchar("week_range", { length: 20 }),
+  totalActivities: integer("total_activities").notNull(),
+  estimatedSizeMb: integer("estimated_size_mb").notNull(),
+  downloadPriority: integer("download_priority").default(3),
+  requiredMaterials: jsonb("required_materials"),
+  culturalThemes: jsonb("cultural_themes"),
+  offlinePercentage: integer("offline_percentage").default(100),
+  includedActivities: jsonb("included_activities").notNull(),
+  multimediaFiles: jsonb("multimedia_files").default([]),
+  dependencyPacks: jsonb("dependency_packs").default([]),
+  downloadCount: integer("download_count").default(0),
+  averageRating: decimal("average_rating", { precision: 3, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Track downloaded packs per child
+export const childOfflinePacks = pgTable("child_offline_packs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  packId: uuid("pack_id").references(() => offlineContentPacks.id),
+  downloadStatus: text("download_status").default('available'),
+  downloadedAt: timestamp("downloaded_at"),
+  lastUsedAt: timestamp("last_used_at"),
+  expiresAt: timestamp("expires_at"),
+  activitiesCompleted: integer("activities_completed").default(0),
+  timeSpentMinutes: integer("time_spent_minutes").default(0),
+  offlineUsagePercent: integer("offline_usage_percent").default(0),
+  localStoragePath: text("local_storage_path"),
+  actualSizeMb: integer("actual_size_mb"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Location-based learning opportunities
+export const destinationActivities = pgTable("destination_activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  destination: text("destination").notNull(),
+  activityType: text("activity_type"), // cultural, nature, historical
+  title: text("title").notNull(),
+  description: text("description"),
+  ageGroups: jsonb("age_groups"), // Which ages this applies to
+  localMaterials: jsonb("local_materials"),
+  culturalSignificance: text("cultural_significance"),
+  languageOpportunities: jsonb("language_opportunities"),
+  costLevel: text("cost_level"), // free, low, medium, high
+  duration: integer("duration"),
+  bestTimeOfYear: jsonb("best_time_of_year"),
+  safetyConsiderations: jsonb("safety_considerations"),
+  coordinates: jsonb("coordinates"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Screen-free activity library
+export const screenFreeActivities = pgTable("screen_free_activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  age: integer("age").notNull(),
+  subject: text("subject"),
+  materials: jsonb("materials"),
+  instructions: jsonb("instructions"),
+  duration: integer("duration"),
+  destination: text("destination"),
+  indoorOutdoor: text("indoor_outdoor"), // indoor, outdoor, both
+  groupSize: text("group_size"), // individual, pair, group
+  learningOutcomes: jsonb("learning_outcomes"),
+  extensionActivities: jsonb("extension_activities"),
+  documentation: jsonb("documentation"), // How to record/evidence
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Evidence and documentation
+export const evidenceCollection = pgTable("evidence_collection", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  activityId: uuid("activity_id").references(() => worldschoolingActivities.id),
+  type: text("type"), // photo, video, audio, text, creation
+  filePath: text("file_path"),
+  metadata: jsonb("metadata"),
+  description: text("description"),
+  location: jsonb("location"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  isPrivate: boolean("is_private").default(true),
+  parentApproved: boolean("parent_approved").default(false),
+  culturalContext: text("cultural_context")
+});
+
+// Keep existing curriculum tables for compatibility
+export const curriculum_weeks = pgTable("curriculum_weeks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  age_group: varchar("age_group", { length: 10 }).notNull(),
+  week_number: integer("week_number").notNull(),
+  subject: varchar("subject", { length: 50 }).notNull(),
+  theme: varchar("theme", { length: 200 }).notNull(),
+  learning_objectives: jsonb("learning_objectives").notNull().default('[]'),
+  country_standards: jsonb("country_standards").notNull().default('{}'),
+  is_offline_ready: boolean("is_offline_ready").default(true),
+  content_pack_size_bytes: integer("content_pack_size_bytes").default(0),
+  pack_priority: integer("pack_priority").default(1),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
+});
+
+export const daily_activities = pgTable("daily_activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  week_id: uuid("week_id").references(() => curriculum_weeks.id, { onDelete: 'cascade' }),
+  day_number: integer("day_number").notNull(),
+  activity_title: varchar("activity_title", { length: 200 }).notNull(),
+  activity_description: text("activity_description").notNull(),
+  materials_needed: jsonb("materials_needed").notNull().default('[]'),
+  step_by_step_instructions: jsonb("step_by_step_instructions").notNull().default('[]'),
+  learning_objectives: jsonb("learning_objectives").notNull().default('[]'),
+  assessment_criteria: text("assessment_criteria"),
+  success_indicators: jsonb("success_indicators").notNull().default('[]'),
+  estimated_time_minutes: integer("estimated_time_minutes").notNull().default(30),
+  difficulty_level: integer("difficulty_level").default(2),
+  requires_adult_supervision: boolean("requires_adult_supervision").default(false),
+  offline_pack_id: varchar("offline_pack_id", { length: 100 }),
+  is_offline_capable: boolean("is_offline_capable").default(true),
+  multimedia_assets: jsonb("multimedia_assets").default('[]'),
+  completion_points: integer("completion_points").default(10),
+  bonus_challenges: jsonb("bonus_challenges").default('[]'),
+  location_types: jsonb("location_types").default('[]'),
+  cultural_adaptations: jsonb("cultural_adaptations").default('{}'),
+  created_at: timestamp("created_at").defaultNow()
+});
+
+export const child_progress = pgTable("child_progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  child_id: varchar("child_id").references(() => users.id, { onDelete: 'cascade' }),
+  activity_id: uuid("activity_id").references(() => daily_activities.id, { onDelete: 'cascade' }),
+  started_at: timestamp("started_at").defaultNow(),
+  completed_at: timestamp("completed_at"),
+  completion_status: varchar("completion_status", { length: 20 }).default('not_started'),
+  child_rating: integer("child_rating"),
+  parent_rating: integer("parent_rating"),
+  time_spent_minutes: integer("time_spent_minutes"),
+  engagement_level: varchar("engagement_level", { length: 20 }),
+  completion_evidence: jsonb("completion_evidence").default('{}'),
+  child_reflection: text("child_reflection"),
+  parent_notes: text("parent_notes"),
+  challenges_encountered: jsonb("challenges_encountered").default('[]'),
+  points_earned: integer("points_earned").default(0),
+  badges_unlocked: jsonb("badges_unlocked").default('[]'),
+  sync_status: varchar("sync_status", { length: 20 }).default('pending'),
+  last_sync_attempt: timestamp("last_sync_attempt"),
+  offline_data: jsonb("offline_data"),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
+});
+
+export const child_statistics = pgTable("child_statistics", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  child_id: varchar("child_id").references(() => users.id, { onDelete: 'cascade' }).unique(),
+  total_activities_completed: integer("total_activities_completed").default(0),
+  activities_this_week: integer("activities_this_week").default(0),
+  activities_this_month: integer("activities_this_month").default(0),
+  current_learning_streak: integer("current_learning_streak").default(0),
+  longest_learning_streak: integer("longest_learning_streak").default(0),
+  last_activity_date: date("last_activity_date"),
+  streak_freeze_days_available: integer("streak_freeze_days_available").default(3),
+  favorite_subject: varchar("favorite_subject", { length: 50 }),
+  subject_distribution: jsonb("subject_distribution").default('{}'),
+  difficulty_preference: integer("difficulty_preference").default(2),
+  average_session_time_minutes: integer("average_session_time_minutes").default(30),
+  preferred_time_of_day: varchar("preferred_time_of_day", { length: 20 }),
+  completion_rate_percentage: integer("completion_rate_percentage").default(0),
+  total_points_earned: integer("total_points_earned").default(0),
+  current_level: integer("current_level").default(1),
+  badges_earned: integer("badges_earned").default(0),
+  achievements_unlocked: jsonb("achievements_unlocked").default('[]'),
+  learning_velocity_score: decimal("learning_velocity_score", { precision: 3, scale: 2 }).default('0'),
+  engagement_trend: varchar("engagement_trend", { length: 20 }).default('stable'),
+  areas_of_strength: jsonb("areas_of_strength").default('[]'),
+  areas_needing_support: jsonb("areas_needing_support").default('[]'),
+  family_involvement_level: varchar("family_involvement_level", { length: 20 }).default('medium'),
+  parent_satisfaction_rating: decimal("parent_satisfaction_rating", { precision: 3, scale: 2 }),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
+});
+
+// Insert schemas for form validation
+export const insertChildSchema = createInsertSchema(children);
+export const insertWorldschoolingActivitySchema = createInsertSchema(worldschoolingActivities);
+export const insertProgressSchema = createInsertSchema(progress);
+export const insertAchievementSchema = createInsertSchema(achievements);
+export const insertOfflinePackSchema = createInsertSchema(offlineContentPacks);
+
+// Types for TypeScript
+export type Child = typeof children.$inferSelect;
+export type InsertChild = typeof children.$inferInsert;
+export type WorldschoolingActivity = typeof worldschoolingActivities.$inferSelect;
+export type InsertWorldschoolingActivity = typeof worldschoolingActivities.$inferInsert;
+export type Progress = typeof progress.$inferSelect;
+export type Achievement = typeof achievements.$inferSelect;
+export type OfflineContentPack = typeof offlineContentPacks.$inferSelect;
+export type ScreenFreeActivity = typeof screenFreeActivities.$inferSelect;
+export type Evidence = typeof evidenceCollection.$inferSelect;
+
+// Constants for worldschooling
+export const worldschoolingDestinations = [
+  'Thailand', 'Portugal', 'Mexico', 'Indonesia/Bali', 'Spain',
+  'Costa Rica', 'Colombia', 'Malaysia', 'Greece', 'Japan'
+] as const;
+
+export const curriculumStandards = ['AU', 'UK', 'US'] as const;
+export const subjects = ['Math', 'Literacy', 'Science', 'Geography', 'Arts', 'Physical'] as const;
+export const ageRange = Array.from({length: 11}, (_, i) => i + 2); // Ages 2-12
+
+// Validation schemas
+export const curriculumStandardsSchema = z.object({
+  AU: z.array(z.string()).optional(),
+  UK: z.array(z.string()).optional(),
+  US: z.array(z.string()).optional()
+});
+
+export const locationAdaptationSchema = z.record(z.object({
+  materials: z.array(z.string()),
+  activityExtension: z.string().optional(),
+  culturalNotes: z.string().optional(),
+  localResources: z.array(z.string()).optional()
+}));
+
+export const gamificationSchema = z.object({
+  type: z.enum(['celebration', 'badge', 'streak', 'quest']),
+  points: z.number(),
+  requirements: z.array(z.string()),
+  rewards: z.array(z.string())
+});
+
+export const evidenceSchema = z.object({
+  type: z.enum(['photo', 'video', 'audio', 'text', 'creation']),
+  url: z.string().optional(),
+  description: z.string(),
+  timestamp: z.string(),
+  location: z.object({
+    country: z.string(),
+    city: z.string(),
+    coordinates: z.object({
+      lat: z.number(),
+      lng: z.number()
+    }).optional()
+  }).optional()
+});
+
+// AI Usage tracking for monitoring and limits
+export const aiUsage = pgTable("ai_usage", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  sessionId: varchar("session_id", { length: 100 }),
+  interactionType: varchar("interaction_type", { length: 50 }), // 'chat', 'assessment', 'tutor'
+  model: varchar("model", { length: 50 }), // 'gpt-4o', 'deepseek', etc
+  promptTokens: integer("prompt_tokens"),
+  completionTokens: integer("completion_tokens"),
+  totalTokens: integer("total_tokens"),
+  cost: decimal("cost", { precision: 10, scale: 6 }), // in USD
+  timestamp: timestamp("timestamp").defaultNow(),
+  metadata: jsonb("metadata") // Additional context
+});
+
+// Sessions table for auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Additional auth-related tables if needed
+export const accounts = pgTable("accounts", {
+  userId: varchar("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: varchar("type").notNull(),
+  provider: varchar("provider").notNull(),
+  providerAccountId: varchar("providerAccountId").notNull(),
+  refresh_token: text("refresh_token"),
+  access_token: text("access_token"),
+  expires_at: integer("expires_at"),
+  token_type: varchar("token_type"),
+  scope: varchar("scope"),
+  id_token: text("id_token"),
+  session_state: varchar("session_state"),
+}, (account) => ({
+  compoundKey: primaryKey({ columns: [account.provider, account.providerAccountId] })
+}));
+
+export const verificationTokens = pgTable("verificationToken", {
+  identifier: varchar("identifier").notNull(),
+  token: varchar("token").notNull(),
+  expires: timestamp("expires").notNull(),
+}, (vt) => ({
+  compoundKey: primaryKey({ columns: [vt.identifier, vt.token] })
+}));
+
+// Parental consent tracking
+export const parentalConsent = pgTable("parental_consent", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  familyId: varchar("family_id").notNull(),
+  childId: uuid("child_id").references(() => children.id),
+  consentType: varchar("consent_type").notNull(), // 'voiceInteraction', 'dataProcessing', 'safetyMonitoring'
+  granted: boolean("granted").notNull(),
+  grantedAt: timestamp("granted_at"),
+  expiresAt: timestamp("expires_at"),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Notifications system
+export const notifications = pgTable("notifications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  childId: uuid("child_id").references(() => children.id),
+  type: varchar("type").notNull(), // 'achievement', 'reminder', 'system'
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  priority: varchar("priority").default('normal'), // 'low', 'normal', 'high'
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Subscription and billing tables
+export const pricingPlans = pgTable("pricing_plans", {
+  id: varchar("id").primaryKey(), // 'explorer', 'global_citizen'
+  name: varchar("name").notNull(),
+  description: text("description"),
+  priceMonthly: decimal("price_monthly", { precision: 10, scale: 2 }),
+  priceYearly: decimal("price_yearly", { precision: 10, scale: 2 }),
+  features: jsonb("features"), // Array of feature names
+  limits: jsonb("limits"), // Token limits, request limits, etc.
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  planId: varchar("plan_id").references(() => pricingPlans.id),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
+  status: varchar("status").notNull(), // 'active', 'canceled', 'past_due'
+  currentPeriodStart: timestamp("current_period_start"),
+  currentPeriodEnd: timestamp("current_period_end"),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const billingTransactions = pgTable("billing_transactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  subscriptionId: uuid("subscription_id").references(() => userSubscriptions.id),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id"),
+  amount: decimal("amount", { precision: 10, scale: 2 }),
+  currency: varchar("currency", { length: 3 }).default('USD'),
+  status: varchar("status").notNull(), // 'succeeded', 'failed', 'pending'
+  description: text("description"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Parental policies and controls
+export const parentalPolicies = pgTable("parental_policies", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  familyId: varchar("family_id").notNull(),
+  childId: uuid("child_id").references(() => children.id),
+  policyType: varchar("policy_type").notNull(), // 'screen_time', 'content_filter', 'ai_interaction'
+  settings: jsonb("settings").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Additional missing tables
+export const childProfiles = pgTable("child_profiles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  name: varchar("name").notNull(),
+  age: integer("age").notNull(),
+  grade: varchar("grade"),
+  interests: jsonb("interests"),
+  learningStyle: varchar("learning_style"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const activities = pgTable("activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  ageGroup: varchar("age_group").notNull(),
+  subject: varchar("subject"),
+  difficulty: integer("difficulty"),
+  estimatedTime: integer("estimated_time"),
+  materials: jsonb("materials"),
+  instructions: jsonb("instructions"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const activityProgress = pgTable("activity_progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  activityId: uuid("activity_id").references(() => activities.id),
+  status: varchar("status").notNull(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  progress: jsonb("progress"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const childAchievements = pgTable("child_achievements", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  achievementId: uuid("achievement_id").references(() => achievements.id),
+  awardedAt: timestamp("awarded_at").defaultNow(),
+  metadata: jsonb("metadata")
+});
+
+export const curriculumModules = pgTable("curriculum_modules", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  ageGroup: varchar("age_group"),
+  subject: varchar("subject"),
+  curriculum: varchar("curriculum"), // AU, UK, US
+  content: jsonb("content"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const assessments = pgTable("assessments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title").notNull(),
+  type: varchar("type").notNull(),
+  ageGroup: varchar("age_group"),
+  subject: varchar("subject"),
+  questions: jsonb("questions"),
+  rubric: jsonb("rubric"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const assessmentAttempts = pgTable("assessment_attempts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  assessmentId: uuid("assessment_id").references(() => assessments.id),
+  responses: jsonb("responses"),
+  score: decimal("score", { precision: 5, scale: 2 }),
+  feedback: text("feedback"),
+  completedAt: timestamp("completed_at").defaultNow()
+});
+
+export const portfolios = pgTable("portfolios", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  items: jsonb("items"),
+  isPublic: boolean("is_public").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const recommendations = pgTable("recommendations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  type: varchar("type").notNull(), // 'activity', 'assessment', 'module'
+  itemId: uuid("item_id"),
+  reason: text("reason"),
+  priority: integer("priority").default(1),
+  isViewed: boolean("is_viewed").default(false),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const standardsMaps = pgTable("standards_maps", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  country: varchar("country").notNull(),
+  grade: varchar("grade"),
+  subject: varchar("subject"),
+  standardCode: varchar("standard_code"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const lessons = pgTable("lessons", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  moduleId: uuid("module_id").references(() => curriculumModules.id),
+  title: varchar("title").notNull(),
+  content: text("content"),
+  objectives: jsonb("objectives"),
+  resources: jsonb("resources"),
+  duration: integer("duration"),
+  order: integer("order"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const lessonProgress = pgTable("lesson_progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  lessonId: uuid("lesson_id").references(() => lessons.id),
+  status: varchar("status").notNull(),
+  progress: decimal("progress", { precision: 3, scale: 2 }),
+  timeSpent: integer("time_spent"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const learningSessions = pgTable("learning_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  startTime: timestamp("start_time").defaultNow(),
+  endTime: timestamp("end_time"),
+  activities: jsonb("activities"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const apiConfigurations = pgTable("api_configurations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name").notNull().unique(),
+  provider: varchar("provider").notNull(),
+  modelName: varchar("model_name"),
+  apiKey: text("api_key"),
+  endpoint: text("endpoint"),
+  settings: jsonb("settings"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const rateLimits = pgTable("rate_limits", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  resource: varchar("resource").notNull(), // 'ai_requests', 'tokens'
+  requestCount: integer("request_count").default(0),
+  tokenCount: integer("token_count").default(0),
+  resetTime: timestamp("reset_time").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const aiConversations = pgTable("ai_conversations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  sessionId: varchar("session_id"),
+  title: varchar("title"),
+  type: varchar("type"), // 'chat', 'tutor', 'assessment'
+  metadata: jsonb("metadata"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const aiMessages = pgTable("ai_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  conversationId: uuid("conversation_id").references(() => aiConversations.id),
+  role: varchar("role").notNull(), // 'user', 'assistant', 'system'
+  content: text("content").notNull(),
+  tokenCount: integer("token_count"),
+  model: varchar("model"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  metadata: jsonb("metadata")
+});
+
+export const aiInteractions = pgTable("ai_interactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  type: varchar("type").notNull(), // 'lesson_help', 'chat', 'assessment'
+  context: jsonb("context"), // Subject, lesson, question, etc.
+  prompt: text("prompt"),
+  response: text("response"),
+  model: varchar("model"),
+  tokens: integer("tokens"),
+  cost: decimal("cost", { precision: 10, scale: 6 }),
+  satisfaction: integer("satisfaction"), // 1-5 rating
+  helpful: boolean("helpful"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  sessionId: varchar("session_id"),
+  metadata: jsonb("metadata")
+});
+
+export const learningContext = pgTable("learning_context", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  currentLesson: varchar("current_lesson"),
+  currentSubject: varchar("current_subject"),
+  recentActivities: jsonb("recent_activities"),
+  strugglingAreas: jsonb("struggling_areas"),
+  preferredTopics: jsonb("preferred_topics"),
+  learningGoals: jsonb("learning_goals"),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  metadata: jsonb("metadata")
+});
+
+export const lessonSessions = pgTable("lesson_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  lessonId: uuid("lesson_id").references(() => lessons.id),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  duration: integer("duration"), // in minutes
+  progress: decimal("progress", { precision: 3, scale: 2 }),
+  notes: text("notes"),
+  aiInteractions: integer("ai_interactions").default(0),
+  struggledWith: jsonb("struggled_with"),
+  enjoyedMost: text("enjoyed_most"),
+  parentNotes: text("parent_notes"),
+  metadata: jsonb("metadata")
+});
+
+// AI Analytics and cost tracking
+export const aiCostProjections = pgTable("ai_cost_projections", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  childId: uuid("child_id").references(() => children.id),
+  month: varchar("month").notNull(), // YYYY-MM format
+  projectedCost: decimal("projected_cost", { precision: 10, scale: 2 }),
+  actualCost: decimal("actual_cost", { precision: 10, scale: 2 }),
+  tokenUsage: integer("token_usage"),
+  requestCount: integer("request_count"),
+  averageCostPerRequest: decimal("average_cost_per_request", { precision: 8, scale: 4 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const parentAiReports = pgTable("parent_ai_reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  parentId: varchar("parent_id").references(() => users.id),
+  childId: uuid("child_id").references(() => children.id),
+  reportPeriod: varchar("report_period").notNull(), // weekly, monthly
+  generatedAt: timestamp("generated_at").defaultNow(),
+  aiInteractionsSummary: jsonb("ai_interactions_summary"),
+  learningProgress: jsonb("learning_progress"),
+  concerns: jsonb("concerns"),
+  recommendations: jsonb("recommendations"),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }),
+  isViewed: boolean("is_viewed").default(false),
+  metadata: jsonb("metadata")
+});
+
+export const aiUsageAnalytics = pgTable("ai_usage_analytics", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  userId: varchar("user_id").references(() => users.id),
+  date: date("date").notNull(),
+  totalInteractions: integer("total_interactions").default(0),
+  totalTokens: integer("total_tokens").default(0),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }).default('0.00'),
+  byModel: jsonb("by_model"), // Usage broken down by AI model
+  byType: jsonb("by_type"), // Usage by interaction type
+  peakHours: jsonb("peak_hours"), // When they use AI most
+  averageResponseTime: decimal("average_response_time", { precision: 6, scale: 3 }),
+  satisfactionRating: decimal("satisfaction_rating", { precision: 3, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const educationalEffectiveness = pgTable("educational_effectiveness", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  activityId: uuid("activity_id").references(() => activities.id),
+  aiInteractionId: uuid("ai_interaction_id").references(() => aiInteractions.id),
+  effectivenessScore: decimal("effectiveness_score", { precision: 3, scale: 2 }),
+  engagementLevel: integer("engagement_level"), // 1-5
+  comprehensionLevel: integer("comprehension_level"), // 1-5
+  retentionScore: decimal("retention_score", { precision: 3, scale: 2 }),
+  followUpNeeded: boolean("follow_up_needed").default(false),
+  parentFeedback: text("parent_feedback"),
+  childFeedback: text("child_feedback"),
+  measuredAt: timestamp("measured_at").defaultNow(),
+  metadata: jsonb("metadata")
+});
+
+// Content approval workflows
+export const approvalWorkflows = pgTable("approval_workflows", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  contentType: varchar("content_type").notNull(), // 'activity', 'assessment', 'module'
+  contentId: uuid("content_id").notNull(),
+  status: varchar("status").notNull(), // 'pending', 'approved', 'rejected'
+  submittedBy: varchar("submitted_by").references(() => users.id),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  submittedAt: timestamp("submitted_at").defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  priority: integer("priority").default(3),
+  metadata: jsonb("metadata")
+});
+
+// Content drafts and generation
+export const contentDrafts = pgTable("content_drafts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  type: varchar("type").notNull(), // 'activity', 'lesson', 'assessment'
+  title: varchar("title").notNull(),
+  content: text("content"),
+  ageGroup: varchar("age_group"),
+  subject: varchar("subject"),
+  curriculum: varchar("curriculum"),
+  generatedBy: varchar("generated_by"), // 'ai', 'human'
+  status: varchar("status").default('draft'), // 'draft', 'review', 'published'
+  aiModel: varchar("ai_model"),
+  generationPrompt: text("generation_prompt"),
+  qualityScore: decimal("quality_score", { precision: 3, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const contentLocalizations = pgTable("content_localizations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  contentType: varchar("content_type").notNull(),
+  contentId: uuid("content_id").notNull(),
+  locale: varchar("locale").notNull(), // 'en', 'es', 'fr', etc.
+  localizedContent: jsonb("localized_content").notNull(),
+  translatedBy: varchar("translated_by"), // 'ai', 'human'
+  quality: decimal("quality", { precision: 3, scale: 2 }),
+  isApproved: boolean("is_approved").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const contentGenerationJobs = pgTable("content_generation_jobs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  type: varchar("type").notNull(), // 'bulk_activities', 'curriculum_week', 'assessments'
+  parameters: jsonb("parameters").notNull(), // Generation parameters
+  status: varchar("status").default('pending'), // 'pending', 'running', 'completed', 'failed'
+  progress: integer("progress").default(0), // 0-100
+  totalItems: integer("total_items"),
+  completedItems: integer("completed_items").default(0),
+  failedItems: integer("failed_items").default(0),
+  resultSummary: jsonb("result_summary"),
+  errorLog: text("error_log"),
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  actualDuration: integer("actual_duration"),
+  costEstimate: decimal("cost_estimate", { precision: 8, scale: 4 }),
+  actualCost: decimal("actual_cost", { precision: 8, scale: 4 }),
+  createdBy: varchar("created_by").references(() => users.id),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Content templates for CMS
+export const contentTemplates = pgTable("content_templates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name").notNull(),
+  type: varchar("type").notNull(), // 'activity', 'lesson', 'assessment'
+  template: jsonb("template").notNull(),
+  ageGroups: jsonb("age_groups"), // Which ages this template works for
+  subjects: jsonb("subjects"),
+  difficulty: integer("difficulty"), // 1-5
+  estimatedTime: integer("estimated_time"),
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Missing tables from routes.ts
+export const subscriptionDiscounts = pgTable("subscription_discounts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  code: varchar("code").notNull().unique(),
+  name: varchar("name"),
+  discountType: varchar("discount_type").notNull(), // 'percentage', 'fixed_amount'
+  discountValue: decimal("discount_value", { precision: 10, scale: 2 }),
+  validFrom: timestamp("valid_from"),
+  validUntil: timestamp("valid_until"),
+  maxUses: integer("max_uses"),
+  currentUses: integer("current_uses").default(0),
+  isActive: boolean("is_active").default(true),
+  applicablePlans: jsonb("applicable_plans"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const onboardingProgress = pgTable("onboarding_progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  currentStep: varchar("current_step").notNull(),
+  completedSteps: jsonb("completed_steps").default('[]'),
+  stepData: jsonb("step_data"), // Data collected during onboarding
+  isCompleted: boolean("is_completed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const sampleActivities = pgTable("sample_activities", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  ageGroup: varchar("age_group"),
+  subject: varchar("subject"),
+  difficulty: integer("difficulty"),
+  content: jsonb("content"),
+  isTrialEligible: boolean("is_trial_eligible").default(true),
+  estimatedTime: integer("estimated_time"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const trialActivityAttempts = pgTable("trial_activity_attempts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  activityId: uuid("activity_id").references(() => sampleActivities.id),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  feedback: text("feedback"),
+  rating: integer("rating"),
+  metadata: jsonb("metadata")
+});
+
+// Insert schemas for form validation (fixing missing exports)
+export const insertChildProfileSchema = createInsertSchema(childProfiles);
+export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules);
+export const insertActivitySchema = createInsertSchema(activities);
+export const insertAssessmentSchema = createInsertSchema(assessments);
+
+// Re-export existing tables for compatibility
+export { 
+  curriculum_weeks as curriculumWeeks,
+  daily_activities as dailyActivities,
+  child_progress as childProgress,
+  child_statistics as childStatistics
+};

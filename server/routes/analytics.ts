@@ -67,3 +67,4 @@ router.get('/summary/:childId', async (req, res) => {
 });
 
 export { router as analyticsRoutes };
+export default router;
