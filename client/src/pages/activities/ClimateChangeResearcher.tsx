@@ -23,7 +23,6 @@ import {
   Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
 import { Input } from "@/components/ui/input";
 
 interface ClimateData {
@@ -872,16 +871,6 @@ export default function ClimateChangeResearcher() {
               </motion.div>
             )}
 
-            {/* Voice Interaction Widget */}
-            <div className="fixed bottom-4 right-4 z-40">
-              <VoiceInteractionWidget
-                ageGroup="8-12"
-                tier="free"
-                context="Climate Change Researcher"
-                country="Global"
-                expectedWords={["climate", "temperature", "data", "research", "analysis", "true", "false", "evidence"]}
-              />
-            </div>
 
             {/* Celebration Animation */}
             <AnimatePresence>

@@ -18,7 +18,6 @@ import {
   Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
 import { Input } from "@/components/ui/input";
 
 interface Animal {
@@ -698,16 +697,6 @@ export default function AnimalSafariCount() {
               </motion.div>
             )}
 
-            {/* Voice Interaction Widget */}
-            <div className="fixed bottom-4 right-4 z-40">
-              <VoiceInteractionWidget
-                ageGroup="2-4"
-                tier="free"
-                context="Animal Safari Count"
-                country="Africa"
-                expectedWords={["lion", "elephant", "zebra", "giraffe", "monkey", "one", "two", "three", "four", "five"]}
-              />
-            </div>
 
             {/* Celebration Animation */}
             <AnimatePresence>

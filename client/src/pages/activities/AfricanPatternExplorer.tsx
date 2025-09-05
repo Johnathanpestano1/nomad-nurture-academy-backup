@@ -20,7 +20,6 @@ import {
   Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
 import { Input } from "@/components/ui/input";
 
 interface Pattern {
@@ -749,16 +748,6 @@ export default function AfricanPatternExplorer() {
               </motion.div>
             )}
 
-            {/* Voice Interaction Widget */}
-            <div className="fixed bottom-4 right-4 z-40">
-              <VoiceInteractionWidget
-                ageGroup="5-7"
-                tier="free"
-                context="African Pattern Explorer"
-                country="Africa"
-                expectedWords={["pattern", "shape", "color", "next", "complete", "kente", "adinkra", "mudcloth"]}
-              />
-            </div>
 
             {/* Celebration Animation */}
             <AnimatePresence>
