@@ -298,31 +298,50 @@ export default function WorldschoolingDashboard() {
     // Generate comprehensive content for the pack
     const content = generateContentPack(packId, packName);
     
-    // Create proper PDF using HTML to PDF conversion
+    // Create proper PDF using HTML to PDF conversion with branding
     const htmlContent = `
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>${packName}</title>
+    <title>${packName} - Nomad Nurture Academy</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
-        h1 { color: #2563eb; border-bottom: 3px solid #2563eb; padding-bottom: 10px; }
-        h2 { color: #1e40af; margin-top: 30px; }
-        h3 { color: #3730a3; margin-top: 20px; }
-        .activity { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #2563eb; }
-        .materials { background: #fef3c7; padding: 15px; border-radius: 8px; }
-        .safety { background: #fee2e2; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626; }
-        .cultural { background: #ecfdf5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981; }
+        .brand-header { text-align: center; margin-bottom: 40px; padding: 20px; border-bottom: 2px solid #8b5cf6; }
+        .logo { width: 60px; height: 60px; margin: 0 auto 15px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; }
+        .company-name { font-size: 24px; font-weight: bold; color: #8b5cf6; margin: 10px 0 5px; }
+        .tagline { color: #6b7280; font-style: italic; }
+        .website { color: #3b82f6; font-weight: bold; }
+        h1 { color: #8b5cf6; border-bottom: 3px solid #8b5cf6; padding-bottom: 10px; }
+        h2 { color: #7c3aed; margin-top: 30px; }
+        h3 { color: #6d28d9; margin-top: 20px; }
+        .activity { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #8b5cf6; border-radius: 8px; }
+        .materials { background: #fef3c7; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .safety { background: #fee2e2; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626; margin: 10px 0; }
+        .cultural { background: #ecfdf5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981; margin: 10px 0; }
+        .day-activity { background: #f1f5f9; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 3px solid #8b5cf6; }
         ul { padding-left: 20px; }
-        li { margin: 5px 0; }
+        li { margin: 8px 0; }
         .page-break { page-break-before: always; }
         .header { text-align: center; margin-bottom: 30px; }
-        .footer { text-align: center; margin-top: 30px; font-style: italic; color: #6b7280; }
+        .footer { text-align: center; margin-top: 30px; padding: 20px; background: #f9fafb; border-radius: 8px; }
+        .brand-footer { color: #8b5cf6; font-weight: bold; }
+        .week-header { background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; padding: 15px; border-radius: 8px; margin: 20px 0 10px; }
     </style>
 </head>
 <body>
+    <div class="brand-header">
+        <div class="logo">🌍</div>
+        <div class="company-name">Nomad Nurture Academy</div>
+        <div class="tagline">Worldschooling Education for Global Families</div>
+        <div class="website">www.nomadnurtureacademy.com</div>
+    </div>
     ${content}
+    <div class="footer">
+        <div class="brand-footer">© 2025 Nomad Nurture Academy</div>
+        <div>Visit us at www.nomadnurtureacademy.com</div>
+        <div style="margin-top: 10px; color: #6b7280;">Empowering families to learn and grow while exploring the world</div>
+    </div>
 </body>
 </html>`;
     
@@ -344,11 +363,23 @@ export default function WorldschoolingDashboard() {
       'thailand': `
 <div class="header">
     <h1>🇹🇭 Thailand Math Adventures (Ages 5-7)</h1>
-    <p><strong>Offline Learning Pack - 30 Day Educational Journey</strong></p>
+    <p><strong>Complete 30-Day Offline Learning Journey</strong></p>
 </div>
 
 <h2>Welcome to Thailand!</h2>
-<p>This comprehensive offline learning pack contains 16 math activities designed specifically for learning while traveling in Thailand. Each activity combines mathematical concepts with Thai culture, creating an immersive educational experience.</p>
+<p>This comprehensive offline learning pack contains <strong>60+ activities</strong> designed specifically for learning while traveling in Thailand. Each day includes morning lessons, afternoon activities, and evening reflections, combining mathematical concepts with Thai culture for a complete educational experience.</p>
+
+<div class="cultural">
+    <h3>What's Included in Your 30-Day Pack:</h3>
+    <ul>
+        <li><strong>60+ Interactive Activities</strong> - 2 activities per day plus weekend projects</li>
+        <li><strong>Daily Learning Schedules</strong> - Morning, afternoon, and evening activities</li>
+        <li><strong>Cultural Integration</strong> - Thai language, customs, and traditions</li>
+        <li><strong>Progress Tracking</strong> - Daily checklists and achievement badges</li>
+        <li><strong>Parent Guides</strong> - Instructions and extension activities</li>
+        <li><strong>Offline Resources</strong> - Works completely without internet</li>
+    </ul>
+</div>
 
 <div class="activity">
     <h3>Activity 1: Thai Market Math Adventures</h3>
@@ -473,36 +504,236 @@ export default function WorldschoolingDashboard() {
 </div>
 
 <div class="page-break"></div>
-<h2>4-Week Learning Calendar</h2>
+<h2>Complete 30-Day Learning Calendar</h2>
 
-<div class="activity">
-    <h3>Week 1: Market Mathematics & Currency</h3>
-    <ul>
-        <li>Days 1-2: Thai Market Math Adventures</li>
-        <li>Days 3-4: Currency conversion games</li>
-        <li>Days 5-7: Price comparison activities</li>
-    </ul>
-    
-    <h3>Week 2: Temple Architecture & Geometry</h3>
-    <ul>
-        <li>Days 1-3: Buddhist Temple Geometry Study</li>
-        <li>Days 4-5: Sacred pattern creation</li>
-        <li>Days 6-7: Architectural sketching</li>
-    </ul>
-    
-    <h3>Week 3: Food Science & Chemistry</h3>
-    <ul>
-        <li>Days 1-2: Thai Street Food Chemistry</li>
-        <li>Days 3-4: Spice measurement and ratios</li>
-        <li>Days 5-7: Cooking chemical reactions</li>
-    </ul>
-    
-    <h3>Week 4: Cultural Integration</h3>
-    <ul>
-        <li>Days 1-3: Number systems comparison</li>
-        <li>Days 4-5: Traditional craft mathematics</li>
-        <li>Days 6-7: Review and celebration</li>
-    </ul>
+<div class="week-header">
+    <h3>Week 1: Market Mathematics & Currency (Days 1-7)</h3>
+</div>
+
+<div class="day-activity">
+    <h4>Day 1: Thai Market Discovery</h4>
+    <p><strong>Morning:</strong> Visit local market, count fruits and vegetables</p>
+    <p><strong>Afternoon:</strong> Create number charts with Thai numbers 1-20</p>
+    <p><strong>Evening:</strong> Draw and label 5 market items with prices</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 2: Currency Math Adventure</h4>
+    <p><strong>Morning:</strong> Learn Thai baht denominations and values</p>
+    <p><strong>Afternoon:</strong> Practice making change with play money</p>
+    <p><strong>Evening:</strong> Family shopping budget game</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 3: Addition with Thai Snacks</h4>
+    <p><strong>Morning:</strong> Buy 3 snacks, add prices together</p>
+    <p><strong>Afternoon:</strong> Create addition problems using food items</p>
+    <p><strong>Evening:</strong> Thai number song learning</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 4: Subtraction at the Market</h4>
+    <p><strong>Morning:</strong> Practice giving change scenarios</p>
+    <p><strong>Afternoon:</strong> Subtraction games with market items</p>
+    <p><strong>Evening:</strong> Draw pictures showing "take away" stories</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 5: Comparing Prices</h4>
+    <p><strong>Morning:</strong> Compare prices of same items at different stalls</p>
+    <p><strong>Afternoon:</strong> "More than" and "less than" activities</p>
+    <p><strong>Evening:</strong> Create a family shopping comparison chart</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 6: Market Pattern Hunt</h4>
+    <p><strong>Morning:</strong> Find patterns in fruit arrangements and prices</p>
+    <p><strong>Afternoon:</strong> Create your own market patterns with objects</p>
+    <p><strong>Evening:</strong> Pattern games with Thai cultural items</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 7: Weekend Market Festival</h4>
+    <p><strong>Morning:</strong> Review week's learning with market quiz game</p>
+    <p><strong>Afternoon:</strong> Create a Thai market at home with family</p>
+    <p><strong>Evening:</strong> Celebration dinner and learning reflection</p>
+</div>
+
+<div class="week-header">
+    <h3>Week 2: Temple Architecture & Sacred Geometry (Days 8-14)</h3>
+</div>
+
+<div class="day-activity">
+    <h4>Day 8: Temple Shape Discovery</h4>
+    <p><strong>Morning:</strong> Visit local temple, identify basic shapes</p>
+    <p><strong>Afternoon:</strong> Draw circles, triangles, and squares from temple</p>
+    <p><strong>Evening:</strong> Shape hunt around accommodation</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 9: Sacred Pattern Investigation</h4>
+    <p><strong>Morning:</strong> Sketch repeating patterns in temple decorations</p>
+    <p><strong>Afternoon:</strong> Create patterns using Thai-inspired designs</p>
+    <p><strong>Evening:</strong> Pattern coloring with family</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 10: Symmetry in Temple Art</h4>
+    <p><strong>Morning:</strong> Find symmetrical designs in temple architecture</p>
+    <p><strong>Afternoon:</strong> Create symmetrical drawings of Buddha images</p>
+    <p><strong>Evening:</strong> Mirror games with Thai cultural objects</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 11: Counting Temple Features</h4>
+    <p><strong>Morning:</strong> Count temple stairs, statues, and decorative elements</p>
+    <p><strong>Afternoon:</strong> Practice counting by 2s, 5s, and 10s</p>
+    <p><strong>Evening:</strong> Create counting books with temple photos</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 12: Measurement at the Temple</h4>
+    <p><strong>Morning:</strong> Measure temple features using hands and feet</p>
+    <p><strong>Afternoon:</strong> Compare heights of different temple structures</p>
+    <p><strong>Evening:</strong> Create measurement charts and graphs</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 13: Temple Construction Math</h4>
+    <p><strong>Morning:</strong> Learn how temples are built using math</p>
+    <p><strong>Afternoon:</strong> Build mini temple with blocks and measure</p>
+    <p><strong>Evening:</strong> Engineering stories and problem-solving</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 14: Sacred Geometry Celebration</h4>
+    <p><strong>Morning:</strong> Create beautiful mandala art with math patterns</p>
+    <p><strong>Afternoon:</strong> Temple architecture presentation to family</p>
+    <p><strong>Evening:</strong> Meditation and reflection on learning</p>
+</div>
+
+<div class="week-header">
+    <h3>Week 3: Thai Food Science & Kitchen Math (Days 15-21)</h3>
+</div>
+
+<div class="day-activity">
+    <h4>Day 15: Ingredient Measuring</h4>
+    <p><strong>Morning:</strong> Learn about cups, spoons, and measuring tools</p>
+    <p><strong>Afternoon:</strong> Measure ingredients for simple Thai snacks</p>
+    <p><strong>Evening:</strong> Create measuring tools from recycled materials</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 16: Cooking Time Math</h4>
+    <p><strong>Morning:</strong> Learn about cooking times and clocks</p>
+    <p><strong>Afternoon:</strong> Time simple cooking activities</p>
+    <p><strong>Evening:</strong> Create cooking schedules for family meals</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 17: Recipe Fractions</h4>
+    <p><strong>Morning:</strong> Cut vegetables into halves and quarters</p>
+    <p><strong>Afternoon:</strong> Learn about sharing food equally</p>
+    <p><strong>Evening:</strong> Fraction games with Thai desserts</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 18: Spice and Flavor Math</h4>
+    <p><strong>Morning:</strong> Count different spices in Thai dishes</p>
+    <p><strong>Afternoon:</strong> Create spice mixing experiments</p>
+    <p><strong>Evening:</strong> Taste tests with mathematical comparisons</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 19: Kitchen Weight and Volume</h4>
+    <p><strong>Morning:</strong> Compare weights of different ingredients</p>
+    <p><strong>Afternoon:</strong> Pour and measure liquids for cooking</p>
+    <p><strong>Evening:</strong> Create balance scales with kitchen items</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 20: Temperature and Heat Math</h4>
+    <p><strong>Morning:</strong> Learn about hot, warm, and cold foods</p>
+    <p><strong>Afternoon:</strong> Simple temperature comparisons and safety</p>
+    <p><strong>Evening:</strong> Graph family's favorite food temperatures</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 21: Thai Cooking Festival</h4>
+    <p><strong>Morning:</strong> Plan and cook a complete Thai meal using math</p>
+    <p><strong>Afternoon:</strong> Share meal with family while discussing learning</p>
+    <p><strong>Evening:</strong> Create recipe books with measurements</p>
+</div>
+
+<div class="week-header">
+    <h3>Week 4: Thai Culture & Advanced Math Applications (Days 22-28)</h3>
+</div>
+
+<div class="day-activity">
+    <h4>Day 22: Thai Calendar and Time</h4>
+    <p><strong>Morning:</strong> Learn about Thai calendar and Buddhist holidays</p>
+    <p><strong>Afternoon:</strong> Create personal calendars with math activities</p>
+    <p><strong>Evening:</strong> Time zone games and world clock activities</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 23: Traditional Thai Games with Math</h4>
+    <p><strong>Morning:</strong> Play Takraw with counting and addition</p>
+    <p><strong>Afternoon:</strong> Learn traditional games involving numbers</p>
+    <p><strong>Evening:</strong> Create family game tournament with scores</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 24: Thai Art and Craft Mathematics</h4>
+    <p><strong>Morning:</strong> Create traditional Thai crafts using measurements</p>
+    <p><strong>Afternoon:</strong> Pattern-making with traditional designs</p>
+    <p><strong>Evening:</strong> Art gallery showing with math descriptions</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 25: Transportation Math Adventures</h4>
+    <p><strong>Morning:</strong> Count tuk-tuks, buses, and boats</p>
+    <p><strong>Afternoon:</strong> Calculate travel times and distances</p>
+    <p><strong>Evening:</strong> Create travel maps with mathematical information</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 26: Nature Math in Thailand</h4>
+    <p><strong>Morning:</strong> Count and classify animals and plants</p>
+    <p><strong>Afternoon:</strong> Measure trees, flowers, and natural objects</p>
+    <p><strong>Evening:</strong> Create nature journals with math observations</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 27: Thai Festival Math</h4>
+    <p><strong>Morning:</strong> Learn about Thai festivals using numbers</p>
+    <p><strong>Afternoon:</strong> Calculate dates and plan celebration activities</p>
+    <p><strong>Evening:</strong> Create festival decorations with mathematical designs</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 28: Problem-Solving Thai Style</h4>
+    <p><strong>Morning:</strong> Solve real-world problems using Thai contexts</p>
+    <p><strong>Afternoon:</strong> Create word problems for family to solve</p>
+    <p><strong>Evening:</strong> Problem-solving celebration and awards</p>
+</div>
+
+<div class="week-header">
+    <h3>Final Days: Integration & Celebration (Days 29-30)</h3>
+</div>
+
+<div class="day-activity">
+    <h4>Day 29: Thai Math Mastery Review</h4>
+    <p><strong>Morning:</strong> Complete comprehensive review activities</p>
+    <p><strong>Afternoon:</strong> Create final portfolio of all learning</p>
+    <p><strong>Evening:</strong> Practice presentation of learning journey</p>
+</div>
+
+<div class="day-activity">
+    <h4>Day 30: Thailand Mathematics Graduation</h4>
+    <p><strong>Morning:</strong> Final assessment and celebration ceremony</p>
+    <p><strong>Afternoon:</strong> Present learning portfolio to family</p>
+    <p><strong>Evening:</strong> Celebration dinner and planning next destination</p>
 </div>
 
 <div class="page-break"></div>
