@@ -620,7 +620,7 @@ export default function AfricanPatternExplorer() {
                               duration: 2000,
                             });
                             setTimeout(() => {
-                              setLocation('/subscription');
+                              setLocation('/pricing');
                             }, 1500);
                           } else {
                             toast({

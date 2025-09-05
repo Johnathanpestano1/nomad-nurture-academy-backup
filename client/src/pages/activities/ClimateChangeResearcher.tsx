@@ -741,7 +741,7 @@ export default function ClimateChangeResearcher() {
                               duration: 2000,
                             });
                             setTimeout(() => {
-                              setLocation('/subscription');
+                              setLocation('/pricing');
                             }, 1500);
                           } else {
                             toast({
