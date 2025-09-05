@@ -315,13 +315,22 @@ export default function AnimalSafariCount() {
 
   const readCurrentQuestion = () => {
     if (selectedAnimal) {
-      const questionText = `How many ${selectedAnimal.name}s can you count, ${childName}? Look at all the ${selectedAnimal.name}s and count them one by one!`;
+      let questionText = `${childName}, how many ${selectedAnimal.name}s can you count? Look at all the ${selectedAnimal.name}s and count them one by one! Your number choices are: `;
+      
+      // Add the counting options in A, B, C format
+      const maxCount = Math.max(...animals.map(a => a.count)) + 2;
+      for (let i = 1; i <= Math.min(maxCount, 5); i++) {
+        const letter = String.fromCharCode(64 + i); // A, B, C, D, E
+        questionText += `${letter}: ${i} ${selectedAnimal.name}s. `;
+      }
+      
+      questionText += ` Count carefully and choose the right number!`;
       
       // Show visual feedback immediately
       toast({
         title: selectedAnimal.sound,
         description: questionText,
-        duration: 4000,
+        duration: 6000,
       });
       
       speakText(questionText);

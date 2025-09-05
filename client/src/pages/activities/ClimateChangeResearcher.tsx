@@ -167,32 +167,10 @@ export default function ClimateChangeResearcher() {
     setCurrentChallenge(challenge);
     setShowExplanation(false);
     
-    // Automatic question reading for new challenges
-    if (!showNameInput && childName) {
+    // Automatic question reading for ALL new challenges (including returning users)
+    if (childName && soundEnabled) {
       setTimeout(() => {
-        let fullQuestionText = `${childName}, here's an important climate research challenge! ${challenge.description}`;
-        
-        // Add specific content based on challenge type
-        if (challenge.type === 'fact-check' && challenge.claim) {
-          fullQuestionText += ` The claim to verify is: ${challenge.claim}. Is this climate claim true or false?`;
-        } else if (challenge.type === 'data-analysis' && challenge.data) {
-          fullQuestionText += ` Look at the climate data carefully and analyze what it tells us about our planet.`;
-        } else if (challenge.type === 'solution-design') {
-          fullQuestionText += ` Think about the best solutions to help fight climate change.`;
-        }
-        
-        // Add the multiple choice options with A, B, C format
-        if (challenge.options && challenge.options.length > 0) {
-          fullQuestionText += ` Your options are: `;
-          challenge.options.forEach((option, index) => {
-            const letter = String.fromCharCode(65 + index); // A, B, C, D...
-            fullQuestionText += `${letter}: ${option}. `;
-          });
-        }
-        
-        fullQuestionText += ` Look at all the evidence carefully and use your scientific thinking to find the right answer. What do you think?`;
-        
-        speakText(fullQuestionText);
+        readCurrentQuestion();
       }, 1000);
     }
   };

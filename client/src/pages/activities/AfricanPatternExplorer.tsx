@@ -152,22 +152,10 @@ export default function AfricanPatternExplorer() {
     
     setCurrentChallenge(newChallenge);
     
-    // Automatic question reading for new challenges
-    if (!showNameInput && childName) {
+    // Automatic question reading for ALL new challenges (including returning users)
+    if (childName && soundEnabled) {
       setTimeout(() => {
-        let fullQuestionText = `${childName}, look at this beautiful ${pattern.name} pattern from ${pattern.culture} culture! Each shape has a special meaning. Study the sequence carefully and tell me - what comes next in this amazing pattern?`;
-        
-        // Add the multiple choice options with A, B, C format
-        if (newChallenge.options && newChallenge.options.length > 0) {
-          fullQuestionText += ` Your options are: `;
-          newChallenge.options.forEach((option, index) => {
-            const letter = String.fromCharCode(65 + index); // A, B, C, D...
-            fullQuestionText += `${letter}: ${option}. `;
-          });
-        }
-        
-        fullQuestionText += ` What do you think comes next?`;
-        speakText(fullQuestionText);
+        readCurrentQuestion();
       }, 1000);
     }
   };
