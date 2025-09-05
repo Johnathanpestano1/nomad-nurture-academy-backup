@@ -111,7 +111,7 @@ export async function setupAuth(app: Express) {
           prompt: "login consent",
           scope: ["openid", "email", "profile", "offline_access"],
         })(req, res, next);
-      } catch (error) {
+      } catch (error: any) {
         console.log("Replit auth failed, using demo mode:", error.message);
         // Fallback to demo authentication
         req.login({
@@ -139,7 +139,29 @@ export async function setupAuth(app: Express) {
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
-    })(req, res, next);
+    })(req, res, (authErr: any) => {
+      if (authErr) {
+        return next(authErr);
+      }
+      
+      // Check if user selected Explorer plan during auth flow
+      const selectedPlan = (req.session as any)?.selectedPlan;
+      
+      // If user selected Explorer (free) plan, create subscription and redirect to onboarding
+      if (selectedPlan === 'explorer') {
+        // Clear the session storage flag
+        if (req.session) {
+          delete (req.session as any).selectedPlan;
+        }
+        
+        // Redirect directly to onboarding - the PostSubscriptionOnboarding will handle free subscription creation
+        res.redirect('/onboarding/subscription');
+        return;
+      }
+      
+      // Default redirect for other cases
+      res.redirect('/');
+    });
   });
 
   app.get("/api/logout", (req, res) => {

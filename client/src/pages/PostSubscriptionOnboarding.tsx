@@ -66,6 +66,32 @@ export default function PostSubscriptionOnboarding() {
   
   // Protection: Redirect if not authenticated or no valid subscription
   useEffect(() => {
+    const handleFreeSubscriptionCreation = async () => {
+      // Check if user selected Explorer plan and needs subscription creation
+      const selectedPlan = sessionStorage.getItem('selectedPlan');
+      
+      if (selectedPlan === 'explorer' && user && !(subscriptionInfo as any)?.subscription && !(subscriptionInfo as any)?.plan) {
+        try {
+          console.log('Creating free Explorer subscription for authenticated user');
+          
+          const response = await apiRequest('POST', '/api/stripe/create-free-subscription', {});
+          
+          if ((response as any).success) {
+            console.log('Free subscription created successfully');
+            // Clear the plan selection flag
+            sessionStorage.removeItem('selectedPlan');
+            sessionStorage.removeItem('skipActivityOnboarding');
+            // Force refresh subscription info
+            queryClient.invalidateQueries({ queryKey: ['/api/subscription/info'] });
+            return; // Stay on onboarding page
+          }
+        } catch (error) {
+          console.error('Failed to create free subscription:', error);
+          // Continue with onboarding even if subscription creation fails (demo mode)
+        }
+      }
+    };
+
     if (!authLoading && !subscriptionLoading) {
       if (!user) {
         toast({
@@ -77,8 +103,19 @@ export default function PostSubscriptionOnboarding() {
         return;
       }
       
-      // Allow access for users with any subscription (including free Explorer) or demo users
-      if (subscriptionInfo && !(subscriptionInfo as any).subscription && !(subscriptionInfo as any).plan) {
+      // Handle free subscription creation if needed
+      handleFreeSubscriptionCreation();
+      
+      // More lenient access control - allow access for:
+      // 1. Users with existing subscriptions
+      // 2. Users who selected Explorer plan (subscription will be created above)
+      // 3. Demo users
+      const hasSubscription = subscriptionInfo && (subscriptionInfo as any).subscription;
+      const hasPlan = subscriptionInfo && (subscriptionInfo as any).plan;
+      const isExplorerFlow = sessionStorage.getItem('selectedPlan') === 'explorer';
+      const isDemoUser = (user as any).sub === 'demo-user-123';
+      
+      if (!hasSubscription && !hasPlan && !isExplorerFlow && !isDemoUser) {
         toast({
           title: 'Subscription Required',
           description: 'Please complete your subscription to access onboarding.',
