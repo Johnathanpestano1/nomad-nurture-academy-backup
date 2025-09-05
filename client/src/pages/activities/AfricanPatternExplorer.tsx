@@ -265,6 +265,18 @@ export default function AfricanPatternExplorer() {
   const handlePatternChoice = (choice: string) => {
     if (!currentChallenge) return;
 
+    // Stop any current speech immediately when user answers
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+
     const isCorrect = choice === currentChallenge.correct;
     
     if (isCorrect) {

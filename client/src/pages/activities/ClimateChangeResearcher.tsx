@@ -290,6 +290,18 @@ export default function ClimateChangeResearcher() {
   const handleAnswerChoice = (choice: string) => {
     if (!currentChallenge) return;
 
+    // Stop any current speech immediately when user answers
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+
     const isCorrect = choice === currentChallenge.correct;
     
     if (isCorrect) {
@@ -855,6 +867,7 @@ export default function ClimateChangeResearcher() {
                           size="lg"
                           className="w-full text-left justify-start p-4 hover:bg-blue-50"
                           onClick={() => handleAnswerChoice(option)}
+                          disabled={isSpeaking && false} // Allow clicking even during speech
                           data-testid={`option-${index}`}
                         >
                           <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-sm font-semibold flex items-center justify-center mr-3">

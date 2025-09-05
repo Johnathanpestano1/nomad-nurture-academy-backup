@@ -206,6 +206,18 @@ export default function AnimalSafariCount() {
   const handleCountAttempt = (guessedCount: number) => {
     if (!selectedAnimal) return;
 
+    // Stop any current speech immediately when user answers
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+
     const isCorrect = guessedCount === selectedAnimal.count;
     
     if (isCorrect) {
