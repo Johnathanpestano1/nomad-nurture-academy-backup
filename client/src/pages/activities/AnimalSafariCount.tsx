@@ -160,6 +160,10 @@ export default function AnimalSafariCount() {
           
           await audio.play();
           return; // Successfully used OpenAI TTS
+        } else if (response.status === 206) {
+          // Server indicates browser fallback should be used
+          console.log('OpenAI TTS unavailable, using browser voice');
+          // Continue to browser fallback below
         }
       } catch (apiError) {
         console.log('OpenAI TTS unavailable, using browser voice');

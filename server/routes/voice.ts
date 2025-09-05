@@ -61,6 +61,18 @@ router.post('/tts', async (req, res) => {
       style
     });
 
+    // If audioBuffer is null, signal browser fallback
+    if (audioBuffer === null) {
+      return res.status(206).json({ 
+        fallback: 'browser',
+        message: 'Using browser speech synthesis',
+        text: text,
+        voice: voice || 'default',
+        rate: rate || 1.0,
+        ageGroup
+      });
+    }
+
     res.set({
       'Content-Type': 'audio/mpeg',
       'Content-Length': audioBuffer.length.toString(),
@@ -70,7 +82,15 @@ router.post('/tts', async (req, res) => {
     res.send(audioBuffer);
   } catch (error) {
     console.error('TTS error:', error);
-    res.status(500).json({ error: 'Speech synthesis failed' });
+    // Return browser fallback instead of hard error
+    return res.status(206).json({ 
+      fallback: 'browser',
+      message: 'OpenAI TTS unavailable, using browser speech',
+      text: req.body.text || 'Speech synthesis unavailable',
+      voice: req.body.voice || 'default',
+      rate: req.body.rate || 1.0,
+      ageGroup: req.body.ageGroup
+    });
   }
 });
 

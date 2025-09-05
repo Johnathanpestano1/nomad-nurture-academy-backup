@@ -20,9 +20,11 @@ export class TTSProxy {
     this.endpoint = 'https://api.openai.com/v1/audio/speech';
   }
 
-  async synthesizeSpeech(request: TTSRequest): Promise<Buffer> {
+  async synthesizeSpeech(request: TTSRequest): Promise<Buffer | null> {
+    // If no API key or quota exceeded, return null to signal browser fallback
     if (!this.apiKey) {
-      throw new Error('OpenAI API key not configured');
+      console.log('OpenAI API key not configured, using browser fallback');
+      return null;
     }
 
     try {
@@ -49,6 +51,14 @@ export class TTSProxy {
 
       if (!response.ok) {
         const errorData = await response.text();
+        console.log(`OpenAI TTS API error (${response.status}), falling back to browser speech`);
+        
+        // Check if it's a quota/rate limit error (429) or payment issue
+        if (response.status === 429 || response.status === 401 || response.status === 402) {
+          console.log('Quota/billing issue detected, using browser fallback');
+          return null; // Signal browser fallback
+        }
+        
         throw new Error(`OpenAI TTS API error: ${response.status} - ${errorData}`);
       }
 
@@ -56,6 +66,14 @@ export class TTSProxy {
       return Buffer.from(audioBuffer);
     } catch (error) {
       console.error('TTS synthesis failed:', error);
+      
+      // Check if error message indicates quota/billing issues
+      const errorMsg = error instanceof Error ? error.message : '';
+      if (errorMsg.includes('quota') || errorMsg.includes('billing') || errorMsg.includes('429')) {
+        console.log('Quota exceeded, using browser fallback');
+        return null; // Signal browser fallback
+      }
+      
       throw error;
     }
   }

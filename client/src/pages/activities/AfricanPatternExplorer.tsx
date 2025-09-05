@@ -199,7 +199,7 @@ export default function AfricanPatternExplorer() {
           })
         });
         
-        if (response.ok) {
+        if (response.ok && response.status !== 206) {
           const audioBuffer = await response.arrayBuffer();
           const audio = new Audio();
           audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
@@ -219,6 +219,10 @@ export default function AfricanPatternExplorer() {
           
           await audio.play();
           return; // Successfully used OpenAI TTS
+        } else if (response.status === 206) {
+          // Server indicates browser fallback should be used
+          console.log('OpenAI TTS unavailable, using browser voice');
+          // Continue to browser fallback below
         }
       } catch (apiError) {
         console.log('OpenAI TTS unavailable, using browser voice');
