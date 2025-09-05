@@ -62,6 +62,7 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
   try {
     const userId = req.user.claims.sub;
     const userEmail = req.user.claims.email;
+    const { childrenCount = 1 } = req.body;
     
     console.log('Creating free Explorer subscription for user:', userId);
     
@@ -107,6 +108,7 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
         userId: userId,
         planId: 'explorer',
         status: 'active',
+        childrenCount: childrenCount,
         baseAmountUsd: 0, // Free plan
         currentPeriodStart: new Date(),
         currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year from now
@@ -117,6 +119,7 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
         metadata: {
           plan: 'explorer',
           source: 'direct_signup',
+          childrenCount: childrenCount.toString(),
           createdAt: new Date().toISOString()
         }
       }).returning();
@@ -128,7 +131,7 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
         userEmail: userEmail,
         plan: 'explorer',
         billingPeriod: 'Free - Annual',
-        childrenCount: 1,
+        childrenCount: childrenCount,
         totalAmount: 0,
         status: 'active'
       }, req);

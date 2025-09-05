@@ -1840,17 +1840,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { childId, completedAt } = req.body;
+      const { childId, allChildrenIds, completedAt } = req.body;
+
+      // Validate that the number of children matches the subscription
+      const [userSubscription] = await db
+        .select()
+        .from(userSubscriptions)
+        .where(eq(userSubscriptions.userId, userId));
+
+      if (userSubscription) {
+        const expectedChildren = userSubscription.childrenCount || 1;
+        const actualChildren = allChildrenIds ? allChildrenIds.length : 1;
+        
+        if (actualChildren !== expectedChildren) {
+          console.warn(`❌ Children count mismatch: expected ${expectedChildren}, got ${actualChildren}`);
+          return res.status(400).json({ 
+            message: `Subscription requires ${expectedChildren} children, but ${actualChildren} were created.`,
+            expectedChildren,
+            actualChildren
+          });
+        }
+        
+        console.log(`✅ Validation passed: ${actualChildren} children created for subscription requiring ${expectedChildren}`);
+      }
 
       // Mark onboarding as complete
-      console.log(`Completing subscription onboarding for user ${userId}, child ${childId}`);
-
-      // In a real implementation, update user's onboarding status
-      // await storage.updateUserOnboardingStatus(userId, 'completed', completedAt);
+      console.log(`Completing subscription onboarding for user ${userId}, child ${childId}, total children: ${allChildrenIds ? allChildrenIds.length : 1}`);
 
       res.json({ 
         success: true,
         message: 'Onboarding completed successfully',
+        totalChildrenCreated: allChildrenIds ? allChildrenIds.length : 1,
         redirectTo: `/lesson/${childId}/first`
       });
     } catch (error) {

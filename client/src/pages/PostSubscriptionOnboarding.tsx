@@ -57,12 +57,27 @@ export default function PostSubscriptionOnboarding() {
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentChildIndex, setCurrentChildIndex] = useState(0);
+  const [totalChildren, setTotalChildren] = useState(1);
+  const [createdChildren, setCreatedChildren] = useState<any[]>([]);
   
   // Check subscription status
   const { data: subscriptionInfo, isLoading: subscriptionLoading } = useQuery({
     queryKey: ['/api/subscription/info'],
     enabled: !!user
   });
+
+  // Set total children count from subscription info
+  useEffect(() => {
+    if (subscriptionInfo) {
+      const subscription = (subscriptionInfo as any).subscription || (subscriptionInfo as any).plan;
+      if (subscription) {
+        const childrenCount = subscription.childrenCount || 1;
+        setTotalChildren(childrenCount);
+        console.log('Setting total children from subscription:', childrenCount);
+      }
+    }
+  }, [subscriptionInfo]);
   
   // Protection: Redirect if not authenticated or no valid subscription
   useEffect(() => {
@@ -74,13 +89,29 @@ export default function PostSubscriptionOnboarding() {
         try {
           console.log('Creating free Explorer subscription for authenticated user');
           
-          const response = await apiRequest('POST', '/api/stripe/create-free-subscription', {});
+          // Get children count from pending subscription data
+          const pendingSubscriptionData = sessionStorage.getItem('pendingSubscription');
+          let childrenCount = 1;
+          
+          if (pendingSubscriptionData) {
+            try {
+              const parsed = JSON.parse(pendingSubscriptionData);
+              childrenCount = parsed.children || 1;
+            } catch (e) {
+              console.warn('Could not parse pending subscription data, defaulting to 1 child');
+            }
+          }
+          
+          const response = await apiRequest('POST', '/api/stripe/create-free-subscription', {
+            childrenCount
+          });
           
           if ((response as any).success) {
-            console.log('Free subscription created successfully');
-            // Clear the plan selection flag
+            console.log('Free subscription created successfully for', childrenCount, 'children');
+            // Clear the plan selection flag and pending subscription data
             sessionStorage.removeItem('selectedPlan');
             sessionStorage.removeItem('skipActivityOnboarding');
+            sessionStorage.removeItem('pendingSubscription');
             // Force refresh subscription info
             queryClient.invalidateQueries({ queryKey: ['/api/subscription/info'] });
             return; // Stay on onboarding page
@@ -191,11 +222,11 @@ export default function PostSubscriptionOnboarding() {
   const handleComplete = async () => {
     setIsSubmitting(true);
     try {
-      // Create child profile
+      // Create current child profile
       const childResponse = await apiRequest('POST', '/api/children', {
         name: formData.childName,
         age: parseInt(formData.childAge),
-        gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`, // Approximate grade based on age
+        gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
         learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
         homeCountry: formData.homeCountry || 'US',
@@ -226,7 +257,42 @@ export default function PostSubscriptionOnboarding() {
         }
       }) as any;
 
-      // Set parent dashboard password
+      // Add to created children list
+      const newChild = { ...childResponse, name: formData.childName };
+      setCreatedChildren(prev => [...prev, newChild]);
+
+      // Check if this is the last child
+      if (currentChildIndex + 1 < totalChildren) {
+        // Not the last child - prepare for next child
+        setCurrentChildIndex(prev => prev + 1);
+        
+        // Reset form data for next child but keep common data
+        setFormData(prev => ({
+          ...prev,
+          childName: '',
+          childAge: '',
+          childGender: 'prefer_not_to_say',
+          learningGoals: '',
+          interests: [],
+          learningStyle: [],
+          focusAreas: [],
+          // Keep parent security, worldschooling context, and preferences
+        }));
+        
+        // Go back to child profile step
+        setCurrentStep(1); // child-profile step
+        
+        toast({
+          title: `Child ${currentChildIndex + 1} of ${totalChildren} Created! ✅`,
+          description: `${formData.childName}'s profile is ready. Let's set up child ${currentChildIndex + 2}.`,
+        });
+        
+        setIsSubmitting(false);
+        return;
+      }
+
+      // This is the last child - complete the onboarding
+      // Set parent dashboard password (only once, after all children)
       if (formData.dashboardPassword) {
         await apiRequest('POST', '/api/parent/setup-security', {
           password: formData.dashboardPassword,
@@ -235,20 +301,25 @@ export default function PostSubscriptionOnboarding() {
         });
       }
 
-      // Mark onboarding complete
+      // Mark onboarding complete with all children
       await apiRequest('POST', '/api/onboarding/complete-subscription', {
         childId: childResponse.id,
+        allChildrenIds: [...createdChildren.map(c => c.id), childResponse.id],
         completedAt: new Date().toISOString()
       });
 
       toast({
         title: "Welcome to Nomad Nurture Academy! 🎉",
-        description: `${formData.childName}'s learning journey begins now!`,
+        description: `All ${totalChildren} children profiles are ready! Let's start learning.`,
       });
 
-      // Redirect to child's dashboard with first-time parameters
+      // Redirect to parent dashboard or first child's dashboard
       setTimeout(() => {
-        setLocation(`/child-learning?childId=${childResponse.id}&first=true`);
+        if (totalChildren > 1) {
+          setLocation('/parent-dashboard'); // Show dashboard to select child
+        } else {
+          setLocation(`/child-learning?childId=${childResponse.id}&first=true`);
+        }
       }, 1500);
 
     } catch (error) {
@@ -1000,17 +1071,45 @@ export default function PostSubscriptionOnboarding() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold">Welcome to {(subscriptionInfo as any)?.plan === 'explorer' ? 'Explorer' : 'Global Citizen'}!</h1>
-            <Badge className="bg-blue-100 text-blue-700">
-              Step {currentStep + 1} of {ONBOARDING_STEPS.length}
-            </Badge>
+            <div className="flex items-center gap-3">
+              <Badge className="bg-blue-100 text-blue-700">
+                Step {currentStep + 1} of {ONBOARDING_STEPS.length}
+              </Badge>
+              {totalChildren > 1 && (
+                <Badge className="bg-purple-100 text-purple-700">
+                  Child {currentChildIndex + 1} of {totalChildren}
+                </Badge>
+              )}
+            </div>
           </div>
           
           <Progress value={progress} className="h-3 mb-2" />
           
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>{ONBOARDING_STEPS[currentStep].title}: {ONBOARDING_STEPS[currentStep].description}</span>
+            <span>
+              {totalChildren > 1 && `Child ${currentChildIndex + 1}: `}
+              {ONBOARDING_STEPS[currentStep].title}: {ONBOARDING_STEPS[currentStep].description}
+            </span>
             <span>{Math.round(progress)}% complete</span>
           </div>
+          
+          {totalChildren > 1 && createdChildren.length > 0 && (
+            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <CheckCircle className="w-4 h-4 text-green-600" />
+                <span className="text-sm font-medium text-green-800">
+                  Completed Profiles ({createdChildren.length})
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {createdChildren.map((child, index) => (
+                  <Badge key={child.id} variant="outline" className="text-xs bg-green-100 text-green-700 border-green-300">
+                    {child.name}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Step Content */}
