@@ -155,8 +155,21 @@ export default function AfricanPatternExplorer() {
     // Automatic question reading for ALL new challenges (including returning users)
     if (childName && soundEnabled) {
       setTimeout(() => {
-        readCurrentQuestion();
-      }, 1000);
+        // Use the newChallenge parameter directly to avoid race conditions
+        let fullQuestionText = `${childName}, here's your next pattern challenge! This is a beautiful ${newChallenge.pattern.name} pattern from ${newChallenge.pattern.culture} culture. Look carefully at the sequence and tell me: what comes next in this amazing pattern?`;
+        
+        // Add the multiple choice options with A, B, C format
+        if (newChallenge.options && newChallenge.options.length > 0) {
+          fullQuestionText += ` Your options are: `;
+          newChallenge.options.forEach((option, index) => {
+            const letter = String.fromCharCode(65 + index); // A, B, C, D...
+            fullQuestionText += `${letter}: ${option}. `;
+          });
+        }
+        
+        fullQuestionText += ` What do you think comes next?`;
+        speakText(fullQuestionText);
+      }, 1500);
     }
   };
 
