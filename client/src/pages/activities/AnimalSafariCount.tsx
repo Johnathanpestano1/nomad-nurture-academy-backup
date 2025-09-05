@@ -54,6 +54,8 @@ export default function AnimalSafariCount() {
   const [showNameInput, setShowNameInput] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [questionHints, setQuestionHints] = useState(0);
+  const [skipCount, setSkipCount] = useState(0);
+  const [isSkipping, setIsSkipping] = useState(false);
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -348,7 +350,30 @@ export default function AnimalSafariCount() {
   };
 
   const skipQuestion = () => {
-    if (selectedAnimal) {
+    const newSkipCount = skipCount + 1;
+    setSkipCount(newSkipCount);
+    
+    // If user skips 3 times quickly, assume they want to skip to end
+    if (newSkipCount >= 3) {
+      setIsSkipping(true);
+      setSoundEnabled(false); // Mute voice AI
+      
+      // Complete the activity immediately
+      const completedAnimals = animals.map(a => ({ ...a, completed: true }));
+      setAnimals(completedAnimals);
+      setGameCompleted(true);
+      setScore(animals.length * 10);
+      setStars(animals.length);
+      
+      toast({
+        title: "Activity Completed! 🎯",
+        description: "Great! Let's move to the next step.",
+        duration: 3000,
+      });
+      return;
+    }
+    
+    if (selectedAnimal && !isSkipping) {
       // Reset selection first
       setSelectedAnimal(null);
       setQuestionHints(0);

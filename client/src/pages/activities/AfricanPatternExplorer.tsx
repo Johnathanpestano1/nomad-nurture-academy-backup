@@ -90,6 +90,8 @@ export default function AfricanPatternExplorer() {
   const [showNameInput, setShowNameInput] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [questionHints, setQuestionHints] = useState(0);
+  const [skipCount, setSkipCount] = useState(0);
+  const [isSkipping, setIsSkipping] = useState(false);
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -369,7 +371,29 @@ export default function AfricanPatternExplorer() {
   };
 
   const skipQuestion = () => {
-    if (currentChallenge) {
+    const newSkipCount = skipCount + 1;
+    setSkipCount(newSkipCount);
+    
+    // If user skips 3 times quickly, assume they want to skip to end
+    if (newSkipCount >= 3) {
+      setIsSkipping(true);
+      setSoundEnabled(false); // Mute voice AI
+      
+      // Complete the activity immediately
+      setCompletedPatterns(africanPatterns.map(p => p.id));
+      setGameCompleted(true);
+      setScore(africanPatterns.length * 10);
+      setStars(africanPatterns.length);
+      
+      toast({
+        title: "Activity Completed! 🎯",
+        description: "Great! Let's move to the next step.",
+        duration: 3000,
+      });
+      return;
+    }
+    
+    if (currentChallenge && !isSkipping) {
       // Generate new challenge first
       generateChallenge();
       setQuestionHints(0);
