@@ -300,13 +300,6 @@ export const child_statistics = pgTable("child_statistics", {
   updated_at: timestamp("updated_at").defaultNow()
 });
 
-// Insert schemas for form validation
-export const insertChildSchema = createInsertSchema(children);
-export const insertWorldschoolingActivitySchema = createInsertSchema(worldschoolingActivities);
-export const insertProgressSchema = createInsertSchema(progress);
-export const insertAchievementSchema = createInsertSchema(achievements);
-export const insertOfflinePackSchema = createInsertSchema(offlineContentPacks);
-
 // Types for TypeScript
 export type Child = typeof children.$inferSelect;
 export type InsertChild = typeof children.$inferInsert;
@@ -317,6 +310,12 @@ export type Achievement = typeof achievements.$inferSelect;
 export type OfflineContentPack = typeof offlineContentPacks.$inferSelect;
 export type ScreenFreeActivity = typeof screenFreeActivities.$inferSelect;
 export type Evidence = typeof evidenceCollection.$inferSelect;
+export type LearningUpload = typeof learningUploads.$inferSelect;
+export type InsertLearningUpload = typeof learningUploads.$inferInsert;
+export type AiLearningAnalysis = typeof aiLearningAnalysis.$inferSelect;
+export type InsertAiLearningAnalysis = typeof aiLearningAnalysis.$inferInsert;
+export type PortfolioEntry = typeof portfolioEntries.$inferSelect;
+export type InsertPortfolioEntry = typeof portfolioEntries.$inferInsert;
 
 // Constants for worldschooling
 export const worldschoolingDestinations = [
@@ -363,6 +362,7 @@ export const evidenceSchema = z.object({
     }).optional()
   }).optional()
 });
+
 
 // AI Usage tracking for monitoring and limits
 export const aiUsage = pgTable("ai_usage", {
@@ -495,6 +495,79 @@ export const parentalPolicies = pgTable("parental_policies", {
   policyType: varchar("policy_type").notNull(), // 'screen_time', 'content_filter', 'ai_interaction'
   settings: jsonb("settings").notNull(),
   isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Learning Uploads for offline-to-online integration
+export const learningUploads = pgTable("learning_uploads", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  destination: varchar("destination").notNull(),
+  activityNumber: integer("activity_number").notNull(),
+  activityTitle: varchar("activity_title"),
+  uploadedFiles: jsonb("uploaded_files").notNull(), // Array of file info
+  description: text("description"),
+  voiceNoteUrl: varchar("voice_note_url"),
+  location: jsonb("location"), // Where they did the activity
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+  processingStatus: varchar("processing_status").default('pending'), // pending, processing, completed, failed
+  aiAnalysisId: uuid("ai_analysis_id"),
+  parentNotes: text("parent_notes"),
+  childReflection: text("child_reflection"),
+  isAddedToPortfolio: boolean("is_added_to_portfolio").default(false),
+  portfolioAddedAt: timestamp("portfolio_added_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// AI Analysis of learning uploads
+export const aiLearningAnalysis = pgTable("ai_learning_analysis", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  uploadId: uuid("upload_id").references(() => learningUploads.id),
+  childId: uuid("child_id").references(() => children.id),
+  analysisStatus: varchar("analysis_status").default('pending'), // pending, processing, completed, failed
+  skillAssessment: jsonb("skill_assessment"), // Skills demonstrated and level
+  learningQuality: integer("learning_quality"), // 1-5 rating
+  culturalEngagement: integer("cultural_engagement"), // 1-5 rating
+  creativityScore: integer("creativity_score"), // 1-5 rating
+  effortLevel: integer("effort_level"), // 1-5 rating
+  feedback: text("feedback"), // AI-generated feedback for parents
+  childEncouragement: text("child_encouragement"), // Age-appropriate encouragement for child
+  nextSteps: jsonb("next_steps"), // Recommended follow-up activities
+  skillProgression: jsonb("skill_progression"), // What skills to work on next
+  portfolioRecommendation: boolean("portfolio_recommendation").default(false),
+  recommendationReason: text("recommendation_reason"),
+  analysisMetadata: jsonb("analysis_metadata"), // AI model used, confidence scores, etc.
+  processingTimeMs: integer("processing_time_ms"),
+  tokensUsed: integer("tokens_used"),
+  analysisDate: timestamp("analysis_date").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Portfolio entries combining offline and online learning
+export const portfolioEntries = pgTable("portfolio_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  entryType: varchar("entry_type").notNull(), // 'offline_upload', 'online_activity', 'mixed'
+  uploadId: uuid("upload_id").references(() => learningUploads.id),
+  activityId: uuid("activity_id").references(() => worldschoolingActivities.id),
+  featuredMedia: jsonb("featured_media"), // Primary image/video to display
+  allMedia: jsonb("all_media"), // All associated files
+  skillsShown: jsonb("skills_shown"), // Skills demonstrated
+  learningReflection: text("learning_reflection"),
+  parentReflection: text("parent_reflection"),
+  culturalContext: text("cultural_context"),
+  location: jsonb("location"),
+  dateOfLearning: date("date_of_learning"),
+  aiQualityScore: integer("ai_quality_score"), // 1-100 based on AI analysis
+  isPubliclyViewable: boolean("is_publicly_viewable").default(false),
+  isHighlight: boolean("is_highlight").default(false),
+  tags: jsonb("tags"), // Searchable tags
+  addedToPortfolioAt: timestamp("added_to_portfolio_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });
@@ -936,6 +1009,9 @@ export const insertChildProfileSchema = createInsertSchema(childProfiles);
 export const insertCurriculumModuleSchema = createInsertSchema(curriculumModules);
 export const insertActivitySchema = createInsertSchema(activities);
 export const insertAssessmentSchema = createInsertSchema(assessments);
+export const insertLearningUploadSchema = createInsertSchema(learningUploads);
+export const insertAiLearningAnalysisSchema = createInsertSchema(aiLearningAnalysis);
+export const insertPortfolioEntrySchema = createInsertSchema(portfolioEntries);
 
 // Re-export existing tables for compatibility
 export { 

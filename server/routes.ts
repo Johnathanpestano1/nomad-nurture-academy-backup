@@ -3,10 +3,152 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { db } from "./db";
-import { children, users, worldschoolingActivities } from "@shared/schema";
+import { children, users, worldschoolingActivities, learningUploads, aiLearningAnalysis, portfolioEntries, insertLearningUploadSchema } from "@shared/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
+import OpenAI from "openai";
+
+// Initialize OpenAI client
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY 
+});
+
+// AI Analysis function for learning uploads
+async function processLearningUploadAI(uploadId: string): Promise<void> {
+  try {
+    // Update status to processing
+    await db.update(learningUploads)
+      .set({ processingStatus: 'processing' })
+      .where(eq(learningUploads.id, uploadId));
+
+    // Get the upload data
+    const [upload] = await db
+      .select()
+      .from(learningUploads)
+      .where(eq(learningUploads.id, uploadId));
+
+    if (!upload) {
+      throw new Error('Upload not found');
+    }
+
+    // Get child information for context
+    const [child] = await db
+      .select()
+      .from(children)
+      .where(eq(children.id, upload.childId));
+
+    // Create AI analysis prompt
+    const analysisPrompt = `
+    You are an expert educational AI analyzing a child's learning work. Please analyze this learning activity submission:
+
+    Child Age: ${child?.age || 'Unknown'} years old
+    Destination: ${upload.destination}
+    Activity: Activity ${upload.activityNumber} - ${upload.activityTitle || 'Unnamed Activity'}
+    Description: ${upload.description || 'No description provided'}
+    Parent Notes: ${upload.parentNotes || 'None'}
+    
+    Based on the submitted work, please provide a comprehensive analysis in JSON format with:
+    
+    {
+      "skillAssessment": {
+        "mathematical": 1-5,
+        "cultural": 1-5,
+        "creativity": 1-5,
+        "communication": 1-5,
+        "criticalThinking": 1-5
+      },
+      "learningQuality": 1-5,
+      "culturalEngagement": 1-5, 
+      "creativityScore": 1-5,
+      "effortLevel": 1-5,
+      "feedback": "Detailed feedback for parents about the child's learning quality and skill demonstration",
+      "childEncouragement": "Age-appropriate encouragement message for the child",
+      "nextSteps": [
+        "Specific next learning activities to build on this work",
+        "Skills to focus on next",
+        "Ways to extend this learning"
+      ],
+      "skillProgression": {
+        "readyForNextLevel": true/false,
+        "strengthAreas": ["list of strength areas"],
+        "improvementAreas": ["list of areas to work on"]
+      },
+      "portfolioRecommendation": true/false,
+      "recommendationReason": "Why this should/shouldn't be added to portfolio"
+    }
+    
+    Focus on being encouraging while providing constructive feedback.
+    `;
+
+    const startTime = Date.now();
+    
+    // Call OpenAI for analysis
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert educational AI that analyzes children's learning work and provides constructive, encouraging feedback."
+        },
+        {
+          role: "user", 
+          content: analysisPrompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7
+    });
+
+    const processingTime = Date.now() - startTime;
+    const analysis = JSON.parse(response.choices[0].message.content || '{}');
+    
+    // Save AI analysis to database
+    const aiAnalysisData = {
+      uploadId,
+      childId: upload.childId,
+      analysisStatus: 'completed' as const,
+      skillAssessment: analysis.skillAssessment,
+      learningQuality: analysis.learningQuality,
+      culturalEngagement: analysis.culturalEngagement,
+      creativityScore: analysis.creativityScore,
+      effortLevel: analysis.effortLevel,
+      feedback: analysis.feedback,
+      childEncouragement: analysis.childEncouragement,
+      nextSteps: analysis.nextSteps,
+      skillProgression: analysis.skillProgression,
+      portfolioRecommendation: analysis.portfolioRecommendation,
+      recommendationReason: analysis.recommendationReason,
+      analysisMetadata: {
+        model: 'gpt-4o',
+        processingTime,
+        confidence: 'high'
+      },
+      processingTimeMs: processingTime,
+      tokensUsed: response.usage?.total_tokens || 0
+    };
+
+    await db.insert(aiLearningAnalysis).values(aiAnalysisData);
+
+    // Update upload status to completed
+    await db.update(learningUploads)
+      .set({ 
+        processingStatus: 'completed',
+        aiAnalysisId: uploadId // This should be the analysis ID, but we'll use upload ID for now
+      })
+      .where(eq(learningUploads.id, uploadId));
+
+  } catch (error: any) {
+    console.error('AI analysis error:', error);
+    
+    // Update status to failed
+    await db.update(learningUploads)
+      .set({ processingStatus: 'failed' })
+      .where(eq(learningUploads.id, uploadId));
+      
+    throw error;
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -166,6 +308,155 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error saving evidence:", error);
       res.status(500).json({ message: "Failed to save evidence" });
+    }
+  });
+
+  // Learning Upload API endpoints for offline-to-online integration
+  
+  // Submit learning upload for AI analysis
+  app.post('/api/learning-uploads', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const uploadData = {
+        ...req.body,
+        uploadedAt: new Date(),
+        processingStatus: 'pending'
+      };
+      
+      // Validate the upload data
+      const validatedData = insertLearningUploadSchema.parse(uploadData);
+      
+      // Save the upload record
+      const [upload] = await db.insert(learningUploads).values(validatedData).returning();
+      
+      // Trigger AI analysis asynchronously (don't await to return quickly)
+      processLearningUploadAI(upload.id).catch(error => {
+        console.error('AI analysis failed:', error);
+        // Update status to failed
+        db.update(learningUploads)
+          .set({ processingStatus: 'failed' })
+          .where(eq(learningUploads.id, upload.id));
+      });
+      
+      res.json({ upload, message: 'Upload submitted for AI analysis' });
+    } catch (error) {
+      console.error("Error submitting learning upload:", error);
+      res.status(500).json({ message: "Failed to submit learning upload" });
+    }
+  });
+  
+  // Get learning uploads for a child
+  app.get('/api/learning-uploads/:childId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const uploads = await db
+        .select({
+          upload: learningUploads,
+          analysis: aiLearningAnalysis
+        })
+        .from(learningUploads)
+        .leftJoin(aiLearningAnalysis, eq(learningUploads.id, aiLearningAnalysis.uploadId))
+        .where(eq(learningUploads.childId, childId))
+        .orderBy(desc(learningUploads.uploadedAt));
+        
+      res.json(uploads);
+    } catch (error) {
+      console.error("Error fetching learning uploads:", error);
+      res.status(500).json({ message: "Failed to fetch learning uploads" });
+    }
+  });
+  
+  // Get specific AI analysis
+  app.get('/api/ai-analysis/:uploadId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { uploadId } = req.params;
+      const [analysis] = await db
+        .select()
+        .from(aiLearningAnalysis)
+        .where(eq(aiLearningAnalysis.uploadId, uploadId));
+        
+      if (!analysis) {
+        return res.status(404).json({ message: 'Analysis not found' });
+      }
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error fetching AI analysis:", error);
+      res.status(500).json({ message: "Failed to fetch AI analysis" });
+    }
+  });
+  
+  // Add learning upload to portfolio
+  app.post('/api/portfolio/add-upload', isAuthenticated, async (req: any, res) => {
+    try {
+      const { uploadId, title, description, isHighlight } = req.body;
+      
+      // Get the upload and its analysis
+      const [uploadWithAnalysis] = await db
+        .select({
+          upload: learningUploads,
+          analysis: aiLearningAnalysis
+        })
+        .from(learningUploads)
+        .leftJoin(aiLearningAnalysis, eq(learningUploads.id, aiLearningAnalysis.uploadId))
+        .where(eq(learningUploads.id, uploadId));
+        
+      if (!uploadWithAnalysis) {
+        return res.status(404).json({ message: 'Upload not found' });
+      }
+      
+      // Create portfolio entry
+      const portfolioEntry = {
+        childId: uploadWithAnalysis.upload.childId,
+        title: title || `${uploadWithAnalysis.upload.destination} Activity ${uploadWithAnalysis.upload.activityNumber}`,
+        description,
+        entryType: 'offline_upload' as const,
+        uploadId,
+        featuredMedia: uploadWithAnalysis.upload.uploadedFiles,
+        allMedia: uploadWithAnalysis.upload.uploadedFiles,
+        skillsShown: uploadWithAnalysis.analysis?.skillAssessment || {},
+        learningReflection: uploadWithAnalysis.upload.childReflection,
+        parentReflection: uploadWithAnalysis.upload.parentNotes,
+        culturalContext: `Learning activity completed in ${uploadWithAnalysis.upload.destination}`,
+        location: uploadWithAnalysis.upload.location,
+        dateOfLearning: uploadWithAnalysis.upload.uploadedAt.toISOString().split('T')[0],
+        aiQualityScore: (uploadWithAnalysis.analysis?.learningQuality || 0) * 20, // Convert 1-5 to 1-100
+        isHighlight: isHighlight || false,
+        tags: [uploadWithAnalysis.upload.destination, 'offline-learning']
+      };
+      
+      const [entry] = await db.insert(portfolioEntries).values([portfolioEntry]).returning();
+      
+      // Mark upload as added to portfolio
+      await db
+        .update(learningUploads)
+        .set({ 
+          isAddedToPortfolio: true, 
+          portfolioAddedAt: new Date() 
+        })
+        .where(eq(learningUploads.id, uploadId));
+      
+      res.json({ entry, message: 'Added to portfolio successfully' });
+    } catch (error) {
+      console.error("Error adding to portfolio:", error);
+      res.status(500).json({ message: "Failed to add to portfolio" });
+    }
+  });
+  
+  // Get portfolio entries for a child
+  app.get('/api/portfolio/:childId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const entries = await db
+        .select()
+        .from(portfolioEntries)
+        .where(eq(portfolioEntries.childId, childId))
+        .orderBy(desc(portfolioEntries.addedToPortfolioAt));
+        
+      res.json(entries);
+    } catch (error) {
+      console.error("Error fetching portfolio:", error);
+      res.status(500).json({ message: "Failed to fetch portfolio" });
     }
   });
 

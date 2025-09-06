@@ -9,10 +9,15 @@ import {
   Trophy, 
   MapPin, 
   Download, 
+  Upload,
   Users,
   Star,
   Clock,
-  Target
+  Target,
+  Camera,
+  FileText,
+  CheckCircle,
+  Eye
 } from 'lucide-react';
 
 export default function WorldschoolingDashboard() {
@@ -1154,7 +1159,7 @@ This learning pack provides authentic Japanese cultural education while building
 
         {/* Main Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="activities" data-testid="tab-activities">
               <BookOpen className="h-4 w-4 mr-2" />
               Activities
@@ -1170,6 +1175,10 @@ This learning pack provides authentic Japanese cultural education while building
             <TabsTrigger value="offline" data-testid="tab-offline">
               <Download className="h-4 w-4 mr-2" />
               Offline Packs
+            </TabsTrigger>
+            <TabsTrigger value="upload" data-testid="tab-upload">
+              <Upload className="h-4 w-4 mr-2" />
+              Upload Learning
             </TabsTrigger>
           </TabsList>
 
@@ -1346,6 +1355,275 @@ This learning pack provides authentic Japanese cultural education while building
                 </Card>
               ))}
             </div>
+          </TabsContent>
+
+          {/* Upload Learning Tab */}
+          <TabsContent value="upload" className="space-y-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-semibold mb-2">Upload Offline Learning</h2>
+              <p className="text-gray-600">
+                Seamlessly integrate your offline learning adventures back into the platform for AI review, progress tracking, and portfolio development.
+              </p>
+            </div>
+
+            {/* Upload Process Guide */}
+            <Card className="border-2 border-purple-200 bg-purple-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-purple-600" />
+                  How to Upload Your Offline Learning
+                </CardTitle>
+                <CardDescription>
+                  Follow these simple steps to sync your offline adventures with your digital portfolio
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center p-4 bg-white rounded-lg">
+                    <Camera className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <h3 className="font-semibold mb-2">1. Capture Learning</h3>
+                    <p className="text-sm text-gray-600">
+                      Take photos of worksheets, projects, crafts, and learning activities from your offline pack
+                    </p>
+                  </div>
+                  <div className="text-center p-4 bg-white rounded-lg">
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <h3 className="font-semibold mb-2">2. Upload Content</h3>
+                    <p className="text-sm text-gray-600">
+                      Select the activity and destination, then upload photos with optional voice notes or descriptions
+                    </p>
+                  </div>
+                  <div className="text-center p-4 bg-white rounded-lg">
+                    <Eye className="h-8 w-8 mx-auto mb-2 text-purple-600" />
+                    <h3 className="font-semibold mb-2">3. AI Review</h3>
+                    <p className="text-sm text-gray-600">
+                      Our AI analyzes your work, provides feedback, updates progress, and adds to your learning portfolio
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Upload Interface */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Upload Form */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Upload Learning Activity</CardTitle>
+                  <CardDescription>
+                    Share your offline learning adventure for AI analysis and portfolio integration
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Select Child</label>
+                    <select className="w-full px-3 py-2 border rounded-lg" data-testid="select-upload-child">
+                      {mockChildren.map(child => (
+                        <option key={child.childId} value={child.childId}>
+                          {child.childName} ({child.age}y)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Destination/Pack</label>
+                    <select className="w-full px-3 py-2 border rounded-lg" data-testid="select-upload-destination">
+                      <option value="">Select destination...</option>
+                      {destinations.slice(1).map(dest => (
+                        <option key={dest} value={dest}>{dest}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Activity Number</label>
+                    <select className="w-full px-3 py-2 border rounded-lg" data-testid="select-upload-activity">
+                      <option value="">Select activity...</option>
+                      {Array.from({length: 20}, (_, i) => (
+                        <option key={i+1} value={i+1}>Activity {i+1}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Upload Photos/Documents</label>
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-purple-400 transition-colors">
+                      <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                      <p className="text-sm text-gray-600 mb-2">
+                        Drag and drop files here, or click to browse
+                      </p>
+                      <Button variant="outline" data-testid="button-upload-files">
+                        Choose Files
+                      </Button>
+                      <p className="text-xs text-gray-500 mt-2">
+                        Supports: JPG, PNG, PDF, up to 10MB each
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Learning Description (Optional)</label>
+                    <textarea
+                      className="w-full px-3 py-2 border rounded-lg"
+                      rows={3}
+                      placeholder="Describe what your child learned, any challenges overcome, or special achievements..."
+                      data-testid="textarea-learning-description"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Voice Note (Optional)</label>
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="flex-1" data-testid="button-record-voice">
+                        🎤 Record Voice Note
+                      </Button>
+                      <Button variant="outline" data-testid="button-upload-audio">
+                        📁 Upload Audio
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Button className="w-full" data-testid="button-submit-learning">
+                    <Upload className="h-4 w-4 mr-2" />
+                    Submit for AI Review
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Recent Uploads & AI Analysis */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recent Uploads & AI Analysis</CardTitle>
+                  <CardDescription>
+                    Track your submitted learning and view AI feedback
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Example Recent Upload */}
+                    <div className="border rounded-lg p-4 bg-green-50 border-green-200">
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h4 className="font-medium">Thailand Activity 1: Market Math</h4>
+                          <p className="text-sm text-gray-600">Emma (7y) • 2 hours ago</p>
+                        </div>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Analyzed
+                        </Badge>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm font-medium text-green-800 mb-1">🤖 AI Feedback:</p>
+                        <p className="text-sm text-gray-700">
+                          "Excellent work on market counting! Emma successfully practiced Thai numbers 1-20 and demonstrated strong addition skills. 
+                          The photos show creative use of local fruits for counting practice. 
+                          <strong>Skill Level:</strong> Advanced for age group. 
+                          <strong>Next Steps:</strong> Ready for subtraction activities in Activity 4."
+                        </p>
+                      </div>
+                      <div className="mt-2 flex gap-2">
+                        <Button size="sm" variant="outline" data-testid="button-view-analysis">
+                          <Eye className="h-3 w-3 mr-1" />
+                          View Full Analysis
+                        </Button>
+                        <Button size="sm" variant="outline" data-testid="button-add-to-portfolio">
+                          📁 Add to Portfolio
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Processing Upload */}
+                    <div className="border rounded-lg p-4 bg-blue-50 border-blue-200">
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h4 className="font-medium">Portugal Activity 2: Castle Counting</h4>
+                          <p className="text-sm text-gray-600">Liam (5y) • 15 minutes ago</p>
+                        </div>
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                          🔄 Processing
+                        </Badge>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-700">
+                          AI analysis in progress... Reviewing uploaded castle photos and counting worksheets.
+                        </p>
+                        <Progress value={65} className="mt-2" />
+                      </div>
+                    </div>
+
+                    {/* Pending Upload */}
+                    <div className="border rounded-lg p-4 bg-yellow-50 border-yellow-200">
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h4 className="font-medium">Spain Activity 1: Flamenco Rhythm</h4>
+                          <p className="text-sm text-gray-600">Sofia (9y) • 1 day ago</p>
+                        </div>
+                        <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                          ⏳ Pending Review
+                        </Badge>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-700">
+                          Upload received. Queued for AI analysis. Expected completion: 2-4 hours.
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button variant="outline" className="w-full" data-testid="button-view-all-uploads">
+                      View All Uploads & Analysis
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Integration Benefits */}
+            <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50">
+              <CardHeader>
+                <CardTitle className="text-purple-800">✨ What Happens After Upload?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="text-center">
+                    <div className="bg-purple-100 rounded-full p-3 w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                      🧠
+                    </div>
+                    <h4 className="font-semibold mb-2">AI Analysis</h4>
+                    <p className="text-sm text-gray-600">
+                      Advanced AI reviews learning quality, skill demonstration, and cultural engagement
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <div className="bg-purple-100 rounded-full p-3 w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                      📊
+                    </div>
+                    <h4 className="font-semibold mb-2">Progress Tracking</h4>
+                    <p className="text-sm text-gray-600">
+                      Automatic updates to learning progress, skill assessments, and achievement unlocks
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <div className="bg-purple-100 rounded-full p-3 w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                      📚
+                    </div>
+                    <h4 className="font-semibold mb-2">Portfolio Building</h4>
+                    <p className="text-sm text-gray-600">
+                      Best work automatically added to digital portfolio with learning reflections
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <div className="bg-purple-100 rounded-full p-3 w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                      🎯
+                    </div>
+                    <h4 className="font-semibold mb-2">Personalized Recommendations</h4>
+                    <p className="text-sm text-gray-600">
+                      AI suggests next activities, skill focus areas, and learning path optimization
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Offline Packs Tab */}
