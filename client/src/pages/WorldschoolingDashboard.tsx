@@ -295,10 +295,116 @@ export default function WorldschoolingDashboard() {
 
   // Download function for content packs
   const downloadContentPack = async (packId: string, packName: string) => {
+    // Import jsPDF dynamically to avoid SSR issues
+    const { jsPDF } = await import('jspdf');
+    
     // Generate comprehensive content for the pack
     const content = generateContentPack(packId, packName);
     
-    // Create proper PDF using HTML to PDF conversion with branding
+    // Create a new PDF document
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+    
+    // Set up document properties
+    doc.setProperties({
+      title: `${packName} - Nomad Nurture Academy`,
+      subject: '30-Day Worldschooling Education Pack',
+      author: 'Nomad Nurture Academy',
+      creator: 'www.nomadnurtureacademy.com'
+    });
+    
+    // Add branded header
+    doc.setFillColor(139, 92, 246); // Purple brand color
+    doc.rect(0, 0, 210, 30, 'F');
+    
+    // Add logo emoji and branding
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('🌍', 20, 20);
+    
+    doc.setFontSize(18);
+    doc.text('Nomad Nurture Academy', 40, 15);
+    
+    doc.setFontSize(12);
+    doc.text('Worldschooling Education for Global Families', 40, 22);
+    doc.text('www.nomadnurtureacademy.com', 40, 27);
+    
+    // Add main title
+    doc.setTextColor(139, 92, 246);
+    doc.setFontSize(20);
+    doc.text(packName, 20, 45);
+    
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(14);
+    doc.text('Complete 30-Day Offline Learning Journey', 20, 55);
+    
+    // Add content sections
+    let yPosition = 70;
+    const pageHeight = 297; // A4 height in mm
+    const margin = 20;
+    const lineHeight = 6;
+    
+    // Split content into manageable chunks and add to PDF
+    const contentLines = content.split('\n').filter(line => line.trim());
+    
+    for (const line of contentLines) {
+      if (yPosition > pageHeight - 30) {
+        doc.addPage();
+        yPosition = 30;
+      }
+      
+      if (line.includes('Activity') && line.includes(':')) {
+        // Activity headers
+        doc.setFillColor(248, 250, 252);
+        doc.rect(margin, yPosition - 5, 170, 12, 'F');
+        doc.setTextColor(139, 92, 246);
+        doc.setFontSize(12);
+        doc.text(line.substring(0, 60), margin + 5, yPosition + 2);
+        yPosition += 15;
+      } else if (line.includes('Week') || line.includes('Day')) {
+        // Week/Day headers
+        doc.setTextColor(124, 58, 237);
+        doc.setFontSize(11);
+        doc.text(line.substring(0, 70), margin, yPosition);
+        yPosition += 8;
+      } else if (line.trim().length > 0) {
+        // Regular content
+        doc.setTextColor(75, 85, 99);
+        doc.setFontSize(9);
+        const splitLine = doc.splitTextToSize(line, 170);
+        doc.text(splitLine, margin, yPosition);
+        yPosition += splitLine.length * lineHeight;
+      }
+    }
+    
+    // Add footer
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFillColor(249, 250, 251);
+      doc.rect(0, pageHeight - 20, 210, 20, 'F');
+      
+      doc.setTextColor(139, 92, 246);
+      doc.setFontSize(10);
+      doc.text('© 2025 Nomad Nurture Academy', margin, pageHeight - 10);
+      doc.text('www.nomadnurtureacademy.com', margin, pageHeight - 5);
+      
+      doc.text(`Page ${i} of ${totalPages}`, 210 - margin - 20, pageHeight - 10);
+    }
+    
+    // Save the PDF
+    doc.save(`${packName.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_')}_Learning_Pack.pdf`);
+  };
+
+  // Fallback HTML version for older browsers
+  const downloadContentPackHTML = async (packId: string, packName: string) => {
+    // Generate comprehensive content for the pack
+    const content = generateContentPack(packId, packName);
+    
+    // Create HTML with enhanced branding
     const htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -360,26 +466,29 @@ export default function WorldschoolingDashboard() {
   // Generate HTML content for different packs
   const generateContentPack = (packId: string, packName: string) => {
     const contentMap: { [key: string]: string } = {
-      'thailand': `
-<div class="header">
-    <h1>🇹🇭 Thailand Math Adventures (Ages 5-7)</h1>
-    <p><strong>Complete 30-Day Offline Learning Journey</strong></p>
-</div>
+      'thailand': `🇹🇭 THAILAND MATH ADVENTURES (Ages 5-7)
+Complete 30-Day Offline Learning Journey
 
-<h2>Welcome to Thailand!</h2>
-<p>This comprehensive offline learning pack contains <strong>60+ activities</strong> designed specifically for learning while traveling in Thailand. Each day includes morning lessons, afternoon activities, and evening reflections, combining mathematical concepts with Thai culture for a complete educational experience.</p>
+Welcome to Thailand!
+This comprehensive learning pack contains 20 detailed worldschooling activities (5 days per week for 4 weeks) plus weekend enrichment activities. Each activity combines mathematical concepts with authentic Thai culture for an immersive educational experience.
 
-<div class="cultural">
-    <h3>What's Included in Your 30-Day Pack:</h3>
-    <ul>
-        <li><strong>60+ Interactive Activities</strong> - 2 activities per day plus weekend projects</li>
-        <li><strong>Daily Learning Schedules</strong> - Morning, afternoon, and evening activities</li>
-        <li><strong>Cultural Integration</strong> - Thai language, customs, and traditions</li>
-        <li><strong>Progress Tracking</strong> - Daily checklists and achievement badges</li>
-        <li><strong>Parent Guides</strong> - Instructions and extension activities</li>
-        <li><strong>Offline Resources</strong> - Works completely without internet</li>
-    </ul>
-</div>
+📋 WHAT'S INCLUDED IN YOUR 30-DAY PACK:
+• 20 Detailed Daily Activities (Monday-Friday structure)
+• 10 Weekend Cultural Projects 
+• Daily Learning Schedules (Morning, Afternoon, Evening)
+• Complete Cultural Integration (Thai language, customs, traditions)
+• Progress Tracking with Achievement Badges
+• Parent Implementation Guides
+• Offline Resources (No internet required)
+• Cultural Images and Visual Aids
+• Assessment Rubrics and Portfolio Templates
+
+🎯 LEARNING OBJECTIVES:
+• Master basic math concepts (counting, addition, subtraction, patterns)
+• Develop cultural awareness and global citizenship
+• Practice real-world problem solving
+• Build confidence in mathematical thinking
+• Create lasting family memories through shared learning
 
 <div class="activity">
     <h3>Activity 1: Thai Market Math Adventures</h3>
