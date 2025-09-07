@@ -45,22 +45,14 @@ export default function Subscribe() {
   const [childrenCount, setChildrenCount] = useState(parseInt(childrenParam || '1', 10));
   const [hasInitiatedCheckout, setHasInitiatedCheckout] = useState(false)
   
-  // Handle Explorer (free) plan
+  // Handle Explorer (free) plan - store selection but don't auto-redirect
   useEffect(() => {
     if (plan === 'explorer') {
-      toast({
-        title: 'Explorer Plan is Free!',
-        description: 'No payment needed for the Explorer plan. Please sign in to continue.',
-        variant: 'default'
-      });
-      // Store plan selection and redirect to login
+      // Store plan selection for when user confirms
       sessionStorage.setItem('selectedPlan', 'explorer');
       sessionStorage.setItem('skipActivityOnboarding', 'true');
-      setTimeout(() => {
-        window.location.href = '/api/login';
-      }, 1500);
     }
-  }, [plan, toast]);
+  }, [plan]);
   
   // Remove automatic redirect - let user view the page and decide when to subscribe
 
@@ -307,6 +299,114 @@ export default function Subscribe() {
       setIsProcessing(false);
     }
   };
+
+  // Handle Explorer plan confirmation
+  const handleExplorerConfirm = async () => {
+    setIsProcessing(true);
+    try {
+      toast({
+        title: 'Welcome to Explorer Plan! 🎉',
+        description: 'Signing you in to get started with your free account.',
+      });
+      
+      // Store completion flag
+      sessionStorage.setItem('explorerConfirmed', 'true');
+      
+      setTimeout(() => {
+        window.location.href = '/api/login';
+      }, 1500);
+    } catch (error) {
+      setIsProcessing(false);
+    }
+  };
+
+  // Render Explorer plan confirmation if this is the free plan
+  if (plan === 'explorer') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 py-8 px-4">
+        <div className="max-w-2xl mx-auto">
+          <Button 
+            variant="ghost" 
+            className="mb-6"
+            onClick={() => setLocation('/pricing')}
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Plans
+          </Button>
+
+          <Card className="border-2 border-green-200">
+            <CardHeader className="text-center pb-4">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Globe2 className="w-8 h-8 text-green-600" />
+              </div>
+              <CardTitle className="text-2xl text-green-800">Explorer Plan</CardTitle>
+              <div className="text-3xl font-bold text-green-600 mb-2">FREE</div>
+              <Badge variant="outline" className="text-green-700 border-green-300">Perfect for getting started</Badge>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="text-center">
+                <p className="text-gray-600 mb-4">
+                  Start your worldschooling journey with our free Explorer plan. 
+                  No payment required - just sign in to begin!
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="font-semibold text-gray-800">What's included:</h3>
+                <div className="space-y-2">
+                  {[
+                    '200 AI conversations per month',
+                    'Text-based AI tutoring',
+                    'Single curriculum choice',
+                    'Basic assessments',
+                    'Community forum access',
+                    'Email support'
+                  ].map((feature, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>Ready to upgrade?</strong> You can always upgrade to Global Citizen later for unlimited access and premium features.
+                </p>
+              </div>
+
+              <Button 
+                onClick={handleExplorerConfirm}
+                disabled={isProcessing}
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
+                size="lg"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Getting you started...
+                  </>
+                ) : (
+                  <>
+                    Start with Explorer Plan
+                    <ArrowLeft className="w-4 h-4 ml-2 rotate-180" />
+                  </>
+                )}
+              </Button>
+
+              <p className="text-xs text-gray-500 text-center mt-4">
+                By continuing, you agree to our{' '}
+                <a href="/terms" className="text-green-600 hover:underline">Terms of Service</a>{' '}
+                and{' '}
+                <a href="/privacy" className="text-green-600 hover:underline">Privacy Policy</a>
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const planDetails = {
     'global-citizen': {
