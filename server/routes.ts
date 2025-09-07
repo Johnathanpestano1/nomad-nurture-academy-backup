@@ -37,7 +37,7 @@ async function processLearningUploadAI(uploadId: string): Promise<void> {
     const [child] = await db
       .select()
       .from(children)
-      .where(eq(children.id, upload.childId));
+      .where(eq(children.id, upload.childId as any));
 
     // Create AI analysis prompt
     const analysisPrompt = `
@@ -420,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         parentReflection: uploadWithAnalysis.upload.parentNotes,
         culturalContext: `Learning activity completed in ${uploadWithAnalysis.upload.destination}`,
         location: uploadWithAnalysis.upload.location,
-        dateOfLearning: uploadWithAnalysis.upload.uploadedAt.toISOString().split('T')[0],
+        dateOfLearning: uploadWithAnalysis.upload.uploadedAt ? uploadWithAnalysis.upload.uploadedAt.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
         aiQualityScore: (uploadWithAnalysis.analysis?.learningQuality || 0) * 20, // Convert 1-5 to 1-100
         isHighlight: isHighlight || false,
         tags: [uploadWithAnalysis.upload.destination, 'offline-learning']
