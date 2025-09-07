@@ -578,10 +578,30 @@ export default function AnimalSafariCount() {
                         data-testid="parent-email-input"
                       />
                       <Button 
-                        onClick={() => {
+                        onClick={async () => {
                           if (parentEmail.includes('@')) {
                             // Store email and navigate to subscription
                             localStorage.setItem('parent_email', parentEmail);
+                            
+                            // Notify backend about email capture
+                            try {
+                              await fetch('/api/onboarding/track', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  event: 'email_captured',
+                                  data: {
+                                    email: parentEmail,
+                                    activityContext: 'Animal Safari Count',
+                                    achievement: `${stars} stars earned`,
+                                    sessionId: localStorage.getItem('session_id') || 'anonymous'
+                                  }
+                                })
+                              });
+                            } catch (error) {
+                              console.error('Failed to track email capture:', error);
+                            }
+                            
                             toast({
                               title: "Email Saved! 📧",
                               description: "Redirecting to choose your plan...",

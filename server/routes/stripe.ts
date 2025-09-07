@@ -5,7 +5,7 @@ import { userSubscriptions, pricingPlans, billingTransactions, users } from '@sh
 import { eq, and } from 'drizzle-orm';
 import { isAuthenticated } from '../replitAuth';
 import { nanoid } from 'nanoid';
-import { sendSubscriptionNotification } from '../services/slackNotifications';
+import { notifyNewSubscription } from '../services/slack';
 
 const router = express.Router();
 
@@ -127,14 +127,13 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
       console.log('Free Explorer subscription created successfully:', newSubscription);
       
       // Send Slack notification for free subscription
-      await sendSubscriptionNotification({
-        userEmail: userEmail,
+      await notifyNewSubscription({
+        email: userEmail,
         plan: 'explorer',
-        billingPeriod: 'Free - Annual',
-        childrenCount: childrenCount,
-        totalAmount: 0,
-        status: 'active'
-      }, req);
+        tier: 'free',
+        amount: 0,
+        childProfiles: childrenCount
+      });
       
       return res.json({
         success: true,
@@ -320,7 +319,7 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
       const userEmail = req.user.claims.email;
       
       // Send Slack notification for demo subscription
-      await sendSubscriptionNotification({
+      await notifyNewSubscription({
         userEmail: userEmail,
         plan: 'global-citizen',
         billingPeriod: billingCycle,
@@ -383,14 +382,13 @@ router.post('/confirm-subscription', isAuthenticated, async (req: any, res) => {
     const userEmail = req.user.claims.email;
     
     // Send Slack notification for paid subscription
-    await sendSubscriptionNotification({
-      userEmail: userEmail,
+    await notifyNewSubscription({
+      email: userEmail,
       plan: 'global-citizen',
-      billingPeriod: metadata.billingCycle || 'annual',
-      childrenCount: parseInt(metadata.childrenCount || '1'),
-      totalAmount: pricing.totalAmount,
-      status: subscription.status
-    }, req);
+      tier: 'premium',
+      amount: pricing.totalAmount,
+      childProfiles: parseInt(metadata.childrenCount || '1')
+    });
     
     res.json({
       success: true,
