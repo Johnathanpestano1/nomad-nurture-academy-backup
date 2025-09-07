@@ -42,6 +42,11 @@ export default function Home() {
       const selectedPlan = sessionStorage.getItem('selectedPlan');
       const skipActivityOnboarding = sessionStorage.getItem('skipActivityOnboarding');
       
+      // Check for activity-based onboarding context
+      const onboardingEmail = localStorage.getItem('onboarding_email');
+      const childName = localStorage.getItem('child_name');
+      const isActivityBasedOnboarding = onboardingEmail && childName;
+      
       if (pendingSubscription) {
         // User came from pricing page to subscribe
         const subscription = JSON.parse(pendingSubscription);
@@ -56,20 +61,40 @@ export default function Home() {
             childrenCount: subscription.children || 1,
             plan: 'explorer'
           }).then(() => {
-            toast({
-              title: "Welcome to Explorer Plan! 🎉",
-              description: "Your free account is active. Let's set up your child's profile!",
-            });
-            setTimeout(() => {
-              setLocation('/onboarding/subscription');
-            }, 1500);
+            if (isActivityBasedOnboarding) {
+              // Activity-based users go to child profile creation
+              toast({
+                title: "Amazing work! 🎉",
+                description: `Welcome ${childName}! Let's complete your learning profile.`,
+              });
+              setTimeout(() => {
+                setLocation('/child-profile-management?first=true&activity=true');
+              }, 1500);
+            } else {
+              // Direct signups go to subscription onboarding
+              toast({
+                title: "Welcome to Explorer Plan! 🎉",
+                description: "Your free account is active. Let's set up your profile!",
+              });
+              setTimeout(() => {
+                setLocation('/onboarding/subscription');
+              }, 1500);
+            }
           }).catch((error) => {
             console.error('Error creating Explorer subscription:', error);
-            toast({
-              title: "Welcome to Explorer Plan!",
-              description: "Please complete your profile setup.",
-            });
-            setLocation('/onboarding/subscription');
+            if (isActivityBasedOnboarding) {
+              toast({
+                title: "Welcome!",
+                description: "Let's complete your child's profile setup.",
+              });
+              setLocation('/child-profile-management?first=true&activity=true');
+            } else {
+              toast({
+                title: "Welcome to Explorer Plan!",
+                description: "Please complete your profile setup.",
+              });
+              setLocation('/onboarding/subscription');
+            }
           });
         } else {
           // Redirect back to subscribe page for paid plans
@@ -77,41 +102,71 @@ export default function Home() {
           setLocation(`/subscribe?plan=${subscription.plan}&billing=${subscription.billing}&children=${childrenCount}`);
         }
       } else if (selectedPlan === 'explorer' && skipActivityOnboarding === 'true') {
-        // User selected free plan from pricing (legacy path)
+        // Handle legacy free plan selection
         sessionStorage.removeItem('selectedPlan');
         sessionStorage.removeItem('skipActivityOnboarding');
         
-        // Create free subscription and redirect to onboarding
+        // Create free subscription and redirect appropriately
         apiRequest('POST', '/api/stripe/create-free-subscription', {
           billingCycle: 'monthly',
           childrenCount: 1,
           plan: 'explorer'
         }).then(() => {
-          toast({
-            title: "Welcome to Explorer Plan! 🎉",
-            description: "Your free account is active. Let's set up your child's profile!",
-          });
-          setTimeout(() => {
-            setLocation('/onboarding/subscription');
-          }, 1500);
+          if (isActivityBasedOnboarding) {
+            // Activity-based users go to child profile creation
+            toast({
+              title: "Fantastic! 🎉",
+              description: `Great job ${childName}! Let's set up your learning journey.`,
+            });
+            setTimeout(() => {
+              setLocation('/child-profile-management?first=true&activity=true');
+            }, 1500);
+          } else {
+            // Direct signups go to subscription onboarding
+            toast({
+              title: "Welcome to Explorer Plan! 🎉",
+              description: "Your free account is active. Let's set up your profile!",
+            });
+            setTimeout(() => {
+              setLocation('/onboarding/subscription');
+            }, 1500);
+          }
         }).catch((error) => {
           console.error('Error creating Explorer subscription:', error);
-          toast({
-            title: "Welcome to Explorer Plan!",
-            description: "Please complete your profile setup.",
-          });
-          setLocation('/onboarding/subscription');
+          if (isActivityBasedOnboarding) {
+            toast({
+              title: "Welcome!",
+              description: "Let's complete your child's profile setup.",
+            });
+            setLocation('/child-profile-management?first=true&activity=true');
+          } else {
+            toast({
+              title: "Welcome to Explorer Plan!",
+              description: "Please complete your profile setup.",
+            });
+            setLocation('/onboarding/subscription');
+          }
         });
       } else {
-        // For new users (including free plan) check if they have child profiles
+        // For new users check if they have child profiles
         // Only check after any subscription logic is complete
         setTimeout(() => {
           if (!profilesLoading && childProfiles && childProfiles.length === 0) {
-            toast({
-              title: "Welcome! Let's get started 👋",
-              description: "First, let's create your child's learning profile!",
-            });
-            setLocation('/child-profile-management?first=true');
+            if (isActivityBasedOnboarding) {
+              // Activity-based users who somehow didn't go through subscription flow
+              toast({
+                title: `Welcome ${childName}! 🌟`,
+                description: "Let's complete your learning profile setup!",
+              });
+              setLocation('/child-profile-management?first=true&activity=true');
+            } else {
+              // Regular new users
+              toast({
+                title: "Welcome! Let's get started 👋",
+                description: "First, let's create your child's learning profile!",
+              });
+              setLocation('/child-profile-management?first=true');
+            }
           }
         }, 500);
       }
