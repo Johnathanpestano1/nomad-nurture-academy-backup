@@ -36,9 +36,14 @@ export async function notifyEmailCapture(data: {
   childName?: string;
   country?: string;
   sessionId?: string;
+  activityContext?: string;
+  achievement?: string;
 }) {
   const locationInfo = data.country ? ` from ${data.country}` : "";
   const childInfo = data.childName ? ` for child: ${data.childName}` : "";
+  const achievementInfo = data.achievement ? ` after earning "${data.achievement}"` : "";
+  
+  const title = data.achievement ? "🏆 *Achievement Email Capture*" : "🎯 *New Email Capture*";
   
   await sendSlackNotification({
     blocks: [
@@ -46,7 +51,7 @@ export async function notifyEmailCapture(data: {
         type: "section",
         text: {
           type: "mrkdwn",
-          text: "🎯 *New Email Capture*"
+          text: title
         }
       },
       {
@@ -69,6 +74,20 @@ export async function notifyEmailCapture(data: {
           text: `*Child Name:* ${data.childName}`
         }
       }] : []),
+      ...(data.achievement ? [{
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*🎖️ Achievement Unlocked:* ${data.achievement}`
+        }
+      }] : []),
+      ...(data.activityContext ? [{
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Activity Context:* ${data.activityContext}`
+        }
+      }] : []),
       {
         type: "context",
         elements: [
@@ -79,7 +98,73 @@ export async function notifyEmailCapture(data: {
         ]
       }
     ],
-    text: `New email capture: ${data.email}${locationInfo}${childInfo}`
+    text: `New email capture: ${data.email}${locationInfo}${childInfo}${achievementInfo}`
+  });
+}
+
+export async function notifyActivityCompletion(data: {
+  email: string;
+  childName: string;
+  achievement: string;
+  activityTitle: string;
+  country?: string;
+  age?: number;
+  sessionId?: string;
+}) {
+  await sendSlackNotification({
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: "🌟 *Activity Completion & Email Capture*"
+        }
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Child:* ${data.childName} (${data.age ? `${data.age} years old` : 'age unknown'})`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Parent Email:* ${data.email}`
+          }
+        ]
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*🏆 Achievement:* ${data.achievement}`
+        }
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*📚 Activity:* ${data.activityTitle}`
+        }
+      },
+      ...(data.country ? [{
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*🌍 Location:* ${data.country}`
+        }
+      }] : []),
+      {
+        type: "context",
+        elements: [
+          {
+            type: "mrkdwn",
+            text: `Session: ${data.sessionId || "N/A"} | Time: <!date^${Math.floor(Date.now() / 1000)}^{date_short_pretty} at {time}|${new Date().toISOString()}>`
+          }
+        ]
+      }
+    ],
+    text: `🏆 ${data.childName} earned "${data.achievement}" - Parent email: ${data.email}`
   });
 }
 

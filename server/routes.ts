@@ -8,6 +8,7 @@ import { eq, and, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
 import OpenAI from "openai";
+import { notifyEmailCapture, notifyActivityCompletion } from "./services/slack";
 
 // Initialize OpenAI client
 const openai = new OpenAI({ 
@@ -457,6 +458,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching portfolio:", error);
       res.status(500).json({ message: "Failed to fetch portfolio" });
+    }
+  });
+
+  // Onboarding tracking endpoint (for email captures and other events)
+  app.post('/api/onboarding/track', async (req, res) => {
+    try {
+      const { sessionId, event, data, timestamp } = req.body;
+      
+      // Log the onboarding event
+      console.log(`Onboarding event tracked: ${event}`, { sessionId, data, timestamp });
+      
+      // Handle email capture events specifically
+      if (event === 'email_captured' && data?.email) {
+        // Check if this is an achievement-based capture
+        if (data.achievement && data.activityTitle) {
+          // Send specialized activity completion notification
+          await notifyActivityCompletion({
+            email: data.email,
+            childName: data.childName || 'Unknown Child',
+            achievement: data.achievement,
+            activityTitle: data.activityTitle,
+            country: data.country || data.location,
+            age: data.age,
+            sessionId: sessionId
+          });
+          
+          console.log(`Activity completion Slack notification sent: ${data.childName} earned "${data.achievement}"`);
+        } else {
+          // Send regular email capture notification with enhanced context
+          await notifyEmailCapture({
+            email: data.email,
+            childName: data.childName,
+            country: data.country || data.location,
+            sessionId: sessionId,
+            activityContext: data.activityContext,
+            achievement: data.achievement
+          });
+          
+          console.log(`Email capture Slack notification sent: ${data.email}`);
+        }
+      }
+      
+      // Here you could also store onboarding events in database for analytics
+      // await db.insert(onboardingEvents).values({
+      //   sessionId,
+      //   event,
+      //   data,
+      //   timestamp: new Date(timestamp || Date.now())
+      // });
+      
+      res.json({ success: true, message: 'Event tracked successfully' });
+    } catch (error) {
+      console.error('Error tracking onboarding event:', error);
+      res.status(500).json({ message: 'Failed to track event' });
     }
   });
 
