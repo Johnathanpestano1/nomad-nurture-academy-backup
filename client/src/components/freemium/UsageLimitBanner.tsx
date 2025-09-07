@@ -48,22 +48,33 @@ export const UsageLimitBanner: React.FC<UsageLimitBannerProps> = ({
   // Don't show banner for family tier (unlimited)
   if (currentTier === 'family') return null;
   
-  // Don't show if usage is very low (less than 50%)
-  if (mostRestrictive < 50 && variant === 'info') return null;
+  // Progressive disclosure thresholds
+  const getVariantFromUsage = () => {
+    if (mostRestrictive >= 100) return 'critical';
+    if (mostRestrictive >= 90) return 'warning';
+    if (mostRestrictive >= 75) return 'info';
+    return null; // Don't show if under 75%
+  };
+
+  // Override variant based on usage if not explicitly set to critical
+  const effectiveVariant = variant === 'critical' ? variant : (getVariantFromUsage() || variant);
+  
+  // Don't show if usage is below 75% threshold
+  if (!getVariantFromUsage() && variant !== 'critical') return null;
 
   const getBannerStyle = () => {
-    switch (variant) {
+    switch (effectiveVariant) {
       case 'critical':
-        return 'bg-red-50 border-red-200 border-2';
+        return 'bg-red-50 border-red-200 border-2 shadow-lg';
       case 'warning':
-        return 'bg-orange-50 border-orange-200 border-2';
+        return 'bg-orange-50 border-orange-200 border-2 shadow-md';
       default:
-        return 'bg-blue-50 border-blue-200';
+        return 'bg-blue-50 border-blue-200 border shadow-sm';
     }
   };
 
   const getIcon = () => {
-    switch (variant) {
+    switch (effectiveVariant) {
       case 'critical':
         return <AlertTriangle className="w-5 h-5 text-red-500" />;
       case 'warning':
@@ -74,22 +85,28 @@ export const UsageLimitBanner: React.FC<UsageLimitBannerProps> = ({
   };
 
   const getTitle = () => {
-    if (variant === 'critical') {
+    if (effectiveVariant === 'critical') {
       return 'Activity Limit Reached';
-    } else if (variant === 'warning') {
-      return 'Approaching Activity Limit';
+    } else if (effectiveVariant === 'warning') {
+      return 'Running Low on Activities';
+    } else if (mostRestrictive >= 75) {
+      return 'Time to Consider Upgrading';
     } else {
       return 'Track Your Learning Progress';
     }
   };
 
   const getMessage = () => {
-    if (variant === 'critical') {
-      return 'You\'ve reached your activity limit. Upgrade to continue learning without interruption.';
-    } else if (variant === 'warning') {
-      return 'You\'re using most of your activities. Consider upgrading for unlimited learning.';
+    const remainingToday = Math.max(0, limits.activitiesPerDay - usage.activitiesToday);
+    
+    if (effectiveVariant === 'critical') {
+      return 'Learning blocked! Your activities are maxed out. Join 2,000+ families who upgraded for unlimited learning.';
+    } else if (effectiveVariant === 'warning') {
+      return `Only ${remainingToday} activities left today. Upgrade now to keep your child's momentum going!`;
+    } else if (mostRestrictive >= 75) {
+      return `You're at ${Math.round(mostRestrictive)}% of your limit. Avoid interruptions with unlimited activities.`;
     } else {
-      return 'Upgrade for unlimited activities and advanced features.';
+      return 'Join 2,000+ worldschooling families with unlimited learning adventures!';
     }
   };
 
@@ -196,17 +213,20 @@ export const UsageLimitBanner: React.FC<UsageLimitBannerProps> = ({
             </Button>
             
             <div className="text-center">
-              <p className="text-xs text-gray-500">From $19.99/month</p>
+              <p className="text-xs text-gray-500">Starting $37.50/month</p>
               <div className="flex items-center gap-1 text-xs text-green-600">
                 <Star className="w-3 h-3" />
-                <span>14-day free trial</span>
+                <span>7-day guarantee</span>
+              </div>
+              <div className="text-xs text-purple-600 font-semibold mt-1">
+                ✨ Save 50% today
               </div>
             </div>
           </div>
         </div>
 
         {/* Premium Features Preview */}
-        {currentTier === 'free' && variant !== 'critical' && (
+        {currentTier === 'free' && effectiveVariant !== 'critical' && (
           <div className="mt-4 pt-4 border-t border-gray-200">
             <div className="flex items-center gap-2 mb-2">
               <Crown className="w-4 h-4 text-yellow-500" />
@@ -218,6 +238,21 @@ export const UsageLimitBanner: React.FC<UsageLimitBannerProps> = ({
               <Badge variant="secondary">Parent Dashboard</Badge>
               <Badge variant="secondary">Standards Alignment</Badge>
               <Badge variant="secondary">Offline Mode</Badge>
+            </div>
+          </div>
+        )}
+
+        {/* Social Proof for Critical/Warning States */}
+        {(effectiveVariant === 'critical' || effectiveVariant === 'warning') && (
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="text-center space-y-2">
+              <div className="flex justify-center gap-6 text-xs">
+                <div className="text-purple-600 font-semibold">2,000+ families upgraded</div>
+                <div className="text-green-600 font-semibold">4.9/5⭐ satisfaction</div>
+              </div>
+              <p className="text-xs italic text-gray-600">
+                "Best investment for our worldschooling journey!" - Sarah C., Thailand
+              </p>
             </div>
           </div>
         )}
