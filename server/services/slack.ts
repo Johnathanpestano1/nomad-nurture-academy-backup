@@ -1,5 +1,46 @@
 import { WebClient } from "@slack/web-api";
 
+// Country flag mapping
+const countryFlags: { [key: string]: string } = {
+  'US': '🇺🇸', 'CA': '🇨🇦', 'GB': '🇬🇧', 'AU': '🇦🇺', 'DE': '🇩🇪', 'FR': '🇫🇷', 'ES': '🇪🇸', 'IT': '🇮🇹',
+  'NL': '🇳🇱', 'SE': '🇸🇪', 'NO': '🇳🇴', 'DK': '🇩🇰', 'FI': '🇫🇮', 'CH': '🇨🇭', 'AT': '🇦🇹', 'BE': '🇧🇪',
+  'PT': '🇵🇹', 'IE': '🇮🇪', 'PL': '🇵🇱', 'CZ': '🇨🇿', 'HU': '🇭🇺', 'GR': '🇬🇷', 'RO': '🇷🇴', 'BG': '🇧🇬',
+  'HR': '🇭🇷', 'SI': '🇸🇮', 'SK': '🇸🇰', 'LT': '🇱🇹', 'LV': '🇱🇻', 'EE': '🇪🇪', 'MT': '🇲🇹', 'CY': '🇨🇾',
+  'LU': '🇱🇺', 'JP': '🇯🇵', 'KR': '🇰🇷', 'CN': '🇨🇳', 'IN': '🇮🇳', 'SG': '🇸🇬', 'TH': '🇹🇭', 'MY': '🇲🇾',
+  'ID': '🇮🇩', 'PH': '🇵🇭', 'VN': '🇻🇳', 'TW': '🇹🇼', 'HK': '🇭🇰', 'MO': '🇲🇴', 'MX': '🇲🇽', 'BR': '🇧🇷',
+  'AR': '🇦🇷', 'CL': '🇨🇱', 'CO': '🇨🇴', 'PE': '🇵🇪', 'VE': '🇻🇪', 'UY': '🇺🇾', 'PY': '🇵🇾', 'BO': '🇧🇴',
+  'EC': '🇪🇨', 'CR': '🇨🇷', 'PA': '🇵🇦', 'GT': '🇬🇹', 'SV': '🇸🇻', 'HN': '🇭🇳', 'NI': '🇳🇮', 'BZ': '🇧🇿',
+  'ZA': '🇿🇦', 'EG': '🇪🇬', 'MA': '🇲🇦', 'NG': '🇳🇬', 'KE': '🇰🇪', 'GH': '🇬🇭', 'TN': '🇹🇳', 'DZ': '🇩🇿',
+  'ET': '🇪🇹', 'UG': '🇺🇬', 'TZ': '🇹🇿', 'MW': '🇲🇼', 'ZM': '🇿🇲', 'ZW': '🇿🇼', 'BW': '🇧🇼', 'NA': '🇳🇦',
+  'AE': '🇦🇪', 'SA': '🇸🇦', 'IL': '🇮🇱', 'TR': '🇹🇷', 'RU': '🇷🇺', 'UA': '🇺🇦', 'BY': '🇧🇾', 'MD': '🇲🇩',
+  'AM': '🇦🇲', 'AZ': '🇦🇿', 'GE': '🇬🇪', 'KZ': '🇰🇿', 'UZ': '🇺🇿', 'KG': '🇰🇬', 'TJ': '🇹🇯', 'TM': '🇹🇲'
+};
+
+// Get country info from IP address
+export async function getCountryFromIP(ip: string): Promise<{ country: string; countryCode: string; flag: string }> {
+  try {
+    // Skip localhost and private IPs
+    if (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.')) {
+      return { country: 'Local Development', countryCode: 'DEV', flag: '💻' };
+    }
+    
+    const response = await fetch(`https://ipapi.co/${ip}/json/`);
+    const data = await response.json();
+    
+    if (data.country_name && data.country_code) {
+      return {
+        country: data.country_name,
+        countryCode: data.country_code,
+        flag: countryFlags[data.country_code] || '🌍'
+      };
+    }
+  } catch (error) {
+    console.error('Error getting country from IP:', error);
+  }
+  
+  return { country: 'Unknown', countryCode: 'XX', flag: '🌍' };
+}
+
 if (!process.env.SLACK_BOT_TOKEN) {
   console.warn("SLACK_BOT_TOKEN not set - Slack notifications disabled");
 }
@@ -35,11 +76,14 @@ export async function notifyEmailCapture(data: {
   email: string;
   childName?: string;
   country?: string;
+  countryCode?: string;
+  flag?: string;
+  ipAddress?: string;
   sessionId?: string;
   activityContext?: string;
   achievement?: string;
 }) {
-  const locationInfo = data.country ? ` from ${data.country}` : "";
+  const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
   const childInfo = data.childName ? ` for child: ${data.childName}` : "";
   const achievementInfo = data.achievement ? ` after earning "${data.achievement}"` : "";
   
@@ -63,10 +107,19 @@ export async function notifyEmailCapture(data: {
           },
           {
             type: "mrkdwn",
-            text: `*Location:* ${data.country || "Unknown"}`
+            text: `*Location:* ${data.flag} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
           }
         ]
       },
+      ...(data.ipAddress ? [{
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*IP Address:* \`${data.ipAddress}\``
+          }
+        ]
+      }] : []),
       ...(data.childName ? [{
         type: "section",
         text: {
@@ -108,6 +161,9 @@ export async function notifyActivityCompletion(data: {
   achievement: string;
   activityTitle: string;
   country?: string;
+  countryCode?: string;
+  flag?: string;
+  ipAddress?: string;
   age?: number;
   sessionId?: string;
 }) {
@@ -135,10 +191,16 @@ export async function notifyActivityCompletion(data: {
       },
       {
         type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `*🏆 Achievement:* ${data.achievement}`
-        }
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*🏆 Achievement:* ${data.achievement}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Location:* ${data.flag} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
+          }
+        ]
       },
       {
         type: "section",
@@ -147,12 +209,14 @@ export async function notifyActivityCompletion(data: {
           text: `*📚 Activity:* ${data.activityTitle}`
         }
       },
-      ...(data.country ? [{
+      ...(data.ipAddress ? [{
         type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `*🌍 Location:* ${data.country}`
-        }
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*IP Address:* \`${data.ipAddress}\``
+          }
+        ]
       }] : []),
       {
         type: "context",
@@ -164,7 +228,7 @@ export async function notifyActivityCompletion(data: {
         ]
       }
     ],
-    text: `🏆 ${data.childName} earned "${data.achievement}" - Parent email: ${data.email}`
+    text: `🏆 ${data.childName} earned "${data.achievement}" from ${data.flag} ${data.country} - Parent email: ${data.email}`
   });
 }
 

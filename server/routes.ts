@@ -8,7 +8,7 @@ import { eq, and, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
 import OpenAI from "openai";
-import { notifyEmailCapture, notifyActivityCompletion } from "./services/slack";
+import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 
 // Initialize OpenAI client
 const openai = new OpenAI({ 
@@ -466,11 +466,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { sessionId, event, data, timestamp } = req.body;
       
+      // Get client IP address (handling various proxy headers)
+      const clientIP = (req.headers['x-forwarded-for'] as string)?.split(',')[0].trim() ||
+                       req.headers['x-real-ip'] as string ||
+                       req.connection?.remoteAddress ||
+                       req.socket?.remoteAddress ||
+                       (req.connection as any)?.socket?.remoteAddress ||
+                       '127.0.0.1';
+      
       // Log the onboarding event
-      console.log(`Onboarding event tracked: ${event}`, { sessionId, data, timestamp });
+      console.log(`Onboarding event tracked: ${event}`, { sessionId, data, timestamp, clientIP });
       
       // Handle email capture events specifically
       if (event === 'email_captured' && data?.email) {
+        // Get country information from IP address
+        const { country, countryCode, flag } = await getCountryFromIP(clientIP);
+        
         // Check if this is an achievement-based capture
         if (data.achievement && data.activityTitle) {
           // Send specialized activity completion notification
@@ -479,24 +490,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
             childName: data.childName || 'Unknown Child',
             achievement: data.achievement,
             activityTitle: data.activityTitle,
-            country: data.country || data.location,
+            country: country,
+            countryCode: countryCode,
+            flag: flag,
+            ipAddress: clientIP,
             age: data.age,
             sessionId: sessionId
           });
           
-          console.log(`Activity completion Slack notification sent: ${data.childName} earned "${data.achievement}"`);
+          console.log(`Activity completion Slack notification sent: ${data.childName} earned "${data.achievement}" from ${flag} ${country}`);
         } else {
           // Send regular email capture notification with enhanced context
           await notifyEmailCapture({
             email: data.email,
             childName: data.childName,
-            country: data.country || data.location,
+            country: country,
+            countryCode: countryCode,
+            flag: flag,
+            ipAddress: clientIP,
             sessionId: sessionId,
             activityContext: data.activityContext,
             achievement: data.achievement
           });
           
-          console.log(`Email capture Slack notification sent: ${data.email}`);
+          console.log(`Email capture Slack notification sent: ${data.email} from ${flag} ${country}`);
         }
       }
       
