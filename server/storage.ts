@@ -14,8 +14,6 @@ import {
   daily_activities,
   child_progress,
   child_statistics,
-  type User,
-  type UpsertUser,
   type Child,
   type InsertChild,
   type WorldschoolingActivity,
@@ -28,6 +26,10 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, desc, asc } from "drizzle-orm";
+
+// User types (inferred from schema)
+type User = typeof users.$inferSelect;
+type UpsertUser = typeof users.$inferInsert;
 
 // Interface for storage operations
 export interface IStorage {
@@ -119,16 +121,14 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(worldschoolingActivities)
-      .where(eq(worldschoolingActivities.age, age))
-      .orderBy(asc(worldschoolingActivities.week));
+      .where(eq(worldschoolingActivities.age, age));
   }
 
   async getActivitiesByDestination(destination: string): Promise<WorldschoolingActivity[]> {
     return await db
       .select()
       .from(worldschoolingActivities)
-      .where(eq(worldschoolingActivities.destination, destination))
-      .orderBy(asc(worldschoolingActivities.age), asc(worldschoolingActivities.week));
+      .where(eq(worldschoolingActivities.destination, destination));
   }
 
   async getActivityById(id: string): Promise<WorldschoolingActivity | undefined> {

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { db } from "./db";
-import { children, users, worldschoolingActivities, learningUploads, aiLearningAnalysis, portfolioEntries, insertLearningUploadSchema } from "@shared/schema";
+import { children, users, worldschoolingActivities, learningUploads, aiLearningAnalysis, portfolioEntries, insertLearningUploadSchema, userSubscriptions } from "@shared/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
@@ -537,10 +537,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Import userSubscriptions table
-      const { userSubscriptions } = await import('@shared/schema');
-      const { eq } = await import('drizzle-orm');
-      
       // Get user's active subscription
       const [subscription] = await db
         .select()
@@ -555,14 +551,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             id: subscription.id,
             planId: subscription.planId,
             status: subscription.status,
-            childrenCount: subscription.childrenCount,
             currentPeriodStart: subscription.currentPeriodStart,
             currentPeriodEnd: subscription.currentPeriodEnd
           },
           plan: {
             id: subscription.planId,
             name: subscription.planId === 'explorer' ? 'Explorer' : 'Global Citizen',
-            childrenCount: subscription.childrenCount
+            childrenCount: subscription.planId === 'explorer' ? 1 : 6
           }
         });
       } else {
