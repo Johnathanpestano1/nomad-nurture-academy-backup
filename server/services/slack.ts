@@ -62,13 +62,20 @@ export async function sendSlackNotification(message: {
   }
 
   try {
-    await slack.chat.postMessage({
+    const result = await slack.chat.postMessage({
       channel: channelId,
       text: message.text,
       ...(message.blocks ? { blocks: message.blocks } : {})
     });
-  } catch (error) {
+    
+    if (result.error) {
+      console.error("Slack API error:", result.error);
+    }
+  } catch (error: any) {
     console.error("Failed to send Slack notification:", error);
+    if (error.data) {
+      console.error("Slack API error details:", error.data);
+    }
   }
 }
 

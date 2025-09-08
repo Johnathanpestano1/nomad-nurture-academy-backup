@@ -131,6 +131,12 @@ export default function ClimateChangeResearcher() {
   const [parentEmail, setParentEmail] = useState('');
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
+  // Email validation function
+  const isValidEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email.trim());
+  };
+
   useEffect(() => {
     generateChallenge();
   }, [currentLevel]);
@@ -309,11 +315,15 @@ export default function ClimateChangeResearcher() {
     const isCorrect = choice === currentChallenge.correct;
     
     if (isCorrect) {
+      const newStars = stars + 1;
+      const newCompletedChallenges = [...completedChallenges, currentChallenge.id];
+      
       setScore(score + (currentLevel * 15));
-      setStars(stars + 1);
+      setStars(newStars);
       setShowCelebration(true);
       setShowExplanation(true);
       setQuestionHints(0);
+      setCompletedChallenges(newCompletedChallenges);
       
       if (soundEnabled) {
         speakText(`Excellent research, ${childName}! ${currentChallenge.explanation} You're thinking like a real scientist!`);
@@ -324,12 +334,10 @@ export default function ClimateChangeResearcher() {
         description: `You analyzed the climate data correctly!`,
       });
 
-      setCompletedChallenges(prev => [...prev, currentChallenge.id]);
-
       setTimeout(() => {
         setShowCelebration(false);
         setShowExplanation(false);
-        if (completedChallenges.length + 1 >= researchChallenges.length) {
+        if (newCompletedChallenges.length >= researchChallenges.length) {
           setGameCompleted(true);
         } else {
           generateChallenge();
@@ -735,10 +743,30 @@ export default function ClimateChangeResearcher() {
                         data-testid="parent-email-input"
                       />
                       <Button 
-                        onClick={() => {
-                          if (parentEmail.includes('@')) {
+                        onClick={async () => {
+                          if (isValidEmail(parentEmail)) {
                             // Store email and navigate to subscription
                             localStorage.setItem('parent_email', parentEmail);
+                            
+                            // Notify backend about email capture
+                            try {
+                              await fetch('/api/onboarding/track', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  event: 'email_captured',
+                                  data: {
+                                    email: parentEmail,
+                                    activityContext: 'Climate Change Researcher',
+                                    achievement: `${stars} stars earned`,
+                                    sessionId: localStorage.getItem('session_id') || 'anonymous'
+                                  }
+                                })
+                              });
+                            } catch (error) {
+                              console.error('Failed to track email capture:', error);
+                            }
+                            
                             toast({
                               title: "Email Saved! 📧",
                               description: "Redirecting to choose your plan...",
@@ -750,12 +778,12 @@ export default function ClimateChangeResearcher() {
                           } else {
                             toast({
                               title: "Invalid Email",
-                              description: "Please enter a valid email address",
+                              description: "Please enter a valid email address (e.g., parent@example.com)",
                               variant: "destructive"
                             });
                           }
                         }}
-                        disabled={!parentEmail.includes('@')}
+                        disabled={!isValidEmail(parentEmail)}
                         className="bg-blue-500 hover:bg-blue-600 text-white w-full"
                       >
                         Continue to Choose Plan
