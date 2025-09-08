@@ -256,16 +256,20 @@ export class DatabaseStorage implements IStorage {
 
   // Screen-free activities
   async getScreenFreeActivities(age: number, destination?: string): Promise<ScreenFreeActivity[]> {
-    const query = db
+    if (destination) {
+      return await db
+        .select()
+        .from(screenFreeActivities)
+        .where(and(
+          eq(screenFreeActivities.age, age),
+          eq(screenFreeActivities.destination, destination)
+        ));
+    }
+
+    return await db
       .select()
       .from(screenFreeActivities)
       .where(eq(screenFreeActivities.age, age));
-
-    if (destination) {
-      return await query.where(eq(screenFreeActivities.destination, destination));
-    }
-
-    return await query;
   }
 
   // Evidence collection
