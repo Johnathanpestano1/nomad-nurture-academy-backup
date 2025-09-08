@@ -537,9 +537,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Get user's active subscription
+      // Get user's active subscription - select specific columns only
       const [subscription] = await db
-        .select()
+        .select({
+          id: userSubscriptions.id,
+          userId: userSubscriptions.userId,
+          planId: userSubscriptions.planId,
+          stripeSubscriptionId: userSubscriptions.stripeSubscriptionId,
+          status: userSubscriptions.status,
+          currentPeriodStart: userSubscriptions.currentPeriodStart,
+          currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+          cancelAtPeriodEnd: userSubscriptions.cancelAtPeriodEnd,
+          createdAt: userSubscriptions.createdAt,
+          updatedAt: userSubscriptions.updatedAt
+        })
         .from(userSubscriptions)
         .where(eq(userSubscriptions.userId, userId))
         .orderBy(userSubscriptions.createdAt);

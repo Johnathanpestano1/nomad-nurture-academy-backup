@@ -55,11 +55,6 @@ export default function PostSubscriptionOnboarding() {
   const [, setLocation] = useLocation();
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentChildIndex, setCurrentChildIndex] = useState(0);
-  const [totalChildren, setTotalChildren] = useState(1);
-  const [createdChildren, setCreatedChildren] = useState<any[]>([]);
   
   // Check subscription status
   const { data: subscriptionInfo, isLoading: subscriptionLoading } = useQuery({
@@ -118,20 +113,12 @@ export default function PostSubscriptionOnboarding() {
     }
   }, [user, subscriptionInfo, authLoading, subscriptionLoading, setLocation, toast]);
   
-  // Show loading while checking authentication and subscription
-  if (authLoading || subscriptionLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-gray-600">Verifying your subscription...</p>
-        </div>
-      </div>
-    );
-  }
-  
-  // Access control is handled above in useEffect, proceed with rendering
-  
+  // All component state hooks - must be called before any conditional returns
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentChildIndex, setCurrentChildIndex] = useState(0);
+  const [totalChildren, setTotalChildren] = useState(1);
+  const [createdChildren, setCreatedChildren] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     // Child Profile
     childName: '',
@@ -161,6 +148,18 @@ export default function PostSubscriptionOnboarding() {
     securityQuestion: '',
     securityAnswer: '',
   });
+
+  // Show loading while checking authentication and subscription
+  if (authLoading || subscriptionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-gray-600">Verifying your subscription...</p>
+        </div>
+      </div>
+    );
+  }
 
   const progress = ((currentStep + 1) / ONBOARDING_STEPS.length) * 100;
 
