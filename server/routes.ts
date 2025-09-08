@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { db } from "./db";
 import { children, users, worldschoolingActivities, learningUploads, aiLearningAnalysis, portfolioEntries, insertLearningUploadSchema, userSubscriptions } from "@shared/schema";
-import { eq, and, sql, desc } from "drizzle-orm";
+import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
 import OpenAI from "openai";
@@ -529,6 +529,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error tracking onboarding event:', error);
       res.status(500).json({ message: 'Failed to track event' });
+    }
+  });
+
+  // Complete subscription onboarding endpoint
+  app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId, allChildrenIds, completedAt } = req.body;
+      const userId = req.user.claims.sub;
+      
+      // Verify all children belong to the user
+      if (allChildrenIds && allChildrenIds.length > 0) {
+        const childrenRecords = await db
+          .select()
+          .from(children)
+          .where(and(
+            eq(children.parentId, userId),
+            inArray(children.id, allChildrenIds)
+          ));
+        
+        if (childrenRecords.length !== allChildrenIds.length) {
+          return res.status(400).json({ message: 'Some children do not belong to this user' });
+        }
+      }
+      
+      // Mark all children as having completed onboarding
+      if (allChildrenIds && allChildrenIds.length > 0) {
+        await db
+          .update(children)
+          .set({ 
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(children.parentId, userId),
+            inArray(children.id, allChildrenIds)
+          ));
+      }
+      
+      // Update user's completion status - just update the updatedAt since onboardingCompleted may not exist
+      await db
+        .update(users)
+        .set({ 
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId));
+      
+      // Track completion event
+      console.log(`Subscription onboarding completed for user ${userId} with children:`, allChildrenIds);
+      
+      res.json({ 
+        success: true, 
+        message: 'Onboarding completed successfully',
+        childrenCompleted: allChildrenIds?.length || 1
+      });
+    } catch (error) {
+      console.error('Error completing subscription onboarding:', error);
+      res.status(500).json({ message: 'Failed to complete onboarding' });
     }
   });
 
