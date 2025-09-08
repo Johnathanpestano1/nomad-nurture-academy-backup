@@ -81,47 +81,7 @@ export default function PostSubscriptionOnboarding() {
   
   // Protection: Redirect if not authenticated or no valid subscription
   useEffect(() => {
-    const handleFreeSubscriptionCreation = async () => {
-      // Check if user selected Explorer plan and needs subscription creation
-      const selectedPlan = sessionStorage.getItem('selectedPlan');
-      
-      if (selectedPlan === 'explorer' && user && !(subscriptionInfo as any)?.subscription && !(subscriptionInfo as any)?.plan) {
-        try {
-          console.log('Creating free Explorer subscription for authenticated user');
-          
-          // Get children count from pending subscription data
-          const pendingSubscriptionData = sessionStorage.getItem('pendingSubscription');
-          let childrenCount = 1;
-          
-          if (pendingSubscriptionData) {
-            try {
-              const parsed = JSON.parse(pendingSubscriptionData);
-              childrenCount = parsed.children || 1;
-            } catch (e) {
-              console.warn('Could not parse pending subscription data, defaulting to 1 child');
-            }
-          }
-          
-          const response = await apiRequest('POST', '/api/stripe/create-free-subscription', {
-            childrenCount
-          });
-          
-          if ((response as any).success) {
-            console.log('Free subscription created successfully for', childrenCount, 'children');
-            // Clear the plan selection flag and pending subscription data
-            sessionStorage.removeItem('selectedPlan');
-            sessionStorage.removeItem('skipActivityOnboarding');
-            sessionStorage.removeItem('pendingSubscription');
-            // Force refresh subscription info
-            queryClient.invalidateQueries({ queryKey: ['/api/subscription/info'] });
-            return; // Stay on onboarding page
-          }
-        } catch (error) {
-          console.error('Failed to create free subscription:', error);
-          // Continue with onboarding even if subscription creation fails (demo mode)
-        }
-      }
-    };
+    // Note: Free subscription creation is now handled in App.tsx AuthenticatedHome component
 
     if (!authLoading && !subscriptionLoading) {
       if (!user) {
@@ -134,8 +94,7 @@ export default function PostSubscriptionOnboarding() {
         return;
       }
       
-      // Handle free subscription creation if needed
-      handleFreeSubscriptionCreation();
+      // Free subscription creation is now handled in App.tsx AuthenticatedHome component
       
       // More lenient access control - allow access for:
       // 1. Users with existing subscriptions
@@ -143,10 +102,10 @@ export default function PostSubscriptionOnboarding() {
       // 3. Demo users
       const hasSubscription = subscriptionInfo && (subscriptionInfo as any).subscription;
       const hasPlan = subscriptionInfo && (subscriptionInfo as any).plan;
-      const isExplorerFlow = sessionStorage.getItem('selectedPlan') === 'explorer';
+      // Explorer flow is now handled in App.tsx
       const isDemoUser = (user as any).sub === 'demo-user-123';
       
-      if (!hasSubscription && !hasPlan && !isExplorerFlow && !isDemoUser) {
+      if (!hasSubscription && !hasPlan && !isDemoUser) {
         toast({
           title: 'Subscription Required',
           description: 'Please complete your subscription to access onboarding.',
