@@ -675,7 +675,7 @@ export default function PostSubscriptionOnboarding() {
                       data-testid={`button-voice-${voice.id}`}
                     >
                       <span className="font-medium">{voice.name}</span>
-                      <span className="text-xs text-gray-500">{voice.description}</span>
+                      <span className="text-sm text-gray-700 dark:text-gray-300">{voice.description}</span>
                     </Button>
                   ))}
                 </div>
