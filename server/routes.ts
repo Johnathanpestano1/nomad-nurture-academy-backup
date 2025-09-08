@@ -7,6 +7,7 @@ import { children, users, worldschoolingActivities, learningUploads, aiLearningA
 import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
+import voiceRoutes from "./routes/voice";
 import OpenAI from "openai";
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 
@@ -646,6 +647,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Mount consent routes
   app.use('/api/consent', consentRoutes);
+
+  // Mount voice routes
+  app.use('/api/voice', voiceRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
