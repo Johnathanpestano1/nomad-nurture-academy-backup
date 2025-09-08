@@ -341,12 +341,7 @@ export default function ClimateChangeResearcher() {
           setGameCompleted(true);
         } else {
           generateChallenge();
-          // Auto-start reading the next question
-          setTimeout(() => {
-            if (soundEnabled) {
-              readCurrentQuestion();
-            }
-          }, 1000);
+          // Don't auto-read next question - let user control when to listen
         }
       }, 4000);
     } else {
