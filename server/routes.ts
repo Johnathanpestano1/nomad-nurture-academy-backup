@@ -7,7 +7,7 @@ import { children, users, worldschoolingActivities, learningUploads, aiLearningA
 import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import consentRoutes from "./routes/consent";
-import voiceRoutes from "./routes/voice";
+import { voiceRoutes } from "./routes/voice";
 import OpenAI from "openai";
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 
