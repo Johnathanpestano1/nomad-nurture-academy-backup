@@ -57,6 +57,12 @@ export default function AnimalSafariCount() {
   const [isSkipping, setIsSkipping] = useState(false);
   const [showEmailCapture, setShowEmailCapture] = useState(false);
   const [parentEmail, setParentEmail] = useState('');
+
+  // Email validation function
+  const isValidEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email.trim());
+  };
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -579,7 +585,7 @@ export default function AnimalSafariCount() {
                       />
                       <Button 
                         onClick={async () => {
-                          if (parentEmail.includes('@')) {
+                          if (isValidEmail(parentEmail)) {
                             // Store email and navigate to subscription
                             localStorage.setItem('parent_email', parentEmail);
                             
@@ -613,12 +619,12 @@ export default function AnimalSafariCount() {
                           } else {
                             toast({
                               title: "Invalid Email",
-                              description: "Please enter a valid email address",
+                              description: "Please enter a valid email address (e.g., parent@example.com)",
                               variant: "destructive"
                             });
                           }
                         }}
-                        disabled={!parentEmail.includes('@')}
+                        disabled={!isValidEmail(parentEmail)}
                         className="bg-orange-500 hover:bg-orange-600 text-white w-full"
                       >
                         Continue to Choose Plan

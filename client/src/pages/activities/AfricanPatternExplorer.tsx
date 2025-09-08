@@ -93,6 +93,12 @@ export default function AfricanPatternExplorer() {
   const [isSkipping, setIsSkipping] = useState(false);
   const [showEmailCapture, setShowEmailCapture] = useState(false);
   const [parentEmail, setParentEmail] = useState('');
+
+  // Email validation function
+  const isValidEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email.trim());
+  };
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -614,10 +620,25 @@ export default function AfricanPatternExplorer() {
                         data-testid="parent-email-input"
                       />
                       <Button 
-                        onClick={() => {
-                          if (parentEmail.includes('@')) {
+                        onClick={async () => {
+                          if (isValidEmail(parentEmail)) {
                             // Store email and navigate to subscription
                             localStorage.setItem('parent_email', parentEmail);
+                            
+                            // Notify backend about email capture
+                            try {
+                              await fetch('/api/onboarding/track', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  event: 'email_captured',
+                                  data: { email: parentEmail, activity: 'african-pattern-explorer' }
+                                })
+                              });
+                            } catch (error) {
+                              console.error('Failed to track email capture:', error);
+                            }
+                            
                             toast({
                               title: "Email Saved! 📧",
                               description: "Redirecting to choose your plan...",
@@ -629,12 +650,12 @@ export default function AfricanPatternExplorer() {
                           } else {
                             toast({
                               title: "Invalid Email",
-                              description: "Please enter a valid email address",
+                              description: "Please enter a valid email address (e.g., parent@example.com)",
                               variant: "destructive"
                             });
                           }
                         }}
-                        disabled={!parentEmail.includes('@')}
+                        disabled={!isValidEmail(parentEmail)}
                         className="bg-orange-500 hover:bg-orange-600 text-white w-full"
                       >
                         Continue to Choose Plan
