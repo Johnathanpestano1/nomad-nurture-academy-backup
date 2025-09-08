@@ -1,9 +1,12 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import NotFound from "@/pages/not-found";
 import Success from "@/pages/Success";
 import Landing from "@/pages/landing";
@@ -51,12 +54,96 @@ import AfricanPatternExplorer from './pages/activities/AfricanPatternExplorer';
 import ClimateChangeResearcher from './pages/activities/ClimateChangeResearcher';
 import WorldschoolingDashboard from './pages/WorldschoolingDashboard';
 
+// Component to handle authenticated user routing and pending subscriptions
+function AuthenticatedHome() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [isProcessingSubscription, setIsProcessingSubscription] = useState(false);
+
+  useEffect(() => {
+    const handlePendingSubscription = async () => {
+      // Check for pending subscription after authentication
+      const pendingSubscriptionData = sessionStorage.getItem('pendingSubscription');
+      const selectedPlan = sessionStorage.getItem('selectedPlan');
+      
+      if (pendingSubscriptionData && !isProcessingSubscription) {
+        setIsProcessingSubscription(true);
+        
+        try {
+          const pendingSubscription = JSON.parse(pendingSubscriptionData);
+          
+          if (pendingSubscription.plan === 'explorer' || selectedPlan === 'explorer') {
+            // Create free Explorer subscription
+            console.log('Creating free Explorer subscription for authenticated user');
+            
+            const response = await apiRequest('POST', '/api/stripe/create-free-subscription', {
+              childrenCount: pendingSubscription.children || 1
+            });
+            
+            if ((response as any).success) {
+              console.log('Free subscription created successfully');
+              // Clear session storage
+              sessionStorage.removeItem('pendingSubscription');
+              sessionStorage.removeItem('selectedPlan');
+              sessionStorage.removeItem('skipActivityOnboarding');
+              
+              toast({
+                title: "Welcome to Explorer! 🎉",
+                description: "Your free subscription is now active. Let's set up your child's profile.",
+              });
+              
+              // Redirect to onboarding
+              setTimeout(() => {
+                setLocation('/onboarding/subscription');
+              }, 1500);
+              return;
+            }
+          } else {
+            // For paid plans, redirect to subscribe page
+            console.log('Redirecting to subscription page for paid plan');
+            setLocation(`/subscribe?plan=${pendingSubscription.plan}&billing=${pendingSubscription.billing}&children=${pendingSubscription.children}`);
+            return;
+          }
+        } catch (error) {
+          console.error('Failed to handle pending subscription:', error);
+          toast({
+            title: "Welcome!",
+            description: "There was an issue setting up your subscription, but you can continue exploring.",
+            variant: "default"
+          });
+          // Clear invalid session data
+          sessionStorage.removeItem('pendingSubscription');
+          sessionStorage.removeItem('selectedPlan');
+        } finally {
+          setIsProcessingSubscription(false);
+        }
+      }
+    };
+
+    handlePendingSubscription();
+  }, [setLocation, toast, isProcessingSubscription]);
+
+  // Show loading while processing subscription
+  if (isProcessingSubscription) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-lavender/30 to-sky-blue/20 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-spin w-8 h-8 border-4 border-primary-purple border-t-transparent rounded-full mx-auto"></div>
+          <p className="text-gray-600">Setting up your subscription...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <Home />;
+}
+
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
-      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : Home} />
+      <Route path="/" component={isLoading || !isAuthenticated ? OnboardingLanding : AuthenticatedHome} />
       <Route path="/dashboard" component={Home} />
       <Route path="/parent-dashboard" component={OptimizedEnhancedParentDashboard} />
       <Route path="/parent-analytics" component={ParentAnalyticsDashboard} />

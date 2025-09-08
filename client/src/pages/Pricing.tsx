@@ -124,22 +124,22 @@ export default function Pricing() {
     sessionStorage.setItem('selectedPlan', plan);
     sessionStorage.setItem('skipActivityOnboarding', 'true');
     
+    // Store subscription data consistently for both free and paid plans
+    const subscriptionData = {
+      plan: plan,
+      billing: plan === 'explorer' ? 'monthly' : billingPeriod,
+      children: childrenCount
+    };
+    
+    sessionStorage.setItem('pendingSubscription', JSON.stringify(subscriptionData));
+    
     if (plan === 'explorer') {
-      // For free plan, store intent and redirect to login
-      sessionStorage.setItem('pendingSubscription', JSON.stringify({
-        plan: 'explorer',
-        billing: 'monthly',
-        children: childrenCount
-      }));
-      // Use proper redirect to auth endpoint
+      // For free plan, redirect to login which will be handled by AuthenticatedHome in App.tsx
+      console.log('Redirecting to login for free Explorer plan with', childrenCount, 'children');
       window.location.assign('/api/login');
     } else {
-      // For paid plan, store subscription data and go to subscribe page which will handle auth
-      sessionStorage.setItem('pendingSubscription', JSON.stringify({
-        plan: plan,
-        billing: billingPeriod,
-        children: childrenCount
-      }));
+      // For paid plan, go to subscribe page which will handle auth if needed
+      console.log('Redirecting to subscribe page for paid plan:', plan);
       setLocation(`/subscribe?plan=${plan}&billing=${billingPeriod}&children=${childrenCount}`);
     }
   };
