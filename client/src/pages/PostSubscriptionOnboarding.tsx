@@ -97,15 +97,16 @@ export default function PostSubscriptionOnboarding() {
       // Free subscription creation is now handled in App.tsx AuthenticatedHome component
       
       // More lenient access control - allow access for:
-      // 1. Users with existing subscriptions
-      // 2. Users who selected Explorer plan (subscription will be created above)
+      // 1. Users with existing subscriptions or plans
+      // 2. Users with valid onboarding context (Explorer plan flow)
       // 3. Demo users
-      const hasSubscription = subscriptionInfo && (subscriptionInfo as any).subscription;
-      const hasPlan = subscriptionInfo && (subscriptionInfo as any).plan;
-      // Explorer flow is now handled in App.tsx
-      const isDemoUser = (user as any).sub === 'demo-user-123';
+      const hasSubscription = subscriptionInfo && ((subscriptionInfo as any)?.subscription || (subscriptionInfo as any)?.plan);
+      const hasValidOnboardingContext = sessionStorage.getItem('selectedPlan') === 'explorer' || 
+                                       sessionStorage.getItem('completedActivity') || 
+                                       sessionStorage.getItem('onboarding_email');
+      const isDemoUser = (user as any)?.claims?.sub === 'demo-user-123';
       
-      if (!hasSubscription && !hasPlan && !isDemoUser) {
+      if (!hasSubscription && !hasValidOnboardingContext && !isDemoUser) {
         toast({
           title: 'Subscription Required',
           description: 'Please complete your subscription to access onboarding.',
@@ -129,16 +130,7 @@ export default function PostSubscriptionOnboarding() {
     );
   }
   
-  // Allow access for authenticated users with valid onboarding context
-  const hasSubscription = subscriptionInfo && ((subscriptionInfo as any)?.subscription || (subscriptionInfo as any)?.plan);
-  const hasValidOnboardingContext = sessionStorage.getItem('selectedPlan') === 'explorer' || 
-                                   sessionStorage.getItem('completedActivity') || 
-                                   sessionStorage.getItem('onboarding_email');
-  const isDemoUser = (user as any).sub === 'demo-user-123';
-  
-  if (!user || (!hasSubscription && !hasValidOnboardingContext && !isDemoUser)) {
-    return null;
-  }
+  // Access control is handled above in useEffect, proceed with rendering
   
   const [formData, setFormData] = useState({
     // Child Profile
