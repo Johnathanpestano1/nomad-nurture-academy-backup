@@ -681,7 +681,7 @@ export default function AfricanPatternExplorer() {
                   <IconComponent className="w-6 h-6 text-amber-600" />
                   <div className="text-center">
                     <div className="font-semibold text-amber-800">{type.name}</div>
-                    <div className="text-xs text-amber-600">{type.description}</div>
+                    <div className="text-sm md:text-xs text-amber-600">{type.description}</div>
                   </div>
                 </Button>
               );
@@ -694,7 +694,7 @@ export default function AfricanPatternExplorer() {
               onClick={() => setSelectedChallengeType(challengeTypes[Math.floor(Math.random() * challengeTypes.length)].id)}
               className="flex items-center gap-2 bg-purple-100 hover:bg-purple-200 border-purple-300 text-purple-800"
             >
-              <Shuffle className="w-4 h-4" />
+              <Shuffle className="w-5 h-5 md:w-4 md:h-4" />
               Surprise Me!
             </Button>
           </div>
@@ -723,7 +723,7 @@ export default function AfricanPatternExplorer() {
                 <p className="text-amber-700">
                   {currentChallenge.pattern.culture} People • {currentChallenge.pattern.country}, {currentChallenge.pattern.region}
                 </p>
-                <p className="text-sm text-amber-600 mt-1">
+                <p className="text-base md:text-sm text-amber-600 mt-1">
                   {currentChallenge.pattern.description}
                 </p>
               </div>
@@ -733,7 +733,7 @@ export default function AfricanPatternExplorer() {
               {currentChallenge.pattern.colors.map((color, index) => (
                 <div
                   key={index}
-                  className="w-6 h-6 rounded-full border-2 border-white shadow-md"
+                  className="w-8 h-8 md:w-6 md:h-6 rounded-full border-2 border-white shadow-md"
                   style={{ backgroundColor: color }}
                 />
               ))}
@@ -790,7 +790,7 @@ export default function AfricanPatternExplorer() {
                         onClick={() => handleAnswer(option)}
                         data-testid={`option-${index}`}
                       >
-                        <div className="text-sm leading-relaxed">{option}</div>
+                        <div className="text-base md:text-sm leading-relaxed">{option}</div>
                       </Button>
                     ))}
                   </div>
@@ -834,7 +834,7 @@ export default function AfricanPatternExplorer() {
                 disabled={isSpeaking}
                 className="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800 font-semibold px-4 py-2"
               >
-                <Volume2 className="w-4 h-4" />
+                <Volume2 className="w-5 h-5 md:w-4 md:h-4" />
                 🔵 Listen Again
               </Button>
               <Button
@@ -843,7 +843,7 @@ export default function AfricanPatternExplorer() {
                 onClick={skipQuestion}
                 className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800 font-semibold px-4 py-2"
               >
-                <SkipForward className="w-4 h-4" />
+                <SkipForward className="w-5 h-5 md:w-4 md:h-4" />
                 🟠 Different Challenge
               </Button>
             </div>
@@ -898,7 +898,7 @@ export default function AfricanPatternExplorer() {
                 onClick={handleNextChallenge}
                 className="bg-green-500 hover:bg-green-600 text-white px-6 py-2"
               >
-                <Sparkles className="w-4 h-4 mr-2" />
+                <Sparkles className="w-5 h-5 md:w-4 md:h-4 mr-2" />
                 Explore Another Pattern!
               </Button>
             </div>
@@ -918,7 +918,7 @@ export default function AfricanPatternExplorer() {
             className="flex items-center gap-2"
             data-testid="button-back"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-5 h-5 md:w-4 md:h-4" />
             Back
           </Button>
           
@@ -927,11 +927,11 @@ export default function AfricanPatternExplorer() {
               Ages 5-7 • Level {currentLevel}
             </Badge>
             <div className="flex items-center gap-2">
-              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              <Star className="w-6 h-6 md:w-5 md:h-5 fill-yellow-400 text-yellow-400" />
               <span className="font-semibold">{stars}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Heart className="w-5 h-5 fill-red-400 text-red-400" />
+              <Heart className="w-6 h-6 md:w-5 md:h-5 fill-red-400 text-red-400" />
               <span className="font-semibold">{score}</span>
             </div>
             <Button
@@ -952,7 +952,7 @@ export default function AfricanPatternExplorer() {
               }}
               data-testid="button-sound-toggle"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {soundEnabled ? <Volume2 className="w-5 h-5 md:w-4 md:h-4" /> : <VolumeX className="w-5 h-5 md:w-4 md:h-4" />}
             </Button>
           </div>
         </div>
@@ -1013,7 +1013,7 @@ export default function AfricanPatternExplorer() {
                 {!showEmailCapture ? (
                   <>
                     <div className="bg-orange-50 p-4 rounded-lg mb-4">
-                      <p className="text-orange-800 text-sm mb-3">
+                      <p className="text-orange-800 text-base md:text-sm mb-3">
                         🎉 Amazing cultural exploration! Ready to discover more from around the world?
                       </p>
                       <Button 
@@ -1025,11 +1025,11 @@ export default function AfricanPatternExplorer() {
                     </div>
                     <div className="flex gap-2 justify-center">
                       <Button onClick={resetGame} className="bg-orange-500 hover:bg-orange-600">
-                        <RotateCcw className="w-4 h-4 mr-2" />
+                        <RotateCcw className="w-5 h-5 md:w-4 md:h-4 mr-2" />
                         Explore Again
                       </Button>
                       <Button variant="outline" onClick={goHome}>
-                        <Home className="w-4 h-4 mr-2" />
+                        <Home className="w-5 h-5 md:w-4 md:h-4 mr-2" />
                         More Adventures
                       </Button>
                     </div>
@@ -1040,7 +1040,7 @@ export default function AfricanPatternExplorer() {
                       <h3 className="text-lg font-semibold text-orange-800 mb-2">
                         Unlock the Full Cultural Experience!
                       </h3>
-                      <p className="text-orange-700 text-sm">
+                      <p className="text-orange-700 text-base md:text-sm">
                         Enter your email to access all cultural activities, track learning progress, and choose your educational subscription.
                       </p>
                     </div>
