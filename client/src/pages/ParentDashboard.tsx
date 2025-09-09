@@ -7,8 +7,526 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { ProgressTracker } from '@/components/gamification/ProgressTracker';
-import { AchievementBadge } from '@/components/gamification/AchievementBadge';
-import { useQuery } from '@tanstack/react-query';
+
+// Enhanced ParentDashboard.tsx - Optimized for Better UX
+// Import error handling
+import ErrorHandler, { handleActivityError } from '../error-handler';
+import { ErrorBoundary } from '../error-handler';
+import { toast } from '@/components/ui/use-toast';
+import { Toaster } from '@/components/ui/toaster';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertTriangle, CheckCircle, RefreshCw, Home, Activity, TrendingUp as Analytics, Users as Family } from 'lucide-react';
+
+// Enhanced Child interface with better tracking
+interface EnhancedChild extends Child {
+    name: string;
+    age: number;
+    avatar?: string;
+    currentLocation?: string;
+    activitiesCompleted: number;
+    weeklyGoal: number;
+    achievements: Achievement[];
+    lastActivity?: string;
+    streakDays: number;
+    favoriteSubjects: string[];
+    learningStyle: 'visual' | 'auditory' | 'kinesthetic' | 'mixed';
+    progressLevel: 'beginner' | 'intermediate' | 'advanced';
+    parentNotes: string[];
+}
+
+interface Achievement {
+    id: string;
+    title: string;
+    description: string;
+    icon: string;
+    earnedDate: Date;
+    category: 'academic' | 'social' | 'creative' | 'physical';
+}
+
+interface DashboardStats {
+    totalActivities: number;
+    completedThisWeek: number;
+    averageEngagement: number;
+    favoriteActivity: string;
+    learningMinutes: number;
+    skillsImproved: string[];
+}
+
+// Enhanced Dashboard Component with better UX
+const OptimizedParentDashboard: React.FC = () => {
+    const { user } = useAuth();
+    const [selectedChild, setSelectedChild] = useState<EnhancedChild | null>(null);
+    const [dashboardView, setDashboardView] = useState<'overview' | 'activities' | 'progress' | 'analytics'>('overview');
+    const [isLoading, setIsLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+    
+    // Enhanced data fetching with error handling
+    const { data: children, isError, error, refetch } = useQuery({
+          queryKey: ['children', user?.id],
+          queryFn: async () => {
+                  try {
+                            const response = await fetch('/api/children');
+                            if (!response.ok) throw new Error('Failed to fetch children');
+                            return response.json();
+                  } catch (error) {
+                            const appError = await handleActivityError(error as Error, 'dashboard-children', user?.id);
+                            toast({
+                                        title: "⚠️ Connection Issue",
+                                        description: appError,
+                                        variant: "destructive",
+                            });
+                            throw error;
+                  }
+          },
+          enabled: !!user?.id,
+    });
+  
+    // Enhanced stats fetching
+    const { data: stats } = useQuery({
+          queryKey: ['dashboard-stats', selectedChild?.id],
+          queryFn: async () => {
+                  if (!selectedChild) return null;
+                  try {
+                            const response = await fetch(`/api/children/${selectedChild.id}/stats`);
+                            if (!response.ok) throw new Error('Failed to fetch stats');
+                            return response.json();
+                  } catch (error) {
+                            console.warn('Stats unavailable:', error);
+                            return null;
+                  }
+          },
+          enabled: !!selectedChild?.id,
+    });
+  
+    // Handle loading state
+    useEffect(() => {
+          if (children) {
+                  setIsLoading(false);
+                  if (children.length > 0 && !selectedChild) {
+                            setSelectedChild(children[0]);
+                  }
+          }
+    }, [children, selectedChild]);
+  
+    // Enhanced refresh function
+    const handleRefresh = async () => {
+          setRefreshing(true);
+          try {
+                  await refetch();
+                  toast({
+                            title: "✅ Updated!",
+                            description: "Dashboard data refreshed successfully",
+                  });
+          } catch (error) {
+                  toast({
+                            title: "❌ Refresh Failed",
+                            description: "Please try again in a moment",
+                            variant: "destructive",
+                  });
+          } finally {
+                  setRefreshing(false);
+          }
+    };
+  
+    // Quick action handlers
+    const handleQuickAction = async (action: string, childId: string) => {
+          try {
+                  await fetch(`/api/children/${childId}/actions`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action }),
+                  });
+                  
+                  toast({
+                            title: "✅ Action Complete",
+                            description: `${action} completed successfully!`,
+                  });
+                  
+                  refetch();
+          } catch (error) {
+                  const appError = await handleActivityError(error as Error, 'quick-action', childId);
+                  toast({
+                            title: "❌ Action Failed",
+                            description: appError,
+                            variant: "destructive",
+                  });
+          }
+    };
+  
+    // Loading state
+    if (isLoading) {
+          return (
+                  <div className="flex items-center justify-center min-h-screen">
+                          <div className="text-center">
+                                    <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4" />
+                                    <h2 className="text-xl font-semibold">Loading your dashboard...</h2>h2>
+                                    <p className="text-gray-600">Getting the latest updates for your family</p>p>
+                          </div>div>
+                  </div>div>
+                );
+    }
+  
+    // Error state
+    if (isError) {
+          return (
+                  <div className="container mx-auto p-6">
+                          <Alert className="mb-6">
+                                    <AlertTriangle className="h-4 w-4" />
+                                    <AlertDescription>
+                                                Unable to load dashboard data. Please check your connection and try again.
+                                                <Button 
+                                                                variant="outline" 
+                                                                size="sm" 
+                                                                className="ml-4"
+                                                                onClick={handleRefresh}
+                                                              >
+                                                              <RefreshCw className="h-4 w-4 mr-2" />
+                                                              Retry
+                                                </Button>Button>
+                                    </AlertDescription>AlertDescription>
+                          </Alert>Alert>
+                  </div>div>
+                );
+    }
+  
+    return (
+          <ErrorBoundary>
+                <div className="container mx-auto p-4 md:p-6 max-w-7xl">
+                        <Toaster />
+                        
+                  {/* Enhanced Header */}
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                                  <div>
+                                              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                                                            Welcome back! 👋
+                                              </h1>h1>
+                                              <p className="text-gray-600">
+                                                {selectedChild ? `Tracking ${selectedChild.name}'s learning journey` : 'Your family\'s learning dashboard'}
+                                              </p>p>
+                                  </div>div>
+                                    
+                                    <div className="flex items-center gap-4 mt-4 md:mt-0">
+                                                <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={handleRefresh}
+                                                                disabled={refreshing}
+                                                              >
+                                                              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+                                                              Refresh
+                                                </Button>Button>
+                                                
+                                                <Select value={selectedChild?.id || ''} onValueChange={(id) => {
+                          const child = children?.find(c => c.id === id);
+                          setSelectedChild(child || null);
+          }}>
+                                                              <SelectTrigger className="w-48">
+                                                                              <SelectValue placeholder="Select a child" />
+                                                              </SelectTrigger>SelectTrigger>
+                                                              <SelectContent>
+                                                                {children?.map((child) => (
+                              <SelectItem key={child.id} value={child.id}>
+                                                  <div className="flex items-center gap-2">
+                                                                        <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                                                          {child.name?.[0] || '?'}
+                                                                        </div>div>
+                                                    {child.name} ({child.age}y)
+                                                  </div>div>
+                              </SelectItem>SelectItem>
+                                                                              ))}
+                                                              </SelectContent>SelectContent>
+                                                </Select>Select>
+                                    </div>div>
+                        </div>div>
+                
+                  {/* Enhanced Navigation Tabs */}
+                        <Tabs value={dashboardView} onValueChange={(value) => setDashboardView(value as any)} className="w-full">
+                                  <TabsList className="grid w-full grid-cols-4 mb-8">
+                                              <TabsTrigger value="overview" className="flex items-center gap-2">
+                                                            <Home className="h-4 w-4" />
+                                                            <span className="hidden sm:inline">Overview</span>span>
+                                              </TabsTrigger>TabsTrigger>
+                                              <TabsTrigger value="activities" className="flex items-center gap-2">
+                                                            <Activity className="h-4 w-4" />
+                                                            <span className="hidden sm:inline">Activities</span>span>
+                                              </TabsTrigger>TabsTrigger>
+                                              <TabsTrigger value="progress" className="flex items-center gap-2">
+                                                            <TrendingUp className="h-4 w-4" />
+                                                            <span className="hidden sm:inline">Progress</span>span>
+                                              </TabsTrigger>TabsTrigger>
+                                              <TabsTrigger value="analytics" className="flex items-center gap-2">
+                                                            <Analytics className="h-4 w-4" />
+                                                            <span className="hidden sm:inline">Analytics</span>span>
+                                              </TabsTrigger>TabsTrigger>
+                                  </TabsList>TabsList>
+                        
+                          {/* Overview Tab - Enhanced */}
+                                  <TabsContent value="overview" className="space-y-6">
+                                    {selectedChild && (
+                          <>
+                            {/* Quick Stats Cards */}
+                                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                                            <Card className="hover:shadow-lg transition-shadow">
+                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                                                                                      <CardTitle className="text-sm font-medium">
+                                                                                                                              Activities Completed
+                                                                                                        </CardTitle>CardTitle>
+                                                                                                      <CheckCircle className="h-4 w-4 text-green-600" />
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="text-2xl font-bold">{selectedChild.activitiesCompleted || 0}</div>div>
+                                                                                                      <p className="text-xs text-muted-foreground">
+                                                                                                                              Goal: {selectedChild.weeklyGoal || 5} this week
+                                                                                                        </p>p>
+                                                                                                      <Progress 
+                                                                                                                                value={(selectedChild.activitiesCompleted / (selectedChild.weeklyGoal || 5)) * 100} 
+                                                                                                                                className="mt-2"
+                                                                                                                              />
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          
+                                                            <Card className="hover:shadow-lg transition-shadow">
+                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                                                                                      <CardTitle className="text-sm font-medium">
+                                                                                                                              Learning Streak
+                                                                                                        </CardTitle>CardTitle>
+                                                                                                      <Star className="h-4 w-4 text-yellow-600" />
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="text-2xl font-bold">{selectedChild.streakDays || 0} days</div>div>
+                                                                                                      <p className="text-xs text-muted-foreground">
+                                                                                                                              Keep it up! 🔥
+                                                                                                        </p>p>
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          
+                                                            <Card className="hover:shadow-lg transition-shadow">
+                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                                                                                      <CardTitle className="text-sm font-medium">
+                                                                                                                              Achievements
+                                                                                                        </CardTitle>CardTitle>
+                                                                                                      <Award className="h-4 w-4 text-purple-600" />
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="text-2xl font-bold">{selectedChild.achievements?.length || 0}</div>div>
+                                                                                                      <p className="text-xs text-muted-foreground">
+                                                                                                        {selectedChild.achievements?.slice(-1)[0]?.title || 'No achievements yet'}
+                                                                                                        </p>p>
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          
+                                                            <Card className="hover:shadow-lg transition-shadow">
+                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                                                                                      <CardTitle className="text-sm font-medium">
+                                                                                                                              Current Level
+                                                                                                        </CardTitle>CardTitle>
+                                                                                                      <Brain className="h-4 w-4 text-blue-600" />
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="text-2xl font-bold capitalize">
+                                                                                                        {selectedChild.progressLevel || 'Beginner'}
+                                                                                                        </div>div>
+                                                                                                      <p className="text-xs text-muted-foreground">
+                                                                                                                              Learning style: {selectedChild.learningStyle || 'Mixed'}
+                                                                                                        </p>p>
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          </div>div>
+                          
+                            {/* Quick Actions */}
+                                          <Card>
+                                                            <CardHeader>
+                                                                                <CardTitle className="flex items-center gap-2">
+                                                                                                      <Activity className="h-5 w-5" />
+                                                                                                      Quick Actions
+                                                                                  </CardTitle>CardTitle>
+                                                            </CardHeader>CardHeader>
+                                                            <CardContent>
+                                                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                                                                                      <Button 
+                                                                                                                                variant="outline" 
+                                                                                                                                className="h-20 flex-col"
+                                                                                                                                onClick={() => handleQuickAction('start-activity', selectedChild.id)}
+                                                                                                                              >
+                                                                                                                              <BookOpen className="h-6 w-6 mb-2" />
+                                                                                                                              Start Activity
+                                                                                                        </Button>Button>
+                                                                                                      <Button 
+                                                                                                                                variant="outline" 
+                                                                                                                                className="h-20 flex-col"
+                                                                                                                                onClick={() => handleQuickAction('view-progress', selectedChild.id)}
+                                                                                                                              >
+                                                                                                                              <BarChart3 className="h-6 w-6 mb-2" />
+                                                                                                                              View Progress
+                                                                                                        </Button>Button>
+                                                                                                      <Button 
+                                                                                                                                variant="outline" 
+                                                                                                                                className="h-20 flex-col"
+                                                                                                                                onClick={() => handleQuickAction('download-report', selectedChild.id)}
+                                                                                                                              >
+                                                                                                                              <Download className="h-6 w-6 mb-2" />
+                                                                                                                              Download Report
+                                                                                                        </Button>Button>
+                                                                                                      <Button 
+                                                                                                                                variant="outline" 
+                                                                                                                                className="h-20 flex-col"
+                                                                                                                                onClick={() => setDashboardView('analytics')}
+                                                                                                                              >
+                                                                                                                              <Settings className="h-6 w-6 mb-2" />
+                                                                                                                              Settings
+                                                                                                        </Button>Button>
+                                                                                  </div>div>
+                                                            </CardContent>CardContent>
+                                          </Card>Card>
+                          
+                            {/* Recent Activity & Achievements */}
+                                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                            {/* Recent Activity */}
+                                                            <Card>
+                                                                                <CardHeader>
+                                                                                                      <CardTitle className="flex items-center gap-2">
+                                                                                                                              <Calendar className="h-5 w-5" />
+                                                                                                                              Recent Activity
+                                                                                                        </CardTitle>CardTitle>
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="space-y-4">
+                                                                                                        {selectedChild.lastActivity ? (
+                                                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                                                  <div>
+                                                                                                                <p className="font-medium">{selectedChild.lastActivity}</p>p>
+                                                                                                                <p className="text-sm text-gray-600">Last completed activity</p>p>
+                                                                                    </div>div>
+                                                                                  <Badge variant="secondary">Recently</Badge>Badge>
+                                                      </div>div>
+                                                                                                                              ) : (
+                                                      <div className="text-center py-8 text-gray-500">
+                                                                                  <Activity className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                                                                                  <p>No recent activities</p>p>
+                                                                                  <Button 
+                                                                                                                  variant="outline" 
+                                                                                                                  size="sm" 
+                                                                                                                  className="mt-2"
+                                                                                                                  onClick={() => setDashboardView('activities')}
+                                                                                                                >
+                                                                                                                Start First Activity
+                                                                                    </Button>Button>
+                                                      </div>div>
+                                                                                                                              )}
+                                                                                                        </div>div>
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          
+                                            {/* Recent Achievements */}
+                                                            <Card>
+                                                                                <CardHeader>
+                                                                                                      <CardTitle className="flex items-center gap-2">
+                                                                                                                              <Award className="h-5 w-5" />
+                                                                                                                              Latest Achievements
+                                                                                                        </CardTitle>CardTitle>
+                                                                                  </CardHeader>CardHeader>
+                                                                                <CardContent>
+                                                                                                      <div className="space-y-3">
+                                                                                                        {selectedChild.achievements?.slice(-3).map((achievement) => (
+                                                      <div key={achievement.id} className="flex items-center gap-3 p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
+                                                                                  <div className="text-2xl">{achievement.icon}</div>div>
+                                                                                  <div className="flex-1">
+                                                                                                                <p className="font-medium">{achievement.title}</p>p>
+                                                                                                                <p className="text-sm text-gray-600">{achievement.description}</p>p>
+                                                                                    </div>div>
+                                                                                  <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                                                                                    {achievement.category}
+                                                                                    </Badge>Badge>
+                                                      </div>div>
+                                                                                                                              )) || (
+                                                                                                                                <div className="text-center py-8 text-gray-500">
+                                                                                                                                                            <Star className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                                                                                                                                                            <p>No achievements yet</p>p>
+                                                                                                                                                            <p className="text-sm">Complete activities to earn your first badge!</p>p>
+                                                                                                                                  </div>div>
+                                                                                                                              )}
+                                                                                                        </div>div>
+                                                                                  </CardContent>CardContent>
+                                                            </Card>Card>
+                                          </div>div>
+                          </>>
+                        )}
+                                  </TabsContent>TabsContent>
+                        
+                          {/* Activities Tab */}
+                                  <TabsContent value="activities">
+                                              <Card>
+                                                            <CardHeader>
+                                                                            <CardTitle>Learning Activities</CardTitle>CardTitle>
+                                                                            <p className="text-gray-600">Choose from our curated worldschooling activities</p>p>
+                                                            </CardHeader>CardHeader>
+                                                            <CardContent>
+                                                                            <div className="text-center py-12">
+                                                                                              <Activity className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                                                                                              <h3 className="text-lg font-semibold mb-2">Activities coming soon!</h3>h3>
+                                                                                              <p className="text-gray-600 mb-4">We're preparing amazing learning experiences for your family.</p>p>
+                                                                                              <Button onClick={() => window.location.href = '/activities'}>
+                                                                                                                  <BookOpen className="h-4 w-4 mr-2" />
+                                                                                                                  Browse Available Activities
+                                                                                                </Button>Button>
+                                                                            </div>div>
+                                                            </CardContent>CardContent>
+                                              </Card>Card>
+                                  </TabsContent>TabsContent>
+                        
+                          {/* Progress Tab */}
+                                  <TabsContent value="progress">
+                                              <div className="space-y-6">
+                                                            <Card>
+                                                                            <CardHeader>
+                                                                                              <CardTitle className="flex items-center gap-2">
+                                                                                                                  <TrendingUp className="h-5 w-5" />
+                                                                                                                  Learning Progress
+                                                                                                </CardTitle>CardTitle>
+                                                                            </CardHeader>CardHeader>
+                                                                            <CardContent>
+                                                                              {selectedChild && (
+                                <ProgressTracker 
+                                                        childId={selectedChild.id}
+                                                        activitiesCompleted={selectedChild.activitiesCompleted}
+                                                        weeklyGoal={selectedChild.weeklyGoal}
+                                                      />
+                              )}
+                                                                            </CardContent>CardContent>
+                                                            </Card>Card>
+                                              </div>div>
+                                  </TabsContent>TabsContent>
+                        
+                          {/* Analytics Tab */}
+                                  <TabsContent value="analytics">
+                                              <Card>
+                                                            <CardHeader>
+                                                                            <CardTitle className="flex items-center gap-2">
+                                                                                              <BarChart3 className="h-5 w-5" />
+                                                                                              Learning Analytics
+                                                                            </CardTitle>CardTitle>
+                                                            </CardHeader>CardHeader>
+                                                            <CardContent>
+                                                                            <div className="text-center py-12">
+                                                                                              <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                                                                                              <h3 className="text-lg font-semibold mb-2">Analytics Dashboard</h3>h3>
+                                                                                              <p className="text-gray-600 mb-4">Detailed insights into your child's learning patterns and progress.</p>p>
+                                                                                              <Button variant="outline">
+                                                                                                                  <Analytics className="h-4 w-4 mr-2" />
+                                                                                                                  View Detailed Analytics
+                                                                                                </Button>Button>
+                                                                            </div>div>
+                                                            </CardContent>CardContent>
+                                              </Card>Card>
+                                  </TabsContent>TabsContent>
+                        </Tabs>Tabs>
+                </div>div>
+          </ErrorBoundary>ErrorBoundary>
+        );
+};
+
+export default OptimizedParentDashboard;</></div>`</div>import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   User, 
