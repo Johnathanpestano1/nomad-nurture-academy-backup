@@ -48,7 +48,7 @@ interface Pattern {
 
 interface Challenge {
   id: string;
-  type: 'completion' | 'creation' | 'cultural' | 'story' | 'color';
+  type: 'completion' | 'cultural' | 'story' | 'color';
   pattern: Pattern;
   title: string;
   instruction: string;
@@ -238,12 +238,6 @@ const challengeTypes = [
     description: 'Find the missing piece!'
   },
   {
-    id: 'creation',
-    name: 'Pattern Creation',
-    icon: Brush,
-    description: 'Make your own pattern!'
-  },
-  {
     id: 'cultural',
     name: 'Cultural Connection',
     icon: Globe,
@@ -336,9 +330,6 @@ export default function AfricanPatternExplorer() {
       case 'completion':
         newChallenge = generateCompletionChallenge(pattern);
         break;
-      case 'creation':
-        newChallenge = generateCreationChallenge(pattern);
-        break;
       case 'cultural':
         newChallenge = generateCulturalChallenge(pattern);
         break;
@@ -382,21 +373,6 @@ export default function AfricanPatternExplorer() {
     };
   };
 
-  const generateCreationChallenge = (pattern: Pattern): Challenge => {
-    const baseSequence = pattern.sequence.slice(0, 3);
-    const availableShapes = pattern.shapes;
-    
-    return {
-      id: `${pattern.id}-creation-${Date.now()}`,
-      type: 'creation',
-      pattern,
-      title: 'Create Your Pattern',
-      instruction: `Using ${pattern.name} style from ${pattern.country}, create your own pattern! Continue this sequence:`,
-      correct: pattern.sequence,
-      options: availableShapes,
-      data: { baseSequence, userSequence: [] }
-    };
-  };
 
   const generateCulturalChallenge = (pattern: Pattern): Challenge => {
     const meanings = [
@@ -770,7 +746,6 @@ export default function AfricanPatternExplorer() {
             <div className="text-center mb-6">
               <div className="flex items-center justify-center gap-2 mb-4">
                 {currentChallenge.type === 'completion' && <Target className="w-6 h-6 text-amber-600" />}
-                {currentChallenge.type === 'creation' && <Brush className="w-6 h-6 text-amber-600" />}
                 {currentChallenge.type === 'cultural' && <Globe className="w-6 h-6 text-amber-600" />}
                 {currentChallenge.type === 'story' && <BookOpen className="w-6 h-6 text-amber-600" />}
                 {currentChallenge.type === 'color' && <Palette className="w-6 h-6 text-amber-600" />}
