@@ -13,7 +13,16 @@ run = ["npm", "run", "start"]
 [[ports]]
 localPort = 5000
 externalPort = 80
-OPENAI_API_KEY = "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"
+exposeLocalhost = true
+
+[env]
+PORT = "5000"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
 mode = "parallel"
 author = "agent"
 
@@ -31,10 +40,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = [
-  "javascript_log_in_with_replit==1.0.0",
-  "javascript_database==1.0.0",
-  "javascript_slack==1.0.0",
-  "javascript_openai==1.0.0",
-  "javascript_object_storage==1.0.0",
-]
+integrations = ["javascript_stripe==1.0.0", "javascript_slack==1.0.0"]
