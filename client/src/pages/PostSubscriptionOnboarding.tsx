@@ -307,7 +307,7 @@ export default function PostSubscriptionOnboarding() {
                   Welcome to Your Learning Adventure! 🌍
                 </CardTitle>
                 <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-                  Congratulations on joining {(subscriptionInfo as any)?.plan === 'explorer' ? 'Explorer' : 'Global Citizen'}! 
+                  Congratulations on joining {(subscriptionInfo as any)?.plan?.id === 'explorer' ? 'Explorer' : 'Global Citizen'}! 
                   Let's create a personalized learning experience for your child in just a few steps.
                 </p>
               </div>
@@ -1026,7 +1026,7 @@ export default function PostSubscriptionOnboarding() {
         {/* Progress Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold">Welcome to {(subscriptionInfo as any)?.plan === 'explorer' ? 'Explorer' : 'Global Citizen'}!</h1>
+            <h1 className="text-2xl font-bold">Welcome to {(subscriptionInfo as any)?.plan?.id === 'explorer' ? 'Explorer' : 'Global Citizen'}!</h1>
             <div className="flex items-center gap-3">
               <Badge className="bg-blue-100 text-blue-700">
                 Step {currentStep + 1} of {ONBOARDING_STEPS.length}
