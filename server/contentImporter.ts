@@ -159,25 +159,38 @@ export class ContentImporter {
         for (const activity of module.activities) {
           const activityId = `${module.id}_${activity.slug}`;
           
+          console.log(`🎯 Activity: "${activity.title}", slug: "${activity.slug}", generated ID: "${activityId}"`);
+          console.log(`📊 Module data: age_band="${module.age_band}", subject="${module.subject}", difficulty=${module.difficulty}`);
+          
+          const activityValues = {
+            id: activityId,
+            module_id: module.id,
+            title: activity.title,
+            description: activity.description,
+            slug: activity.slug,
+            kind: activity.kind,
+            content: activity.content || {},
+            age_band: module.age_band,
+            subject: module.subject,
+            difficulty: module.difficulty || 1,
+            duration_min: activity.duration_min,
+            learning_objectives: activity.learning_objectives || [],
+            standards_tags: module.standards_tags || [],
+            cultural_tags: module.cultural_tags || [],
+            offline_pack: module.offline_pack || false,
+            version: module.version?.toString() || '1'
+          };
+          
+          console.log(`🔍 Activity values to insert:`, { 
+            id: activityValues.id, 
+            module_id: activityValues.module_id,
+            age_band: activityValues.age_band,
+            title: activityValues.title,
+            slug: activityValues.slug 
+          });
+          
           await this.database.insert(activities)
-            .values({
-              id: activityId,
-              module_id: module.id,
-              title: activity.title,
-              description: activity.description,
-              slug: activity.slug,
-              kind: activity.kind,
-              content: activity.content || {},
-              age_band: module.age_band,
-              subject: module.subject,
-              difficulty: module.difficulty || 1,
-              duration_min: activity.duration_min,
-              learning_objectives: activity.learning_objectives || [],
-              standards_tags: module.standards_tags || [],
-              cultural_tags: module.cultural_tags || [],
-              offline_pack: module.offline_pack || false,
-              version: module.version?.toString() || '1'
-            })
+            .values(activityValues)
             .onConflictDoUpdate({
               target: activities.id,
               set: {
