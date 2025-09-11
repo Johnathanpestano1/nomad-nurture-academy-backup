@@ -226,26 +226,29 @@ export class ContentImporter {
       
       for (const domain of content.assessment_domains) {
         for (const item of domain.items) {
+          const assessmentId = `${ageBand}_${domain.domain}_${item.slug || item.title.toLowerCase().replace(/\s+/g, '-')}`;
+          
           await this.database.insert(assessments)
             .values({
+              id: assessmentId,
               title: item.title,
               type: domain.domain,
-              ageGroup: ageBand,
+              age_band: ageBand,
+              domain: domain.domain,
               subject: domain.subject || 'general',
               questions: domain.items || [],
-              rubric: {
-                adaptiveBranching: item.adaptive_branching || {},
-                scoringRubric: item.scoring_rubric
-              }
+              items: domain.items || [],
+              adaptive_branching: item.adaptive_branching || {},
+              scoring_rubric: item.scoring_rubric
             })
             .onConflictDoUpdate({
               target: assessments.id,
               set: {
                 title: item.title,
                 type: item.type,
-                items: domain.items,
-                adaptiveBranching: item.adaptive_branching || {},
-                scoringRubric: item.scoring_rubric
+                items: domain.items || [],
+                adaptive_branching: item.adaptive_branching || {},
+                scoring_rubric: item.scoring_rubric
               }
             });
         }

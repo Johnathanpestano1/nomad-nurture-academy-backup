@@ -645,14 +645,27 @@ export const curriculumModules = pgTable("curriculum_modules", {
 });
 
 export const assessments = pgTable("assessments", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id").notNull().primaryKey(),
   title: varchar("title").notNull(),
+  description: text("description"),
   type: varchar("type").notNull(),
-  ageGroup: varchar("age_group"),
+  age_band: varchar("age_band").notNull(),
+  domain: varchar("domain").notNull(),
   subject: varchar("subject"),
+  curriculum: varchar("curriculum"),
+  difficulty: varchar("difficulty"),
   questions: jsonb("questions"),
-  rubric: jsonb("rubric"),
-  createdAt: timestamp("created_at").defaultNow()
+  items: jsonb("items"),
+  adaptive_branching: jsonb("adaptive_branching"),
+  scoring_rubric: jsonb("scoring_rubric"),
+  result: jsonb("result"),
+  recommended_path: jsonb("recommended_path"),
+  max_score: integer("max_score"),
+  time_limit: integer("time_limit"),
+  passing_score: integer("passing_score"),
+  metadata: jsonb("metadata"),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
 });
 
 export const assessmentAttempts = pgTable("assessment_attempts", {
