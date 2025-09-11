@@ -48,7 +48,7 @@ interface Pattern {
 
 interface Challenge {
   id: string;
-  type: 'completion' | 'cultural' | 'story' | 'color';
+  type: 'completion' | 'cultural';
   pattern: Pattern;
   title: string;
   instruction: string;
@@ -242,18 +242,6 @@ const challengeTypes = [
     name: 'Cultural Connection',
     icon: Globe,
     description: 'Learn the meaning!'
-  },
-  {
-    id: 'story',
-    name: 'Pattern Stories',
-    icon: BookOpen,
-    description: 'Discover the story!'
-  },
-  {
-    id: 'color',
-    name: 'Color Challenge',
-    icon: Palette,
-    description: 'Match the colors!'
   }
 ];
 
@@ -303,17 +291,30 @@ export default function AfricanPatternExplorer() {
         speakText(`Welcome back ${savedName}! I'm Nova, your cultural pattern guide! Today we're exploring the amazing world of African patterns. You can choose different types of challenges - from completing patterns to learning their beautiful stories. Ready to discover the art and culture behind these incredible designs?`);
       }, 1000);
     }
-  }, []);
+    
+    // Cleanup on unmount to prevent lingering audio
+    return () => {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [currentAudio]);
 
   const generateChallenge = () => {
     if (!selectedChallengeType) return;
     
+    // Only use difficulty levels 1 and 2 for simplicity
+    const maxDifficulty = currentLevel === 1 ? 1 : 2;
     const availablePatterns = africanPatterns.filter(p => 
-      p.difficulty <= currentLevel && !completedPatterns.includes(`${p.id}-${selectedChallengeType}`)
+      p.difficulty <= maxDifficulty && !completedPatterns.includes(`${p.id}-${selectedChallengeType}`)
     );
     
     if (availablePatterns.length === 0) {
-      if (currentLevel >= 3) {
+      if (currentLevel >= 2) {
         setGameCompleted(true);
         return;
       } else {
@@ -332,12 +333,6 @@ export default function AfricanPatternExplorer() {
         break;
       case 'cultural':
         newChallenge = generateCulturalChallenge(pattern);
-        break;
-      case 'story':
-        newChallenge = generateStoryChallenge(pattern);
-        break;
-      case 'color':
-        newChallenge = generateColorChallenge(pattern);
         break;
       default:
         newChallenge = generateCompletionChallenge(pattern);
@@ -567,6 +562,19 @@ export default function AfricanPatternExplorer() {
   };
 
   const handleNextChallenge = () => {
+    // Stop any current speech when moving to next challenge
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+    
     setShowStory(false);
     setSelectedChallengeType(null);
   };
@@ -582,6 +590,19 @@ export default function AfricanPatternExplorer() {
   };
 
   const resetGame = () => {
+    // Stop any current speech when resetting
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+    
     setCurrentLevel(1);
     setScore(0);
     setStars(0);
@@ -601,6 +622,19 @@ export default function AfricanPatternExplorer() {
   };
 
   const skipQuestion = () => {
+    // Stop any current speech immediately
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+    
     const newSkipCount = skipCount + 1;
     setSkipCount(newSkipCount);
     
@@ -620,7 +654,7 @@ export default function AfricanPatternExplorer() {
     
     setSelectedChallengeType(null);
     setQuestionHints(0);
-    speakText(`That's okay ${childName}! Let's try a different type of challenge. You can choose what interests you most about African patterns!`);
+    // Don't speak when skipping - just move forward silently
   };
 
   const renderPattern = (pattern: Pattern, hiddenIndex?: number) => {
