@@ -16,7 +16,7 @@ externalPort = 80
 exposeLocalhost = true
 
 [[ports]]
-localPort = 40049
+localPort = 40657
 externalPort = 3000
 
 [env]
