@@ -266,6 +266,8 @@ export default function AfricanPatternExplorer() {
   const [selectedChallengeType, setSelectedChallengeType] = useState<string | null>(null);
   const [showStory, setShowStory] = useState(false);
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  const [storyNarrationTimeoutId, setStoryNarrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
+  const [celebrationTimeoutId, setCelebrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
 
   // Email validation function
   const isValidEmail = (email: string) => {
@@ -544,10 +546,22 @@ export default function AfricanPatternExplorer() {
 
       setCompletedPatterns(prev => [...prev, `${currentChallenge.pattern.id}-${currentChallenge.type}`]);
 
-      setTimeout(() => {
+      const celebrationTimeout = setTimeout(() => {
         setShowCelebration(false);
         setShowStory(true);
+        setCelebrationTimeoutId(null);
+        
+        // Schedule story narration - simplified approach
+        if (soundEnabled && currentChallenge) {
+          const storyNarrationTimeout = setTimeout(() => {
+            const storyContent = `Now let me tell you about ${currentChallenge.pattern.name}. ${currentChallenge.pattern.story}`;
+            speakText(storyContent);
+            setStoryNarrationTimeoutId(null);
+          }, 6000); // Extended delay to ensure success speech completes
+          setStoryNarrationTimeoutId(storyNarrationTimeout);
+        }
       }, 3000);
+      setCelebrationTimeoutId(celebrationTimeout);
     } else {
       if (soundEnabled) {
         speakText(`Not quite right, ${childName}! Think about what makes ${currentChallenge.pattern.name} from ${currentChallenge.pattern.country} special. The ${currentChallenge.pattern.culture} people created this with deep meaning. Try again!`);
@@ -573,6 +587,16 @@ export default function AfricanPatternExplorer() {
         window.speechSynthesis.cancel();
       }
       setIsSpeaking(false);
+    }
+    
+    // Clear any pending timeouts
+    if (celebrationTimeoutId) {
+      clearTimeout(celebrationTimeoutId);
+      setCelebrationTimeoutId(null);
+    }
+    if (storyNarrationTimeoutId) {
+      clearTimeout(storyNarrationTimeoutId);
+      setStoryNarrationTimeoutId(null);
     }
     
     setShowStory(false);
@@ -601,6 +625,16 @@ export default function AfricanPatternExplorer() {
         window.speechSynthesis.cancel();
       }
       setIsSpeaking(false);
+    }
+    
+    // Clear any pending timeouts
+    if (celebrationTimeoutId) {
+      clearTimeout(celebrationTimeoutId);
+      setCelebrationTimeoutId(null);
+    }
+    if (storyNarrationTimeoutId) {
+      clearTimeout(storyNarrationTimeoutId);
+      setStoryNarrationTimeoutId(null);
     }
     
     setCurrentLevel(1);
@@ -633,6 +667,16 @@ export default function AfricanPatternExplorer() {
         window.speechSynthesis.cancel();
       }
       setIsSpeaking(false);
+    }
+    
+    // Clear any pending timeouts
+    if (celebrationTimeoutId) {
+      clearTimeout(celebrationTimeoutId);
+      setCelebrationTimeoutId(null);
+    }
+    if (storyNarrationTimeoutId) {
+      clearTimeout(storyNarrationTimeoutId);
+      setStoryNarrationTimeoutId(null);
     }
     
     const newSkipCount = skipCount + 1;
@@ -1152,7 +1196,12 @@ export default function AfricanPatternExplorer() {
               <p className="text-lg text-amber-700 mb-4">
                 Discover the amazing stories, meanings, and cultures behind beautiful African patterns from across the continent!
               </p>
-              <Progress value={(stars / 20) * 100} className="w-full max-w-md mx-auto" />
+              <Progress value={(() => {
+                // Calculate progress based on eligible patterns (difficulty <= 2) and completed patterns
+                const eligiblePatterns = africanPatterns.filter(p => p.difficulty <= 2);
+                const maxPossibleCompletions = eligiblePatterns.length * 2; // 2 challenge types per pattern
+                return completedPatterns.length > 0 ? (completedPatterns.length / maxPossibleCompletions) * 100 : 0;
+              })()} className="w-full max-w-md mx-auto" />
             </motion.div>
 
             {!selectedChallengeType && renderChallengeTypeSelection()}
