@@ -268,6 +268,7 @@ export default function AfricanPatternExplorer() {
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
   const [storyNarrationTimeoutId, setStoryNarrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
   const [celebrationTimeoutId, setCelebrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
+  const [hasReadCurrentQuestion, setHasReadCurrentQuestion] = useState(false);
 
   // Email validation function
   const isValidEmail = (email: string) => {
@@ -315,13 +316,33 @@ export default function AfricanPatternExplorer() {
       p.difficulty <= maxDifficulty && !completedPatterns.includes(`${p.id}-${selectedChallengeType}`)
     );
     
+    // Check if user has completed both challenge types for the main pattern (simplified system)
+    const hasCompletedCompletion = completedPatterns.some(p => p.includes('completion'));
+    const hasCompletedCultural = completedPatterns.some(p => p.includes('cultural'));
+    
+    if (hasCompletedCompletion && hasCompletedCultural) {
+      setGameCompleted(true);
+      return;
+    }
+    
     if (availablePatterns.length === 0) {
-      if (currentLevel >= 2) {
-        setGameCompleted(true);
+      // If no available patterns, pick the main pattern (Kente Cloth)
+      const mainPattern = africanPatterns.find(p => p.id === 'kente');
+      if (mainPattern && !completedPatterns.includes(`${mainPattern.id}-${selectedChallengeType}`)) {
+        // Use the main pattern for the selected challenge type
+        const newChallenge = selectedChallengeType === 'completion' ? 
+          generateCompletionChallenge(mainPattern) : 
+          generateCulturalChallenge(mainPattern);
+        setCurrentChallenge(newChallenge);
+        setShowStory(false);
+        if (childName && soundEnabled) {
+          setTimeout(() => {
+            readCurrentQuestion();
+          }, 1500);
+        }
         return;
       } else {
-        setCurrentLevel(prev => prev + 1);
-        setCompletedPatterns([]);
+        setGameCompleted(true);
         return;
       }
     }
@@ -345,7 +366,7 @@ export default function AfricanPatternExplorer() {
     
     if (childName && soundEnabled) {
       setTimeout(() => {
-        readCurrentChallenge(newChallenge);
+        readCurrentQuestion();
       }, 1500);
     }
   };
@@ -427,11 +448,6 @@ export default function AfricanPatternExplorer() {
     };
   };
 
-  const readCurrentChallenge = (challenge: Challenge) => {
-    const culturalInfo = `This is ${challenge.pattern.name} from the ${challenge.pattern.culture} people of ${challenge.pattern.country} in ${challenge.pattern.region}.`;
-    const fullText = `${childName}, ${challenge.instruction} ${culturalInfo}`;
-    speakText(fullText);
-  };
 
   const speakText = async (text: string) => {
     if (!soundEnabled || isSpeaking) return;
@@ -551,10 +567,10 @@ export default function AfricanPatternExplorer() {
         setShowStory(true);
         setCelebrationTimeoutId(null);
         
-        // Schedule story narration - simplified approach
+        // Schedule complete story narration - avoid repeating title
         if (soundEnabled && currentChallenge) {
           const storyNarrationTimeout = setTimeout(() => {
-            const storyContent = `Now let me tell you about ${currentChallenge.pattern.name}. ${currentChallenge.pattern.story}`;
+            const storyContent = `Here's the amazing story: ${currentChallenge.pattern.story} ${currentChallenge.pattern.meaning} Historical context: ${currentChallenge.pattern.historicalContext} Fun fact: ${currentChallenge.pattern.funFact}`;
             speakText(storyContent);
             setStoryNarrationTimeoutId(null);
           }, 6000); // Extended delay to ensure success speech completes
@@ -653,6 +669,22 @@ export default function AfricanPatternExplorer() {
 
   const goHome = () => {
     setLocation("/");
+  };
+
+  const readCurrentQuestion = () => {
+    if (currentChallenge && !isSpeaking) {
+      let questionText = currentChallenge.instruction;
+      if (currentChallenge.type === 'cultural') {
+        questionText = `${currentChallenge.instruction} Here are your choices: `;
+        currentChallenge.options?.forEach((option, index) => {
+          const letter = String.fromCharCode(65 + index); // A, B, C, etc.
+          const optionText = typeof option === 'string' ? option : option.text;
+          questionText += `${letter}. ${optionText}. `;
+        });
+      }
+      speakText(questionText);
+      setHasReadCurrentQuestion(true);
+    }
   };
 
   const skipQuestion = () => {
@@ -860,17 +892,23 @@ export default function AfricanPatternExplorer() {
                   {renderPattern(currentChallenge.pattern)}
                   <p className="text-gray-600 mt-4 mb-6">{currentChallenge.instruction}</p>
                   <div className="space-y-3">
-                    {currentChallenge.options?.map((option: string, index: number) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        className="w-full p-4 text-left hover:bg-amber-50"
-                        onClick={() => handleAnswer(option)}
-                        data-testid={`option-${index}`}
-                      >
-                        <div className="text-base md:text-sm leading-relaxed">{option}</div>
-                      </Button>
-                    ))}
+                    {currentChallenge.options?.map((option: string, index: number) => {
+                      const letter = String.fromCharCode(65 + index); // A, B, C, etc.
+                      return (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          className="w-full p-4 text-left hover:bg-amber-50 min-h-[60px] justify-start"
+                          onClick={() => handleAnswer(option)}
+                          data-testid={`option-${index}`}
+                        >
+                          <div className="flex items-start gap-3 w-full">
+                            <span className="font-bold text-lg text-primary-purple flex-shrink-0 mt-1">{letter}.</span>
+                            <span className="text-sm md:text-base leading-relaxed text-left whitespace-normal break-words">{option}</span>
+                          </div>
+                        </Button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -908,7 +946,7 @@ export default function AfricanPatternExplorer() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => currentChallenge && readCurrentChallenge(currentChallenge)}
+                onClick={readCurrentQuestion}
                 disabled={isSpeaking}
                 className="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-800 font-semibold px-4 py-2"
               >
@@ -922,7 +960,7 @@ export default function AfricanPatternExplorer() {
                 className="flex items-center gap-2 bg-orange-100 hover:bg-orange-200 border-orange-300 text-orange-800 font-semibold px-4 py-2"
               >
                 <SkipForward className="w-5 h-5 md:w-4 md:h-4" />
-                🟠 Different Challenge
+                🟠 Skip Challenge
               </Button>
             </div>
           </CardContent>
@@ -1197,10 +1235,9 @@ export default function AfricanPatternExplorer() {
                 Discover the amazing stories, meanings, and cultures behind beautiful African patterns from across the continent!
               </p>
               <Progress value={(() => {
-                // Calculate progress based on eligible patterns (difficulty <= 2) and completed patterns
-                const eligiblePatterns = africanPatterns.filter(p => p.difficulty <= 2);
-                const maxPossibleCompletions = eligiblePatterns.length * 2; // 2 challenge types per pattern
-                return completedPatterns.length > 0 ? (completedPatterns.length / maxPossibleCompletions) * 100 : 0;
+                // Simplified progress: Just 2 total activities (completion + cultural for Kente Cloth pattern)
+                const totalActivities = 2; // Pattern Completion + Cultural Connection
+                return completedPatterns.length > 0 ? (completedPatterns.length / totalActivities) * 100 : 0;
               })()} className="w-full max-w-md mx-auto" />
             </motion.div>
 
