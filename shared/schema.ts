@@ -586,16 +586,26 @@ export const childProfiles = pgTable("child_profiles", {
 });
 
 export const activities = pgTable("activities", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id").notNull().primaryKey(),
+  module_id: varchar("module_id"),
   title: varchar("title").notNull(),
   description: text("description"),
-  ageGroup: varchar("age_group").notNull(),
+  slug: varchar("slug"),
+  kind: varchar("kind"),
+  type: varchar("type"),
+  content: jsonb("content"),
+  age_band: varchar("age_band"),
   subject: varchar("subject"),
   difficulty: integer("difficulty"),
-  estimatedTime: integer("estimated_time"),
-  materials: jsonb("materials"),
-  instructions: jsonb("instructions"),
-  createdAt: timestamp("created_at").defaultNow()
+  duration: integer("duration"),
+  duration_min: integer("duration_min"),
+  learning_objectives: jsonb("learning_objectives"),
+  standards_tags: jsonb("standards_tags"),
+  cultural_tags: jsonb("cultural_tags"),
+  offline_pack: boolean("offline_pack"),
+  version: varchar("version"),
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
 });
 
 export const activityProgress = pgTable("activity_progress", {
@@ -618,14 +628,20 @@ export const childAchievements = pgTable("child_achievements", {
 });
 
 export const curriculumModules = pgTable("curriculum_modules", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id").notNull().primaryKey(),
   title: varchar("title").notNull(),
-  description: text("description"),
-  ageGroup: varchar("age_group"),
+  summary: text("summary"),
+  age_band: varchar("age_band"),
   subject: varchar("subject"),
-  curriculum: varchar("curriculum"), // AU, UK, US
+  difficulty: integer("difficulty"),
+  learning_objectives: jsonb("learning_objectives"),
+  standards_tags: jsonb("standards_tags"),
+  cultural_tags: jsonb("cultural_tags"),
+  offline_pack: boolean("offline_pack"),
+  version: varchar("version"),
   content: jsonb("content"),
-  createdAt: timestamp("created_at").defaultNow()
+  created_at: timestamp("created_at").defaultNow(),
+  updated_at: timestamp("updated_at").defaultNow()
 });
 
 export const assessments = pgTable("assessments", {

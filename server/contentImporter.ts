@@ -111,49 +111,81 @@ export class ContentImporter {
       const content = JSON.parse(fs.readFileSync(filePath, 'utf8')) as CurriculumModule[];
       
       for (const module of content) {
+        console.log(`📦 Processing module with ID: ${module.id}, Title: ${module.title}`);
+        
+        // Runtime guard to ensure ID exists
+        if (!module.id) {
+          throw new Error(`Missing module.id for: ${module.title}`);
+        }
+        
+        const insertValues = {
+          id: module.id,
+            title: module.title,
+            summary: module.summary,
+            age_band: module.age_band,
+            subject: module.subject,
+            difficulty: module.difficulty || 1,
+            learning_objectives: module.learning_objectives || [],
+            standards_tags: module.standards_tags || [],
+            cultural_tags: module.cultural_tags || [],
+            offline_pack: module.offline_pack || false,
+            version: module.version?.toString() || '1',
+            content: module
+          };
+        
+        console.log(`📋 Insert values:`, { id: insertValues.id, title: insertValues.title });
+        
         // Insert curriculum module
         await this.database.insert(curriculumModules)
-          .values({
-            title: module.title,
-            description: module.summary,
-            ageGroup: module.age_band,
-            subject: module.subject,
-            curriculum: module.subject,
-            content: module
-          })
+          .values(insertValues)
           .onConflictDoUpdate({
             target: curriculumModules.id,
             set: {
               title: module.title,
-              description: module.summary,
-              ageGroup: module.age_band,
+              summary: module.summary,
+              age_band: module.age_band,
               subject: module.subject,
-              curriculum: module.subject,
+              difficulty: module.difficulty || 1,
+              learning_objectives: module.learning_objectives || [],
+              standards_tags: module.standards_tags || [],
+              cultural_tags: module.cultural_tags || [],
+              offline_pack: module.offline_pack || false,
+              version: module.version?.toString() || '1',
               content: module
             }
           });
 
         // Insert activities for this module
         for (const activity of module.activities) {
+          const activityId = `${module.id}_${activity.slug}`;
+          
           await this.database.insert(activities)
             .values({
+              id: activityId,
+              module_id: module.id,
               title: activity.title,
               description: activity.description,
-              ageGroup: module.age_band,
+              slug: activity.slug,
+              kind: activity.kind,
+              content: activity.content || {},
+              age_band: module.age_band,
               subject: module.subject,
               difficulty: module.difficulty || 1,
-              estimatedTime: activity.duration_min,
-              materials: activity.content?.materials || [],
-              instructions: activity.content?.instructions || []
+              duration_min: activity.duration_min,
+              learning_objectives: activity.learning_objectives || [],
+              standards_tags: module.standards_tags || [],
+              cultural_tags: module.cultural_tags || [],
+              offline_pack: module.offline_pack || false,
+              version: module.version?.toString() || '1'
             })
             .onConflictDoUpdate({
               target: activities.id,
               set: {
                 title: activity.title,
                 description: activity.description,
-                estimatedTime: activity.duration_min,
-                materials: activity.content?.materials || [],
-                instructions: activity.content?.instructions || []
+                content: activity.content || {},
+                duration_min: activity.duration_min,
+                learning_objectives: activity.learning_objectives || []
               }
             });
         }
