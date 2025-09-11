@@ -651,6 +651,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount voice routes
   app.use('/api/voice', voiceRoutes);
 
+  // Import curriculum data endpoint
+  app.post('/api/admin/import-curriculum', async (req, res) => {
+    try {
+      const { ContentImporter } = await import('./contentImporter');
+      const importer = new ContentImporter(db);
+      await importer.importCurriculum();
+      res.json({ message: 'Curriculum imported successfully' });
+    } catch (error) {
+      console.error('Error importing curriculum:', error);
+      res.status(500).json({ error: 'Failed to import curriculum', details: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

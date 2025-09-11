@@ -151,7 +151,7 @@ export default function Home() {
         // For new users check if they have child profiles
         // Only check after any subscription logic is complete
         setTimeout(() => {
-          if (!profilesLoading && childProfiles && childProfiles.length === 0) {
+          if (!profilesLoading && childProfiles && Array.isArray(childProfiles) && childProfiles.length === 0) {
             if (isActivityBasedOnboarding) {
               // Activity-based users who somehow didn't go through subscription flow
               toast({

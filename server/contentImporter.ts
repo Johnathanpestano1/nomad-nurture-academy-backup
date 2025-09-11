@@ -8,6 +8,13 @@ import {
 } from "@shared/schema";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from 'url';
+
+// Resolve project paths correctly regardless of CWD
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.resolve(__dirname, '..');
+const assetsDir = path.join(projectRoot, 'attached_assets');
 
 interface CurriculumModule {
   id: string;
@@ -56,7 +63,12 @@ interface AssessmentFile {
   assessment_domains: AssessmentDomain[];
 }
 
-class CurriculumImporter {
+export class ContentImporter {
+  constructor(private database = db) {}
+  
+  async importCurriculum() {
+    return this.importCurriculumFromFiles();
+  }
   
   async importCurriculumFromFiles() {
     console.log("Starting curriculum import...");
@@ -86,10 +98,12 @@ class CurriculumImporter {
     ];
 
     for (const { file, ageBand } of curriculumFiles) {
-      const filePath = path.join(process.cwd(), "..", "attached_assets", file);
+      const filePath = path.join(assetsDir, file);
+      console.log(`📁 Looking for file at: ${filePath}`);
       
       if (!fs.existsSync(filePath)) {
         console.log(`⚠️  Curriculum file not found: ${file}`);
+        console.log(`   Full path checked: ${filePath}`);
         continue;
       }
 
@@ -98,63 +112,48 @@ class CurriculumImporter {
       
       for (const module of content) {
         // Insert curriculum module
-        await db.insert(curriculumModules)
+        await this.database.insert(curriculumModules)
           .values({
-            id: module.id,
-            ageBand: module.age_band,
-            subject: module.subject,
             title: module.title,
-            summary: module.summary,
-            learningObjectives: module.learning_objectives || [],
-            standardsTags: module.standards_tags,
-            culturalTags: module.cultural_tags,
-            difficulty: module.difficulty,
-            offlinePack: module.offline_pack,
-            version: module.version.toString()
+            description: module.summary,
+            ageGroup: module.age_band,
+            subject: module.subject,
+            curriculum: module.subject,
+            content: module
           })
           .onConflictDoUpdate({
             target: curriculumModules.id,
             set: {
               title: module.title,
-              summary: module.summary,
-              learningObjectives: module.learning_objectives || [],
-              standardsTags: module.standards_tags,
-              culturalTags: module.cultural_tags,
-              difficulty: module.difficulty,
-              offlinePack: module.offline_pack,
-              version: module.version.toString()
+              description: module.summary,
+              ageGroup: module.age_band,
+              subject: module.subject,
+              curriculum: module.subject,
+              content: module
             }
           });
 
         // Insert activities for this module
         for (const activity of module.activities) {
-          await db.insert(activities)
+          await this.database.insert(activities)
             .values({
-              id: `${module.id}_${activity.slug}`,
-              ageBand: module.age_band,
-              subject: module.subject,
-              slug: activity.slug,
-              kind: activity.kind,
               title: activity.title,
-              durationMin: activity.duration_min,
-              learningObjectives: activity.learning_objectives,
               description: activity.description,
-              content: activity.content,
-              standardsTags: module.standards_tags,
-              culturalTags: module.cultural_tags,
-              difficulty: module.difficulty,
-              offlinePack: module.offline_pack,
-              version: module.version.toString(),
-              moduleId: module.id
+              ageGroup: module.age_band,
+              subject: module.subject,
+              difficulty: module.difficulty || 1,
+              estimatedTime: activity.duration_min,
+              materials: activity.content?.materials || [],
+              instructions: activity.content?.instructions || []
             })
             .onConflictDoUpdate({
               target: activities.id,
               set: {
                 title: activity.title,
                 description: activity.description,
-                content: activity.content,
-                learningObjectives: activity.learning_objectives,
-                durationMin: activity.duration_min
+                estimatedTime: activity.duration_min,
+                materials: activity.content?.materials || [],
+                instructions: activity.content?.instructions || []
               }
             });
         }
@@ -170,7 +169,7 @@ class CurriculumImporter {
     ];
 
     for (const { file, ageBand } of assessmentFiles) {
-      const filePath = path.join(process.cwd(), "..", "attached_assets", file);
+      const filePath = path.join(assetsDir, file);
       
       if (!fs.existsSync(filePath)) {
         console.log(`⚠️  Assessment file not found: ${file}`);
@@ -182,19 +181,17 @@ class CurriculumImporter {
       
       for (const domain of content.assessment_domains) {
         for (const item of domain.items) {
-          await db.insert(assessments)
+          await this.database.insert(assessments)
             .values({
-              id: `${domain.domain}_${item.id}`,
-              ageBand: domain.age_band,
-              domain: domain.domain,
               title: item.title,
-              type: item.type,
-              items: domain.items,
-              adaptiveBranching: item.adaptive_branching || {},
-              scoringRubric: item.scoring_rubric,
-              questions: [],
-              result: {},
-              recommendedPath: {}
+              type: domain.domain,
+              ageGroup: ageBand,
+              subject: domain.subject || 'general',
+              questions: domain.items || [],
+              rubric: {
+                adaptiveBranching: item.adaptive_branching || {},
+                scoringRubric: item.scoring_rubric
+              }
             })
             .onConflictDoUpdate({
               target: assessments.id,
@@ -220,7 +217,7 @@ class CurriculumImporter {
     ];
 
     for (const { file, ageBand } of achievementFiles) {
-      const filePath = path.join(process.cwd(), "..", "attached_assets", file);
+      const filePath = path.join(assetsDir, file);
       
       if (!fs.existsSync(filePath)) {
         console.log(`⚠️  Achievement file not found: ${file}`);
@@ -239,14 +236,10 @@ class CurriculumImporter {
           
           await db.insert(achievements)
             .values({
-              id: achievement.id,
-              ageBand: ageBand,
-              category: achievement.category || 'general',
               title: achievement.title,
               description: achievement.description || '',
-              requirements: achievement.requirements || {},
-              badgeDesign: achievement.badge_design || achievement.badgeDesign || {},
-              celebrationMessage: achievement.celebration_message || achievement.celebrationMessage || '',
+              type: achievement.category || 'general',
+              unlockConditions: achievement.requirements || {},
               metadata: achievement.metadata || {},
               iconUrl: achievement.icon_url || achievement.iconUrl,
               rewardStars: achievement.reward_stars || achievement.rewardStars || 0
@@ -280,7 +273,7 @@ class CurriculumImporter {
     ];
 
     for (const { file, ageBand } of standardsFiles) {
-      const filePath = path.join(process.cwd(), "..", "attached_assets", file);
+      const filePath = path.join(assetsDir, file);
       
       if (!fs.existsSync(filePath)) {
         console.log(`⚠️  Standards mapping file not found: ${file}`);
@@ -341,11 +334,12 @@ class CurriculumImporter {
   }
 }
 
-export { CurriculumImporter };
+// Legacy export for compatibility
+export { ContentImporter as CurriculumImporter };
 
 // CLI usage
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const importer = new CurriculumImporter();
+  const importer = new ContentImporter();
   
   const command = process.argv[2];
   

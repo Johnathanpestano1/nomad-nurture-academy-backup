@@ -103,6 +103,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createChild(child: InsertChild): Promise<Child> {
+    console.log('Creating child with data:', child);
     const [newChild] = await db.insert(children).values(child).returning();
     return newChild;
   }
