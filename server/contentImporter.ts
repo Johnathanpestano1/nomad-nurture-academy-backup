@@ -225,32 +225,51 @@ export class ContentImporter {
       const content = JSON.parse(fs.readFileSync(filePath, 'utf8')) as AssessmentFile;
       
       for (const domain of content.assessment_domains) {
+        console.log(`📋 Processing domain: ${domain.domain} with ${domain.items?.length || 0} items`);
+        
         for (const item of domain.items) {
-          const assessmentId = `${ageBand}_${domain.domain}_${item.slug || item.title.toLowerCase().replace(/\s+/g, '-')}`;
+          const slug = item.slug || item.id || item.title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
           
-          await this.database.insert(assessments)
-            .values({
-              id: assessmentId,
-              title: item.title,
-              type: domain.domain,
-              age_band: ageBand,
-              domain: domain.domain,
-              subject: domain.subject || 'general',
-              questions: domain.items || [],
-              items: domain.items || [],
-              adaptive_branching: item.adaptive_branching || {},
-              scoring_rubric: item.scoring_rubric
-            })
-            .onConflictDoUpdate({
-              target: assessments.id,
-              set: {
+          console.log(`🎯 Assessment: "${item.title}", slug: "${slug}"`);
+          console.log(`🔍 Assessment data:`, { 
+            title: item.title, 
+            domain: domain.domain,
+            age_band: ageBand,
+            slug 
+          });
+          
+          try {
+            const assessmentId = `${ageBand}_${domain.domain}_${slug}`;
+            
+            await this.database.insert(assessments)
+              .values({
+                id: assessmentId,
                 title: item.title,
-                type: item.type,
+                type: item.type || domain.domain,
+                age_band: ageBand,
+                domain: domain.domain,
+                subject: domain.subject || 'general',
+                questions: item.questions || [],
                 items: domain.items || [],
                 adaptive_branching: item.adaptive_branching || {},
-                scoring_rubric: item.scoring_rubric
-              }
-            });
+                scoring_rubric: item.scoring_rubric || {}
+              })
+              .onConflictDoUpdate({
+                target: assessments.id,
+                set: {
+                  title: item.title,
+                  type: item.type || domain.domain,
+                  items: domain.items || [],
+                  adaptive_branching: item.adaptive_branching || {},
+                  scoring_rubric: item.scoring_rubric || {}
+                }
+              });
+            
+            console.log(`✅ Assessment "${item.title}" imported successfully`);
+          } catch (error) {
+            console.error(`❌ Failed to import assessment "${item.title}":`, error);
+            throw error;
+          }
         }
       }
       
