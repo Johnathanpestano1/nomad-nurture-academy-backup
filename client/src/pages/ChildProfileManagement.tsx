@@ -59,14 +59,19 @@ export default function ChildProfileManagement() {
   // Fetch children profiles (including archived)
   const { data: allChildren = [], isLoading } = useQuery<Child[]>({
     queryKey: ['/api/children', { includeArchived: true }],
-    queryFn: () => fetch('/api/children?includeArchived=true').then(res => res.json()),
+    queryFn: async () => {
+      const response = await fetch('/api/children?includeArchived=true');
+      const data = await response.json();
+      // Ensure we always return an array
+      return Array.isArray(data) ? data : [];
+    },
     enabled: isAuthenticated,
     retry: false,
   });
 
-  // Filter children based on archive status
-  const children = allChildren.filter(child => !child.archived);
-  const archivedChildren = allChildren.filter(child => child.archived);
+  // Filter children based on archive status - with defensive checks
+  const children = Array.isArray(allChildren) ? allChildren.filter(child => !child.archived) : [];
+  const archivedChildren = Array.isArray(allChildren) ? allChildren.filter(child => child.archived) : [];
 
   // Check for first-time user parameter
   useEffect(() => {

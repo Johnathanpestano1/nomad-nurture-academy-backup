@@ -339,3 +339,112 @@ export async function notifySubscriptionChange(data: {
     text: `Subscription ${data.action}: ${data.email} - ${data.fromPlan} → ${data.toPlan}`
   });
 }
+
+export async function notifyContactForm(data: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  priority: string;
+  country?: string;
+  countryCode?: string;
+  flag?: string;
+  ipAddress?: string;
+}) {
+  // Use the specific webhook URL provided for contact forms
+  const contactWebhookUrl = "https://hooks.slack.com/triggers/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";
+  
+  const priorityEmoji = data.priority === "urgent" ? "🚨" : data.priority === "high" ? "⚡" : data.priority === "medium" ? "📋" : "💬";
+  const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
+  
+  const payload = {
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `${priorityEmoji} *New Contact Form Submission*`
+        }
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Name:* ${data.name}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Email:* ${data.email}`
+          }
+        ]
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Priority:* ${data.priority.toUpperCase()}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Location:* ${data.flag} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
+          }
+        ]
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Subject:* ${data.subject}`
+        }
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Message:*\n${data.message}`
+        }
+      },
+      ...(data.ipAddress ? [{
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*IP Address:* \`${data.ipAddress}\``
+          }
+        ]
+      }] : []),
+      {
+        type: "context",
+        elements: [
+          {
+            type: "mrkdwn",
+            text: `Time: <!date^${Math.floor(Date.now() / 1000)}^{date_short_pretty} at {time}|${new Date().toISOString()}>`
+          }
+        ]
+      }
+    ],
+    text: `${priorityEmoji} Contact form: ${data.name} (${data.email}) - ${data.subject}${locationInfo}`
+  };
+
+  try {
+    const response = await fetch(contactWebhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Webhook request failed: ${response.status} ${response.statusText}`);
+    }
+
+    console.log("Contact form notification sent to Slack");
+  } catch (error: any) {
+    console.error("Failed to send contact form notification to Slack:", error);
+    // Still throw to let the calling code handle the error appropriately
+    throw error;
+  }
+}

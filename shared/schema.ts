@@ -1046,6 +1046,36 @@ export const insertPortfolioEntrySchema = createInsertSchema(portfolioEntries);
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+// Contact form table
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  priority: text("priority").notNull(),
+  ipAddress: text("ip_address"),
+  country: text("country"),
+  countryCode: text("country_code"),
+  flag: text("flag"),
+  createdAt: timestamp("created_at").defaultNow(),
+  status: text("status").default("new") // new, in_progress, resolved
+});
+
+// Contact form schemas
+export const insertContactMessageSchema = createInsertSchema(contactMessages).omit({
+  id: true,
+  createdAt: true,
+  ipAddress: true,
+  country: true,
+  countryCode: true,
+  flag: true,
+  status: true
+});
+
+export type ContactMessage = typeof contactMessages.$inferSelect;
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+
 // Re-export existing tables for compatibility
 export { 
   curriculum_weeks as curriculumWeeks,

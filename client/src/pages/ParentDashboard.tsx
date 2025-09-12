@@ -1,1109 +1,906 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import { ProgressTracker } from '@/components/gamification/ProgressTracker';
-
-// Enhanced ParentDashboard.tsx - Optimized for Better UX
-// Import error handling
-import ErrorHandler, { handleActivityError } from '../error-handler';
-import { ErrorBoundary } from '../error-handler';
-import { toast } from '@/components/ui/use-toast';
-import { Toaster } from '@/components/ui/toaster';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, CheckCircle, RefreshCw, Home, Activity, TrendingUp as Analytics, Users as Family } from 'lucide-react';
-
-// Enhanced Child interface with better tracking
-interface EnhancedChild extends Child {
-    name: string;
-    age: number;
-    avatar?: string;
-    currentLocation?: string;
-    activitiesCompleted: number;
-    weeklyGoal: number;
-    achievements: Achievement[];
-    lastActivity?: string;
-    streakDays: number;
-    favoriteSubjects: string[];
-    learningStyle: 'visual' | 'auditory' | 'kinesthetic' | 'mixed';
-    progressLevel: 'beginner' | 'intermediate' | 'advanced';
-    parentNotes: string[];
-}
-
-interface Achievement {
-    id: string;
-    title: string;
-    description: string;
-    icon: string;
-    earnedDate: Date;
-    category: 'academic' | 'social' | 'creative' | 'physical';
-}
-
-interface DashboardStats {
-    totalActivities: number;
-    completedThisWeek: number;
-    averageEngagement: number;
-    favoriteActivity: string;
-    learningMinutes: number;
-    skillsImproved: string[];
-}
-
-// Enhanced Dashboard Component with better UX
-const OptimizedParentDashboard: React.FC = () => {
-    const { user } = useAuth();
-    const [selectedChild, setSelectedChild] = useState<EnhancedChild | null>(null);
-    const [dashboardView, setDashboardView] = useState<'overview' | 'activities' | 'progress' | 'analytics'>('overview');
-    const [isLoading, setIsLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
-    
-    // Enhanced data fetching with error handling
-    const { data: children, isError, error, refetch } = useQuery({
-          queryKey: ['children', user?.id],
-          queryFn: async () => {
-                  try {
-                            const response = await fetch('/api/children');
-                            if (!response.ok) throw new Error('Failed to fetch children');
-                            return response.json();
-                  } catch (error) {
-                            const appError = await handleActivityError(error as Error, 'dashboard-children', user?.id);
-                            toast({
-                                        title: "⚠️ Connection Issue",
-                                        description: appError,
-                                        variant: "destructive",
-                            });
-                            throw error;
-                  }
-          },
-          enabled: !!user?.id,
-    });
-  
-    // Enhanced stats fetching
-    const { data: stats } = useQuery({
-          queryKey: ['dashboard-stats', selectedChild?.id],
-          queryFn: async () => {
-                  if (!selectedChild) return null;
-                  try {
-                            const response = await fetch(`/api/children/${selectedChild.id}/stats`);
-                            if (!response.ok) throw new Error('Failed to fetch stats');
-                            return response.json();
-                  } catch (error) {
-                            console.warn('Stats unavailable:', error);
-                            return null;
-                  }
-          },
-          enabled: !!selectedChild?.id,
-    });
-  
-    // Handle loading state
-    useEffect(() => {
-          if (children) {
-                  setIsLoading(false);
-                  if (children.length > 0 && !selectedChild) {
-                            setSelectedChild(children[0]);
-                  }
-          }
-    }, [children, selectedChild]);
-  
-    // Enhanced refresh function
-    const handleRefresh = async () => {
-          setRefreshing(true);
-          try {
-                  await refetch();
-                  toast({
-                            title: "✅ Updated!",
-                            description: "Dashboard data refreshed successfully",
-                  });
-          } catch (error) {
-                  toast({
-                            title: "❌ Refresh Failed",
-                            description: "Please try again in a moment",
-                            variant: "destructive",
-                  });
-          } finally {
-                  setRefreshing(false);
-          }
-    };
-  
-    // Quick action handlers
-    const handleQuickAction = async (action: string, childId: string) => {
-          try {
-                  await fetch(`/api/children/${childId}/actions`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ action }),
-                  });
-                  
-                  toast({
-                            title: "✅ Action Complete",
-                            description: `${action} completed successfully!`,
-                  });
-                  
-                  refetch();
-          } catch (error) {
-                  const appError = await handleActivityError(error as Error, 'quick-action', childId);
-                  toast({
-                            title: "❌ Action Failed",
-                            description: appError,
-                            variant: "destructive",
-                  });
-          }
-    };
-  
-    // Loading state
-    if (isLoading) {
-          return (
-                  <div className="flex items-center justify-center min-h-screen">
-                          <div className="text-center">
-                                    <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4" />
-                                    <h2 className="text-xl font-semibold">Loading your dashboard...</h2>h2>
-                                    <p className="text-gray-600">Getting the latest updates for your family</p>p>
-                          </div>div>
-                  </div>div>
-                );
-    }
-  
-    // Error state
-    if (isError) {
-          return (
-                  <div className="container mx-auto p-6">
-                          <Alert className="mb-6">
-                                    <AlertTriangle className="h-4 w-4" />
-                                    <AlertDescription>
-                                                Unable to load dashboard data. Please check your connection and try again.
-                                                <Button 
-                                                                variant="outline" 
-                                                                size="sm" 
-                                                                className="ml-4"
-                                                                onClick={handleRefresh}
-                                                              >
-                                                              <RefreshCw className="h-4 w-4 mr-2" />
-                                                              Retry
-                                                </Button>Button>
-                                    </AlertDescription>AlertDescription>
-                          </Alert>Alert>
-                  </div>div>
-                );
-    }
-  
-    return (
-          <ErrorBoundary>
-                <div className="container mx-auto p-4 md:p-6 max-w-7xl">
-                        <Toaster />
-                        
-                  {/* Enhanced Header */}
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
-                                  <div>
-                                              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                                                            Welcome back! 👋
-                                              </h1>h1>
-                                              <p className="text-gray-600">
-                                                {selectedChild ? `Tracking ${selectedChild.name}'s learning journey` : 'Your family\'s learning dashboard'}
-                                              </p>p>
-                                  </div>div>
-                                    
-                                    <div className="flex items-center gap-4 mt-4 md:mt-0">
-                                                <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={handleRefresh}
-                                                                disabled={refreshing}
-                                                              >
-                                                              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-                                                              Refresh
-                                                </Button>Button>
-                                                
-                                                <Select value={selectedChild?.id || ''} onValueChange={(id) => {
-                          const child = children?.find(c => c.id === id);
-                          setSelectedChild(child || null);
-          }}>
-                                                              <SelectTrigger className="w-48">
-                                                                              <SelectValue placeholder="Select a child" />
-                                                              </SelectTrigger>SelectTrigger>
-                                                              <SelectContent>
-                                                                {children?.map((child) => (
-                              <SelectItem key={child.id} value={child.id}>
-                                                  <div className="flex items-center gap-2">
-                                                                        <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                                                          {child.name?.[0] || '?'}
-                                                                        </div>div>
-                                                    {child.name} ({child.age}y)
-                                                  </div>div>
-                              </SelectItem>SelectItem>
-                                                                              ))}
-                                                              </SelectContent>SelectContent>
-                                                </Select>Select>
-                                    </div>div>
-                        </div>div>
-                
-                  {/* Enhanced Navigation Tabs */}
-                        <Tabs value={dashboardView} onValueChange={(value) => setDashboardView(value as any)} className="w-full">
-                                  <TabsList className="grid w-full grid-cols-4 mb-8">
-                                              <TabsTrigger value="overview" className="flex items-center gap-2">
-                                                            <Home className="h-4 w-4" />
-                                                            <span className="hidden sm:inline">Overview</span>span>
-                                              </TabsTrigger>TabsTrigger>
-                                              <TabsTrigger value="activities" className="flex items-center gap-2">
-                                                            <Activity className="h-4 w-4" />
-                                                            <span className="hidden sm:inline">Activities</span>span>
-                                              </TabsTrigger>TabsTrigger>
-                                              <TabsTrigger value="progress" className="flex items-center gap-2">
-                                                            <TrendingUp className="h-4 w-4" />
-                                                            <span className="hidden sm:inline">Progress</span>span>
-                                              </TabsTrigger>TabsTrigger>
-                                              <TabsTrigger value="analytics" className="flex items-center gap-2">
-                                                            <Analytics className="h-4 w-4" />
-                                                            <span className="hidden sm:inline">Analytics</span>span>
-                                              </TabsTrigger>TabsTrigger>
-                                  </TabsList>TabsList>
-                        
-                          {/* Overview Tab - Enhanced */}
-                                  <TabsContent value="overview" className="space-y-6">
-                                    {selectedChild && (
-                          <>
-                            {/* Quick Stats Cards */}
-                                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                                            <Card className="hover:shadow-lg transition-shadow">
-                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                                                                                      <CardTitle className="text-sm font-medium">
-                                                                                                                              Activities Completed
-                                                                                                        </CardTitle>CardTitle>
-                                                                                                      <CheckCircle className="h-4 w-4 text-green-600" />
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="text-2xl font-bold">{selectedChild.activitiesCompleted || 0}</div>div>
-                                                                                                      <p className="text-xs text-muted-foreground">
-                                                                                                                              Goal: {selectedChild.weeklyGoal || 5} this week
-                                                                                                        </p>p>
-                                                                                                      <Progress 
-                                                                                                                                value={(selectedChild.activitiesCompleted / (selectedChild.weeklyGoal || 5)) * 100} 
-                                                                                                                                className="mt-2"
-                                                                                                                              />
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          
-                                                            <Card className="hover:shadow-lg transition-shadow">
-                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                                                                                      <CardTitle className="text-sm font-medium">
-                                                                                                                              Learning Streak
-                                                                                                        </CardTitle>CardTitle>
-                                                                                                      <Star className="h-4 w-4 text-yellow-600" />
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="text-2xl font-bold">{selectedChild.streakDays || 0} days</div>div>
-                                                                                                      <p className="text-xs text-muted-foreground">
-                                                                                                                              Keep it up! 🔥
-                                                                                                        </p>p>
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          
-                                                            <Card className="hover:shadow-lg transition-shadow">
-                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                                                                                      <CardTitle className="text-sm font-medium">
-                                                                                                                              Achievements
-                                                                                                        </CardTitle>CardTitle>
-                                                                                                      <Award className="h-4 w-4 text-purple-600" />
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="text-2xl font-bold">{selectedChild.achievements?.length || 0}</div>div>
-                                                                                                      <p className="text-xs text-muted-foreground">
-                                                                                                        {selectedChild.achievements?.slice(-1)[0]?.title || 'No achievements yet'}
-                                                                                                        </p>p>
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          
-                                                            <Card className="hover:shadow-lg transition-shadow">
-                                                                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                                                                                      <CardTitle className="text-sm font-medium">
-                                                                                                                              Current Level
-                                                                                                        </CardTitle>CardTitle>
-                                                                                                      <Brain className="h-4 w-4 text-blue-600" />
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="text-2xl font-bold capitalize">
-                                                                                                        {selectedChild.progressLevel || 'Beginner'}
-                                                                                                        </div>div>
-                                                                                                      <p className="text-xs text-muted-foreground">
-                                                                                                                              Learning style: {selectedChild.learningStyle || 'Mixed'}
-                                                                                                        </p>p>
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          </div>div>
-                          
-                            {/* Quick Actions */}
-                                          <Card>
-                                                            <CardHeader>
-                                                                                <CardTitle className="flex items-center gap-2">
-                                                                                                      <Activity className="h-5 w-5" />
-                                                                                                      Quick Actions
-                                                                                  </CardTitle>CardTitle>
-                                                            </CardHeader>CardHeader>
-                                                            <CardContent>
-                                                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                                                                                      <Button 
-                                                                                                                                variant="outline" 
-                                                                                                                                className="h-20 flex-col"
-                                                                                                                                onClick={() => handleQuickAction('start-activity', selectedChild.id)}
-                                                                                                                              >
-                                                                                                                              <BookOpen className="h-6 w-6 mb-2" />
-                                                                                                                              Start Activity
-                                                                                                        </Button>Button>
-                                                                                                      <Button 
-                                                                                                                                variant="outline" 
-                                                                                                                                className="h-20 flex-col"
-                                                                                                                                onClick={() => handleQuickAction('view-progress', selectedChild.id)}
-                                                                                                                              >
-                                                                                                                              <BarChart3 className="h-6 w-6 mb-2" />
-                                                                                                                              View Progress
-                                                                                                        </Button>Button>
-                                                                                                      <Button 
-                                                                                                                                variant="outline" 
-                                                                                                                                className="h-20 flex-col"
-                                                                                                                                onClick={() => handleQuickAction('download-report', selectedChild.id)}
-                                                                                                                              >
-                                                                                                                              <Download className="h-6 w-6 mb-2" />
-                                                                                                                              Download Report
-                                                                                                        </Button>Button>
-                                                                                                      <Button 
-                                                                                                                                variant="outline" 
-                                                                                                                                className="h-20 flex-col"
-                                                                                                                                onClick={() => setDashboardView('analytics')}
-                                                                                                                              >
-                                                                                                                              <Settings className="h-6 w-6 mb-2" />
-                                                                                                                              Settings
-                                                                                                        </Button>Button>
-                                                                                  </div>div>
-                                                            </CardContent>CardContent>
-                                          </Card>Card>
-                          
-                            {/* Recent Activity & Achievements */}
-                                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                            {/* Recent Activity */}
-                                                            <Card>
-                                                                                <CardHeader>
-                                                                                                      <CardTitle className="flex items-center gap-2">
-                                                                                                                              <Calendar className="h-5 w-5" />
-                                                                                                                              Recent Activity
-                                                                                                        </CardTitle>CardTitle>
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="space-y-4">
-                                                                                                        {selectedChild.lastActivity ? (
-                                                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                                                                  <div>
-                                                                                                                <p className="font-medium">{selectedChild.lastActivity}</p>p>
-                                                                                                                <p className="text-sm text-gray-600">Last completed activity</p>p>
-                                                                                    </div>div>
-                                                                                  <Badge variant="secondary">Recently</Badge>Badge>
-                                                      </div>div>
-                                                                                                                              ) : (
-                                                      <div className="text-center py-8 text-gray-500">
-                                                                                  <Activity className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                                                                                  <p>No recent activities</p>p>
-                                                                                  <Button 
-                                                                                                                  variant="outline" 
-                                                                                                                  size="sm" 
-                                                                                                                  className="mt-2"
-                                                                                                                  onClick={() => setDashboardView('activities')}
-                                                                                                                >
-                                                                                                                Start First Activity
-                                                                                    </Button>Button>
-                                                      </div>div>
-                                                                                                                              )}
-                                                                                                        </div>div>
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          
-                                            {/* Recent Achievements */}
-                                                            <Card>
-                                                                                <CardHeader>
-                                                                                                      <CardTitle className="flex items-center gap-2">
-                                                                                                                              <Award className="h-5 w-5" />
-                                                                                                                              Latest Achievements
-                                                                                                        </CardTitle>CardTitle>
-                                                                                  </CardHeader>CardHeader>
-                                                                                <CardContent>
-                                                                                                      <div className="space-y-3">
-                                                                                                        {selectedChild.achievements?.slice(-3).map((achievement) => (
-                                                      <div key={achievement.id} className="flex items-center gap-3 p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
-                                                                                  <div className="text-2xl">{achievement.icon}</div>div>
-                                                                                  <div className="flex-1">
-                                                                                                                <p className="font-medium">{achievement.title}</p>p>
-                                                                                                                <p className="text-sm text-gray-600">{achievement.description}</p>p>
-                                                                                    </div>div>
-                                                                                  <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                                                                                    {achievement.category}
-                                                                                    </Badge>Badge>
-                                                      </div>div>
-                                                                                                                              )) || (
-                                                                                                                                <div className="text-center py-8 text-gray-500">
-                                                                                                                                                            <Star className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                                                                                                                                                            <p>No achievements yet</p>p>
-                                                                                                                                                            <p className="text-sm">Complete activities to earn your first badge!</p>p>
-                                                                                                                                  </div>div>
-                                                                                                                              )}
-                                                                                                        </div>div>
-                                                                                  </CardContent>CardContent>
-                                                            </Card>Card>
-                                          </div>div>
-                          </>>
-                        )}
-                                  </TabsContent>TabsContent>
-                        
-                          {/* Activities Tab */}
-                                  <TabsContent value="activities">
-                                              <Card>
-                                                            <CardHeader>
-                                                                            <CardTitle>Learning Activities</CardTitle>CardTitle>
-                                                                            <p className="text-gray-600">Choose from our curated worldschooling activities</p>p>
-                                                            </CardHeader>CardHeader>
-                                                            <CardContent>
-                                                                            <div className="text-center py-12">
-                                                                                              <Activity className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                                                                                              <h3 className="text-lg font-semibold mb-2">Activities coming soon!</h3>h3>
-                                                                                              <p className="text-gray-600 mb-4">We're preparing amazing learning experiences for your family.</p>p>
-                                                                                              <Button onClick={() => window.location.href = '/activities'}>
-                                                                                                                  <BookOpen className="h-4 w-4 mr-2" />
-                                                                                                                  Browse Available Activities
-                                                                                                </Button>Button>
-                                                                            </div>div>
-                                                            </CardContent>CardContent>
-                                              </Card>Card>
-                                  </TabsContent>TabsContent>
-                        
-                          {/* Progress Tab */}
-                                  <TabsContent value="progress">
-                                              <div className="space-y-6">
-                                                            <Card>
-                                                                            <CardHeader>
-                                                                                              <CardTitle className="flex items-center gap-2">
-                                                                                                                  <TrendingUp className="h-5 w-5" />
-                                                                                                                  Learning Progress
-                                                                                                </CardTitle>CardTitle>
-                                                                            </CardHeader>CardHeader>
-                                                                            <CardContent>
-                                                                              {selectedChild && (
-                                <ProgressTracker 
-                                                        childId={selectedChild.id}
-                                                        activitiesCompleted={selectedChild.activitiesCompleted}
-                                                        weeklyGoal={selectedChild.weeklyGoal}
-                                                      />
-                              )}
-                                                                            </CardContent>CardContent>
-                                                            </Card>Card>
-                                              </div>div>
-                                  </TabsContent>TabsContent>
-                        
-                          {/* Analytics Tab */}
-                                  <TabsContent value="analytics">
-                                              <Card>
-                                                            <CardHeader>
-                                                                            <CardTitle className="flex items-center gap-2">
-                                                                                              <BarChart3 className="h-5 w-5" />
-                                                                                              Learning Analytics
-                                                                            </CardTitle>CardTitle>
-                                                            </CardHeader>CardHeader>
-                                                            <CardContent>
-                                                                            <div className="text-center py-12">
-                                                                                              <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                                                                                              <h3 className="text-lg font-semibold mb-2">Analytics Dashboard</h3>h3>
-                                                                                              <p className="text-gray-600 mb-4">Detailed insights into your child's learning patterns and progress.</p>p>
-                                                                                              <Button variant="outline">
-                                                                                                                  <Analytics className="h-4 w-4 mr-2" />
-                                                                                                                  View Detailed Analytics
-                                                                                                </Button>Button>
-                                                                            </div>div>
-                                                            </CardContent>CardContent>
-                                              </Card>Card>
-                                  </TabsContent>TabsContent>
-                        </Tabs>Tabs>
-                </div>div>
-          </ErrorBoundary>ErrorBoundary>
-        );
-};
-
-export default OptimizedParentDashboard;</></div>`</div>import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, TrendingUp, TrendingDown, Calendar, Award, Clock, Target, ChevronRight, RefreshCw, Settings, Bell, Users, Activity, BookOpen, Brain, Heart, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { 
-  User, 
-  BookOpen, 
-  TrendingUp, 
-  Calendar, 
-  Star, 
-  Globe,
-  Download,
-  Settings,
-  Award,
-  BarChart3,
-  Brain,
-  Target,
-  Users
-} from 'lucide-react';
 
-interface Child {
-  id: string;
-  name: string;
-  age: number;
-  ageGroup: string;
-  enrolledAt: string;
-  avatar?: string;
+// Type definitions for the enhanced dashboard
+interface FamilyDashboardData {
+  children: ChildDashboardData[];
+  familyInsights: FamilyInsights;
+  safetyAlerts: SafetyAlert[];
+  subscriptionStatus: SubscriptionStatus;
 }
 
-interface ProgressData {
-  overallProgress: number;
-  totalStars: number;
-  currentLevel: number;
-  nextLevelRequiredStars: number;
-  weeklyStreak: number;
-  modulesCompleted: number;
-  totalModules: number;
-  subjectProgress: {
-    subject: string;
-    progress: number;
-    color: string;
-  }[];
-  recentAchievements: {
-    title: string;
-    earnedAt: string;
+interface ChildDashboardData {
+  child: {
+    id: string;
+    name: string;
+    birthDate: string;
+    currentAge: number;
+    subscriptionTier: string;
+    avatar?: string;
+  };
+  stats: {
+    totalActivities: number;
+    currentStreak: number;
+    totalBadges: number;
+    level: number;
     points: number;
-  }[];
-  learningStats: {
-    totalTimeMinutes: number;
-    activitiesCompleted: number;
-    averageScore: number;
-    culturalExperiences: number;
+    weeklyActivities: number;
+    engagementScore: number;
+    longestStreak: number;
+    favoriteSubject: string;
   };
+  currentWeek: {
+    weekNumber: number;
+    theme: string;
+    totalActivities: number;
+    completedActivities: number;
+    progressPercentage: number;
+  } | null;
+  recentActivities: ActivityProgress[];
+  engagement: EngagementMetrics;
+  voiceUsage: VoiceUsageStats;
+  safetyStatus: SafetyStatus;
 }
 
-interface StandardsMapping {
+interface EngagementMetrics {
+  overallScore: number;
+  consistency: number;
+  completion: number;
+  enjoyment: number;
+  progression: number;
+  recommendations: string[];
+  trend: 'improving' | 'stable' | 'declining';
+}
+
+interface FamilyInsights {
+  totalActivitiesThisWeek: number;
+  activeStreaks: number;
+  averageEngagement: number;
+  weeklyActivityTrend: number;
+  streakTrend: number;
+  engagementTrend: number;
+}
+
+interface SafetyAlert {
+  id: string;
+  title: string;
+  message: string;
+  severity: 'low' | 'medium' | 'high';
+  childId: string;
+  timestamp: string;
+}
+
+interface ActivityProgress {
+  id: string;
+  title: string;
   subject: string;
-  ageGroup: string;
-  standards: {
-    [standardType: string]: {
-      code: string;
-      description: string;
-      progress: number;
-      activities: string[];
-    }[];
-  };
+  completedAt: string;
+  rating: number;
+  timeSpent?: number;
 }
 
-export default function ParentDashboard() {
-  const { user, isAuthenticated } = useAuth();
-  const [selectedChild, setSelectedChild] = useState<string>('');
-  const [selectedStandards, setSelectedStandards] = useState<'AU' | 'UK' | 'US'>('AU');
-  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'term'>('month');
+interface VoiceUsageStats {
+  used: number;
+  limit: number;
+  totalMinutes: number;
+}
 
-  // Mock data for development - replace with real API calls
-  const mockChildren: Child[] = [
-    {
-      id: '1',
-      name: 'Emma',
-      age: 6,
-      ageGroup: '5-7',
-      enrolledAt: '2024-01-15T00:00:00Z',
-      avatar: 'https://api.dicebear.com/7.x/big-smile/svg?seed=Emma'
+interface SafetyStatus {
+  status: 'good' | 'attention' | 'warning';
+  lastCheck: string;
+}
+
+interface SubscriptionStatus {
+  planType: 'explorer' | 'global_citizen';
+  status: 'active' | 'trialing' | 'expired';
+  trialDaysRemaining?: number;
+}
+
+export function ParentDashboard() {
+  const { user } = useAuth();
+  const [selectedChild, setSelectedChild] = useState<string | null>(null);
+  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter'>('week');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { 
+    data: dashboardData, 
+    isLoading, 
+    error, 
+    refetch 
+  } = useQuery<FamilyDashboardData>({
+    queryKey: ['parent-dashboard', user?.id, timeRange],
+    queryFn: async () => {
+      // Mock data for now - replace with actual API call
+      const mockData: FamilyDashboardData = {
+        children: [
+          {
+            child: {
+              id: '1',
+              name: 'Emma',
+              birthDate: '2018-03-15',
+              currentAge: 6,
+              subscriptionTier: 'global_citizen',
+              avatar: undefined
+            },
+            stats: {
+              totalActivities: 45,
+              currentStreak: 7,
+              totalBadges: 12,
+              level: 3,
+              points: 850,
+              weeklyActivities: 8,
+              engagementScore: 87,
+              longestStreak: 14,
+              favoriteSubject: 'Science'
+            },
+            currentWeek: {
+              weekNumber: 12,
+              theme: 'Ocean Exploration',
+              totalActivities: 10,
+              completedActivities: 6,
+              progressPercentage: 60
+            },
+            recentActivities: [
+              {
+                id: '1',
+                title: 'Marine Life Discovery',
+                subject: 'Science',
+                completedAt: '2025-01-11T14:30:00Z',
+                rating: 5,
+                timeSpent: 25
+              },
+              {
+                id: '2',
+                title: 'Ocean Math Adventure',
+                subject: 'Math',
+                completedAt: '2025-01-10T16:15:00Z',
+                rating: 4,
+                timeSpent: 20
+              }
+            ],
+            engagement: {
+              overallScore: 87,
+              consistency: 85,
+              completion: 92,
+              enjoyment: 88,
+              progression: 83,
+              recommendations: [
+                'Try more creative writing activities to boost expression skills',
+                'Consider exploring advanced math concepts given strong performance'
+              ],
+              trend: 'improving'
+            },
+            voiceUsage: {
+              used: 3,
+              limit: 5,
+              totalMinutes: 45
+            },
+            safetyStatus: {
+              status: 'good',
+              lastCheck: '2025-01-11T18:00:00Z'
+            }
+          }
+        ],
+        familyInsights: {
+          totalActivitiesThisWeek: 8,
+          activeStreaks: 1,
+          averageEngagement: 87,
+          weeklyActivityTrend: 15,
+          streakTrend: 1,
+          engagementTrend: 5
+        },
+        safetyAlerts: [],
+        subscriptionStatus: {
+          planType: 'global_citizen',
+          status: 'active'
+        }
+      };
+      
+      return mockData;
     },
-    {
-      id: '2',
-      name: 'Liam',
-      age: 5,
-      ageGroup: '5-7',
-      enrolledAt: '2024-01-15T00:00:00Z',
-      avatar: 'https://api.dicebear.com/7.x/big-smile/svg?seed=Liam'
-    }
-  ];
+    refetchInterval: 30000, // Refresh every 30 seconds
+    retry: 2,
+    staleTime: 10000, // Consider fresh for 10 seconds
+    enabled: !!user
+  });
 
-  const mockProgressData: ProgressData = {
-    overallProgress: 78,
-    totalStars: 342,
-    currentLevel: 5,
-    nextLevelRequiredStars: 175,
-    weeklyStreak: 9,
-    modulesCompleted: 8,
-    totalModules: 12,
-    subjectProgress: [
-      { subject: 'Reading & Language', progress: 85, color: 'bg-blue-100 text-blue-700' },
-      { subject: 'Mathematics', progress: 72, color: 'bg-green-100 text-green-700' },
-      { subject: 'Science Discovery', progress: 68, color: 'bg-purple-100 text-purple-700' },
-      { subject: 'Creative Arts', progress: 90, color: 'bg-pink-100 text-pink-700' },
-      { subject: 'Outdoor Exploration', progress: 75, color: 'bg-emerald-100 text-emerald-700' },
-      { subject: 'Cultural Awareness', progress: 82, color: 'bg-amber-100 text-amber-700' }
-    ],
-    recentAchievements: [
-      { title: 'Reading Champion', earnedAt: '2024-08-18T10:30:00Z', points: 15 },
-      { title: 'Nature Explorer', earnedAt: '2024-08-17T14:15:00Z', points: 12 },
-      { title: '7-Day Streak', earnedAt: '2024-08-16T09:45:00Z', points: 20 },
-      { title: 'Creative Genius', earnedAt: '2024-08-15T16:20:00Z', points: 18 }
-    ],
-    learningStats: {
-      totalTimeMinutes: 1245,
-      activitiesCompleted: 47,
-      averageScore: 84,
-      culturalExperiences: 12
-    }
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const mockStandardsMapping: StandardsMapping[] = [
-    {
-      subject: 'Reading & Language',
-      ageGroup: '5-7',
-      standards: {
-        'AU': [
-          {
-            code: 'ACELY1650',
-            description: 'Understand concepts about print and screen, including how books, film and simple digital texts work',
-            progress: 90,
-            activities: ['Story Time Adventures', 'Book Exploration']
-          },
-          {
-            code: 'ACELY1651',
-            description: 'Understand that English is one of many languages spoken in Australia',
-            progress: 75,
-            activities: ['Cultural Stories', 'Language Discovery']
-          }
-        ],
-        'UK': [
-          {
-            code: 'Y1-W1',
-            description: 'Apply phonic knowledge and skills to decode words',
-            progress: 85,
-            activities: ['Phonics Games', 'Word Building']
-          },
-          {
-            code: 'Y1-R1',
-            description: 'Understand both the books they can already read accurately and fluently',
-            progress: 80,
-            activities: ['Reading Practice', 'Comprehension Games']
-          }
-        ],
-        'US': [
-          {
-            code: 'CCSS.ELA-LITERACY.RF.K.1',
-            description: 'Demonstrate understanding of the organization and basic features of print',
-            progress: 88,
-            activities: ['Print Concepts', 'Book Handling']
-          },
-          {
-            code: 'CCSS.ELA-LITERACY.RF.K.3',
-            description: 'Know and apply grade-level phonics and word analysis skills',
-            progress: 78,
-            activities: ['Phonics Practice', 'Word Games']
-          }
-        ]
-      }
-    }
-  ];
-
-  useEffect(() => {
-    if (mockChildren.length > 0 && !selectedChild) {
-      setSelectedChild(mockChildren[0].id);
-    }
-  }, [selectedChild]);
-
-  if (!isAuthenticated) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="max-w-md w-full">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold mb-2">Parent Access Required</h2>
-              <p className="text-gray-600 mb-4">
-                Please log in to access your children's learning dashboard.
-              </p>
-              <Button onClick={() => window.location.href = '/api/auth/demo-login'}>
-                Sign In
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <h3 className="text-lg font-medium text-gray-900">Loading family dashboard...</h3>
+          <p className="text-gray-600">Gathering insights on your children's progress</p>
+        </div>
       </div>
     );
   }
 
-  const currentChild = mockChildren.find(child => child.id === selectedChild);
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center p-8">
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">Dashboard Temporarily Unavailable</h3>
+          <p className="text-gray-600 mb-6">We're having trouble loading your family's data. Please try again.</p>
+          <button 
+            onClick={handleRefresh}
+            className="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors"
+            data-testid="button-retry"
+          >
+            <RefreshCw className="w-4 h-4 inline-block mr-2" />
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600">No dashboard data available.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6" data-testid="parent-dashboard">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Parent Dashboard
-            </h1>
-            <p className="text-gray-600">
-              Track your child's worldschooling journey and learning progress
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Standards Toggle */}
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-gray-500" />
-              <Select value={selectedStandards} onValueChange={(value: any) => setSelectedStandards(value)}>
-                <SelectTrigger className="w-28" data-testid="select-standards">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="AU">🇦🇺 AU</SelectItem>
-                  <SelectItem value="UK">🇬🇧 UK</SelectItem>
-                  <SelectItem value="US">🇺🇸 US</SelectItem>
-                </SelectContent>
-              </Select>
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900" data-testid="text-dashboard-title">
+                Family Learning Dashboard
+              </h1>
+              <p className="text-gray-600 mt-1">
+                Track your children's progress and engagement across all subjects
+              </p>
             </div>
+            
+            <div className="flex items-center space-x-4">
+              {/* Time Range Selector */}
+              <select
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value as any)}
+                className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                data-testid="select-timerange"
+              >
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+              </select>
 
-            {/* Export Report */}
-            <Button variant="outline" className="flex items-center gap-2">
-              <Download className="w-4 h-4" />
-              Export Report
-            </Button>
+              {/* Refresh Button */}
+              <button
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-purple-600 transition-colors disabled:opacity-50"
+                data-testid="button-refresh"
+              >
+                <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
 
-            {/* Settings */}
-            <Button variant="ghost" size="icon">
-              <Settings className="w-4 h-4" />
-            </Button>
+              {/* Settings */}
+              <button 
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                data-testid="button-settings"
+              >
+                <Settings className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Child Selection */}
-        {mockChildren.length > 1 && (
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-medium text-gray-700">Viewing progress for:</span>
-                <div className="flex gap-2">
-                  {mockChildren.map((child) => (
-                    <Button
-                      key={child.id}
-                      variant={selectedChild === child.id ? 'default' : 'outline'}
-                      onClick={() => setSelectedChild(child.id)}
-                      className="flex items-center gap-2"
-                      data-testid={`button-child-${child.name.toLowerCase()}`}
-                    >
-                      {child.avatar && (
-                        <img
-                          src={child.avatar}
-                          alt={child.name}
-                          className="w-6 h-6 rounded-full"
-                        />
-                      )}
-                      {child.name} ({child.age})
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Family Insights Header */}
+        <FamilyInsightsHeader insights={dashboardData.familyInsights} />
+
+        {/* Safety Alerts */}
+        {dashboardData.safetyAlerts.length > 0 && (
+          <SafetyAlertsPanel alerts={dashboardData.safetyAlerts} />
         )}
 
-        {currentChild && (
-          <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-none">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="standards">Standards</TabsTrigger>
-              <TabsTrigger value="achievements">Achievements</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            </TabsList>
+        {/* Subscription Status */}
+        <SubscriptionStatusBanner status={dashboardData.subscriptionStatus} />
 
-            {/* Overview Tab */}
-            <TabsContent value="overview" className="space-y-6">
-              {/* Progress Tracker */}
-              <ProgressTracker
-                childName={currentChild.name}
-                progressData={mockProgressData}
-                showDetailed={true}
+        {/* Children Overview */}
+        <div className="mb-8">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold text-gray-900" data-testid="text-children-progress">
+              Children Progress
+            </h2>
+            <div className="text-sm text-gray-500" data-testid="text-last-updated">
+              Last updated: {new Date().toLocaleTimeString()}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {dashboardData.children.map((childData) => (
+              <ChildProgressCard
+                key={childData.child.id}
+                data={childData}
+                isSelected={selectedChild === childData.child.id}
+                onClick={() => setSelectedChild(
+                  selectedChild === childData.child.id ? null : childData.child.id
+                )}
               />
+            ))}
+          </div>
+        </div>
 
-              {/* Quick Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">This Week</CardTitle>
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">12 Activities</div>
-                    <p className="text-xs text-muted-foreground">
-                      +3 from last week
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">Learning Time</CardTitle>
-                    <BookOpen className="w-4 h-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">8h 45m</div>
-                    <p className="text-xs text-muted-foreground">
-                      This month
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-                    <Target className="w-4 h-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">84%</div>
-                    <p className="text-xs text-muted-foreground">
-                      Excellent progress
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-
-            {/* Standards Tab */}
-            <TabsContent value="standards" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-blue-600" />
-                    {selectedStandards === 'AU' ? 'Australian' : selectedStandards === 'UK' ? 'UK' : 'US'} Educational Standards
-                    <Badge className="ml-2">Ages {currentChild.ageGroup}</Badge>
-                  </CardTitle>
-                  <p className="text-gray-600">
-                    Track progress against {selectedStandards === 'AU' ? 'Australian Curriculum' : selectedStandards === 'UK' ? 'UK National Curriculum' : 'Common Core State Standards'}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-8">
-                    {mockStandardsMapping.map((mapping, index) => (
-                      <div key={index}>
-                        <h3 className="font-semibold text-lg text-gray-800 mb-4">
-                          {mapping.subject}
-                        </h3>
-                        <div className="space-y-4">
-                          {mapping.standards[selectedStandards]?.map((standard, stdIndex) => (
-                            <div key={stdIndex} className="border rounded-lg p-4 bg-gray-50">
-                              <div className="flex items-start justify-between mb-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <Badge variant="outline" className="font-mono text-xs">
-                                      {standard.code}
-                                    </Badge>
-                                    <Badge className="bg-green-100 text-green-700">
-                                      {Math.round(standard.progress)}% Complete
-                                    </Badge>
-                                  </div>
-                                  <p className="text-gray-700 text-sm">
-                                    {standard.description}
-                                  </p>
-                                </div>
-                              </div>
-                              
-                              <Progress 
-                                value={standard.progress} 
-                                className="mb-3"
-                                data-testid={`progress-standard-${stdIndex}`}
-                              />
-                              
-                              <div>
-                                <p className="text-xs text-gray-500 mb-2">Related Activities:</p>
-                                <div className="flex flex-wrap gap-2">
-                                  {standard.activities.map((activity, actIndex) => (
-                                    <Badge key={actIndex} variant="secondary" className="text-xs">
-                                      {activity}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          )) || (
-                            <div className="text-center py-8 text-gray-500">
-                              No standards mapping available for {selectedStandards}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Achievements Tab */}
-            <TabsContent value="achievements" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="w-5 h-5 text-yellow-600" />
-                    {currentChild.name}'s Achievements
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {/* Mock achievements data */}
-                    {[
-                      { id: '1', type: 'completion', category: 'reading', title: 'First Book!', earnedAt: '2024-08-15T10:00:00Z', meta: { points: 10 } },
-                      { id: '2', type: 'streak', category: 'milestone', title: '7-Day Streak', earnedAt: '2024-08-16T09:00:00Z', meta: { points: 20 } },
-                      { id: '3', type: 'mastery', category: 'math', title: 'Math Master', earnedAt: '2024-08-17T14:00:00Z', meta: { points: 25 } },
-                      { id: '4', type: 'cultural', category: 'awareness', title: 'World Explorer', earnedAt: '2024-08-18T16:00:00Z', meta: { points: 15 } },
-                      { id: '5', type: 'creativity', category: 'creative', title: 'Artist', earnedAt: '2024-08-19T11:00:00Z', meta: { points: 18 } },
-                      { id: '6', type: 'completion', category: 'outdoor', title: 'Nature Friend', earnedAt: '2024-08-20T08:00:00Z', meta: { points: 12 } }
-                    ].map((achievement) => (
-                      <AchievementBadge
-                        key={achievement.id}
-                        achievement={achievement}
-                        size="medium"
-                        showDetails={true}
-                      />
-                    ))}
-                  </div>
-
-                  <Separator className="my-8" />
-
-                  {/* Achievement Categories */}
-                  <div>
-                    <h3 className="font-semibold text-lg mb-4">Achievement Categories</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {[
-                        { category: 'Reading', count: 8, color: 'bg-blue-100 text-blue-700' },
-                        { category: 'Mathematics', count: 5, color: 'bg-green-100 text-green-700' },
-                        { category: 'Science', count: 6, color: 'bg-purple-100 text-purple-700' },
-                        { category: 'Creative Arts', count: 12, color: 'bg-pink-100 text-pink-700' },
-                        { category: 'Outdoor', count: 7, color: 'bg-emerald-100 text-emerald-700' },
-                        { category: 'Cultural', count: 4, color: 'bg-amber-100 text-amber-700' }
-                      ].map((cat, index) => (
-                        <Card key={index}>
-                          <CardContent className="pt-4">
-                            <div className="text-center">
-                              <Badge className={`${cat.color} text-2xl px-3 py-2 mb-2`}>
-                                {cat.count}
-                              </Badge>
-                              <p className="font-medium">{cat.category}</p>
-                              <p className="text-sm text-gray-500">achievements</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Analytics Tab */}
-            <TabsContent value="analytics" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-green-600" />
-                      Learning Patterns
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Most Active Time</span>
-                        <Badge>Morning (9-11 AM)</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Favorite Subject</span>
-                        <Badge>Creative Arts</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Average Session</span>
-                        <Badge>18 minutes</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Learning Style</span>
-                        <Badge>Visual & Kinesthetic</Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Brain className="w-5 h-5 text-purple-600" />
-                      Skill Development
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Problem Solving</span>
-                          <span className="text-sm text-gray-600">Advanced</span>
-                        </div>
-                        <Progress value={88} />
-                      </div>
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Creativity</span>
-                          <span className="text-sm text-gray-600">Excellent</span>
-                        </div>
-                        <Progress value={92} />
-                      </div>
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Communication</span>
-                          <span className="text-sm text-gray-600">Developing</span>
-                        </div>
-                        <Progress value={72} />
-                      </div>
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium">Cultural Awareness</span>
-                          <span className="text-sm text-gray-600">Good</span>
-                        </div>
-                        <Progress value={81} />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Recommendations */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="w-5 h-5 text-blue-600" />
-                    Personalized Recommendations
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                      <h4 className="font-semibold text-blue-800 mb-2">📚 Reading Development</h4>
-                      <p className="text-blue-700 text-sm">
-                        {currentChild.name} shows strong comprehension skills. Try introducing longer stories with more complex vocabulary to continue challenging their reading ability.
-                      </p>
-                    </div>
-                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
-                      <h4 className="font-semibold text-green-800 mb-2">🎨 Creative Expression</h4>
-                      <p className="text-green-700 text-sm">
-                        Their creative achievements are outstanding! Consider introducing storytelling activities or collaborative art projects to further develop their creative confidence.
-                      </p>
-                    </div>
-                    <div className="p-4 bg-orange-50 rounded-lg border-l-4 border-orange-400">
-                      <h4 className="font-semibold text-orange-800 mb-2">🌍 Cultural Exploration</h4>
-                      <p className="text-orange-700 text-sm">
-                        Great progress in cultural awareness! As you travel, encourage {currentChild.name} to compare local customs with other places you've visited to deepen their global perspective.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+        {/* Detailed Child View */}
+        {selectedChild && (
+          <DetailedChildView 
+            childData={dashboardData.children.find(c => c.child.id === selectedChild)!}
+            onClose={() => setSelectedChild(null)}
+          />
         )}
+
+        {/* Family Insights Panel */}
+        <FamilyInsightsPanel insights={dashboardData.familyInsights} />
       </div>
     </div>
   );
 }
+
+function FamilyInsightsHeader({ insights }: { insights: FamilyInsights }) {
+  return (
+    <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg p-6 mb-8 text-white">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="text-center">
+          <div className="flex items-center justify-center mb-2">
+            <Activity className="w-6 h-6 mr-2" />
+            <span className="text-3xl font-bold" data-testid="text-weekly-activities">
+              {insights.totalActivitiesThisWeek}
+            </span>
+          </div>
+          <div className="text-purple-100">Activities This Week</div>
+          {insights.weeklyActivityTrend !== 0 && (
+            <div className={`flex items-center justify-center mt-1 text-sm ${
+              insights.weeklyActivityTrend > 0 ? 'text-green-200' : 'text-orange-200'
+            }`}>
+              {insights.weeklyActivityTrend > 0 ? (
+                <TrendingUp className="w-4 h-4 mr-1" />
+              ) : (
+                <TrendingDown className="w-4 h-4 mr-1" />
+              )}
+              {Math.abs(insights.weeklyActivityTrend)}% vs last week
+            </div>
+          )}
+        </div>
+
+        <div className="text-center">
+          <div className="flex items-center justify-center mb-2">
+            <Target className="w-6 h-6 mr-2" />
+            <span className="text-3xl font-bold" data-testid="text-active-streaks">
+              {insights.activeStreaks}
+            </span>
+          </div>
+          <div className="text-purple-100">Active Learning Streaks</div>
+          {insights.streakTrend !== 0 && (
+            <div className={`flex items-center justify-center mt-1 text-sm ${
+              insights.streakTrend > 0 ? 'text-green-200' : 'text-orange-200'
+            }`}>
+              {insights.streakTrend > 0 ? (
+                <TrendingUp className="w-4 h-4 mr-1" />
+              ) : (
+                <TrendingDown className="w-4 h-4 mr-1" />
+              )}
+              {Math.abs(insights.streakTrend)} streaks
+            </div>
+          )}
+        </div>
+
+        <div className="text-center">
+          <div className="flex items-center justify-center mb-2">
+            <Heart className="w-6 h-6 mr-2" />
+            <span className="text-3xl font-bold" data-testid="text-avg-engagement">
+              {insights.averageEngagement}%
+            </span>
+          </div>
+          <div className="text-purple-100">Average Engagement</div>
+          {insights.engagementTrend !== 0 && (
+            <div className={`flex items-center justify-center mt-1 text-sm ${
+              insights.engagementTrend > 0 ? 'text-green-200' : 'text-orange-200'
+            }`}>
+              {insights.engagementTrend > 0 ? (
+                <TrendingUp className="w-4 h-4 mr-1" />
+              ) : (
+                <TrendingDown className="w-4 h-4 mr-1" />
+              )}
+              {Math.abs(insights.engagementTrend)}% change
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SafetyAlertsPanel({ alerts }: { alerts: SafetyAlert[] }) {
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+
+  const visibleAlerts = alerts.filter(alert => !dismissed.has(alert.id));
+
+  if (visibleAlerts.length === 0) return null;
+
+  return (
+    <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-8">
+      <div className="flex items-center mb-3">
+        <Shield className="w-5 h-5 text-orange-600 mr-2" />
+        <h3 className="text-lg font-semibold text-orange-900">Safety & Privacy Alerts</h3>
+      </div>
+
+      <div className="space-y-3">
+        {visibleAlerts.map(alert => (
+          <div key={alert.id} className={`p-3 rounded-lg border ${
+            alert.severity === 'high' ? 'bg-red-50 border-red-200' :
+            alert.severity === 'medium' ? 'bg-yellow-50 border-yellow-200' :
+            'bg-blue-50 border-blue-200'
+          }`}>
+            <div className="flex justify-between items-start">
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-900 mb-1">{alert.title}</h4>
+                <p className="text-gray-700 text-sm mb-2">{alert.message}</p>
+                <div className="text-xs text-gray-500">
+                  {new Date(alert.timestamp).toLocaleString()}
+                </div>
+              </div>
+              <div className="flex items-center space-x-2 ml-4">
+                <button 
+                  className="text-purple-600 hover:text-purple-800 text-sm font-medium"
+                  onClick={() => {
+                    console.log('Review alert:', alert.id);
+                  }}
+                  data-testid={`button-review-${alert.id}`}
+                >
+                  Review
+                </button>
+                <button 
+                  className="text-gray-400 hover:text-gray-600"
+                  onClick={() => {
+                    const newDismissed = new Set(dismissed);
+                    newDismissed.add(alert.id);
+                    setDismissed(newDismissed);
+                  }}
+                  data-testid={`button-dismiss-${alert.id}`}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SubscriptionStatusBanner({ status }: { status: SubscriptionStatus }) {
+  if (status.planType === 'explorer') {
+    return (
+      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 mb-8 text-white">
+        <div className="flex justify-between items-center">
+          <div>
+            <h3 className="font-semibold mb-1">Ready to unlock the full learning experience?</h3>
+            <p className="text-blue-100">Upgrade to Global Citizen for voice learning, offline packs, and advanced analytics.</p>
+          </div>
+          <button 
+            onClick={() => window.location.href = '/pricing'}
+            className="bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+            data-testid="button-upgrade"
+          >
+            Upgrade Now
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (status.status === 'trialing') {
+    return (
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-8">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center">
+            <div className="bg-green-100 rounded-full p-2 mr-3">
+              <Award className="w-5 h-5 text-green-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-green-900">Global Citizen Trial Active</h3>
+              <p className="text-green-700 text-sm">
+                {status.trialDaysRemaining} days left • Full access to all features
+              </p>
+            </div>
+          </div>
+          <button 
+            onClick={() => window.location.href = '/billing'}
+            className="text-green-600 hover:text-green-800 font-medium"
+            data-testid="button-manage-plan"
+          >
+            Manage Plan
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+function ChildProgressCard({ 
+  data, 
+  isSelected, 
+  onClick 
+}: { 
+  data: ChildDashboardData; 
+  isSelected: boolean;
+  onClick: () => void;
+}) {
+  const { child, stats, engagement, safetyStatus } = data;
+
+  const getEngagementColor = (score: number) => {
+    if (score >= 80) return 'text-green-600 bg-green-100';
+    if (score >= 60) return 'text-yellow-600 bg-yellow-100';
+    return 'text-red-600 bg-red-100';
+  };
+
+  return (
+    <div 
+      className={`bg-white rounded-lg shadow-sm border-2 p-6 cursor-pointer transition-all duration-200 hover:shadow-md ${
+        isSelected ? 'border-purple-500 ring-2 ring-purple-200' : 'border-gray-200'
+      }`}
+      onClick={onClick}
+      data-testid={`card-child-${child.id}`}
+    >
+      {/* Child Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center">
+          <div className="w-12 h-12 bg-gradient-to-r from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-white font-bold text-lg">
+            {child.name.charAt(0)}
+          </div>
+          <div className="ml-3">
+            <h3 className="text-lg font-semibold text-gray-900" data-testid={`text-child-name-${child.id}`}>
+              {child.name}
+            </h3>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-gray-600">Age {child.currentAge}</span>
+              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                child.subscriptionTier === 'global_citizen' 
+                  ? 'bg-purple-100 text-purple-800' 
+                  : 'bg-gray-100 text-gray-800'
+              }`}>
+                {child.subscriptionTier === 'global_citizen' ? 'Global Citizen' : 'Explorer'}
+              </span>
+              {safetyStatus.status === 'attention' && (
+                <AlertTriangle className="w-4 h-4 text-orange-500" />
+              )}
+            </div>
+          </div>
+        </div>
+        <ChevronRight className={`w-5 h-5 text-gray-400 transition-transform ${
+          isSelected ? 'rotate-90' : ''
+        }`} />
+      </div>
+
+      {/* Engagement Score Circle */}
+      <div className="flex justify-center mb-6">
+        <div className="relative">
+          <svg className="w-24 h-24" viewBox="0 0 100 100">
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="#e5e7eb"
+              strokeWidth="8"
+              fill="transparent"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="currentColor"
+              strokeWidth="8"
+              fill="transparent"
+              strokeDasharray={`${2 * Math.PI * 40}`}
+              strokeDashoffset={`${2 * Math.PI * 40 * (1 - engagement.overallScore / 100)}`}
+              strokeLinecap="round"
+              className={getEngagementColor(engagement.overallScore)}
+              transform="rotate(-90 50 50)"
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <div className="text-xl font-bold text-gray-900" data-testid={`text-engagement-${child.id}`}>
+                {engagement.overallScore}%
+              </div>
+              <div className="text-xs text-gray-500">Engagement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="text-center">
+          <div className="text-lg font-bold text-gray-900" data-testid={`text-streak-${child.id}`}>
+            {stats.currentStreak}
+          </div>
+          <div className="text-xs text-gray-600">Day Streak</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-gray-900" data-testid={`text-weekly-${child.id}`}>
+            {stats.weeklyActivities}
+          </div>
+          <div className="text-xs text-gray-600">This Week</div>
+        </div>
+        <div className="text-center">
+          <div className="text-lg font-bold text-gray-900" data-testid={`text-badges-${child.id}`}>
+            {stats.totalBadges}
+          </div>
+          <div className="text-xs text-gray-600">Badges</div>
+        </div>
+      </div>
+
+      {/* Current Week Progress */}
+      {data.currentWeek && (
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <h4 className="text-sm font-medium text-gray-700">
+              Week {data.currentWeek.weekNumber}: {data.currentWeek.theme}
+            </h4>
+            <span className="text-sm text-gray-500">
+              {data.currentWeek.completedActivities}/{data.currentWeek.totalActivities}
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div 
+              className="bg-purple-600 h-2 rounded-full transition-all duration-500"
+              style={{ width: `${data.currentWeek.progressPercentage}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Top Recommendation */}
+      {engagement.recommendations.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="flex items-start">
+            <div className="text-blue-400 mr-2">💡</div>
+            <p className="text-sm text-blue-800 leading-relaxed">
+              {engagement.recommendations[0]}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DetailedChildView({ 
+  childData, 
+  onClose 
+}: { 
+  childData: ChildDashboardData; 
+  onClose: () => void;
+}) {
+  return (
+    <div className="bg-white rounded-lg shadow-lg border border-gray-200 mb-8">
+      <div className="p-6 border-b border-gray-200">
+        <div className="flex justify-between items-center">
+          <h3 className="text-xl font-semibold text-gray-900" data-testid="text-detailed-progress">
+            {childData.child.name}'s Detailed Progress
+          </h3>
+          <button 
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 text-xl"
+            data-testid="button-close-detailed"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div className="p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Engagement Breakdown */}
+          <div className="space-y-4">
+            <h4 className="font-medium text-gray-900 mb-3">Engagement Factors</h4>
+            {[
+              { label: 'Consistency', value: childData.engagement.consistency, color: 'bg-blue-500' },
+              { label: 'Completion', value: childData.engagement.completion, color: 'bg-green-500' },
+              { label: 'Enjoyment', value: childData.engagement.enjoyment, color: 'bg-yellow-500' },
+              { label: 'Progression', value: childData.engagement.progression, color: 'bg-purple-500' },
+            ].map(factor => (
+              <div key={factor.label}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span className="text-gray-600">{factor.label}</span>
+                  <span className="text-gray-900 font-medium">{factor.value}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className={`${factor.color} h-2 rounded-full transition-all duration-500`}
+                    style={{ width: `${factor.value}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Recent Activities */}
+          <div className="space-y-3">
+            <h4 className="font-medium text-gray-900">Recent Activities</h4>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {childData.recentActivities.slice(0, 5).map((activity, index) => (
+                <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {activity.title || 'Learning Activity'}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {activity.subject} • {new Date(activity.completedAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    {[...Array(5)].map((_, i) => (
+                      <span key={i} className={`text-xs ${
+                        i < activity.rating ? 'text-yellow-400' : 'text-gray-300'
+                      }`}>
+                        ⭐
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Voice Usage Stats */}
+          {childData.child.subscriptionTier === 'global_citizen' && (
+            <div className="space-y-3">
+              <h4 className="font-medium text-gray-900">Voice Learning</h4>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Daily Sessions</span>
+                  <span className="text-sm font-medium">
+                    {childData.voiceUsage?.used || 0}/{childData.voiceUsage?.limit || 0}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-green-500 h-2 rounded-full"
+                    style={{ 
+                      width: `${Math.min(
+                        ((childData.voiceUsage?.used || 0) / (childData.voiceUsage?.limit || 1)) * 100, 
+                        100
+                      )}%` 
+                    }}
+                  />
+                </div>
+                <div className="text-xs text-gray-500">
+                  Total time: {childData.voiceUsage?.totalMinutes || 0} minutes this week
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* All Recommendations */}
+          <div className="space-y-3">
+            <h4 className="font-medium text-gray-900">Recommendations</h4>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {childData.engagement.recommendations.map((rec, index) => (
+                <div key={index} className="p-2 bg-blue-50 border border-blue-200 rounded text-sm text-blue-800">
+                  {rec}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FamilyInsightsPanel({ insights }: { insights: FamilyInsights }) {
+  return (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4" data-testid="text-family-insights">
+        Family Learning Insights
+      </h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <h4 className="font-medium text-gray-700 mb-2">Weekly Performance</h4>
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">Activities Completed</span>
+              <span className="text-sm font-medium text-gray-900">
+                {insights.totalActivitiesThisWeek}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">Average Engagement</span>
+              <span className="text-sm font-medium text-gray-900">
+                {insights.averageEngagement}%
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">Learning Streaks</span>
+              <span className="text-sm font-medium text-gray-900">
+                {insights.activeStreaks} active
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="font-medium text-gray-700 mb-2">Trends</h4>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600">Activity Trend</span>
+              <div className={`flex items-center text-sm ${
+                insights.weeklyActivityTrend > 0 ? 'text-green-600' : 
+                insights.weeklyActivityTrend < 0 ? 'text-red-600' : 'text-gray-600'
+              }`}>
+                {insights.weeklyActivityTrend > 0 ? (
+                  <TrendingUp className="w-4 h-4 mr-1" />
+                ) : insights.weeklyActivityTrend < 0 ? (
+                  <TrendingDown className="w-4 h-4 mr-1" />
+                ) : null}
+                {insights.weeklyActivityTrend === 0 ? 'Stable' : 
+                 `${Math.abs(insights.weeklyActivityTrend)}%`}
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600">Engagement Trend</span>
+              <div className={`flex items-center text-sm ${
+                insights.engagementTrend > 0 ? 'text-green-600' : 
+                insights.engagementTrend < 0 ? 'text-red-600' : 'text-gray-600'
+              }`}>
+                {insights.engagementTrend > 0 ? (
+                  <TrendingUp className="w-4 h-4 mr-1" />
+                ) : insights.engagementTrend < 0 ? (
+                  <TrendingDown className="w-4 h-4 mr-1" />
+                ) : null}
+                {insights.engagementTrend === 0 ? 'Stable' : 
+                 `${Math.abs(insights.engagementTrend)}%`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="font-medium text-gray-700 mb-2">Family Goals</h4>
+          <div className="space-y-2">
+            <div className="text-sm text-gray-600">
+              🎯 Complete 25 activities this week
+            </div>
+            <div className="text-sm text-gray-600">
+              🔥 Maintain 3+ learning streaks
+            </div>
+            <div className="text-sm text-gray-600">
+              📈 Improve engagement to 85%+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ParentDashboard;

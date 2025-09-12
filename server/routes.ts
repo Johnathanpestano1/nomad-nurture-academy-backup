@@ -655,6 +655,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount voice routes
   app.use('/api/voice', voiceRoutes);
 
+  // Contact form endpoint
+  app.post('/api/contact', async (req: any, res) => {
+    try {
+      const { insertContactMessageSchema, contactMessages } = await import('@shared/schema');
+      const { notifyContactForm, getCountryFromIP } = await import('./services/slack');
+      
+      // Validate the request body
+      const validatedData = insertContactMessageSchema.parse(req.body);
+      
+      // Get IP and country information
+      const clientIP = req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
+      const realIP = Array.isArray(clientIP) ? clientIP[0] : clientIP.split(',')[0];
+      const { country, countryCode, flag } = await getCountryFromIP(realIP);
+      
+      // Save to database
+      const [contactMessage] = await db.insert(contactMessages).values({
+        ...validatedData,
+        ipAddress: realIP,
+        country,
+        countryCode,
+        flag
+      }).returning();
+
+      // Send Slack notification
+      try {
+        await notifyContactForm({
+          name: validatedData.name,
+          email: validatedData.email,
+          subject: validatedData.subject,
+          message: validatedData.message,
+          priority: validatedData.priority,
+          country,
+          countryCode,
+          flag,
+          ipAddress: realIP
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack notification for contact form:', slackError);
+        // Don't fail the request if Slack notification fails
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Contact message sent successfully',
+        id: contactMessage.id
+      });
+    } catch (error) {
+      console.error('Error processing contact form:', error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          message: 'Invalid form data', 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ message: 'Failed to send contact message' });
+      }
+    }
+  });
+
   // Import curriculum data endpoint
   app.post('/api/admin/import-curriculum', async (req, res) => {
     try {

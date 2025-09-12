@@ -53,6 +53,7 @@ import AnimalSafariCount from './pages/activities/AnimalSafariCount';
 import AfricanPatternExplorer from './pages/activities/AfricanPatternExplorer';
 import ClimateChangeResearcher from './pages/activities/ClimateChangeResearcher';
 import WorldschoolingDashboard from './pages/WorldschoolingDashboard';
+import Contact from './pages/Contact';
 
 // Component to handle authenticated user routing and pending subscriptions
 function AuthenticatedHome() {
@@ -182,6 +183,7 @@ function Router() {
       <Route path="/ai-companion" component={() => <ImprovedAICompanionPage childId="demo-child-1" childName="Alex" />} />
       <Route path="/success" component={Success} />
       <Route path="/about" component={About} />
+      <Route path="/contact" component={Contact} />
       <Route path="/terms" component={TermsOfService} />
       <Route path="/privacy" component={PrivacyPolicy} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
