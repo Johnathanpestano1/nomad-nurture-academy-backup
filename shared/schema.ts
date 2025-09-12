@@ -206,10 +206,15 @@ export const evidenceCollection = pgTable("evidence_collection", {
   culturalContext: text("cultural_context")
 });
 
-// Keep existing curriculum tables for compatibility
+// Subject enum for consistent curriculum organization
+export const SubjectEnum = z.enum(['Math', 'Reading', 'Science', 'SocialStudies', 'Arts']);
+export type Subject = z.infer<typeof SubjectEnum>;
+
+// Keep existing curriculum tables for compatibility with new age field
 export const curriculum_weeks = pgTable("curriculum_weeks", {
   id: uuid("id").defaultRandom().primaryKey(),
   age_group: varchar("age_group", { length: 10 }).notNull(),
+  age: integer("age").notNull(), // New field for specific age targeting
   week_number: integer("week_number").notNull(),
   subject: varchar("subject", { length: 50 }).notNull(),
   theme: varchar("theme", { length: 200 }).notNull(),
@@ -1042,9 +1047,33 @@ export const insertLearningUploadSchema = createInsertSchema(learningUploads);
 export const insertAiLearningAnalysisSchema = createInsertSchema(aiLearningAnalysis);
 export const insertPortfolioEntrySchema = createInsertSchema(portfolioEntries);
 
+// Curriculum system insert schemas
+export const insertCurriculumWeekSchema = createInsertSchema(curriculum_weeks).omit({
+  id: true,
+  created_at: true,
+  updated_at: true
+});
+export const insertDailyActivitySchema = createInsertSchema(daily_activities).omit({
+  id: true,
+  created_at: true
+});
+export const insertChildProgressSchema = createInsertSchema(child_progress).omit({
+  id: true,
+  created_at: true,
+  updated_at: true
+});
+
 // Type exports for use in components  
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+
+// Curriculum system type exports
+export type CurriculumWeek = typeof curriculum_weeks.$inferSelect;
+export type InsertCurriculumWeek = z.infer<typeof insertCurriculumWeekSchema>;
+export type DailyActivity = typeof daily_activities.$inferSelect;
+export type InsertDailyActivity = z.infer<typeof insertDailyActivitySchema>;
+export type ChildProgress = typeof child_progress.$inferSelect;
+export type InsertChildProgress = z.infer<typeof insertChildProgressSchema>;
 
 // Contact form table
 export const contactMessages = pgTable("contact_messages", {

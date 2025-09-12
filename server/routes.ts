@@ -655,6 +655,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount voice routes
   app.use('/api/voice', voiceRoutes);
 
+  // Mount curriculum system routes
+  const curriculumSystemRoutes = await import('./routes/curriculum-system');
+  app.use('/api/curriculum', curriculumSystemRoutes.default);
+
   // Contact form endpoint
   app.post('/api/contact', async (req: any, res) => {
     try {

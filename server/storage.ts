@@ -22,7 +22,14 @@ import {
   type Achievement,
   type OfflineContentPack,
   type ScreenFreeActivity,
-  type Evidence
+  type Evidence,
+  type CurriculumWeek,
+  type InsertCurriculumWeek,
+  type DailyActivity,
+  type InsertDailyActivity,
+  type ChildProgress,
+  type InsertChildProgress,
+  type Subject
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, desc, asc } from "drizzle-orm";
@@ -68,6 +75,21 @@ export interface IStorage {
   // Evidence collection
   saveEvidence(evidence: any): Promise<Evidence>;
   getChildEvidence(childId: string): Promise<Evidence[]>;
+  
+  // Curriculum system operations
+  batchUpsertWeeks(weeks: InsertCurriculumWeek[]): Promise<CurriculumWeek[]>;
+  batchUpsertDaily(activities: InsertDailyActivity[]): Promise<DailyActivity[]>;
+  getWeeks(options: { age: number; subject: Subject }): Promise<CurriculumWeek[]>;
+  getDailyActivities(weekId: string): Promise<DailyActivity[]>;
+  getChildProgressByWeek(childId: string, weekId: string): Promise<ChildProgress[]>;
+  upsertChildProgress(progress: InsertChildProgress): Promise<ChildProgress>;
+  getCurriculumProgress(childId: string, age: number, subject: Subject): Promise<{
+    totalWeeks: number;
+    completedWeeks: number;
+    totalActivities: number;
+    completedActivities: number;
+    progressPercentage: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -288,6 +310,176 @@ export class DatabaseStorage implements IStorage {
       .from(evidenceCollection)
       .where(eq(evidenceCollection.childId, childId))
       .orderBy(desc(evidenceCollection.timestamp));
+  }
+
+  // Curriculum system operations
+  async batchUpsertWeeks(weeks: InsertCurriculumWeek[]): Promise<CurriculumWeek[]> {
+    const upsertedWeeks: CurriculumWeek[] = [];
+    
+    for (const week of weeks) {
+      const [existingWeek] = await db
+        .select()
+        .from(curriculum_weeks)
+        .where(and(
+          eq(curriculum_weeks.age, week.age),
+          eq(curriculum_weeks.subject, week.subject),
+          eq(curriculum_weeks.week_number, week.week_number)
+        ));
+
+      if (existingWeek) {
+        const [updatedWeek] = await db
+          .update(curriculum_weeks)
+          .set({ ...week, updated_at: new Date() })
+          .where(eq(curriculum_weeks.id, existingWeek.id))
+          .returning();
+        upsertedWeeks.push(updatedWeek);
+      } else {
+        const [newWeek] = await db
+          .insert(curriculum_weeks)
+          .values(week)
+          .returning();
+        upsertedWeeks.push(newWeek);
+      }
+    }
+    
+    return upsertedWeeks;
+  }
+
+  async batchUpsertDaily(activities: InsertDailyActivity[]): Promise<DailyActivity[]> {
+    const upsertedActivities: DailyActivity[] = [];
+    
+    for (const activity of activities) {
+      if (!activity.week_id) {
+        throw new Error('Activity must have a week_id');
+      }
+      
+      const [existingActivity] = await db
+        .select()
+        .from(daily_activities)
+        .where(and(
+          eq(daily_activities.week_id, activity.week_id),
+          eq(daily_activities.day_number, activity.day_number)
+        ));
+
+      if (existingActivity) {
+        const [updatedActivity] = await db
+          .update(daily_activities)
+          .set(activity)
+          .where(eq(daily_activities.id, existingActivity.id))
+          .returning();
+        upsertedActivities.push(updatedActivity);
+      } else {
+        const [newActivity] = await db
+          .insert(daily_activities)
+          .values(activity)
+          .returning();
+        upsertedActivities.push(newActivity);
+      }
+    }
+    
+    return upsertedActivities;
+  }
+
+  async getWeeks(options: { age: number; subject: Subject }): Promise<CurriculumWeek[]> {
+    return await db
+      .select()
+      .from(curriculum_weeks)
+      .where(and(
+        eq(curriculum_weeks.age, options.age),
+        eq(curriculum_weeks.subject, options.subject)
+      ))
+      .orderBy(asc(curriculum_weeks.week_number));
+  }
+
+  async getDailyActivities(weekId: string): Promise<DailyActivity[]> {
+    return await db
+      .select()
+      .from(daily_activities)
+      .where(eq(daily_activities.week_id, weekId))
+      .orderBy(asc(daily_activities.day_number));
+  }
+
+  async getChildProgressByWeek(childId: string, weekId: string): Promise<ChildProgress[]> {
+    const results = await db
+      .select({ progress: child_progress })
+      .from(child_progress)
+      .innerJoin(daily_activities, eq(child_progress.activity_id, daily_activities.id))
+      .where(and(
+        eq(child_progress.child_id, childId),
+        eq(daily_activities.week_id, weekId)
+      ));
+    
+    return results.map(result => result.progress);
+  }
+
+  async upsertChildProgress(progress: InsertChildProgress): Promise<ChildProgress> {
+    if (!progress.child_id || !progress.activity_id) {
+      throw new Error('Child progress must have both child_id and activity_id');
+    }
+    
+    const [existingProgress] = await db
+      .select()
+      .from(child_progress)
+      .where(and(
+        eq(child_progress.child_id, progress.child_id),
+        eq(child_progress.activity_id, progress.activity_id)
+      ));
+
+    if (existingProgress) {
+      const [updatedProgress] = await db
+        .update(child_progress)
+        .set({ ...progress, updated_at: new Date() })
+        .where(eq(child_progress.id, existingProgress.id))
+        .returning();
+      return updatedProgress;
+    } else {
+      const [newProgress] = await db
+        .insert(child_progress)
+        .values(progress)
+        .returning();
+      return newProgress;
+    }
+  }
+
+  async getCurriculumProgress(childId: string, age: number, subject: Subject): Promise<{
+    totalWeeks: number;
+    completedWeeks: number;
+    totalActivities: number;
+    completedActivities: number;
+    progressPercentage: number;
+  }> {
+    // Get total weeks and activities for this age/subject
+    const weeks = await this.getWeeks({ age, subject });
+    const totalWeeks = weeks.length;
+    
+    let totalActivities = 0;
+    let completedActivities = 0;
+    let completedWeeks = 0;
+
+    for (const week of weeks) {
+      const activities = await this.getDailyActivities(week.id);
+      totalActivities += activities.length;
+
+      const progress = await this.getChildProgressByWeek(childId, week.id);
+      const completedInThisWeek = progress.filter(p => p.completion_status === 'completed').length;
+      
+      completedActivities += completedInThisWeek;
+      
+      // Week is considered completed if at least 80% of activities are done
+      if (completedInThisWeek / activities.length >= 0.8) {
+        completedWeeks++;
+      }
+    }
+
+    const progressPercentage = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
+
+    return {
+      totalWeeks,
+      completedWeeks,
+      totalActivities,
+      completedActivities,
+      progressPercentage
+    };
   }
 }
 
