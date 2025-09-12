@@ -104,8 +104,8 @@ export default function Onboarding() {
         description: "Your learning journey is ready to begin!",
         duration: 4000,
       });
-      // Navigate to personalized home page
-      window.location.href = '/child-learning';
+      // Navigate to personalized home page with first-time flag
+      window.location.href = '/child-learning?first=true';
     },
     onError: (error) => {
       console.error('Onboarding error:', error);

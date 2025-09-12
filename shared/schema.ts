@@ -1042,6 +1042,10 @@ export const insertLearningUploadSchema = createInsertSchema(learningUploads);
 export const insertAiLearningAnalysisSchema = createInsertSchema(aiLearningAnalysis);
 export const insertPortfolioEntrySchema = createInsertSchema(portfolioEntries);
 
+// Type exports for use in components  
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+
 // Re-export existing tables for compatibility
 export { 
   curriculum_weeks as curriculumWeeks,

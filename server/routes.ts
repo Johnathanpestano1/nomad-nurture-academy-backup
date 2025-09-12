@@ -153,6 +153,10 @@ async function processLearningUploadAI(uploadId: string): Promise<void> {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Import and mount demo auth routes for development
+  const demoAuthRoutes = await import('./routes/demo-auth');
+  app.use('/api/auth', demoAuthRoutes.default);
+  
   // Auth middleware
   await setupAuth(app);
 

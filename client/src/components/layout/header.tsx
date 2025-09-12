@@ -14,13 +14,8 @@ export default function Header({ activeView, onViewChange }: {
   const [location, setLocation] = useLocation();
 
   const handleLogin = () => {
-    // Try Replit auth first, fallback to demo auth
-    try {
-      window.location.href = '/api/auth/demo-login';
-    } catch (error) {
-      console.log("Replit auth unavailable, using demo login");
-      window.location.href = '/api/auth/demo-login';
-    }
+    // Use the main authentication endpoint
+    window.location.href = '/api/login';
   };
 
   const handleLogout = () => {
