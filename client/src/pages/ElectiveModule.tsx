@@ -90,19 +90,19 @@ export default function ElectiveModule() {
   const IconComponent = module?.icon;
 
   // Fetch children
-  const { data: children = [] } = useQuery<Child[]>({
+  const { data: children = [], isLoading: childrenLoading } = useQuery<Child[]>({
     queryKey: ["/api/children"],
   });
 
   // Fetch curriculum weeks for this module
   const { data: weeks = [], isLoading: weeksLoading } = useQuery<CurriculumWeek[]>({
-    queryKey: ["/api/curriculum/weeks", { age: selectedChild?.age, subject: moduleKey }],
+    queryKey: ["/api/curriculum/weeks", selectedChild?.age, moduleKey],
     enabled: !!selectedChild && !!moduleKey,
   });
 
   // Fetch progress for this module  
   const { data: progress, isLoading: progressLoading } = useQuery<CurriculumProgress>({
-    queryKey: ["/api/curriculum/progress", { childId: childId, age: selectedChild?.age, subject: moduleKey }],
+    queryKey: ["/api/curriculum/progress", childId, selectedChild?.age, moduleKey],
     enabled: !!childId && !!selectedChild && !!moduleKey,
   });
 
@@ -156,6 +156,22 @@ export default function ElectiveModule() {
               <Link href="/electives">
                 <Button>Back to Electives</Button>
               </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading while children are being fetched
+  if (childrenLoading || (childId && !selectedChild)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 p-6">
+        <div className="max-w-4xl mx-auto">
+          <Card>
+            <CardContent className="p-8 text-center">
+              <h1 className="text-2xl font-bold text-foreground mb-4">Loading...</h1>
+              <p className="text-muted-foreground mb-6">Please wait while we load your child's information.</p>
             </CardContent>
           </Card>
         </div>

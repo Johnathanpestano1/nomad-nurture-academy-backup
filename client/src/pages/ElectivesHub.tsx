@@ -69,7 +69,7 @@ export default function ElectivesHub() {
 
   // Fetch electives based on selected child's age
   const { data: electivesData, isLoading: electivesLoading } = useQuery<{ electives: ElectiveModule[] }>({
-    queryKey: ["/api/electives", { age: selectedChildAge }],
+    queryKey: ["/api/electives", selectedChildAge],
     enabled: selectedChildAge > 0,
   });
 
