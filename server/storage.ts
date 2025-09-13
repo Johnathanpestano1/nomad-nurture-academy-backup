@@ -90,6 +90,17 @@ export interface IStorage {
     completedActivities: number;
     progressPercentage: number;
   }>;
+  
+  // Elective modules
+  listElectiveModules(age: number): Promise<{
+    key: string;
+    title: string;
+    icon: string;
+    shortDescription: string;
+    learningGoals: string[];
+    weekCount: number;
+    activityCount: number;
+  }[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -480,6 +491,84 @@ export class DatabaseStorage implements IStorage {
       completedActivities,
       progressPercentage
     };
+  }
+
+  async listElectiveModules(age: number): Promise<{
+    key: string;
+    title: string;
+    icon: string;
+    shortDescription: string;
+    learningGoals: string[];
+    weekCount: number;
+    activityCount: number;
+  }[]> {
+    const electives = [
+      {
+        key: 'ElectiveClimate',
+        title: 'Climate Change & Environment',
+        icon: '🌍',
+        shortDescription: 'Explore climate science, environmental protection, and sustainable living through hands-on activities and global perspectives.',
+        learningGoals: [
+          'Understand basic climate science concepts',
+          'Develop environmental awareness and responsibility',
+          'Learn about renewable energy and sustainability',
+          'Explore climate adaptation strategies',
+          'Practice environmental conservation skills'
+        ]
+      },
+      {
+        key: 'ElectiveNutrition',
+        title: 'Nutrition & Food Science',
+        icon: '🥗',
+        shortDescription: 'Discover the science of nutrition, food systems, and healthy eating through cultural exploration and practical cooking.',
+        learningGoals: [
+          'Learn basic nutrition principles and food groups',
+          'Understand how food affects health and energy',
+          'Explore cultural food traditions and practices',
+          'Develop cooking skills and food safety knowledge',
+          'Practice reading nutrition labels and making healthy choices'
+        ]
+      },
+      {
+        key: 'ElectiveFinance',
+        title: 'Financial Literacy & Economics',
+        icon: '💰',
+        shortDescription: 'Build financial literacy skills including money management, economics basics, and entrepreneurship concepts.',
+        learningGoals: [
+          'Understand basic money concepts and currency',
+          'Learn saving, spending, and budgeting skills',
+          'Explore different economic systems and trade',
+          'Develop entrepreneurship and business thinking',
+          'Practice making financial decisions and comparisons'
+        ]
+      }
+    ];
+
+    // Get week and activity counts for each elective (if curriculum exists)
+    const electivesWithCounts = await Promise.all(electives.map(async (elective) => {
+      try {
+        const weeks = await this.getWeeks({ age, subject: elective.key as Subject });
+        const weekCount = weeks.length;
+        
+        // Estimate activities (typically 5 per week)
+        const activityCount = weekCount * 5;
+        
+        return {
+          ...elective,
+          weekCount,
+          activityCount
+        };
+      } catch (error) {
+        // If curriculum doesn't exist yet, return estimated counts
+        return {
+          ...elective,
+          weekCount: 52,
+          activityCount: 260
+        };
+      }
+    }));
+
+    return electivesWithCounts;
   }
 }
 

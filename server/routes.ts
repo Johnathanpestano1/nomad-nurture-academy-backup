@@ -656,6 +656,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount voice routes
   app.use('/api/voice', voiceRoutes);
 
+  // GET /api/electives - List available elective modules
+  app.get('/api/electives', isAuthenticated, async (req: any, res) => {
+    try {
+      const { age } = req.query;
+      
+      if (!age || isNaN(parseInt(age))) {
+        return res.status(400).json({ error: 'Valid age parameter required' });
+      }
+      
+      const childAge = parseInt(age);
+      if (childAge < 2 || childAge > 12) {
+        return res.status(400).json({ error: 'Age must be between 2 and 12' });
+      }
+
+      const electives = await storage.listElectiveModules(childAge);
+      res.json({ electives });
+    } catch (error) {
+      console.error('Error fetching electives:', error);
+      res.status(500).json({ error: 'Failed to fetch electives' });
+    }
+  });
+
   // Mount curriculum system routes
   const curriculumSystemRoutes = await import('./routes/curriculum-system');
   app.use('/api/curriculum', curriculumSystemRoutes.default);

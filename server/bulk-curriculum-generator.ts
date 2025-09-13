@@ -8,8 +8,8 @@
  * 
  * Coverage:
  * - Ages: 2-12 (11 individual ages)
- * - Subjects: Math, Reading, Science, SocialStudies, Arts (5 subjects)  
- * - Total: 55 age/subject combinations
+ * - Subjects: Math, Reading, Science, SocialStudies, Arts, ElectiveClimate, ElectiveNutrition, ElectiveFinance (8 subjects)  
+ * - Total: 88 age/subject combinations
  * - Output: 52 weeks + 260 daily activities per combination
  */
 
@@ -28,12 +28,12 @@ interface GenerationProgress {
 
 class BulkCurriculumGenerator {
   private progress: GenerationProgress;
-  private subjects: Subject[] = ['Math', 'Reading', 'Science', 'SocialStudies', 'Arts'];
+  private subjects: Subject[] = ['Math', 'Reading', 'Science', 'SocialStudies', 'Arts', 'ElectiveClimate', 'ElectiveNutrition', 'ElectiveFinance'];
   private ages: number[] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
   constructor() {
     this.progress = {
-      totalCombinations: this.ages.length * this.subjects.length, // 55
+      totalCombinations: this.ages.length * this.subjects.length, // 88
       completed: 0,
       failed: 0,
       currentAge: 0,

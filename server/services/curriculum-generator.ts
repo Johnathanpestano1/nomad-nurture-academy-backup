@@ -248,6 +248,144 @@ const SUBJECT_PROGRESSIONS = {
       concepts: ['Professional Techniques', 'Music Technology', 'Advanced Production', 'Art Careers'],
       skills: ['advanced media', 'digital music creation', 'professional production', 'career exploration']
     }
+  },
+  ElectiveClimate: {
+    2: {
+      concepts: ['Weather Changes', 'Hot and Cold', 'Trees and Plants', 'Water and Rain'],
+      skills: ['observing weather', 'feeling temperatures', 'planting seeds', 'collecting rainwater']
+    },
+    3: {
+      concepts: ['Seasons', 'Animals and Homes', 'Sun and Wind', 'Taking Care of Nature'],
+      skills: ['seasonal clothing', 'animal habitats', 'wind direction', 'picking up litter']
+    },
+    4: {
+      concepts: ['Earth Care', 'Recycling Basics', 'Wild Animals', 'Clean Water'],
+      skills: ['sorting recycling', 'reusing materials', 'animal protection', 'water conservation']
+    },
+    5: {
+      concepts: ['Climate vs Weather', 'Pollution Effects', 'Energy Sources', 'Habitat Protection'],
+      skills: ['weather tracking', 'identifying pollution', 'solar power basics', 'habitat preservation']
+    },
+    6: {
+      concepts: ['Greenhouse Effect', 'Renewable Energy', 'Ecosystem Balance', 'Carbon Footprint'],
+      skills: ['simple experiments', 'wind/solar energy', 'food chains', 'measuring impact']
+    },
+    7: {
+      concepts: ['Climate Patterns', 'Sustainable Living', 'Biodiversity', 'Green Technology'],
+      skills: ['climate data', 'eco-friendly choices', 'species counting', 'green inventions']
+    },
+    8: {
+      concepts: ['Global Warming', 'Climate Adaptation', 'Conservation Strategies', 'Environmental Policy'],
+      skills: ['temperature trends', 'adaptation planning', 'conservation projects', 'policy analysis']
+    },
+    9: {
+      concepts: ['Climate Science', 'Mitigation Strategies', 'Sustainable Development', 'Environmental Justice'],
+      skills: ['scientific method', 'carbon reduction', 'development planning', 'equity analysis']
+    },
+    10: {
+      concepts: ['Atmospheric Systems', 'Climate Modeling', 'Renewable Solutions', 'Global Cooperation'],
+      skills: ['system analysis', 'data modeling', 'technology assessment', 'international agreements']
+    },
+    11: {
+      concepts: ['Advanced Climate Science', 'Policy Development', 'Innovation Solutions', 'Leadership Roles'],
+      skills: ['research methods', 'policy writing', 'solution design', 'community leadership']
+    },
+    12: {
+      concepts: ['Climate Research', 'Professional Advocacy', 'System Thinking', 'Career Pathways'],
+      skills: ['research projects', 'advocacy campaigns', 'systems analysis', 'career preparation']
+    }
+  },
+  ElectiveNutrition: {
+    2: {
+      concepts: ['Food Colors', 'Big and Small Foods', 'Yummy and Healthy', 'Growing Food'],
+      skills: ['color sorting', 'size comparison', 'taste preferences', 'planting vegetables']
+    },
+    3: {
+      concepts: ['Food Groups', 'Where Food Comes From', 'Cooking Safety', 'Sharing Meals'],
+      skills: ['group identification', 'farm to table', 'kitchen safety', 'meal sharing']
+    },
+    4: {
+      concepts: ['Balanced Meals', 'Food Preparation', 'Cultural Foods', 'Body Fuel'],
+      skills: ['plate planning', 'simple cooking', 'cultural exploration', 'energy understanding']
+    },
+    5: {
+      concepts: ['Nutrients and Vitamins', 'Food Labels', 'Meal Planning', 'Food Safety'],
+      skills: ['nutrient identification', 'label reading', 'menu creation', 'safe handling']
+    },
+    6: {
+      concepts: ['Digestive System', 'Healthy Portions', 'Local vs Global Foods', 'Food Allergies'],
+      skills: ['body systems', 'portion control', 'food miles', 'allergy awareness']
+    },
+    7: {
+      concepts: ['Metabolism Basics', 'Food Production', 'Nutrition Science', 'Mindful Eating'],
+      skills: ['energy conversion', 'farming methods', 'scientific method', 'eating awareness']
+    },
+    8: {
+      concepts: ['Macronutrients', 'Food Systems', 'Nutrition Research', 'Food Justice'],
+      skills: ['nutrient analysis', 'system mapping', 'research methods', 'equity analysis']
+    },
+    9: {
+      concepts: ['Advanced Nutrition', 'Sustainable Agriculture', 'Food Policy', 'Sports Nutrition'],
+      skills: ['nutritional planning', 'sustainable practices', 'policy analysis', 'performance nutrition']
+    },
+    10: {
+      concepts: ['Nutritional Biochemistry', 'Food Innovation', 'Global Nutrition', 'Dietary Planning'],
+      skills: ['biochemical processes', 'food technology', 'global health', 'professional planning']
+    },
+    11: {
+      concepts: ['Nutrition Research', 'Food Entrepreneurship', 'Public Health', 'Nutrition Counseling'],
+      skills: ['research design', 'business planning', 'health promotion', 'counseling basics']
+    },
+    12: {
+      concepts: ['Professional Nutrition', 'Food Science Careers', 'Community Programs', 'Advanced Research'],
+      skills: ['professional practice', 'career exploration', 'program design', 'research methodology']
+    }
+  },
+  ElectiveFinance: {
+    2: {
+      concepts: ['Money Recognition', 'Counting Coins', 'Wants vs Needs', 'Sharing and Trading'],
+      skills: ['coin identification', 'simple counting', 'basic choices', 'fair trading']
+    },
+    3: {
+      concepts: ['Spending and Saving', 'Store Shopping', 'Working for Money', 'Helping Others'],
+      skills: ['piggy bank use', 'purchase decisions', 'chore completion', 'donation concepts']
+    },
+    4: {
+      concepts: ['Earning Money', 'Smart Spending', 'Goal Setting', 'Community Helpers'],
+      skills: ['job concepts', 'price comparison', 'savings goals', 'economic roles']
+    },
+    5: {
+      concepts: ['Budgeting Basics', 'Banking', 'Entrepreneurship', 'Global Money'],
+      skills: ['simple budgets', 'bank accounts', 'small business', 'currency differences']
+    },
+    6: {
+      concepts: ['Interest and Growth', 'Investment Basics', 'Economic Systems', 'Financial Planning'],
+      skills: ['compound interest', 'stocks vs bonds', 'market systems', 'future planning']
+    },
+    7: {
+      concepts: ['Credit and Debt', 'Risk Management', 'Business Models', 'Economic History'],
+      skills: ['credit concepts', 'insurance basics', 'business analysis', 'historical patterns']
+    },
+    8: {
+      concepts: ['Financial Markets', 'Business Operations', 'Economic Indicators', 'Consumer Rights'],
+      skills: ['market analysis', 'business planning', 'economic data', 'consumer protection']
+    },
+    9: {
+      concepts: ['Advanced Investing', 'Economic Policy', 'Global Economics', 'Financial Technology'],
+      skills: ['portfolio management', 'policy analysis', 'international trade', 'fintech applications']
+    },
+    10: {
+      concepts: ['Corporate Finance', 'Economic Theory', 'Financial Planning', 'Social Economics'],
+      skills: ['business finance', 'economic modeling', 'retirement planning', 'social impact']
+    },
+    11: {
+      concepts: ['Financial Analysis', 'Market Research', 'Economic Development', 'Financial Careers'],
+      skills: ['ratio analysis', 'research methods', 'development economics', 'career exploration']
+    },
+    12: {
+      concepts: ['Advanced Finance', 'Economic Research', 'Financial Leadership', 'Professional Ethics'],
+      skills: ['advanced analysis', 'research methodology', 'leadership skills', 'ethical reasoning']
+    }
   }
 };
 
@@ -313,9 +451,12 @@ export class CurriculumGenerator {
       Reading: `Week ${weekNumber}: Journey Through ${concept}`,
       Science: `Week ${weekNumber}: Discovering ${concept}`,
       SocialStudies: `Week ${weekNumber}: Exploring ${concept}`,
-      Arts: `Week ${weekNumber}: Creating with ${concept}`
+      Arts: `Week ${weekNumber}: Creating with ${concept}`,
+      ElectiveClimate: `Week ${weekNumber}: Climate Focus - ${concept}`,
+      ElectiveNutrition: `Week ${weekNumber}: Nutrition Exploration - ${concept}`,
+      ElectiveFinance: `Week ${weekNumber}: Financial Skills - ${concept}`
     };
-    return themes[subject];
+    return themes[subject] || `Week ${weekNumber}: ${concept}`;
   }
 
   private generateLearningObjectives(subject: Subject, concept: string, skills: string[]): string[] {

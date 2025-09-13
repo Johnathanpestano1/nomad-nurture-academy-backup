@@ -54,6 +54,9 @@ import AfricanPatternExplorer from './pages/activities/AfricanPatternExplorer';
 import ClimateChangeResearcher from './pages/activities/ClimateChangeResearcher';
 import WorldschoolingDashboard from './pages/WorldschoolingDashboard';
 import Contact from './pages/Contact';
+import ElectivesHub from './pages/ElectivesHub';
+import ElectiveModule from './pages/ElectiveModule';
+import ElectiveWeek from './pages/ElectiveWeek';
 
 // Component to handle authenticated user routing and pending subscriptions
 function AuthenticatedHome() {
@@ -191,6 +194,9 @@ function Router() {
       <Route path="/activities/animal-safari-count" component={AnimalSafariCount} />
       <Route path="/activities/african-pattern-explorer" component={AfricanPatternExplorer} />
       <Route path="/activities/climate-change-researcher" component={ClimateChangeResearcher} />
+      <Route path="/electives" component={ElectivesHub} />
+      <Route path="/electives/:module" component={ElectiveModule} />
+      <Route path="/electives/:module/week/:weekId" component={ElectiveWeek} />
       <Route component={NotFound} />
     </Switch>
   );

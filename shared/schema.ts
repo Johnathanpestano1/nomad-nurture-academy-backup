@@ -207,7 +207,7 @@ export const evidenceCollection = pgTable("evidence_collection", {
 });
 
 // Subject enum for consistent curriculum organization
-export const SubjectEnum = z.enum(['Math', 'Reading', 'Science', 'SocialStudies', 'Arts']);
+export const SubjectEnum = z.enum(['Math', 'Reading', 'Science', 'SocialStudies', 'Arts', 'ElectiveClimate', 'ElectiveNutrition', 'ElectiveFinance']);
 export type Subject = z.infer<typeof SubjectEnum>;
 
 // Keep existing curriculum tables for compatibility with new age field
