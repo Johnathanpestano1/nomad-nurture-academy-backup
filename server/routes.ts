@@ -13,6 +13,7 @@ import OpenAI from "openai";
 import { masteryComputationService, type PerformanceEvidence } from "./services/mastery-computation";
 import { adaptiveRecommendationEngine } from "./services/adaptive-recommendation-engine";
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
+import { rateLimitTelemetry, rateLimitMastery } from "./middleware/rate-limiter";
 
 // Initialize OpenAI client
 const openai = new OpenAI({ 
@@ -763,7 +764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== MASTERY ENGINE API ENDPOINTS =====
   
   // Get comprehensive mastery state for a child
-  app.get('/api/mastery/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/mastery/:childId', isAuthenticated, rateLimitMastery(), async (req: any, res) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -791,7 +792,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get personalized learning recommendations for a child
-  app.get('/api/mastery/:childId/recommendations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/mastery/:childId/recommendations', isAuthenticated, rateLimitMastery(), async (req: any, res) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -820,7 +821,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Log performance telemetry from activity completion
-  app.post('/api/mastery/telemetry', isAuthenticated, async (req: any, res) => {
+  app.post('/api/mastery/telemetry', isAuthenticated, rateLimitTelemetry(), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -877,13 +878,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         startedAt: new Date(Date.now() - evidence.timeSpent * 1000),
         completedAt: new Date(),
         timeSpent: evidence.timeSpent,
-        errorRate: evidence.errorRate,
+        errorRate: evidence.errorRate.toString(),
         hintsUsed: evidence.hintsUsed,
         retryCount: evidence.retryCount,
         engagementLevel: evidence.engagementLevel,
         mode: evidence.mode,
         adaptedDifficulty: evidence.adaptedDifficulty,
-        completionQuality: evidence.completionQuality,
+        completionQuality: evidence.completionQuality.toString(),
         emotionalState: evidence.emotionalState,
         parentRating: evidence.parentRating
       });

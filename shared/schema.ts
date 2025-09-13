@@ -21,7 +21,7 @@ export const users = pgTable("users", {
 
 // Enhanced Children table with worldschooling features
 export const children = pgTable("children", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()::text`),
   parentId: varchar("parent_id").references(() => users.id),
   name: text("name").notNull(),
   birthDate: date("birth_date"),
@@ -66,7 +66,7 @@ export const worldschoolingActivities = pgTable("worldschooling_activities", {
 // Activity Completions with evidence collection
 export const activityCompletions = pgTable("activity_completions", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   activityId: uuid("activity_id").references(() => worldschoolingActivities.id),
   completedAt: timestamp("completed_at").defaultNow(),
   evidence: jsonb("evidence"), // photos, recordings, creations
@@ -85,7 +85,7 @@ export const activityCompletions = pgTable("activity_completions", {
 // Achievements and Gamification
 export const achievements = pgTable("achievements", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   type: text("type"), // badge, streak, explorer, cultural_connection
   name: text("name"),
   description: text("description"),
@@ -99,7 +99,7 @@ export const achievements = pgTable("achievements", {
 // Progress tracking with gamification
 export const progress = pgTable("progress", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   date: date("date").defaultNow(),
   totalPoints: integer("total_points").default(0),
   badges: jsonb("badges"),
@@ -138,7 +138,7 @@ export const offlineContentPacks = pgTable("offline_content_packs", {
 // Track downloaded packs per child
 export const childOfflinePacks = pgTable("child_offline_packs", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   packId: uuid("pack_id").references(() => offlineContentPacks.id),
   downloadStatus: text("download_status").default('available'),
   downloadedAt: timestamp("downloaded_at"),
@@ -193,7 +193,7 @@ export const screenFreeActivities = pgTable("screen_free_activities", {
 // Evidence and documentation
 export const evidenceCollection = pgTable("evidence_collection", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   activityId: uuid("activity_id").references(() => worldschoolingActivities.id),
   type: text("type"), // photo, video, audio, text, creation
   filePath: text("file_path"),
@@ -372,7 +372,7 @@ export const evidenceSchema = z.object({
 // AI Usage tracking for monitoring and limits
 export const aiUsage = pgTable("ai_usage", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   sessionId: varchar("session_id", { length: 100 }),
   interactionType: varchar("interaction_type", { length: 50 }), // 'chat', 'assessment', 'tutor'
   model: varchar("model", { length: 50 }), // 'gpt-4o', 'deepseek', etc
@@ -414,7 +414,7 @@ export const activityConcepts = pgTable("activity_concepts", {
 // Tracks individual child mastery for each concept using BKT/EMA hybrid
 export const childMastery = pgTable("child_mastery", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  childId: varchar("child_id").references(() => children.id, { onDelete: 'cascade' }),
   conceptId: uuid("concept_id").references(() => concepts.id, { onDelete: 'cascade' }),
   score: decimal("score", { precision: 5, scale: 4 }).notNull().default('0.0000'), // 0.0-1.0 mastery probability
   stability: decimal("stability", { precision: 5, scale: 4 }).notNull().default('0.0000'), // 0.0-1.0 confidence in score
@@ -429,12 +429,16 @@ export const childMastery = pgTable("child_mastery", {
   optimalInterval: integer("optimal_interval").default(1), // Days until next review (SM-2 like)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
-});
+}, (table) => [
+  index("IDX_child_mastery_child_concept").on(table.childId, table.conceptId),
+  index("IDX_child_mastery_child_id").on(table.childId),
+  index("IDX_child_mastery_due_at").on(table.dueAt)
+]);
 
 // Detailed performance log for each activity completion
 export const performanceLog = pgTable("performance_log", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  childId: varchar("child_id").references(() => children.id, { onDelete: 'cascade' }),
   activityId: uuid("activity_id").references(() => daily_activities.id, { onDelete: 'cascade' }),
   conceptIds: jsonb("concept_ids").notNull(), // Array of concept IDs practiced in this session
   startedAt: timestamp("started_at").notNull(),
@@ -452,12 +456,16 @@ export const performanceLog = pgTable("performance_log", {
   aiAnalysisId: uuid("ai_analysis_id"), // Link to AI assessment if available
   metadata: jsonb("metadata").default('{}'), // Additional contextual data
   createdAt: timestamp("created_at").defaultNow()
-});
+}, (table) => [
+  index("IDX_performance_log_child_completed").on(table.childId, table.completedAt),
+  index("IDX_performance_log_child_id").on(table.childId),
+  index("IDX_performance_log_activity_id").on(table.activityId)
+]);
 
 // Personalized learning recommendations for each child
 export const recommendations = pgTable("recommendations", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  childId: varchar("child_id").references(() => children.id, { onDelete: 'cascade' }),
   recommendationType: varchar("recommendation_type", { length: 30 }).notNull(), // 'next_activity', 'review', 'challenge', 'remediation'
   items: jsonb("items").notNull(), // Array of {activityId?, weekId?, conceptId?, reason, priority, expiresAt}
   reasoning: text("reasoning"), // Human-readable explanation
@@ -470,7 +478,11 @@ export const recommendations = pgTable("recommendations", {
   clickCount: integer("click_count").default(0),
   metadata: jsonb("metadata").default('{}'),
   createdAt: timestamp("created_at").defaultNow()
-});
+}, (table) => [
+  index("IDX_recommendations_child_active").on(table.childId, table.isActive),
+  index("IDX_recommendations_child_expires").on(table.childId, table.expiresAt),
+  index("IDX_recommendations_generated_at").on(table.generatedAt)
+]);
 
 // Sessions table for auth
 export const sessions = pgTable(
@@ -512,7 +524,7 @@ export const verificationTokens = pgTable("verificationToken", {
 export const parentalConsent = pgTable("parental_consent", {
   id: uuid("id").defaultRandom().primaryKey(),
   familyId: varchar("family_id").notNull(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   consentType: varchar("consent_type").notNull(), // 'voiceInteraction', 'dataProcessing', 'safetyMonitoring'
   granted: boolean("granted").notNull(),
   grantedAt: timestamp("granted_at"),
@@ -528,7 +540,7 @@ export const parentalConsent = pgTable("parental_consent", {
 export const notifications = pgTable("notifications", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: varchar("user_id").references(() => users.id),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   type: varchar("type").notNull(), // 'achievement', 'reminder', 'system'
   title: varchar("title").notNull(),
   message: text("message").notNull(),
@@ -584,7 +596,7 @@ export const billingTransactions = pgTable("billing_transactions", {
 export const parentalPolicies = pgTable("parental_policies", {
   id: uuid("id").defaultRandom().primaryKey(),
   familyId: varchar("family_id").notNull(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   policyType: varchar("policy_type").notNull(), // 'screen_time', 'content_filter', 'ai_interaction'
   settings: jsonb("settings").notNull(),
   isActive: boolean("is_active").default(true),
@@ -595,7 +607,7 @@ export const parentalPolicies = pgTable("parental_policies", {
 // Learning Uploads for offline-to-online integration
 export const learningUploads = pgTable("learning_uploads", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   destination: varchar("destination").notNull(),
   activityNumber: integer("activity_number").notNull(),
   activityTitle: varchar("activity_title"),
@@ -618,7 +630,7 @@ export const learningUploads = pgTable("learning_uploads", {
 export const aiLearningAnalysis = pgTable("ai_learning_analysis", {
   id: uuid("id").defaultRandom().primaryKey(),
   uploadId: uuid("upload_id").references(() => learningUploads.id),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   analysisStatus: varchar("analysis_status").default('pending'), // pending, processing, completed, failed
   skillAssessment: jsonb("skill_assessment"), // Skills demonstrated and level
   learningQuality: integer("learning_quality"), // 1-5 rating
@@ -642,7 +654,7 @@ export const aiLearningAnalysis = pgTable("ai_learning_analysis", {
 // Portfolio entries combining offline and online learning
 export const portfolioEntries = pgTable("portfolio_entries", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   title: varchar("title").notNull(),
   description: text("description"),
   entryType: varchar("entry_type").notNull(), // 'offline_upload', 'online_activity', 'mixed'
@@ -703,7 +715,7 @@ export const activities = pgTable("activities", {
 
 export const activityProgress = pgTable("activity_progress", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   activityId: uuid("activity_id").references(() => activities.id),
   status: varchar("status").notNull(),
   startedAt: timestamp("started_at"),
@@ -714,7 +726,7 @@ export const activityProgress = pgTable("activity_progress", {
 
 export const childAchievements = pgTable("child_achievements", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   achievementId: uuid("achievement_id").references(() => achievements.id),
   awardedAt: timestamp("awarded_at").defaultNow(),
   metadata: jsonb("metadata")
@@ -763,7 +775,7 @@ export const assessments = pgTable("assessments", {
 
 export const assessmentAttempts = pgTable("assessment_attempts", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   assessmentId: uuid("assessment_id").references(() => assessments.id),
   responses: jsonb("responses"),
   score: decimal("score", { precision: 5, scale: 2 }),
@@ -773,7 +785,7 @@ export const assessmentAttempts = pgTable("assessment_attempts", {
 
 export const portfolios = pgTable("portfolios", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   title: varchar("title").notNull(),
   description: text("description"),
   items: jsonb("items"),
@@ -807,7 +819,7 @@ export const lessons = pgTable("lessons", {
 
 export const lessonProgress = pgTable("lesson_progress", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   lessonId: uuid("lesson_id").references(() => lessons.id),
   status: varchar("status").notNull(),
   progress: decimal("progress", { precision: 3, scale: 2 }),
@@ -818,7 +830,7 @@ export const lessonProgress = pgTable("lesson_progress", {
 
 export const learningSessions = pgTable("learning_sessions", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   startTime: timestamp("start_time").defaultNow(),
   endTime: timestamp("end_time"),
   activities: jsonb("activities"),
@@ -852,7 +864,7 @@ export const rateLimits = pgTable("rate_limits", {
 
 export const aiConversations = pgTable("ai_conversations", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   sessionId: varchar("session_id"),
   title: varchar("title"),
   type: varchar("type"), // 'chat', 'tutor', 'assessment'
@@ -875,7 +887,7 @@ export const aiMessages = pgTable("ai_messages", {
 
 export const aiInteractions = pgTable("ai_interactions", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   type: varchar("type").notNull(), // 'lesson_help', 'chat', 'assessment'
   context: jsonb("context"), // Subject, lesson, question, etc.
   prompt: text("prompt"),
@@ -892,7 +904,7 @@ export const aiInteractions = pgTable("ai_interactions", {
 
 export const learningContext = pgTable("learning_context", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   currentLesson: varchar("current_lesson"),
   currentSubject: varchar("current_subject"),
   recentActivities: jsonb("recent_activities"),
@@ -905,7 +917,7 @@ export const learningContext = pgTable("learning_context", {
 
 export const lessonSessions = pgTable("lesson_sessions", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   lessonId: uuid("lesson_id").references(() => lessons.id),
   startedAt: timestamp("started_at").defaultNow(),
   completedAt: timestamp("completed_at"),
@@ -923,7 +935,7 @@ export const lessonSessions = pgTable("lesson_sessions", {
 export const aiCostProjections = pgTable("ai_cost_projections", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: varchar("user_id").references(() => users.id),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   month: varchar("month").notNull(), // YYYY-MM format
   projectedCost: decimal("projected_cost", { precision: 10, scale: 2 }),
   actualCost: decimal("actual_cost", { precision: 10, scale: 2 }),
@@ -937,7 +949,7 @@ export const aiCostProjections = pgTable("ai_cost_projections", {
 export const parentAiReports = pgTable("parent_ai_reports", {
   id: uuid("id").defaultRandom().primaryKey(),
   parentId: varchar("parent_id").references(() => users.id),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   reportPeriod: varchar("report_period").notNull(), // weekly, monthly
   generatedAt: timestamp("generated_at").defaultNow(),
   aiInteractionsSummary: jsonb("ai_interactions_summary"),
@@ -951,7 +963,7 @@ export const parentAiReports = pgTable("parent_ai_reports", {
 
 export const aiUsageAnalytics = pgTable("ai_usage_analytics", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   userId: varchar("user_id").references(() => users.id),
   date: date("date").notNull(),
   totalInteractions: integer("total_interactions").default(0),
@@ -968,7 +980,7 @@ export const aiUsageAnalytics = pgTable("ai_usage_analytics", {
 
 export const educationalEffectiveness = pgTable("educational_effectiveness", {
   id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
+  childId: varchar("child_id").references(() => children.id),
   activityId: uuid("activity_id").references(() => activities.id),
   aiInteractionId: uuid("ai_interaction_id").references(() => aiInteractions.id),
   effectivenessScore: decimal("effectiveness_score", { precision: 3, scale: 2 }),
