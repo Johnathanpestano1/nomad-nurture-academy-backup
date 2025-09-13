@@ -1,0 +1,181 @@
+{
+  "framework": {
+    "code": "CCSS",
+    "name": "Common Core State Standards",
+    "country": "United States",
+    "url": "http://www.corestandards.org/",
+    "version": "2010",
+    "description": "The Common Core State Standards provide a consistent, clear understanding of what students are expected to learn."
+  },
+  "ageGradeMappings": [
+    { "age": 2, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": false },
+    { "age": 3, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": false },
+    { "age": 4, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": true },
+    { "age": 5, "gradeBand": "K", "yearLevel": "Kindergarten", "isTypical": true },
+    { "age": 6, "gradeBand": "1", "yearLevel": "Grade 1", "isTypical": true },
+    { "age": 7, "gradeBand": "2", "yearLevel": "Grade 2", "isTypical": true },
+    { "age": 8, "gradeBand": "3", "yearLevel": "Grade 3", "isTypical": true },
+    { "age": 9, "gradeBand": "4", "yearLevel": "Grade 4", "isTypical": true },
+    { "age": 10, "gradeBand": "5", "yearLevel": "Grade 5", "isTypical": true },
+    { "age": 11, "gradeBand": "6", "yearLevel": "Grade 6", "isTypical": true },
+    { "age": 12, "gradeBand": "7", "yearLevel": "Grade 7", "isTypical": true }
+  ],
+  "standards": [
+    {
+      "code": "CCSS.Math.K.CC.1",
+      "title": "Count to 100 by ones and by tens",
+      "description": "Count to 100 by ones and by tens",
+      "subject": "Math",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["counting", "ones", "tens", "100", "kindergarten"],
+      "parentCode": "CCSS.Math.K.CC",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.K.CC.2",
+      "title": "Count forward beginning from a given number within the known sequence",
+      "description": "Count forward beginning from a given number within the known sequence (instead of having to begin at 1)",
+      "subject": "Math",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["count forward", "given number", "sequence"],
+      "parentCode": "CCSS.Math.K.CC",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.K.CC.3",
+      "title": "Write numbers from 0 to 20",
+      "description": "Write numbers from 0 to 20. Represent a number of objects with a written numeral 0-20",
+      "subject": "Math",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["write numbers", "numerals", "0-20", "objects"],
+      "parentCode": "CCSS.Math.K.CC",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.K.OA.1",
+      "title": "Represent addition and subtraction with objects, fingers, mental images, drawings, sounds",
+      "description": "Represent addition and subtraction with objects, fingers, mental images, drawings, sounds (e.g., claps), acting out situations, verbal explanations, expressions, or equations",
+      "subject": "Math",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["addition", "subtraction", "objects", "representations", "equations"],
+      "parentCode": "CCSS.Math.K.OA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.1.NBT.1",
+      "title": "Count to 120, starting at any number less than 120",
+      "description": "Count to 120, starting at any number less than 120. In this range, read and write numerals and represent a number of objects with a written numeral",
+      "subject": "Math",
+      "gradeBand": "1",
+      "ageRange": "6-7",
+      "tags": ["counting", "120", "numerals", "place value"],
+      "parentCode": "CCSS.Math.1.NBT",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.1.OA.1",
+      "title": "Use addition and subtraction within 20 to solve word problems",
+      "description": "Use addition and subtraction within 20 to solve word problems involving situations of adding to, taking from, putting together, taking apart, and comparing",
+      "subject": "Math",
+      "gradeBand": "1",
+      "ageRange": "6-7",
+      "tags": ["word problems", "addition", "subtraction", "within 20"],
+      "parentCode": "CCSS.Math.1.OA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.2.NBT.1",
+      "title": "Understand that the three digits of a three-digit number represent amounts of hundreds, tens, and ones",
+      "description": "Understand that the three digits of a three-digit number represent amounts of hundreds, tens, and ones",
+      "subject": "Math",
+      "gradeBand": "2",
+      "ageRange": "7-8",
+      "tags": ["place value", "hundreds", "tens", "ones", "three digit"],
+      "parentCode": "CCSS.Math.2.NBT",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.Math.3.NBT.1",
+      "title": "Use place value understanding to round whole numbers to the nearest 10 or 100",
+      "description": "Use place value understanding to round whole numbers to the nearest 10 or 100",
+      "subject": "Math",
+      "gradeBand": "3",
+      "ageRange": "8-9",
+      "tags": ["place value", "rounding", "nearest 10", "nearest 100"],
+      "parentCode": "CCSS.Math.3.NBT",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RF.K.1",
+      "title": "Demonstrate understanding of the organization and basic features of print",
+      "description": "Demonstrate understanding of the organization and basic features of print",
+      "subject": "Reading",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["print concepts", "organization", "basic features"],
+      "parentCode": "CCSS.ELA-Literacy.RF.K",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RF.K.2",
+      "title": "Demonstrate understanding of spoken words, syllables, and sounds (phonemes)",
+      "description": "Demonstrate understanding of spoken words, syllables, and sounds (phonemes)",
+      "subject": "Reading",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["phonemic awareness", "syllables", "phonemes", "spoken words"],
+      "parentCode": "CCSS.ELA-Literacy.RF.K",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RF.1.1",
+      "title": "Demonstrate understanding of the organization and basic features of print",
+      "description": "Demonstrate understanding of the organization and basic features of print",
+      "subject": "Reading",
+      "gradeBand": "1",
+      "ageRange": "6-7",
+      "tags": ["print concepts", "organization", "features of print"],
+      "parentCode": "CCSS.ELA-Literacy.RF.1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.ELA-Literacy.RL.K.1",
+      "title": "With prompting and support, ask and answer questions about key details in a text",
+      "description": "With prompting and support, ask and answer questions about key details in a text",
+      "subject": "Reading",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["key details", "questions", "text comprehension"],
+      "parentCode": "CCSS.ELA-Literacy.RL.K",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "CCSS.ELA-Literacy.SL.K.1",
+      "title": "Participate in collaborative conversations with diverse partners",
+      "description": "Participate in collaborative conversations with diverse partners about kindergarten topics and texts with peers and adults in small and large groups",
+      "subject": "Reading",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["collaborative conversations", "diverse partners", "speaking", "listening"],
+      "parentCode": "CCSS.ELA-Literacy.SL.K",
+      "level": 1,
+      "isCore": true
+    }
+  ]
+}

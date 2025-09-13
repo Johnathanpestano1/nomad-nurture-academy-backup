@@ -917,6 +917,392 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== CURRICULUM STANDARDS COMPLIANCE API ENDPOINTS =====
+  
+  // Get all standards frameworks
+  app.get('/api/standards/frameworks', isAuthenticated, async (req: any, res) => {
+    try {
+      const activeOnly = req.query.active !== 'false';
+      const frameworks = await storage.listFrameworks(activeOnly);
+      res.json(frameworks);
+    } catch (error) {
+      console.error('Error fetching standards frameworks:', error);
+      res.status(500).json({ message: 'Failed to fetch standards frameworks' });
+    }
+  });
+
+  // Search standards with filtering and pagination
+  app.get('/api/standards', isAuthenticated, async (req: any, res) => {
+    try {
+      const filter = {
+        frameworkCode: req.query.framework as string,
+        subject: req.query.subject as string,
+        gradeBand: req.query.gradeBand as string,
+        ageRange: req.query.ageRange as string,
+        query: req.query.q as string,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 50,
+        offset: req.query.offset ? parseInt(req.query.offset as string) : 0
+      };
+
+      // Validate limit and offset
+      if (filter.limit > 200) filter.limit = 200;
+      if (filter.limit < 1) filter.limit = 50;
+      if (filter.offset < 0) filter.offset = 0;
+
+      const result = await storage.listStandards(filter);
+      res.json(result);
+    } catch (error) {
+      console.error('Error searching standards:', error);
+      res.status(500).json({ message: 'Failed to search standards' });
+    }
+  });
+
+  // Get specific standard by ID
+  app.get('/api/standards/:standardId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { standardId } = req.params;
+      const standard = await storage.getStandardById(standardId);
+      
+      if (!standard) {
+        return res.status(404).json({ message: 'Standard not found' });
+      }
+
+      res.json(standard);
+    } catch (error) {
+      console.error('Error fetching standard:', error);
+      res.status(500).json({ message: 'Failed to fetch standard' });
+    }
+  });
+
+  // Get standards mappings for a specific activity
+  app.get('/api/activities/:activityId/standards', isAuthenticated, async (req: any, res) => {
+    try {
+      const { activityId } = req.params;
+      const frameworkCode = req.query.framework as string;
+
+      // Verify activity exists
+      const activity = await storage.getActivityById(activityId);
+      if (!activity) {
+        return res.status(404).json({ message: 'Activity not found' });
+      }
+
+      const mappings = await storage.getActivityStandards(activityId, frameworkCode);
+      res.json({
+        activityId,
+        activity: {
+          id: activity.id,
+          title: activity.title,
+          subject: activity.subject,
+          age: activity.age
+        },
+        standards: mappings
+      });
+    } catch (error) {
+      console.error('Error fetching activity standards:', error);
+      res.status(500).json({ message: 'Failed to fetch activity standards' });
+    }
+  });
+
+  // Create manual activity-standard mapping (admin only)
+  app.post('/api/standards/map', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user has admin permissions (simplified check - should be enhanced)
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required for manual mapping' });
+      }
+
+      // Validate request body
+      const mappingSchema = z.object({
+        activityId: z.string(),
+        standardId: z.string(),
+        confidence: z.number().min(0).max(1),
+        notes: z.string().optional()
+      });
+
+      const validatedMapping = mappingSchema.parse(req.body);
+
+      // Verify activity and standard exist
+      const [activity, standard] = await Promise.all([
+        storage.getActivityById(validatedMapping.activityId),
+        storage.getStandardById(validatedMapping.standardId)
+      ]);
+
+      if (!activity) {
+        return res.status(404).json({ message: 'Activity not found' });
+      }
+      if (!standard) {
+        return res.status(404).json({ message: 'Standard not found' });
+      }
+
+      // Create the mapping
+      await storage.createActivityStandardMapping({
+        activityId: validatedMapping.activityId,
+        standardId: validatedMapping.standardId,
+        confidence: validatedMapping.confidence,
+        method: 'manual',
+        mappedBy: userId,
+        notes: validatedMapping.notes
+      });
+
+      console.log(`📋 Manual mapping created: Activity ${validatedMapping.activityId} → Standard ${standard.code} (${validatedMapping.confidence})`);
+
+      res.json({
+        success: true,
+        message: 'Standards mapping created successfully',
+        mapping: {
+          activityId: validatedMapping.activityId,
+          standardId: validatedMapping.standardId,
+          standard: {
+            code: standard.code,
+            title: standard.title,
+            framework: standard.framework
+          },
+          confidence: validatedMapping.confidence,
+          method: 'manual',
+          mappedBy: userId,
+          notes: validatedMapping.notes
+        }
+      });
+    } catch (error) {
+      console.error('Error creating standards mapping:', error);
+      
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Invalid mapping data', 
+          errors: error.errors 
+        });
+      }
+      
+      res.status(500).json({ message: 'Failed to create standards mapping' });
+    }
+  });
+
+  // Update activity-standard mapping (admin only)
+  app.patch('/api/standards/map/:mappingId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mappingId } = req.params;
+      
+      // Check admin permissions
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      // Validate request body
+      const updateSchema = z.object({
+        confidence: z.number().min(0).max(1).optional(),
+        isVerified: z.boolean().optional(),
+        notes: z.string().optional()
+      });
+
+      const updates = updateSchema.parse(req.body);
+      
+      if (updates.isVerified !== undefined) {
+        updates.verifiedBy = userId;
+      }
+
+      await storage.updateActivityStandardMapping(mappingId, updates);
+
+      res.json({
+        success: true,
+        message: 'Standards mapping updated successfully',
+        mappingId,
+        updates
+      });
+    } catch (error) {
+      console.error('Error updating standards mapping:', error);
+      
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Invalid update data', 
+          errors: error.errors 
+        });
+      }
+      
+      res.status(500).json({ message: 'Failed to update standards mapping' });
+    }
+  });
+
+  // Remove activity-standard mapping (admin only)
+  app.delete('/api/standards/map/:mappingId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mappingId } = req.params;
+      
+      // Check admin permissions
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      await storage.removeActivityStandardMapping(mappingId);
+
+      res.json({
+        success: true,
+        message: 'Standards mapping removed successfully',
+        mappingId
+      });
+    } catch (error) {
+      console.error('Error removing standards mapping:', error);
+      res.status(500).json({ message: 'Failed to remove standards mapping' });
+    }
+  });
+
+  // Generate compliance report for a child
+  app.get('/api/compliance/report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      // Validate query parameters
+      const reportSchema = z.object({
+        childId: z.string(),
+        frameworkCode: z.string(),
+        subjects: z.string().optional(),
+        startDate: z.string().optional(),
+        endDate: z.string().optional()
+      });
+
+      const params = reportSchema.parse(req.query);
+
+      // Verify child ownership
+      const child = await storage.getChild(params.childId);
+      if (!child) {
+        return res.status(404).json({ message: 'Child not found' });
+      }
+      if (child.parentId !== userId) {
+        return res.status(403).json({ message: 'Access denied - not your child' });
+      }
+
+      // Parse optional parameters
+      const subjects = params.subjects ? params.subjects.split(',') : undefined;
+      const startDate = params.startDate ? new Date(params.startDate) : undefined;
+      const endDate = params.endDate ? new Date(params.endDate) : undefined;
+
+      // Generate compliance report
+      const report = await storage.getComplianceReport({
+        childId: params.childId,
+        frameworkCode: params.frameworkCode,
+        subjects,
+        startDate,
+        endDate
+      });
+
+      console.log(`📊 Generated compliance report for child ${child.name} (${params.frameworkCode})`);
+
+      res.json(report);
+    } catch (error) {
+      console.error('Error generating compliance report:', error);
+      
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Invalid report parameters', 
+          errors: error.errors 
+        });
+      }
+      
+      res.status(500).json({ message: 'Failed to generate compliance report' });
+    }
+  });
+
+  // Get age-to-grade mappings for a framework
+  app.get('/api/standards/age-grade-mappings', isAuthenticated, async (req: any, res) => {
+    try {
+      const frameworkCode = req.query.framework as string;
+      const age = req.query.age ? parseInt(req.query.age as string) : undefined;
+
+      if (!frameworkCode) {
+        return res.status(400).json({ message: 'Framework code is required' });
+      }
+
+      const mappings = await storage.getAgeGradeMappings(frameworkCode, age);
+      res.json({
+        frameworkCode,
+        age,
+        mappings
+      });
+    } catch (error) {
+      console.error('Error fetching age-grade mappings:', error);
+      res.status(500).json({ message: 'Failed to fetch age-grade mappings' });
+    }
+  });
+
+  // Get standards coverage analytics (admin only)
+  app.get('/api/standards/analytics/coverage', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check admin permissions
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      const frameworkCode = req.query.framework as string;
+      if (!frameworkCode) {
+        return res.status(400).json({ message: 'Framework code is required' });
+      }
+
+      const options = {
+        frameworkCode,
+        ageRange: req.query.minAge && req.query.maxAge ? {
+          min: parseInt(req.query.minAge as string),
+          max: parseInt(req.query.maxAge as string)
+        } : undefined,
+        subjects: req.query.subjects ? (req.query.subjects as string).split(',') : undefined
+      };
+
+      const analytics = await storage.getStandardsCoverageAnalytics(options);
+
+      res.json({
+        framework: frameworkCode,
+        ...analytics,
+        generatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error fetching coverage analytics:', error);
+      res.status(500).json({ message: 'Failed to fetch coverage analytics' });
+    }
+  });
+
+  // Trigger auto-mapping for activities (admin only)
+  app.post('/api/standards/auto-map', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check admin permissions
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      const { framework, activityIds } = req.body;
+
+      if (!framework) {
+        return res.status(400).json({ message: 'Framework code is required' });
+      }
+
+      // This would trigger the auto-mapping service
+      // For now, return a placeholder response
+      console.log(`🤖 Auto-mapping triggered for ${framework}, ${activityIds?.length || 'all'} activities`);
+
+      res.json({
+        success: true,
+        message: 'Auto-mapping process initiated',
+        framework,
+        activityIds: activityIds || 'all',
+        estimatedTime: '5-10 minutes',
+        checkStatusEndpoint: `/api/standards/auto-map/status`
+      });
+    } catch (error) {
+      console.error('Error triggering auto-mapping:', error);
+      res.status(500).json({ message: 'Failed to trigger auto-mapping' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

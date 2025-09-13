@@ -1201,6 +1201,86 @@ export type InsertPerformanceLog = z.infer<typeof insertPerformanceLogSchema>;
 export type Recommendation = typeof recommendations.$inferSelect;
 export type InsertRecommendation = z.infer<typeof insertRecommendationSchema>;
 
+// ===== CURRICULUM STANDARDS COMPLIANCE SYSTEM =====
+
+// Standards Frameworks table - stores different curriculum frameworks (ACARA, UK-KS, CCSS, NGSS)
+export const standards_frameworks = pgTable("standards_frameworks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  code: varchar("code", { length: 20 }).notNull().unique(), // 'ACARA', 'UK-KS', 'CCSS', 'NGSS'
+  name: varchar("name", { length: 200 }).notNull(),
+  country: varchar("country", { length: 50 }).notNull(),
+  url: text("url"),
+  version: varchar("version", { length: 50 }),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  codeIdx: index("standards_frameworks_code_idx").on(table.code),
+  countryIdx: index("standards_frameworks_country_idx").on(table.country)
+}));
+
+// Standards table - stores individual standards within frameworks
+export const standards = pgTable("standards", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  frameworkId: uuid("framework_id").references(() => standards_frameworks.id, { onDelete: 'cascade' }).notNull(),
+  code: varchar("code", { length: 100 }).notNull(), // e.g., 'ACMNA001', 'CCSS.Math.1.OA.1'
+  title: varchar("title", { length: 500 }).notNull(),
+  description: text("description").notNull(),
+  subject: varchar("subject", { length: 100 }).notNull(), // Math, Reading, Science, SocialStudies, etc.
+  gradeBand: varchar("grade_band", { length: 50 }).notNull(), // '1-2', 'KS1', 'Grades 3-5', etc.
+  ageRange: varchar("age_range", { length: 20 }).notNull(), // '5-7', '8-10', etc.
+  tags: jsonb("tags").default('[]'), // Keywords for searching/matching
+  parentCode: varchar("parent_code", { length: 100 }), // For hierarchical standards
+  level: integer("level").default(1), // Depth in hierarchy
+  isCore: boolean("is_core").default(true), // Core vs supplementary standards
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  frameworkSubjectIdx: index("standards_framework_subject_idx").on(table.frameworkId, table.subject),
+  codeIdx: index("standards_code_idx").on(table.code),
+  gradeBandIdx: index("standards_grade_band_idx").on(table.gradeBand),
+  ageRangeIdx: index("standards_age_range_idx").on(table.ageRange),
+  parentCodeIdx: index("standards_parent_code_idx").on(table.parentCode)
+}));
+
+// Activity Standards mappings - links activities to curriculum standards
+export const activity_standards = pgTable("activity_standards", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  activityId: uuid("activity_id").references(() => worldschoolingActivities.id, { onDelete: 'cascade' }).notNull(),
+  standardId: uuid("standard_id").references(() => standards.id, { onDelete: 'cascade' }).notNull(),
+  confidence: decimal("confidence", { precision: 3, scale: 2 }).notNull().default('1.00'), // 0.00-1.00
+  method: varchar("method", { length: 50 }).notNull().default('manual'), // 'manual', 'auto', 'ai'
+  mappedBy: varchar("mapped_by").references(() => users.id), // User who created the mapping
+  mappedAt: timestamp("mapped_at").defaultNow(),
+  isVerified: boolean("is_verified").default(false), // Human verification of auto mappings
+  verifiedBy: varchar("verified_by").references(() => users.id),
+  verifiedAt: timestamp("verified_at"),
+  notes: text("notes"), // Optional explanation of mapping
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  activityStandardIdx: index("activity_standards_activity_standard_idx").on(table.activityId, table.standardId),
+  activityIdx: index("activity_standards_activity_idx").on(table.activityId),
+  standardIdx: index("activity_standards_standard_idx").on(table.standardId),
+  confidenceIdx: index("activity_standards_confidence_idx").on(table.confidence),
+  methodIdx: index("activity_standards_method_idx").on(table.method)
+}));
+
+// Age-to-Grade mapping for different education systems
+export const age_grade_mappings = pgTable("age_grade_mappings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  frameworkId: uuid("framework_id").references(() => standards_frameworks.id, { onDelete: 'cascade' }).notNull(),
+  age: integer("age").notNull(), // 2-12
+  gradeBand: varchar("grade_band", { length: 50 }).notNull(), // Framework-specific grade notation
+  yearLevel: varchar("year_level", { length: 20 }), // Alternative notation (Year 1, Grade K, etc.)
+  isTypical: boolean("is_typical").default(true), // Most common mapping
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  frameworkAgeIdx: index("age_grade_mappings_framework_age_idx").on(table.frameworkId, table.age),
+  ageIdx: index("age_grade_mappings_age_idx").on(table.age)
+}));
+
 // Contact form table
 export const contactMessages = pgTable("contact_messages", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -1230,6 +1310,45 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).om
 
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+
+// ===== CURRICULUM STANDARDS SCHEMAS & TYPES =====
+
+// Standards Frameworks schemas
+export const insertStandardsFrameworkSchema = createInsertSchema(standards_frameworks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Standards schemas
+export const insertStandardSchema = createInsertSchema(standards).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Activity Standards mapping schemas
+export const insertActivityStandardSchema = createInsertSchema(activity_standards).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Age Grade Mapping schemas
+export const insertAgeGradeMappingSchema = createInsertSchema(age_grade_mappings).omit({
+  id: true,
+  createdAt: true
+});
+
+// Standards system type exports
+export type StandardsFramework = typeof standards_frameworks.$inferSelect;
+export type InsertStandardsFramework = z.infer<typeof insertStandardsFrameworkSchema>;
+export type Standard = typeof standards.$inferSelect;
+export type InsertStandard = z.infer<typeof insertStandardSchema>;
+export type ActivityStandard = typeof activity_standards.$inferSelect;
+export type InsertActivityStandard = z.infer<typeof insertActivityStandardSchema>;
+export type AgeGradeMapping = typeof age_grade_mappings.$inferSelect;
+export type InsertAgeGradeMapping = z.infer<typeof insertAgeGradeMappingSchema>;
 
 // Re-export existing tables for compatibility
 export { 

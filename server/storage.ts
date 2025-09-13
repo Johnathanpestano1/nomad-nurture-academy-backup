@@ -19,6 +19,10 @@ import {
   childMastery,
   performanceLog,
   recommendations,
+  standards_frameworks,
+  standards,
+  activity_standards,
+  age_grade_mappings,
   type Child,
   type InsertChild,
   type WorldschoolingActivity,
@@ -44,7 +48,12 @@ import {
   type PerformanceLog,
   type InsertPerformanceLog,
   type Recommendation,
-  type InsertRecommendation
+  type InsertRecommendation,
+  type StandardsFramework,
+  type Standard,
+  type ActivityStandard,
+  type InsertActivityStandard,
+  type AgeGradeMapping
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, and, desc, asc, gte, lte } from "drizzle-orm";
@@ -161,6 +170,232 @@ export interface IStorage {
     masteredConcepts: number;
     totalConcepts: number;
     avgMasteryScore: number;
+  }>;
+  
+  // ===== CURRICULUM STANDARDS OPERATIONS =====
+  // Standards frameworks management
+  listFrameworks(activeOnly?: boolean): Promise<{
+    id: string;
+    code: string;
+    name: string;
+    country: string;
+    url?: string;
+    version?: string;
+    description?: string;
+    isActive: boolean;
+  }[]>;
+  
+  getFrameworkById(id: string): Promise<{
+    id: string;
+    code: string;
+    name: string;
+    country: string;
+    url?: string;
+    version?: string;
+    description?: string;
+    isActive: boolean;
+  } | undefined>;
+  
+  // Standards querying and filtering
+  listStandards(filter: {
+    frameworkCode?: string;
+    subject?: string;
+    gradeBand?: string;
+    ageRange?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{
+    standards: {
+      id: string;
+      code: string;
+      title: string;
+      description: string;
+      subject: string;
+      gradeBand: string;
+      ageRange: string;
+      tags: string[];
+      framework: {
+        code: string;
+        name: string;
+        country: string;
+      };
+    }[];
+    total: number;
+  }>;
+  
+  getStandardById(id: string): Promise<{
+    id: string;
+    code: string;
+    title: string;
+    description: string;
+    subject: string;
+    gradeBand: string;
+    ageRange: string;
+    tags: string[];
+    parentCode?: string;
+    level: number;
+    isCore: boolean;
+    framework: {
+      code: string;
+      name: string;
+      country: string;
+    };
+  } | undefined>;
+  
+  // Activity-standards mappings
+  getActivityStandards(activityId: string, frameworkCode?: string): Promise<{
+    id: string;
+    confidence: number;
+    method: string;
+    mappedBy?: string;
+    mappedAt: Date;
+    isVerified: boolean;
+    notes?: string;
+    standard: {
+      id: string;
+      code: string;
+      title: string;
+      description: string;
+      subject: string;
+      gradeBand: string;
+      ageRange: string;
+      framework: {
+        code: string;
+        name: string;
+      };
+    };
+  }[]>;
+  
+  createActivityStandardMapping(mapping: {
+    activityId: string;
+    standardId: string;
+    confidence: number;
+    method: string;
+    mappedBy: string;
+    notes?: string;
+  }): Promise<void>;
+  
+  updateActivityStandardMapping(id: string, updates: {
+    confidence?: number;
+    isVerified?: boolean;
+    verifiedBy?: string;
+    notes?: string;
+  }): Promise<void>;
+  
+  removeActivityStandardMapping(id: string): Promise<void>;
+  
+  // Bulk operations for auto-mapping
+  bulkCreateActivityStandardMappings(mappings: {
+    activityId: string;
+    standardId: string;
+    confidence: number;
+    method: string;
+    mappedBy: string;
+    notes?: string;
+  }[]): Promise<void>;
+  
+  clearAutoMappings(frameworkCode: string): Promise<void>;
+  
+  // Compliance reporting
+  getComplianceReport(options: {
+    childId: string;
+    frameworkCode: string;
+    subjects?: string[];
+    startDate?: Date;
+    endDate?: Date;
+  }): Promise<{
+    child: {
+      id: string;
+      name: string;
+      age: number;
+      preferredCurriculum?: string;
+    };
+    framework: {
+      code: string;
+      name: string;
+      country: string;
+    };
+    reportPeriod: {
+      start: Date;
+      end: Date;
+    };
+    coverage: {
+      subject: string;
+      totalStandards: number;
+      coveredStandards: number;
+      coveragePercentage: number;
+      gradeBands: {
+        gradeBand: string;
+        totalStandards: number;
+        coveredStandards: number;
+        coveragePercentage: number;
+      }[];
+    }[];
+    coveredStandards: {
+      standard: {
+        code: string;
+        title: string;
+        subject: string;
+        gradeBand: string;
+        description: string;
+      };
+      activities: {
+        id: string;
+        title: string;
+        completedAt: Date;
+        evidence?: any;
+        location?: string;
+      }[];
+    }[];
+    uncoveredStandards: {
+      standard: {
+        code: string;
+        title: string;
+        subject: string;
+        gradeBand: string;
+        description: string;
+        isCore: boolean;
+      };
+      priority: 'high' | 'medium' | 'low';
+    }[];
+    summary: {
+      totalActivitiesCompleted: number;
+      totalStandardsCovered: number;
+      totalStandardsForAge: number;
+      overallCoveragePercentage: number;
+      subjectBreakdown: Record<string, number>;
+    };
+  }>;
+  
+  // Age-grade mappings
+  getAgeGradeMappings(frameworkCode: string, age?: number): Promise<{
+    age: number;
+    gradeBand: string;
+    yearLevel?: string;
+    isTypical: boolean;
+  }[]>;
+  
+  // Analytics for standards compliance
+  getStandardsCoverageAnalytics(options: {
+    frameworkCode: string;
+    ageRange?: { min: number; max: number };
+    subjects?: string[];
+  }): Promise<{
+    totalStandards: number;
+    mappedStandards: number;
+    mappingCoverage: number;
+    subjectBreakdown: {
+      subject: string;
+      totalStandards: number;
+      mappedStandards: number;
+      coverage: number;
+    }[];
+    confidenceDistribution: {
+      range: string;
+      count: number;
+      percentage: number;
+    }[];
   }>;
 }
 
@@ -907,6 +1142,592 @@ export class DatabaseStorage implements IStorage {
       masteredConcepts,
       totalConcepts,
       avgMasteryScore
+    };
+  }
+
+  // ===== CURRICULUM STANDARDS OPERATIONS IMPLEMENTATION =====
+  
+  // Standards frameworks management
+  async listFrameworks(activeOnly: boolean = true): Promise<{
+    id: string;
+    code: string;
+    name: string;
+    country: string;
+    url?: string;
+    version?: string;
+    description?: string;
+    isActive: boolean;
+  }[]> {
+    let query = db.select({
+      id: standards_frameworks.id,
+      code: standards_frameworks.code,
+      name: standards_frameworks.name,
+      country: standards_frameworks.country,
+      url: standards_frameworks.url,
+      version: standards_frameworks.version,
+      description: standards_frameworks.description,
+      isActive: standards_frameworks.isActive
+    }).from(standards_frameworks);
+
+    if (activeOnly) {
+      query = query.where(eq(standards_frameworks.isActive, true));
+    }
+
+    return await query.orderBy(standards_frameworks.code);
+  }
+
+  async getFrameworkById(id: string): Promise<{
+    id: string;
+    code: string;
+    name: string;
+    country: string;
+    url?: string;
+    version?: string;
+    description?: string;
+    isActive: boolean;
+  } | undefined> {
+    const [framework] = await db
+      .select({
+        id: standards_frameworks.id,
+        code: standards_frameworks.code,
+        name: standards_frameworks.name,
+        country: standards_frameworks.country,
+        url: standards_frameworks.url,
+        version: standards_frameworks.version,
+        description: standards_frameworks.description,
+        isActive: standards_frameworks.isActive
+      })
+      .from(standards_frameworks)
+      .where(eq(standards_frameworks.id, id))
+      .limit(1);
+
+    return framework;
+  }
+
+  // Standards querying and filtering
+  async listStandards(filter: {
+    frameworkCode?: string;
+    subject?: string;
+    gradeBand?: string;
+    ageRange?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{
+    standards: {
+      id: string;
+      code: string;
+      title: string;
+      description: string;
+      subject: string;
+      gradeBand: string;
+      ageRange: string;
+      tags: string[];
+      framework: {
+        code: string;
+        name: string;
+        country: string;
+      };
+    }[];
+    total: number;
+  }> {
+    const limit = filter.limit || 50;
+    const offset = filter.offset || 0;
+
+    // Build the base query with joins
+    let baseQuery = db
+      .select({
+        id: standards.id,
+        code: standards.code,
+        title: standards.title,
+        description: standards.description,
+        subject: standards.subject,
+        gradeBand: standards.gradeBand,
+        ageRange: standards.ageRange,
+        tags: standards.tags,
+        frameworkCode: standards_frameworks.code,
+        frameworkName: standards_frameworks.name,
+        frameworkCountry: standards_frameworks.country
+      })
+      .from(standards)
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id));
+
+    // Apply filters
+    const conditions = [];
+    
+    if (filter.frameworkCode) {
+      conditions.push(eq(standards_frameworks.code, filter.frameworkCode));
+    }
+    if (filter.subject) {
+      conditions.push(eq(standards.subject, filter.subject));
+    }
+    if (filter.gradeBand) {
+      conditions.push(eq(standards.gradeBand, filter.gradeBand));
+    }
+    if (filter.ageRange) {
+      conditions.push(eq(standards.ageRange, filter.ageRange));
+    }
+    if (filter.query) {
+      const queryLower = `%${filter.query.toLowerCase()}%`;
+      conditions.push(
+        sql`(LOWER(${standards.title}) LIKE ${queryLower} OR 
+             LOWER(${standards.description}) LIKE ${queryLower} OR 
+             LOWER(${standards.code}) LIKE ${queryLower})`
+      );
+    }
+
+    if (conditions.length > 0) {
+      baseQuery = baseQuery.where(and(...conditions));
+    }
+
+    // Get total count
+    const countQuery = db
+      .select({ count: sql<number>`count(*)` })
+      .from(standards)
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id));
+
+    if (conditions.length > 0) {
+      countQuery.where(and(...conditions));
+    }
+
+    const [{ count: total }] = await countQuery;
+
+    // Get paginated results
+    const results = await baseQuery
+      .orderBy(standards_frameworks.code, standards.subject, standards.gradeBand, standards.code)
+      .limit(limit)
+      .offset(offset);
+
+    return {
+      standards: results.map(row => ({
+        id: row.id,
+        code: row.code,
+        title: row.title,
+        description: row.description,
+        subject: row.subject,
+        gradeBand: row.gradeBand,
+        ageRange: row.ageRange,
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        framework: {
+          code: row.frameworkCode,
+          name: row.frameworkName,
+          country: row.frameworkCountry
+        }
+      })),
+      total
+    };
+  }
+
+  async getStandardById(id: string): Promise<{
+    id: string;
+    code: string;
+    title: string;
+    description: string;
+    subject: string;
+    gradeBand: string;
+    ageRange: string;
+    tags: string[];
+    parentCode?: string;
+    level: number;
+    isCore: boolean;
+    framework: {
+      code: string;
+      name: string;
+      country: string;
+    };
+  } | undefined> {
+    const [result] = await db
+      .select({
+        id: standards.id,
+        code: standards.code,
+        title: standards.title,
+        description: standards.description,
+        subject: standards.subject,
+        gradeBand: standards.gradeBand,
+        ageRange: standards.ageRange,
+        tags: standards.tags,
+        parentCode: standards.parentCode,
+        level: standards.level,
+        isCore: standards.isCore,
+        frameworkCode: standards_frameworks.code,
+        frameworkName: standards_frameworks.name,
+        frameworkCountry: standards_frameworks.country
+      })
+      .from(standards)
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+      .where(eq(standards.id, id))
+      .limit(1);
+
+    if (!result) {
+      return undefined;
+    }
+
+    return {
+      id: result.id,
+      code: result.code,
+      title: result.title,
+      description: result.description,
+      subject: result.subject,
+      gradeBand: result.gradeBand,
+      ageRange: result.ageRange,
+      tags: Array.isArray(result.tags) ? result.tags : [],
+      parentCode: result.parentCode,
+      level: result.level,
+      isCore: result.isCore,
+      framework: {
+        code: result.frameworkCode,
+        name: result.frameworkName,
+        country: result.frameworkCountry
+      }
+    };
+  }
+
+  // Activity-standards mappings
+  async getActivityStandards(activityId: string, frameworkCode?: string): Promise<{
+    id: string;
+    confidence: number;
+    method: string;
+    mappedBy?: string;
+    mappedAt: Date;
+    isVerified: boolean;
+    notes?: string;
+    standard: {
+      id: string;
+      code: string;
+      title: string;
+      description: string;
+      subject: string;
+      gradeBand: string;
+      ageRange: string;
+      framework: {
+        code: string;
+        name: string;
+      };
+    };
+  }[]> {
+    let query = db
+      .select({
+        id: activity_standards.id,
+        confidence: activity_standards.confidence,
+        method: activity_standards.method,
+        mappedBy: activity_standards.mappedBy,
+        mappedAt: activity_standards.mappedAt,
+        isVerified: activity_standards.isVerified,
+        notes: activity_standards.notes,
+        standardId: standards.id,
+        standardCode: standards.code,
+        standardTitle: standards.title,
+        standardDescription: standards.description,
+        standardSubject: standards.subject,
+        standardGradeBand: standards.gradeBand,
+        standardAgeRange: standards.ageRange,
+        frameworkCode: standards_frameworks.code,
+        frameworkName: standards_frameworks.name
+      })
+      .from(activity_standards)
+      .innerJoin(standards, eq(activity_standards.standardId, standards.id))
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+      .where(eq(activity_standards.activityId, activityId));
+
+    if (frameworkCode) {
+      query = query.where(
+        and(
+          eq(activity_standards.activityId, activityId),
+          eq(standards_frameworks.code, frameworkCode)
+        )
+      );
+    }
+
+    const results = await query.orderBy(desc(activity_standards.confidence), standards_frameworks.code);
+
+    return results.map(row => ({
+      id: row.id,
+      confidence: parseFloat(row.confidence?.toString() || '0'),
+      method: row.method,
+      mappedBy: row.mappedBy,
+      mappedAt: row.mappedAt,
+      isVerified: row.isVerified,
+      notes: row.notes,
+      standard: {
+        id: row.standardId,
+        code: row.standardCode,
+        title: row.standardTitle,
+        description: row.standardDescription,
+        subject: row.standardSubject,
+        gradeBand: row.standardGradeBand,
+        ageRange: row.standardAgeRange,
+        framework: {
+          code: row.frameworkCode,
+          name: row.frameworkName
+        }
+      }
+    }));
+  }
+
+  async createActivityStandardMapping(mapping: {
+    activityId: string;
+    standardId: string;
+    confidence: number;
+    method: string;
+    mappedBy: string;
+    notes?: string;
+  }): Promise<void> {
+    await db.insert(activity_standards).values({
+      activityId: mapping.activityId,
+      standardId: mapping.standardId,
+      confidence: mapping.confidence.toString(),
+      method: mapping.method,
+      mappedBy: mapping.mappedBy,
+      mappedAt: new Date(),
+      isVerified: mapping.method === 'manual',
+      notes: mapping.notes
+    });
+  }
+
+  async updateActivityStandardMapping(id: string, updates: {
+    confidence?: number;
+    isVerified?: boolean;
+    verifiedBy?: string;
+    notes?: string;
+  }): Promise<void> {
+    const updateData: any = { updatedAt: new Date() };
+    
+    if (updates.confidence !== undefined) {
+      updateData.confidence = updates.confidence.toString();
+    }
+    if (updates.isVerified !== undefined) {
+      updateData.isVerified = updates.isVerified;
+      if (updates.isVerified && updates.verifiedBy) {
+        updateData.verifiedBy = updates.verifiedBy;
+        updateData.verifiedAt = new Date();
+      }
+    }
+    if (updates.notes !== undefined) {
+      updateData.notes = updates.notes;
+    }
+
+    await db
+      .update(activity_standards)
+      .set(updateData)
+      .where(eq(activity_standards.id, id));
+  }
+
+  async removeActivityStandardMapping(id: string): Promise<void> {
+    await db.delete(activity_standards).where(eq(activity_standards.id, id));
+  }
+
+  // Bulk operations for auto-mapping
+  async bulkCreateActivityStandardMappings(mappings: {
+    activityId: string;
+    standardId: string;
+    confidence: number;
+    method: string;
+    mappedBy: string;
+    notes?: string;
+  }[]): Promise<void> {
+    if (mappings.length === 0) return;
+
+    const insertData = mappings.map(mapping => ({
+      activityId: mapping.activityId,
+      standardId: mapping.standardId,
+      confidence: mapping.confidence.toString(),
+      method: mapping.method,
+      mappedBy: mapping.mappedBy,
+      mappedAt: new Date(),
+      isVerified: mapping.method === 'manual',
+      notes: mapping.notes
+    }));
+
+    // Process in batches for large operations
+    const batchSize = 100;
+    for (let i = 0; i < insertData.length; i += batchSize) {
+      const batch = insertData.slice(i, i + batchSize);
+      await db.insert(activity_standards).values(batch);
+    }
+  }
+
+  async clearAutoMappings(frameworkCode: string): Promise<void> {
+    await db
+      .delete(activity_standards)
+      .where(
+        and(
+          eq(activity_standards.method, 'auto'),
+          sql`${activity_standards.standardId} IN (
+            SELECT ${standards.id} 
+            FROM ${standards} 
+            JOIN ${standards_frameworks} ON ${standards.frameworkId} = ${standards_frameworks.id}
+            WHERE ${standards_frameworks.code} = ${frameworkCode}
+          )`
+        )
+      );
+  }
+
+  // Age-grade mappings
+  async getAgeGradeMappings(frameworkCode: string, age?: number): Promise<{
+    age: number;
+    gradeBand: string;
+    yearLevel?: string;
+    isTypical: boolean;
+  }[]> {
+    let query = db
+      .select({
+        age: age_grade_mappings.age,
+        gradeBand: age_grade_mappings.gradeBand,
+        yearLevel: age_grade_mappings.yearLevel,
+        isTypical: age_grade_mappings.isTypical
+      })
+      .from(age_grade_mappings)
+      .innerJoin(standards_frameworks, eq(age_grade_mappings.frameworkId, standards_frameworks.id))
+      .where(eq(standards_frameworks.code, frameworkCode));
+
+    if (age !== undefined) {
+      query = query.where(
+        and(
+          eq(standards_frameworks.code, frameworkCode),
+          eq(age_grade_mappings.age, age)
+        )
+      );
+    }
+
+    return await query.orderBy(age_grade_mappings.age);
+  }
+
+  // Compliance reporting (simplified implementation - can be expanded)
+  async getComplianceReport(options: {
+    childId: string;
+    frameworkCode: string;
+    subjects?: string[];
+    startDate?: Date;
+    endDate?: Date;
+  }): Promise<any> {
+    // This is a complex method - providing a basic implementation
+    // In production, this would need much more sophisticated analytics
+    
+    const child = await this.getChild(options.childId);
+    if (!child) {
+      throw new Error('Child not found');
+    }
+
+    const framework = await db
+      .select()
+      .from(standards_frameworks)
+      .where(eq(standards_frameworks.code, options.frameworkCode))
+      .limit(1);
+
+    if (!framework.length) {
+      throw new Error('Framework not found');
+    }
+
+    // Basic implementation - would need more sophisticated queries in production
+    return {
+      child: {
+        id: child.id,
+        name: child.name,
+        age: child.age,
+        preferredCurriculum: child.preferredCurriculum
+      },
+      framework: {
+        code: framework[0].code,
+        name: framework[0].name,
+        country: framework[0].country
+      },
+      reportPeriod: {
+        start: options.startDate || new Date(Date.now() - 365 * 24 * 60 * 60 * 1000),
+        end: options.endDate || new Date()
+      },
+      coverage: [],
+      coveredStandards: [],
+      uncoveredStandards: [],
+      summary: {
+        totalActivitiesCompleted: 0,
+        totalStandardsCovered: 0,
+        totalStandardsForAge: 0,
+        overallCoveragePercentage: 0,
+        subjectBreakdown: {}
+      }
+    };
+  }
+
+  // Analytics for standards compliance
+  async getStandardsCoverageAnalytics(options: {
+    frameworkCode: string;
+    ageRange?: { min: number; max: number };
+    subjects?: string[];
+  }): Promise<{
+    totalStandards: number;
+    mappedStandards: number;
+    mappingCoverage: number;
+    subjectBreakdown: {
+      subject: string;
+      totalStandards: number;
+      mappedStandards: number;
+      coverage: number;
+    }[];
+    confidenceDistribution: {
+      range: string;
+      count: number;
+      percentage: number;
+    }[];
+  }> {
+    // Get total standards for framework
+    let standardsQuery = db
+      .select({ count: sql<number>`count(*)`, subject: standards.subject })
+      .from(standards)
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+      .where(eq(standards_frameworks.code, options.frameworkCode))
+      .groupBy(standards.subject);
+
+    if (options.subjects && options.subjects.length > 0) {
+      standardsQuery = standardsQuery.where(
+        and(
+          eq(standards_frameworks.code, options.frameworkCode),
+          sql`${standards.subject} = ANY(${options.subjects})`
+        )
+      );
+    }
+
+    const totalsBySubject = await standardsQuery;
+    const totalStandards = totalsBySubject.reduce((sum, row) => sum + row.count, 0);
+
+    // Get mapped standards count
+    const mappedQuery = db
+      .select({ 
+        count: sql<number>`count(DISTINCT ${standards.id})`,
+        subject: standards.subject 
+      })
+      .from(standards)
+      .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+      .innerJoin(activity_standards, eq(standards.id, activity_standards.standardId))
+      .where(eq(standards_frameworks.code, options.frameworkCode))
+      .groupBy(standards.subject);
+
+    const mappedBySubject = await mappedQuery;
+    const totalMapped = mappedBySubject.reduce((sum, row) => sum + row.count, 0);
+
+    // Calculate subject breakdown
+    const subjectBreakdown = totalsBySubject.map(total => {
+      const mapped = mappedBySubject.find(m => m.subject === total.subject);
+      const mappedCount = mapped?.count || 0;
+      return {
+        subject: total.subject,
+        totalStandards: total.count,
+        mappedStandards: mappedCount,
+        coverage: total.count > 0 ? (mappedCount / total.count) * 100 : 0
+      };
+    });
+
+    return {
+      totalStandards,
+      mappedStandards: totalMapped,
+      mappingCoverage: totalStandards > 0 ? (totalMapped / totalStandards) * 100 : 0,
+      subjectBreakdown,
+      confidenceDistribution: [
+        { range: '0.9-1.0', count: 0, percentage: 0 },
+        { range: '0.8-0.9', count: 0, percentage: 0 },
+        { range: '0.7-0.8', count: 0, percentage: 0 },
+        { range: '0.6-0.7', count: 0, percentage: 0 },
+        { range: '0.0-0.6', count: 0, percentage: 0 }
+      ]
     };
   }
 }

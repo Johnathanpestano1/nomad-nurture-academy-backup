@@ -1,0 +1,193 @@
+{
+  "framework": {
+    "code": "ACARA",
+    "name": "Australian Curriculum (ACARA)",
+    "country": "Australia",
+    "url": "https://www.australiancurriculum.edu.au/",
+    "version": "9.0",
+    "description": "The Australian Curriculum sets out what all young Australians should learn as they progress through schooling."
+  },
+  "ageGradeMappings": [
+    { "age": 2, "gradeBand": "Pre-Foundation", "yearLevel": "Pre-F", "isTypical": false },
+    { "age": 3, "gradeBand": "Pre-Foundation", "yearLevel": "Pre-F", "isTypical": false },
+    { "age": 4, "gradeBand": "Pre-Foundation", "yearLevel": "Pre-F", "isTypical": true },
+    { "age": 5, "gradeBand": "Foundation", "yearLevel": "F", "isTypical": true },
+    { "age": 6, "gradeBand": "Year 1", "yearLevel": "1", "isTypical": true },
+    { "age": 7, "gradeBand": "Year 2", "yearLevel": "2", "isTypical": true },
+    { "age": 8, "gradeBand": "Year 3", "yearLevel": "3", "isTypical": true },
+    { "age": 9, "gradeBand": "Year 4", "yearLevel": "4", "isTypical": true },
+    { "age": 10, "gradeBand": "Year 5", "yearLevel": "5", "isTypical": true },
+    { "age": 11, "gradeBand": "Year 6", "yearLevel": "6", "isTypical": true },
+    { "age": 12, "gradeBand": "Year 7", "yearLevel": "7", "isTypical": true }
+  ],
+  "standards": [
+    {
+      "code": "ACMNA001",
+      "title": "Establish understanding of the language and processes of counting by naming numbers in sequences",
+      "description": "Establish understanding of the language and processes of counting by naming numbers in sequences, initially to and from 20, moving from any starting point",
+      "subject": "Math",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["counting", "numbers", "sequences", "foundation numeracy"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA002",
+      "title": "Connect number names, numerals and quantities",
+      "description": "Connect number names, numerals and quantities, including zero, initially up to 10 and then beyond",
+      "subject": "Math",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["numerals", "quantities", "number recognition", "zero"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA003",
+      "title": "Subitise small collections of objects",
+      "description": "Subitise small collections of objects",
+      "subject": "Math",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["subitising", "collections", "visual recognition", "small numbers"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA013",
+      "title": "Develop confidence with number sequences to and from 100 by ones from any starting point",
+      "description": "Develop confidence with number sequences to and from 100 by ones from any starting point. Skip count by twos, fives and tens starting from zero",
+      "subject": "Math",
+      "gradeBand": "Year 1",
+      "ageRange": "6-7",
+      "tags": ["number sequences", "skip counting", "multiples", "hundred"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA014",
+      "title": "Recognise, model, read, write and order numbers to at least 100",
+      "description": "Recognise, model, read, write and order numbers to at least 100. Locate these numbers on a number line",
+      "subject": "Math",
+      "gradeBand": "Year 1",
+      "ageRange": "6-7",
+      "tags": ["number recognition", "ordering", "number line", "place value"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA015",
+      "title": "Count collections to 100 by partitioning numbers using place value",
+      "description": "Count collections to 100 by partitioning numbers using place value",
+      "subject": "Math",
+      "gradeBand": "Year 1",
+      "ageRange": "6-7",
+      "tags": ["counting", "partitioning", "place value", "collections"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA030",
+      "title": "Investigate number sequences, initially those increasing and decreasing by twos, threes, fives and tens from any starting point",
+      "description": "Investigate number sequences, initially those increasing and decreasing by twos, threes, fives and tens from any starting point, then moving to other sequences",
+      "subject": "Math",
+      "gradeBand": "Year 2",
+      "ageRange": "7-8",
+      "tags": ["number sequences", "patterns", "skip counting", "increase decrease"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACMNA055",
+      "title": "Recall multiplication facts of two, three, five and ten and related division facts",
+      "description": "Recall multiplication facts of two, three, five and ten and related division facts",
+      "subject": "Math",
+      "gradeBand": "Year 3",
+      "ageRange": "8-9",
+      "tags": ["multiplication", "division", "facts", "recall", "times tables"],
+      "parentCode": "ACMNA",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACELY1432",
+      "title": "Listen to and respond orally to texts and to the communication of others in informal and structured classroom situations",
+      "description": "Listen to and respond orally to texts and to the communication of others in informal and structured classroom situations using interaction skills, including listening, while others speak",
+      "subject": "Reading",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["listening", "oral communication", "interaction", "classroom skills"],
+      "parentCode": "ACELY",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACELY1433",
+      "title": "Use interaction skills including turn-taking, recognising the contributions of others",
+      "description": "Use interaction skills including turn-taking, recognising the contributions of others, speaking clearly and using appropriate volume and pace",
+      "subject": "Reading",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["interaction skills", "turn-taking", "speaking", "volume", "pace"],
+      "parentCode": "ACELY",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACSSU004",
+      "title": "Living things have basic needs, including food and water",
+      "description": "Living things have basic needs, including food and water",
+      "subject": "Science",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["living things", "basic needs", "food", "water", "biology"],
+      "parentCode": "ACSSU",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACSSU005",
+      "title": "The way objects move depends on a variety of factors, including their size and shape",
+      "description": "The way objects move depends on a variety of factors, including their size and shape",
+      "subject": "Science",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["movement", "objects", "size", "shape", "physics", "forces"],
+      "parentCode": "ACSSU",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACHASSK015",
+      "title": "How the present, past and future are signified by terms indicating time",
+      "description": "How the present, past and future are signified by terms indicating time, as well as how the duration and sequence of events can be determined",
+      "subject": "SocialStudies",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["time", "past", "present", "future", "sequence", "duration"],
+      "parentCode": "ACHASSK",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "ACHASSK016",
+      "title": "Personal and family histories",
+      "description": "Personal and family histories revealed through stories and other sources",
+      "subject": "SocialStudies",
+      "gradeBand": "Foundation",
+      "ageRange": "5-6",
+      "tags": ["family history", "personal history", "stories", "sources"],
+      "parentCode": "ACHASSK",
+      "level": 1,
+      "isCore": true
+    }
+  ]
+}

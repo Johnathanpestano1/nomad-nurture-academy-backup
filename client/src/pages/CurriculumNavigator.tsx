@@ -7,6 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   BookOpen, 
   Brain, 
@@ -28,9 +30,13 @@ import {
   Lightbulb,
   MessageCircle,
   Mic,
-  BookCheck
+  BookCheck,
+  Filter,
+  Shield,
+  GraduationCap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { StandardsChip } from "@/components/ui/standards-chip";
 
 interface Child {
   id: string;
@@ -84,12 +90,38 @@ interface EnhancedChatSession {
   };
 }
 
+interface Framework {
+  id: string;
+  code: string;
+  name: string;
+  country: string;
+}
+
+interface ActivityStandard {
+  id: string;
+  confidence: number;
+  method: string;
+  standard: {
+    id: string;
+    code: string;
+    title: string;
+    subject: string;
+    gradeBand: string;
+    framework: {
+      code: string;
+      name: string;
+    };
+  };
+}
+
 export default function CurriculumNavigator() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [selectedAgeBand, setSelectedAgeBand] = useState<string>("");
   const [selectedSubject, setSelectedSubject] = useState<string>("");
+  const [selectedFramework, setSelectedFramework] = useState<string>("");
+  const [showStandardsFilter, setShowStandardsFilter] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [chatMessage, setChatMessage] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
@@ -98,6 +130,12 @@ export default function CurriculumNavigator() {
   // Fetch children
   const { data: children = [], isLoading: childrenLoading } = useQuery<Child[]>({
     queryKey: ["/api/children"],
+  });
+
+  // Fetch standards frameworks
+  const { data: frameworks = [] } = useQuery<Framework[]>({
+    queryKey: ["/api/standards/frameworks"],
+    enabled: showStandardsFilter
   });
 
   // Fetch curriculum structure for selected age band

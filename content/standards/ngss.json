@@ -1,0 +1,181 @@
+{
+  "framework": {
+    "code": "NGSS",
+    "name": "Next Generation Science Standards",
+    "country": "United States",
+    "url": "https://www.nextgenscience.org/",
+    "version": "2013",
+    "description": "The Next Generation Science Standards (NGSS) are K–12 science content standards."
+  },
+  "ageGradeMappings": [
+    { "age": 2, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": false },
+    { "age": 3, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": false },
+    { "age": 4, "gradeBand": "Pre-K", "yearLevel": "Pre-K", "isTypical": true },
+    { "age": 5, "gradeBand": "K", "yearLevel": "Kindergarten", "isTypical": true },
+    { "age": 6, "gradeBand": "1", "yearLevel": "Grade 1", "isTypical": true },
+    { "age": 7, "gradeBand": "2", "yearLevel": "Grade 2", "isTypical": true },
+    { "age": 8, "gradeBand": "3", "yearLevel": "Grade 3", "isTypical": true },
+    { "age": 9, "gradeBand": "4", "yearLevel": "Grade 4", "isTypical": true },
+    { "age": 10, "gradeBand": "5", "yearLevel": "Grade 5", "isTypical": true },
+    { "age": 11, "gradeBand": "6", "yearLevel": "Grade 6", "isTypical": true },
+    { "age": 12, "gradeBand": "7", "yearLevel": "Grade 7", "isTypical": true }
+  ],
+  "standards": [
+    {
+      "code": "K-LS1-1",
+      "title": "Use observations to describe patterns of what plants and animals need to survive",
+      "description": "Use observations to describe patterns of what plants and animals (including humans) need to survive",
+      "subject": "Science",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["life science", "plants", "animals", "survival", "observations", "patterns"],
+      "parentCode": "K-LS1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "K-PS2-1",
+      "title": "Plan and conduct an investigation to compare the effects of different strengths or different directions of pushes and pulls",
+      "description": "Plan and conduct an investigation to compare the effects of different strengths or different directions of pushes and pulls on the motion of an object",
+      "subject": "Science",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["physical science", "forces", "pushes", "pulls", "motion", "investigation"],
+      "parentCode": "K-PS2",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "K-PS3-1",
+      "title": "Make observations to determine the effect of sunlight on Earth's surface",
+      "description": "Make observations to determine the effect of sunlight on Earth's surface",
+      "subject": "Science",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["physical science", "energy", "sunlight", "Earth's surface", "observations"],
+      "parentCode": "K-PS3",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "K-ESS2-1",
+      "title": "Use and share observations of local weather conditions to describe patterns over time",
+      "description": "Use and share observations of local weather conditions to describe patterns over time",
+      "subject": "Science",
+      "gradeBand": "K",
+      "ageRange": "5-6",
+      "tags": ["earth science", "weather", "patterns", "observations", "time"],
+      "parentCode": "K-ESS2",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "1-LS1-1",
+      "title": "Use materials to design a solution to a human problem by mimicking how plants and/or animals use their external parts",
+      "description": "Use materials to design a solution to a human problem by mimicking how plants and/or animals use their external parts to help them survive, grow, and meet their needs",
+      "subject": "Science",
+      "gradeBand": "1",
+      "ageRange": "6-7",
+      "tags": ["life science", "design", "biomimicry", "external parts", "survival"],
+      "parentCode": "1-LS1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "1-PS4-1",
+      "title": "Plan and conduct investigations to provide evidence that vibrating materials can make sound",
+      "description": "Plan and conduct investigations to provide evidence that vibrating materials can make sound and that sound can make materials vibrate",
+      "subject": "Science",
+      "gradeBand": "1",
+      "ageRange": "6-7",
+      "tags": ["physical science", "sound", "vibrations", "investigations", "evidence"],
+      "parentCode": "1-PS4",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "2-LS4-1",
+      "title": "Make observations of plants and animals to compare the diversity of life in different habitats",
+      "description": "Make observations of plants and animals to compare the diversity of life in different habitats",
+      "subject": "Science",
+      "gradeBand": "2",
+      "ageRange": "7-8",
+      "tags": ["life science", "diversity", "habitats", "observations", "plants", "animals"],
+      "parentCode": "2-LS4",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "2-PS1-1",
+      "title": "Plan and conduct an investigation to describe and classify different kinds of materials",
+      "description": "Plan and conduct an investigation to describe and classify different kinds of materials by their observable properties",
+      "subject": "Science",
+      "gradeBand": "2",
+      "ageRange": "7-8",
+      "tags": ["physical science", "materials", "properties", "classification", "investigation"],
+      "parentCode": "2-PS1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "3-LS1-1",
+      "title": "Develop models to describe that organisms have unique and diverse life cycles",
+      "description": "Develop models to describe that organisms have unique and diverse life cycles but all have in common birth, growth, reproduction, and death",
+      "subject": "Science",
+      "gradeBand": "3",
+      "ageRange": "8-9",
+      "tags": ["life science", "life cycles", "organisms", "models", "birth", "growth", "reproduction", "death"],
+      "parentCode": "3-LS1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "3-PS2-1",
+      "title": "Plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces",
+      "description": "Plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces on the motion of an object",
+      "subject": "Science",
+      "gradeBand": "3",
+      "ageRange": "8-9",
+      "tags": ["physical science", "forces", "balanced", "unbalanced", "motion", "investigation"],
+      "parentCode": "3-PS2",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "4-LS1-1",
+      "title": "Construct an argument that plants and animals have internal and external structures",
+      "description": "Construct an argument that plants and animals have internal and external structures that function to support survival, growth, behavior, and reproduction",
+      "subject": "Science",
+      "gradeBand": "4",
+      "ageRange": "9-10",
+      "tags": ["life science", "structures", "internal", "external", "survival", "growth", "behavior", "reproduction"],
+      "parentCode": "4-LS1",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "5-LS2-1",
+      "title": "Develop a model to describe the movement of matter among plants, animals, decomposers, and the environment",
+      "description": "Develop a model to describe the movement of matter among plants, animals, decomposers, and the environment",
+      "subject": "Science",
+      "gradeBand": "5",
+      "ageRange": "10-11",
+      "tags": ["life science", "ecosystems", "matter", "food chains", "decomposers", "environment"],
+      "parentCode": "5-LS2",
+      "level": 1,
+      "isCore": true
+    },
+    {
+      "code": "5-ESS1-1",
+      "title": "Develop a model of the sun, Earth, and moon system to describe cyclic patterns",
+      "description": "Develop a model of the sun, Earth, and moon system to describe the cyclic patterns of lunar phases, eclipses of the sun and moon, and seasons",
+      "subject": "Science",
+      "gradeBand": "5",
+      "ageRange": "10-11",
+      "tags": ["earth science", "solar system", "sun", "Earth", "moon", "lunar phases", "eclipses", "seasons"],
+      "parentCode": "5-ESS1",
+      "level": 1,
+      "isCore": true
+    }
+  ]
+}
