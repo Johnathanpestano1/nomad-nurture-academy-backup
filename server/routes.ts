@@ -10,6 +10,8 @@ import consentRoutes from "./routes/consent";
 import { voiceRoutes } from "./routes/voice";
 import verificationEvidenceRoutes from "./routes/verification-evidence";
 import OpenAI from "openai";
+import { masteryComputationService, type PerformanceEvidence } from "./services/mastery-computation";
+import { adaptiveRecommendationEngine } from "./services/adaptive-recommendation-engine";
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 
 // Initialize OpenAI client
@@ -755,6 +757,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error importing curriculum:', error);
       res.status(500).json({ error: 'Failed to import curriculum', details: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // ===== MASTERY ENGINE API ENDPOINTS =====
+  
+  // Get comprehensive mastery state for a child
+  app.get('/api/mastery/:childId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Verify child belongs to authenticated user
+      const child = await storage.getChild(childId);
+      if (!child || child.parentId !== userId) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Get comprehensive mastery state using the storage interface
+      const masteryState = await storage.getMasteryState(childId);
+      const masteryInsights = await storage.getMasteryInsights(childId);
+      
+      res.json({
+        childId,
+        masteryState,
+        insights: masteryInsights,
+        lastUpdated: new Date()
+      });
+    } catch (error) {
+      console.error('Error fetching child mastery state:', error);
+      res.status(500).json({ message: 'Failed to fetch mastery state' });
+    }
+  });
+
+  // Get personalized learning recommendations for a child
+  app.get('/api/mastery/:childId/recommendations', isAuthenticated, async (req: any, res) => {
+    try {
+      const { childId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Verify child belongs to authenticated user
+      const child = await storage.getChild(childId);
+      if (!child || child.parentId !== userId) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Generate fresh recommendations using the adaptive recommendation engine
+      const recommendations = await adaptiveRecommendationEngine.generateRecommendations(childId);
+      
+      res.json({
+        childId,
+        ...recommendations,
+        cacheInfo: {
+          generatedAt: recommendations.metadata.generatedAt,
+          expiresAt: new Date(Date.now() + 4 * 60 * 60 * 1000) // 4 hours
+        }
+      });
+    } catch (error) {
+      console.error('Error generating recommendations:', error);
+      res.status(500).json({ message: 'Failed to generate recommendations' });
+    }
+  });
+
+  // Log performance telemetry from activity completion
+  app.post('/api/mastery/telemetry', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Validate telemetry data
+      const telemetrySchema = z.object({
+        childId: z.string(),
+        activityId: z.string(),
+        conceptIds: z.array(z.string()).optional().default([]),
+        timeSpent: z.number().min(0), // seconds
+        errorRate: z.number().min(0).max(1), // 0.0-1.0
+        hintsUsed: z.number().min(0).default(0),
+        retryCount: z.number().min(0).default(0),
+        engagementLevel: z.enum(['low', 'medium', 'high']).default('medium'),
+        completionQuality: z.number().min(0).max(1), // 0.0-1.0
+        emotionalState: z.enum(['happy', 'frustrated', 'focused', 'confused']).optional(),
+        mode: z.enum(['digital', 'screen-free']).default('digital'),
+        adaptedDifficulty: z.number().min(1).max(5).default(3), // 1-5
+        parentRating: z.number().min(1).max(5).optional() // 1-5
+      });
+      
+      const telemetryData = telemetrySchema.parse(req.body);
+      
+      // Verify child belongs to authenticated user
+      const child = await storage.getChild(telemetryData.childId);
+      if (!child || child.parentId !== userId) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Create performance evidence object
+      const evidence: PerformanceEvidence = {
+        childId: telemetryData.childId,
+        activityId: telemetryData.activityId,
+        conceptIds: telemetryData.conceptIds,
+        timeSpent: telemetryData.timeSpent,
+        errorRate: telemetryData.errorRate,
+        hintsUsed: telemetryData.hintsUsed,
+        retryCount: telemetryData.retryCount,
+        engagementLevel: telemetryData.engagementLevel,
+        completionQuality: telemetryData.completionQuality,
+        emotionalState: telemetryData.emotionalState,
+        mode: telemetryData.mode,
+        adaptedDifficulty: telemetryData.adaptedDifficulty,
+        parentRating: telemetryData.parentRating
+      };
+      
+      // Process the evidence through the mastery computation service
+      const masteryUpdates = await masteryComputationService.processActivityEvidence(evidence);
+      
+      // Log the performance data
+      await storage.logPerformance({
+        childId: evidence.childId,
+        activityId: evidence.activityId,
+        conceptIds: evidence.conceptIds,
+        startedAt: new Date(Date.now() - evidence.timeSpent * 1000),
+        completedAt: new Date(),
+        timeSpent: evidence.timeSpent,
+        errorRate: evidence.errorRate,
+        hintsUsed: evidence.hintsUsed,
+        retryCount: evidence.retryCount,
+        engagementLevel: evidence.engagementLevel,
+        mode: evidence.mode,
+        adaptedDifficulty: evidence.adaptedDifficulty,
+        completionQuality: evidence.completionQuality,
+        emotionalState: evidence.emotionalState,
+        parentRating: evidence.parentRating
+      });
+      
+      console.log(`🎯 Processed telemetry for child ${evidence.childId}, activity ${evidence.activityId}: ${masteryUpdates.length} concept updates`);
+      
+      res.json({
+        success: true,
+        message: 'Performance telemetry processed successfully',
+        masteryUpdates: masteryUpdates.map(update => ({
+          conceptId: update.conceptId,
+          scoreChange: +(update.newScore - update.oldScore).toFixed(3),
+          newScore: +update.newScore.toFixed(3),
+          stabilityChange: +update.stabilityChange.toFixed(3),
+          dueAt: update.dueAt
+        })),
+        processedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error processing mastery telemetry:', error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          message: 'Invalid telemetry data', 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ message: 'Failed to process telemetry' });
+      }
     }
   });
 

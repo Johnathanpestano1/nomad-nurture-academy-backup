@@ -14,6 +14,11 @@ import {
   daily_activities,
   child_progress,
   child_statistics,
+  concepts,
+  activityConcepts,
+  childMastery,
+  performanceLog,
+  recommendations,
   type Child,
   type InsertChild,
   type WorldschoolingActivity,
@@ -29,10 +34,20 @@ import {
   type InsertDailyActivity,
   type ChildProgress,
   type InsertChildProgress,
-  type Subject
+  type Subject,
+  type Concept,
+  type InsertConcept,
+  type ActivityConcept,
+  type InsertActivityConcept,
+  type ChildMastery,
+  type InsertChildMastery,
+  type PerformanceLog,
+  type InsertPerformanceLog,
+  type Recommendation,
+  type InsertRecommendation
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, sql, and, desc, asc } from "drizzle-orm";
+import { eq, sql, and, desc, asc, gte, lte } from "drizzle-orm";
 
 // User types (inferred from schema)
 type User = typeof users.$inferSelect;
@@ -101,6 +116,52 @@ export interface IStorage {
     weekCount: number;
     activityCount: number;
   }[]>;
+  
+  // ===== MASTERY ENGINE OPERATIONS =====
+  // Concept management
+  getConcepts(subject?: string, age?: number): Promise<Concept[]>;
+  getConceptById(id: string): Promise<Concept | undefined>;
+  createConcept(concept: InsertConcept): Promise<Concept>;
+  
+  // Activity-concept mappings
+  getActivityConceptMappings(activityId: string): Promise<ActivityConcept[]>;
+  createActivityConceptMapping(mapping: InsertActivityConcept): Promise<ActivityConcept>;
+  
+  // Child mastery tracking
+  getChildMastery(childId: string, conceptId?: string): Promise<ChildMastery[]>;
+  updateChildMastery(childId: string, conceptId: string, updates: Partial<ChildMastery>): Promise<ChildMastery>;
+  initializeChildMastery(childId: string, conceptId: string): Promise<ChildMastery>;
+  
+  // Performance logging
+  logPerformance(performanceData: InsertPerformanceLog): Promise<PerformanceLog>;
+  getPerformanceHistory(childId: string, limit?: number): Promise<PerformanceLog[]>;
+  
+  // Recommendations
+  getRecommendations(childId: string, active?: boolean): Promise<Recommendation[]>;
+  createRecommendation(recommendation: InsertRecommendation): Promise<Recommendation>;
+  updateRecommendation(id: string, updates: Partial<Recommendation>): Promise<Recommendation>;
+  deactivateRecommendations(childId: string): Promise<void>;
+  
+  // Mastery analytics
+  getMasteryState(childId: string): Promise<{
+    conceptId: string;
+    conceptName: string;
+    subject: string;
+    currentScore: number;
+    stability: number;
+    masteryLevel: 'learning' | 'practicing' | 'mastered' | 'overdue';
+    lastPracticedAt: Date | null;
+    dueAt: Date | null;
+  }[]>;
+  
+  getMasteryInsights(childId: string): Promise<{
+    strongSubjects: string[];
+    weakSubjects: string[];
+    overdueConcepts: number;
+    masteredConcepts: number;
+    totalConcepts: number;
+    avgMasteryScore: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -569,6 +630,284 @@ export class DatabaseStorage implements IStorage {
     }));
 
     return electivesWithCounts;
+  }
+
+  // ===== MASTERY ENGINE IMPLEMENTATIONS =====
+  
+  // Concept management
+  async getConcepts(subject?: string, age?: number): Promise<Concept[]> {
+    let query = db.select().from(concepts);
+    
+    if (subject && age) {
+      query = query.where(and(
+        eq(concepts.subject, subject),
+        lte(concepts.ageMin, age),
+        gte(concepts.ageMax, age)
+      ));
+    } else if (subject) {
+      query = query.where(eq(concepts.subject, subject));
+    } else if (age) {
+      query = query.where(and(
+        lte(concepts.ageMin, age),
+        gte(concepts.ageMax, age)
+      ));
+    }
+    
+    return await query.orderBy(asc(concepts.subject), asc(concepts.difficultyBand));
+  }
+
+  async getConceptById(id: string): Promise<Concept | undefined> {
+    const [concept] = await db.select().from(concepts).where(eq(concepts.id, id));
+    return concept;
+  }
+
+  async createConcept(concept: InsertConcept): Promise<Concept> {
+    const [newConcept] = await db.insert(concepts).values(concept).returning();
+    return newConcept;
+  }
+
+  // Activity-concept mappings
+  async getActivityConceptMappings(activityId: string): Promise<ActivityConcept[]> {
+    return await db
+      .select()
+      .from(activityConcepts)
+      .where(eq(activityConcepts.activityId, activityId))
+      .orderBy(desc(activityConcepts.weight));
+  }
+
+  async createActivityConceptMapping(mapping: InsertActivityConcept): Promise<ActivityConcept> {
+    const [newMapping] = await db.insert(activityConcepts).values(mapping).returning();
+    return newMapping;
+  }
+
+  // Child mastery tracking
+  async getChildMastery(childId: string, conceptId?: string): Promise<ChildMastery[]> {
+    let query = db.select().from(childMastery).where(eq(childMastery.childId, childId));
+    
+    if (conceptId) {
+      query = query.where(and(
+        eq(childMastery.childId, childId),
+        eq(childMastery.conceptId, conceptId)
+      ));
+    }
+    
+    return await query.orderBy(desc(childMastery.updatedAt));
+  }
+
+  async updateChildMastery(childId: string, conceptId: string, updates: Partial<ChildMastery>): Promise<ChildMastery> {
+    const [updated] = await db
+      .update(childMastery)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(
+        eq(childMastery.childId, childId),
+        eq(childMastery.conceptId, conceptId)
+      ))
+      .returning();
+    
+    if (!updated) {
+      throw new Error(`No mastery record found for child ${childId}, concept ${conceptId}`);
+    }
+    
+    return updated;
+  }
+
+  async initializeChildMastery(childId: string, conceptId: string): Promise<ChildMastery> {
+    const initialMastery: InsertChildMastery = {
+      childId,
+      conceptId,
+      score: 0.1, // BKT initial probability
+      stability: 0.1,
+      streak: 0,
+      totalExposures: 0,
+      correctExposures: 0,
+      averageTimeSpent: 0,
+      lastDifficulty: 1,
+      forgettingRate: 0.3,
+      optimalInterval: 1
+    };
+    
+    const [newMastery] = await db.insert(childMastery).values(initialMastery).returning();
+    return newMastery;
+  }
+
+  // Performance logging
+  async logPerformance(performanceData: InsertPerformanceLog): Promise<PerformanceLog> {
+    const [logged] = await db.insert(performanceLog).values(performanceData).returning();
+    return logged;
+  }
+
+  async getPerformanceHistory(childId: string, limit: number = 100): Promise<PerformanceLog[]> {
+    return await db
+      .select()
+      .from(performanceLog)
+      .where(eq(performanceLog.childId, childId))
+      .orderBy(desc(performanceLog.completedAt))
+      .limit(limit);
+  }
+
+  // Recommendations
+  async getRecommendations(childId: string, active: boolean = true): Promise<Recommendation[]> {
+    let query = db.select().from(recommendations).where(eq(recommendations.childId, childId));
+    
+    if (active) {
+      query = query.where(and(
+        eq(recommendations.childId, childId),
+        eq(recommendations.isActive, true),
+        sql`${recommendations.expiresAt} > NOW()`
+      ));
+    }
+    
+    return await query.orderBy(desc(recommendations.priority), desc(recommendations.generatedAt));
+  }
+
+  async createRecommendation(recommendation: InsertRecommendation): Promise<Recommendation> {
+    const [newRecommendation] = await db.insert(recommendations).values(recommendation).returning();
+    return newRecommendation;
+  }
+
+  async updateRecommendation(id: string, updates: Partial<Recommendation>): Promise<Recommendation> {
+    const [updated] = await db
+      .update(recommendations)
+      .set(updates)
+      .where(eq(recommendations.id, id))
+      .returning();
+    
+    if (!updated) {
+      throw new Error(`No recommendation found with id ${id}`);
+    }
+    
+    return updated;
+  }
+
+  async deactivateRecommendations(childId: string): Promise<void> {
+    await db
+      .update(recommendations)
+      .set({ isActive: false })
+      .where(eq(recommendations.childId, childId));
+  }
+
+  // Mastery analytics
+  async getMasteryState(childId: string): Promise<{
+    conceptId: string;
+    conceptName: string;
+    subject: string;
+    currentScore: number;
+    stability: number;
+    masteryLevel: 'learning' | 'practicing' | 'mastered' | 'overdue';
+    lastPracticedAt: Date | null;
+    dueAt: Date | null;
+  }[]> {
+    const masteryData = await db
+      .select({
+        conceptId: childMastery.conceptId,
+        conceptName: concepts.name,
+        subject: concepts.subject,
+        score: childMastery.score,
+        stability: childMastery.stability,
+        lastPracticedAt: childMastery.lastPracticedAt,
+        dueAt: childMastery.dueAt
+      })
+      .from(childMastery)
+      .innerJoin(concepts, eq(childMastery.conceptId, concepts.id))
+      .where(eq(childMastery.childId, childId));
+    
+    const now = new Date();
+    
+    return masteryData.map(mastery => {
+      const score = parseFloat(mastery.score.toString());
+      const stability = parseFloat(mastery.stability.toString());
+      
+      // Apply simple forgetting curve (simplified for storage layer)
+      const daysSince = mastery.lastPracticedAt 
+        ? (Date.now() - mastery.lastPracticedAt.getTime()) / (1000 * 60 * 60 * 24)
+        : 0;
+      const currentScore = Math.max(0.05, score * Math.exp(-0.3 * daysSince));
+      
+      // Determine mastery level
+      let masteryLevel: 'learning' | 'practicing' | 'mastered' | 'overdue';
+      if (mastery.dueAt && mastery.dueAt < now) {
+        masteryLevel = 'overdue';
+      } else if (currentScore >= 0.85 && stability >= 0.7) {
+        masteryLevel = 'mastered';
+      } else if (currentScore >= 0.6) {
+        masteryLevel = 'practicing';
+      } else {
+        masteryLevel = 'learning';
+      }
+      
+      return {
+        conceptId: mastery.conceptId,
+        conceptName: mastery.conceptName,
+        subject: mastery.subject,
+        currentScore: currentScore,
+        stability: stability,
+        masteryLevel: masteryLevel,
+        lastPracticedAt: mastery.lastPracticedAt,
+        dueAt: mastery.dueAt
+      };
+    });
+  }
+
+  async getMasteryInsights(childId: string): Promise<{
+    strongSubjects: string[];
+    weakSubjects: string[];
+    overdueConcepts: number;
+    masteredConcepts: number;
+    totalConcepts: number;
+    avgMasteryScore: number;
+  }> {
+    const masteryState = await this.getMasteryState(childId);
+    
+    if (masteryState.length === 0) {
+      return {
+        strongSubjects: [],
+        weakSubjects: [],
+        overdueConcepts: 0,
+        masteredConcepts: 0,
+        totalConcepts: 0,
+        avgMasteryScore: 0
+      };
+    }
+    
+    // Group by subject
+    const subjectMastery = new Map<string, number[]>();
+    for (const concept of masteryState) {
+      if (!subjectMastery.has(concept.subject)) {
+        subjectMastery.set(concept.subject, []);
+      }
+      subjectMastery.get(concept.subject)!.push(concept.currentScore);
+    }
+    
+    // Calculate subject averages
+    const subjectAverages = Array.from(subjectMastery.entries()).map(([subject, scores]) => ({
+      subject,
+      avgScore: scores.reduce((a, b) => a + b, 0) / scores.length
+    }));
+    
+    // Sort by score
+    subjectAverages.sort((a, b) => b.avgScore - a.avgScore);
+    
+    const strongSubjects = subjectAverages
+      .filter(s => s.avgScore >= 0.75)
+      .map(s => s.subject);
+    
+    const weakSubjects = subjectAverages
+      .filter(s => s.avgScore < 0.5)
+      .map(s => s.subject);
+    
+    const overdueConcepts = masteryState.filter(c => c.masteryLevel === 'overdue').length;
+    const masteredConcepts = masteryState.filter(c => c.masteryLevel === 'mastered').length;
+    const totalConcepts = masteryState.length;
+    const avgMasteryScore = masteryState.reduce((sum, c) => sum + c.currentScore, 0) / totalConcepts;
+    
+    return {
+      strongSubjects,
+      weakSubjects,
+      overdueConcepts,
+      masteredConcepts,
+      totalConcepts,
+      avgMasteryScore
+    };
   }
 }
 

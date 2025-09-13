@@ -384,6 +384,94 @@ export const aiUsage = pgTable("ai_usage", {
   metadata: jsonb("metadata") // Additional context
 });
 
+// ===== MASTERY ENGINE TABLES =====
+// Core learning concepts across all subjects and ages
+export const concepts = pgTable("concepts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  subject: varchar("subject", { length: 50 }).notNull(), // Math, Reading, Science, etc.
+  name: varchar("name", { length: 200 }).notNull(),
+  description: text("description"),
+  ageMin: integer("age_min").notNull(), // Minimum age for this concept
+  ageMax: integer("age_max").notNull(), // Maximum age for this concept
+  prerequisites: jsonb("prerequisites").default([]), // Array of concept IDs that must be mastered first
+  difficultyBand: integer("difficulty_band").notNull(), // 1-5 overall difficulty level
+  isCore: boolean("is_core").default(true), // Core vs elective concept
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Maps activities to the concepts they teach/practice with weights
+export const activityConcepts = pgTable("activity_concepts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  activityId: uuid("activity_id").references(() => daily_activities.id, { onDelete: 'cascade' }),
+  conceptId: uuid("concept_id").references(() => concepts.id, { onDelete: 'cascade' }),
+  weight: decimal("weight", { precision: 3, scale: 2 }).notNull(), // 0.0-1.0 how much this activity practices this concept
+  baseDifficulty: integer("base_difficulty").notNull(), // 1-5 difficulty of this concept in this activity
+  isPrimary: boolean("is_primary").default(false), // Is this the main concept for this activity?
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Tracks individual child mastery for each concept using BKT/EMA hybrid
+export const childMastery = pgTable("child_mastery", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  conceptId: uuid("concept_id").references(() => concepts.id, { onDelete: 'cascade' }),
+  score: decimal("score", { precision: 5, scale: 4 }).notNull().default('0.0000'), // 0.0-1.0 mastery probability
+  stability: decimal("stability", { precision: 5, scale: 4 }).notNull().default('0.0000'), // 0.0-1.0 confidence in score
+  lastPracticedAt: timestamp("last_practiced_at"),
+  dueAt: timestamp("due_at"), // When this concept should be reviewed (spaced repetition)
+  streak: integer("streak").default(0), // Current correct streak
+  totalExposures: integer("total_exposures").default(0), // Total times practiced
+  correctExposures: integer("correct_exposures").default(0), // Total correct attempts
+  averageTimeSpent: integer("average_time_spent").default(0), // Average time in seconds
+  lastDifficulty: integer("last_difficulty").default(1), // Last difficulty level attempted
+  forgettingRate: decimal("forgetting_rate", { precision: 5, scale: 4 }).default('0.3000'), // Individual forgetting curve rate
+  optimalInterval: integer("optimal_interval").default(1), // Days until next review (SM-2 like)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Detailed performance log for each activity completion
+export const performanceLog = pgTable("performance_log", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  activityId: uuid("activity_id").references(() => daily_activities.id, { onDelete: 'cascade' }),
+  conceptIds: jsonb("concept_ids").notNull(), // Array of concept IDs practiced in this session
+  startedAt: timestamp("started_at").notNull(),
+  completedAt: timestamp("completed_at"),
+  timeSpent: integer("time_spent"), // Total time in seconds
+  errorRate: decimal("error_rate", { precision: 3, scale: 2 }).default('0.00'), // 0.0-1.0 percentage of errors
+  hintsUsed: integer("hints_used").default(0),
+  retryCount: integer("retry_count").default(0),
+  engagementLevel: varchar("engagement_level", { length: 20 }).default('medium'), // low, medium, high
+  mode: varchar("mode", { length: 20 }).default('digital'), // digital, screen-free
+  adaptedDifficulty: integer("adapted_difficulty"), // 1-5 the difficulty level used
+  completionQuality: decimal("completion_quality", { precision: 3, scale: 2 }).default('1.00'), // 0.0-1.0 quality score
+  emotionalState: varchar("emotional_state", { length: 20 }), // happy, frustrated, focused, etc.
+  parentRating: integer("parent_rating"), // 1-5 parent assessment
+  aiAnalysisId: uuid("ai_analysis_id"), // Link to AI assessment if available
+  metadata: jsonb("metadata").default('{}'), // Additional contextual data
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Personalized learning recommendations for each child
+export const recommendations = pgTable("recommendations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  childId: uuid("child_id").references(() => children.id, { onDelete: 'cascade' }),
+  recommendationType: varchar("recommendation_type", { length: 30 }).notNull(), // 'next_activity', 'review', 'challenge', 'remediation'
+  items: jsonb("items").notNull(), // Array of {activityId?, weekId?, conceptId?, reason, priority, expiresAt}
+  reasoning: text("reasoning"), // Human-readable explanation
+  algorithmVersion: varchar("algorithm_version", { length: 20 }).default('v1.0'),
+  priority: integer("priority").default(5), // 1-10 priority score
+  isActive: boolean("is_active").default(true),
+  generatedAt: timestamp("generated_at").defaultNow(),
+  expiresAt: timestamp("expires_at"),
+  lastShownAt: timestamp("last_shown_at"),
+  clickCount: integer("click_count").default(0),
+  metadata: jsonb("metadata").default('{}'),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 // Sessions table for auth
 export const sessions = pgTable(
   "sessions",
@@ -694,16 +782,6 @@ export const portfolios = pgTable("portfolios", {
   updatedAt: timestamp("updated_at").defaultNow()
 });
 
-export const recommendations = pgTable("recommendations", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  childId: uuid("child_id").references(() => children.id),
-  type: varchar("type").notNull(), // 'activity', 'assessment', 'module'
-  itemId: uuid("item_id"),
-  reason: text("reason"),
-  priority: integer("priority").default(1),
-  isViewed: boolean("is_viewed").default(false),
-  createdAt: timestamp("created_at").defaultNow()
-});
 
 export const standardsMaps = pgTable("standards_maps", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -1047,6 +1125,30 @@ export const insertLearningUploadSchema = createInsertSchema(learningUploads);
 export const insertAiLearningAnalysisSchema = createInsertSchema(aiLearningAnalysis);
 export const insertPortfolioEntrySchema = createInsertSchema(portfolioEntries);
 
+// Mastery Engine insert schemas
+export const insertConceptSchema = createInsertSchema(concepts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+export const insertActivityConceptSchema = createInsertSchema(activityConcepts).omit({
+  id: true,
+  createdAt: true
+});
+export const insertChildMasterySchema = createInsertSchema(childMastery).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+export const insertPerformanceLogSchema = createInsertSchema(performanceLog).omit({
+  id: true,
+  createdAt: true
+});
+export const insertRecommendationSchema = createInsertSchema(recommendations).omit({
+  id: true,
+  createdAt: true
+});
+
 // Curriculum system insert schemas
 export const insertCurriculumWeekSchema = createInsertSchema(curriculum_weeks).omit({
   id: true,
@@ -1074,6 +1176,18 @@ export type DailyActivity = typeof daily_activities.$inferSelect;
 export type InsertDailyActivity = z.infer<typeof insertDailyActivitySchema>;
 export type ChildProgress = typeof child_progress.$inferSelect;
 export type InsertChildProgress = z.infer<typeof insertChildProgressSchema>;
+
+// Mastery Engine type exports
+export type Concept = typeof concepts.$inferSelect;
+export type InsertConcept = z.infer<typeof insertConceptSchema>;
+export type ActivityConcept = typeof activityConcepts.$inferSelect;
+export type InsertActivityConcept = z.infer<typeof insertActivityConceptSchema>;
+export type ChildMastery = typeof childMastery.$inferSelect;
+export type InsertChildMastery = z.infer<typeof insertChildMasterySchema>;
+export type PerformanceLog = typeof performanceLog.$inferSelect;
+export type InsertPerformanceLog = z.infer<typeof insertPerformanceLogSchema>;
+export type Recommendation = typeof recommendations.$inferSelect;
+export type InsertRecommendation = z.infer<typeof insertRecommendationSchema>;
 
 // Contact form table
 export const contactMessages = pgTable("contact_messages", {
