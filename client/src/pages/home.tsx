@@ -12,6 +12,7 @@ import AchievementPassport from "@/components/child/achievement-passport";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SEOMeta, createSoftwareApplicationSchema, createOrganizationSchema } from "@/components/SEOMeta";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Calendar,
@@ -19,7 +20,9 @@ import {
   Users,
   Settings,
   Plane,
-  UserPlus
+  UserPlus,
+  Globe,
+  Brain
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -209,6 +212,11 @@ export default function Home() {
     // setLocation('/travel/local-opportunities');
   };
 
+  const structuredData = {
+    ...createSoftwareApplicationSchema("Dashboard"),
+    ...createOrganizationSchema()
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -219,28 +227,55 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEOMeta
+        title="Worldschooling Dashboard | Track Your Family's Learning Journey | Nomad Nurture Academy"
+        description="Access your personalized worldschooling dashboard. Track progress, manage activities, and connect with traveling families. AI-powered nomad education at your fingertips."
+        keywords="worldschooling dashboard, nomad education tracking, travel learning progress, worldschooling app, AI tutoring, family learning management"
+        ogTitle="Your Worldschooling Learning Dashboard - Nomad Nurture Academy"
+        ogDescription="Manage your family's worldschooling journey with AI-powered learning tracking, progress reports, and global community connections."
+        structuredData={structuredData}
+      />
       <div>
         <Header activeView={activeView} onViewChange={setActiveView} />
 
-        {/* Welcome Section */}
-        <section className="py-8 bg-gradient-to-r from-purple-600 to-purple-700 text-white relative">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Welcome Section - Worldschooling Dashboard */}
+        <section className="py-8 bg-gradient-to-r from-primary-purple to-primary-blue text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"></div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
               <div>
-                <h1 className="font-bold text-3xl lg:text-4xl mb-2" data-testid="text-welcome">
-                  Welcome back, {activeView === 'child' ? 'Lyla' : 'Demo'}! 
+                <h1 className="font-nunito font-bold text-3xl lg:text-4xl mb-2" data-testid="text-welcome">
+                  Welcome back to your worldschooling journey, {activeView === 'child' ? 'Lyla' : 'Demo'}! 
                 </h1>
-                <p className="text-lg opacity-90" data-testid="text-welcome-subtitle">
+                <p className="text-lg lg:text-xl opacity-95 mb-2" data-testid="text-welcome-subtitle">
                   {activeView === 'parent' 
-                    ? "Track your family's learning journey and connect with other worldschoolers"
-                    : "Ready for another amazing learning adventure?"
+                    ? "Track your family's AI-powered nomad education progress and connect with traveling families worldwide"
+                    : "Ready for another culturally-immersive learning adventure with your AI tutor?"
                   }
                 </p>
+                <div className="flex items-center space-x-4 text-sm opacity-90">
+                  <div className="flex items-center space-x-1">
+                    <Brain className="w-4 h-4" />
+                    <span>AI-Powered Learning</span>
+                  </div>
+                  <div className="flex items-center space-x-1">
+                    <Globe className="w-4 h-4" />
+                    <span>Cultural Immersion</span>
+                  </div>
+                  <div className="hidden sm:flex items-center space-x-1">
+                    <Users className="w-4 h-4" />
+                    <span>Global Community</span>
+                  </div>
+                </div>
               </div>
-              <div className="mt-4 md:mt-0">
-                <Badge className="bg-white/20 text-white hover:bg-white/30" data-testid="badge-current-location">
+              <div className="mt-4 md:mt-0 flex flex-col items-end space-y-2">
+                <Badge className="bg-white/20 text-white hover:bg-white/30 text-sm px-3 py-1" data-testid="badge-current-location">
                   <MapPin className="w-4 h-4 mr-2" />
                   Bangkok, Thailand
+                </Badge>
+                <Badge className="bg-sunshine-yellow/20 text-sunshine-yellow border border-sunshine-yellow/30 text-xs px-2 py-1" data-testid="badge-worldschooling-status">
+                  <Globe className="w-3 h-3 mr-1" />
+                  Active Worldschooler
                 </Badge>
               </div>
             </div>
