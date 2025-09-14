@@ -103,6 +103,27 @@ interface FreemiumContextType {
 
 export const FreemiumContext = createContext<FreemiumContextType | undefined>(undefined);
 
+// CRITICAL SECURITY FIX: Mapping function to standardize tier names
+// Maps database tier names to consistent freemium tier names
+const mapDatabaseTierToStandardTier = (dbTier: string | null | undefined): 'free' | 'premium' | 'family' => {
+  switch (dbTier) {
+    case 'explorer':
+      return 'free';
+    case 'global_citizen':
+    case 'global-citizen':
+      return 'premium';
+    case 'family':
+      return 'family';
+    case 'free':
+      return 'free';
+    case 'premium':
+      return 'premium';
+    default:
+      console.warn(`Unknown subscription tier: ${dbTier}, defaulting to 'free'`);
+      return 'free'; // Default to free tier for safety
+  }
+};
+
 export const useFreemium = () => {
   const context = useContext(FreemiumContext);
   if (!context) {
@@ -159,7 +180,9 @@ export const useFreemiumData = () => {
     },
   });
 
-  const currentTier = (subscription as SubscriptionInfo)?.tier || 'free';
+  // SECURITY FIX: Map database tier to standard tier name to prevent authorization bypass
+  const dbTier = (subscription as SubscriptionInfo)?.tier;
+  const currentTier = mapDatabaseTierToStandardTier(dbTier);
   const limits = FREEMIUM_LIMITS[currentTier];
   const isLoading = subscriptionLoading || usageLoading;
 

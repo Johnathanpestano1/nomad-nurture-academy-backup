@@ -351,17 +351,22 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     form.setValue('electives', newElectives);
   };
 
-  const handleSubscriptionUpgrade = async (childId: string, tierName: 'explorer' | 'global-citizen') => {
+  const handleSubscriptionUpgrade = async (childId: string, tierName: 'free' | 'premium' | 'family') => {
     try {
+      // SECURITY FIX: Map standardized tier names to database planId for backward compatibility
+      const legacyPlanId = tierName === 'free' ? 'explorer' : 
+                          tierName === 'premium' ? 'global-citizen' : 
+                          'family';
+      
       // Update subscription tier for the child
       await apiRequest('PATCH', `/api/children/${childId}/subscription`, {
-        tierName,
-        billingPeriod: tierName === 'global-citizen' ? 'monthly' : 'monthly'
+        tierName: legacyPlanId, // Use legacy name for API compatibility
+        billingPeriod: tierName === 'premium' || tierName === 'family' ? 'monthly' : 'monthly'
       });
 
       toast({
         title: '✓ Success',
-        description: `Profile created successfully! ${tierName === 'global-citizen' ? 'Subscription upgraded!' : 'Starting with free Explorer plan.'}`,
+        description: `Profile created successfully! ${tierName === 'premium' || tierName === 'family' ? 'Subscription upgraded!' : 'Starting with free plan.'}`,
       });
       
       onSuccess();

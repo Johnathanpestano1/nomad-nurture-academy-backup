@@ -36,7 +36,7 @@ import {
 
 interface VoiceAnalyticsDashboardProps {
   childId: string;
-  tier: 'explorer' | 'global_citizen';
+  tier: 'free' | 'premium' | 'family';
 }
 
 interface VoiceInsights {
@@ -69,13 +69,13 @@ export default function VoiceAnalyticsDashboard({ childId, tier }: VoiceAnalytic
   // Fetch voice insights
   const { data: insights, isLoading: insightsLoading } = useQuery({
     queryKey: [`/api/voice/insights/${childId}`, { tier }],
-    enabled: tier === 'global_citizen'
+    enabled: tier === 'premium' || tier === 'family'
   });
 
   // Fetch voice interaction history
   const { data: historyData, isLoading: historyLoading } = useQuery({
     queryKey: [`/api/voice/history/${childId}`, { tier, limit: 100 }],
-    enabled: tier === 'explorer' || tier === 'global_citizen'
+    enabled: tier === 'free' || tier === 'premium' || tier === 'family'
   });
 
   const voiceUsageData = [
@@ -150,7 +150,7 @@ export default function VoiceAnalyticsDashboard({ childId, tier }: VoiceAnalytic
         <div className="flex items-center gap-3">
           <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
             <Star className="w-3 h-3 mr-1" />
-            {tier === 'explorer' ? 'Explorer' : 'Global Citizen'}
+            {tier === 'free' ? 'Free Plan' : tier === 'premium' ? 'Premium Plan' : 'Family Plan'}
           </Badge>
           <Button variant="outline" onClick={exportData} data-testid="export-data-button">
             <Download className="w-4 h-4 mr-2" />
@@ -160,7 +160,7 @@ export default function VoiceAnalyticsDashboard({ childId, tier }: VoiceAnalytic
       </div>
 
       {/* Global Citizen Exclusive Insights */}
-      {tier === 'global_citizen' && insights && (
+      {(tier === 'premium' || tier === 'family') && insights && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-4">
@@ -271,7 +271,7 @@ export default function VoiceAnalyticsDashboard({ childId, tier }: VoiceAnalytic
           </div>
 
           {/* Global Citizen Recommendations */}
-          {tier === 'global_citizen' && insights?.recommendations && (
+          {(tier === 'premium' || tier === 'family') && insights?.recommendations && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">

@@ -24,7 +24,7 @@ interface VoiceInteractionWidgetProps {
   onTranscript?: (text: string) => void;
   onSpeechStart?: () => void;
   onSpeechEnd?: () => void;
-  tier?: 'free' | 'explorer' | 'global_citizen';
+  tier?: 'free' | 'premium' | 'family';
   childId?: string;
   expectedWords?: string[];
   context?: string;
@@ -495,7 +495,7 @@ export default function VoiceInteractionWidget({
           </div>
 
           {/* Voice Settings (Premium Features) */}
-          {(tier === 'explorer' || tier === 'global_citizen') && (
+          {(tier === 'free' || tier === 'premium' || tier === 'family') && (
             <div className="space-y-4 bg-white p-4 rounded-lg border">
               <h3 className="font-semibold text-sm text-gray-700">Voice Settings</h3>
               
@@ -559,7 +559,7 @@ export default function VoiceInteractionWidget({
               </div>
 
               {/* Global Citizen Exclusive Features */}
-              {tier === 'global_citizen' && (
+              {(tier === 'premium' || tier === 'family') && (
                 <div className="border-t pt-4 mt-4">
                   <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white mb-2">
                     <Star className="w-3 h-3 mr-1" />

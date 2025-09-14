@@ -32,7 +32,7 @@ interface BillingOption {
 }
 
 export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectionDialogProps) {
-  const [selectedPlan, setSelectedPlan] = useState<'explorer' | 'global-citizen' | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<'free' | 'premium' | 'family' | null>(null);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [, setLocation] = useLocation();
 
@@ -79,7 +79,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
 
   const plans = [
     {
-      id: 'explorer',
+      id: 'free',
       name: 'Explorer',
       price: 'FREE',
       period: 'Forever',
@@ -101,7 +101,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
       ]
     },
     {
-      id: 'global-citizen',
+      id: 'premium',
       name: 'Global Citizen',
       price: `$${selectedBilling.pricePerMonth.toFixed(2)}`,
       period: 'per month • 1 child',
@@ -124,9 +124,9 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
   ];
 
   const handlePlanSelection = (planId: string) => {
-    setSelectedPlan(planId as 'explorer' | 'global-citizen');
+    setSelectedPlan(planId as 'free' | 'premium' | 'family');
     
-    if (planId === 'explorer') {
+    if (planId === 'free') {
       // Just close the dialog for free tier
       setTimeout(() => {
         onClose();
@@ -143,7 +143,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
 
   const handleSkip = () => {
     // Default to free tier if they skip
-    handlePlanSelection('explorer');
+    handlePlanSelection('free');
   };
 
   return (
@@ -157,7 +157,7 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
         </DialogHeader>
 
         {/* Billing Cycle Selector - Only show when Global Citizen is selected or being hovered */}
-        {(selectedPlan === 'global-citizen' || !selectedPlan) && (
+        {(selectedPlan === 'premium' || !selectedPlan) && (
           <div className="bg-muted/50 p-4 rounded-lg">
             <div className="flex items-center gap-2 mb-3">
               <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -234,20 +234,20 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                 
                 <CardHeader className="text-center pb-4">
                   <div className={`mx-auto p-3 rounded-full bg-gradient-to-br ${
-                    plan.id === 'explorer' ? 'from-green-100 to-green-200' :
+                    plan.id === 'free' ? 'from-green-100 to-green-200' :
                     'from-blue-100 to-indigo-200'
                   }`}>
                     <Icon className="w-8 h-8" />
                   </div>
                   <CardTitle className="text-xl mt-4">{plan.name}</CardTitle>
                   <CardDescription className="text-sm">
-                    {plan.id === 'explorer' ? 'Perfect for getting started' : 'Complete worldschooling solution'}
+                    {plan.id === 'free' ? 'Perfect for getting started' : 'Complete worldschooling solution'}
                   </CardDescription>
                   <div className="mt-3">
-                    <span className={`${plan.id === 'explorer' ? 'text-2xl' : 'text-3xl'} font-bold`}>
+                    <span className={`${plan.id === 'free' ? 'text-2xl' : 'text-3xl'} font-bold`}>
                       {plan.price}
                     </span>
-                    {plan.id === 'explorer' ? (
+                    {plan.id === 'free' ? (
                       <div className="text-muted-foreground text-sm mt-1">{plan.period}</div>
                     ) : (
                       <>
@@ -272,13 +272,13 @@ export function PlanSelectionDialog({ isOpen, onClose, childName }: PlanSelectio
                   
                   <Button 
                     className="w-full mt-6" 
-                    variant={plan.id === 'explorer' ? 'outline' : 'default'}
+                    variant={plan.id === 'free' ? 'outline' : 'default'}
                     onClick={(e) => {
                       e.stopPropagation();
                       handlePlanSelection(plan.id);
                     }}
                   >
-                    {plan.id === 'explorer' ? 'Get Started Free' : `Go Premium - ${selectedBilling.label}`}
+                    {plan.id === 'free' ? 'Get Started Free' : `Go Premium - ${selectedBilling.label}`}
                   </Button>
                 </CardContent>
               </Card>

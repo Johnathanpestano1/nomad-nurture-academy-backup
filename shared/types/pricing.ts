@@ -1,6 +1,6 @@
 // Pricing configuration for Nomad Nurture Academy
 export interface PricingPlan {
-  id: 'explorer' | 'global_citizen';
+  id: 'free' | 'premium' | 'family';
   name: string;
   description: string;
   features: string[];
@@ -8,11 +8,13 @@ export interface PricingPlan {
   isFreeTier: boolean;
   stripeProductId?: string;
   stripePriceId?: string;
+  // Legacy database mapping - for backward compatibility
+  legacyDbId?: string;
 }
 
 export const PRICING_PLANS: PricingPlan[] = [
   {
-    id: 'explorer',
+    id: 'free',
     name: 'Explorer',
     description: 'Start exploring—always free',
     features: [
@@ -23,10 +25,11 @@ export const PRICING_PLANS: PricingPlan[] = [
       'Email support'
     ],
     monthlyPrice: 0,
-    isFreeTier: true
+    isFreeTier: true,
+    legacyDbId: 'explorer' // For database compatibility
   },
   {
-    id: 'global_citizen',
+    id: 'premium',
     name: 'Global Citizen',
     description: 'Everything you need for worldschooling',
     features: [
@@ -43,7 +46,26 @@ export const PRICING_PLANS: PricingPlan[] = [
     monthlyPrice: 3750, // $37.50 in cents
     isFreeTier: false,
     stripeProductId: 'prod_global_citizen',
-    stripePriceId: 'price_global_citizen_monthly'
+    stripePriceId: 'price_global_citizen_monthly',
+    legacyDbId: 'global_citizen' // For database compatibility
+  },
+  {
+    id: 'family',
+    name: 'Family Plan',
+    description: 'Enterprise solution for larger families',
+    features: [
+      'Everything in Global Citizen',
+      'Unlimited children',
+      'Advanced parental controls',
+      'Custom curriculum planning',
+      'Priority support',
+      'Dedicated account manager'
+    ],
+    monthlyPrice: 9900, // $99.00 in cents
+    isFreeTier: false,
+    stripeProductId: 'prod_family_plan',
+    stripePriceId: 'price_family_monthly',
+    legacyDbId: 'family' // For database compatibility
   }
 ];
 

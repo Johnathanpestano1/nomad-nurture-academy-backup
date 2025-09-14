@@ -12,7 +12,7 @@ interface SubscriptionUpgradePromptProps {
   childId: string;
   isOpen: boolean;
   onClose: () => void;
-  onUpgrade: (childId: string, tierName: 'explorer' | 'global-citizen') => Promise<void>;
+  onUpgrade: (childId: string, tierName: 'free' | 'premium' | 'family') => Promise<void>;
 }
 
 export function SubscriptionUpgradePrompt({ 
@@ -25,13 +25,13 @@ export function SubscriptionUpgradePrompt({
   const [isUpgrading, setIsUpgrading] = useState(false);
   const { toast } = useToast();
 
-  const handleUpgrade = async (tierName: 'explorer' | 'global-citizen') => {
+  const handleUpgrade = async (tierName: 'free' | 'premium' | 'family') => {
     setIsUpgrading(true);
     try {
       await onUpgrade(childId, tierName);
       toast({
         title: '✓ Success',
-        description: `${childName} has been ${tierName === 'explorer' ? 'set to Explorer tier' : 'upgraded to Global Citizen tier'}!`,
+        description: `${childName} has been ${tierName === 'free' ? 'set to Free tier' : tierName === 'premium' ? 'upgraded to Premium tier' : 'upgraded to Family tier'}!`,
       });
       onClose();
     } catch (error) {

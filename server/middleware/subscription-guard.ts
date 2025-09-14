@@ -3,6 +3,41 @@ import { db } from '../db';
 import { userSubscriptions, children } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 
+// CRITICAL SECURITY FIX: Mapping function to standardize tier names
+// Maps database planId to consistent tier names for authorization
+const mapDatabasePlanToTier = (planId: string | null | undefined): 'free' | 'premium' | 'family' => {
+  switch (planId) {
+    case 'explorer':
+      return 'free';
+    case 'global_citizen':
+    case 'global-citizen':
+      return 'premium';
+    case 'family':
+      return 'family';
+    case 'free':
+      return 'free';
+    case 'premium':
+      return 'premium';
+    default:
+      console.warn(`Unknown subscription planId: ${planId}, defaulting to 'free'`);
+      return 'free'; // Default to free tier for safety
+  }
+};
+
+// Helper function to get tier limits
+const getTierLimits = (tier: 'free' | 'premium' | 'family') => {
+  switch (tier) {
+    case 'free':
+      return { maxChildren: 1, features: ['basic'] };
+    case 'premium':
+      return { maxChildren: 6, features: ['basic', 'ai', 'analytics'] };
+    case 'family':
+      return { maxChildren: -1, features: ['basic', 'ai', 'analytics', 'premium'] }; // Unlimited
+    default:
+      return { maxChildren: 1, features: ['basic'] };
+  }
+};
+
 export interface AuthenticatedRequest extends Request {
   user: {
     claims: {
@@ -68,11 +103,16 @@ export const requireActiveSubscription = async (
       });
     }
 
+    // SECURITY FIX: Use standardized tier system for authorization
+    const tier = mapDatabasePlanToTier(subscription.planId);
+    const tierLimits = getTierLimits(tier);
+    
     // Attach subscription info to request for downstream use
     (req as any).subscription = {
       hasActiveSubscription: true,
-      planId: subscription.planId,
-      maxChildren: subscription.planId === 'explorer' ? 1 : 6,
+      planId: subscription.planId, // Keep original for database operations
+      tier: tier, // Standardized tier for authorization
+      maxChildren: tierLimits.maxChildren,
       subscriptionStatus: subscription.status,
       currentPeriodEnd: subscription.currentPeriodEnd
     };
@@ -129,7 +169,10 @@ export const requireChildAccess = async (
         eq(children.archived, false)
       ));
 
-    const maxChildren = subscription.planId === 'explorer' ? 1 : 6;
+    // SECURITY FIX: Use standardized tier system for child limits
+    const tier = mapDatabasePlanToTier(subscription.planId);
+    const tierLimits = getTierLimits(tier);
+    const maxChildren = tierLimits.maxChildren;
     
     // If accessing specific child, verify ownership
     if (childId) {
@@ -202,13 +245,16 @@ export const requireGlobalCitizenPlan = async (
       });
     }
 
-    if (subscription.planId !== 'global-citizen') {
+    // SECURITY FIX: Use standardized tier system for premium feature access
+    const tier = mapDatabasePlanToTier(subscription.planId);
+    if (tier !== 'premium' && tier !== 'family') {
       return res.status(403).json({
         error: 'PLAN_UPGRADE_REQUIRED',
-        message: 'This feature requires the Global Citizen Plan. Upgrade to access premium learning features.',
+        message: 'This feature requires a Premium or Family Plan. Upgrade to access premium learning features.',
         upgradeUrl: '/pricing',
         currentPlan: subscription.planId,
-        requiredPlan: 'global-citizen'
+        requiredPlan: 'premium',
+        currentTier: tier
       });
     }
 
@@ -252,10 +298,15 @@ export const getSubscriptionInfo = async (userId: string): Promise<SubscriptionI
 
     const isExpired = subscription.currentPeriodEnd && new Date() > subscription.currentPeriodEnd;
     
+    // SECURITY FIX: Use standardized tier system
+    const tier = mapDatabasePlanToTier(subscription.planId);
+    const tierLimits = getTierLimits(tier);
+    
     return {
       hasActiveSubscription: !isExpired,
-      planId: subscription.planId,
-      maxChildren: subscription.planId === 'explorer' ? 1 : 6,
+      planId: subscription.planId, // Keep original for database operations
+      tier: tier, // Standardized tier for authorization
+      maxChildren: tierLimits.maxChildren,
       subscriptionStatus: subscription.status,
       currentPeriodEnd: subscription.currentPeriodEnd
     };
