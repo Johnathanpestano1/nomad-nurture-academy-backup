@@ -71,8 +71,19 @@ export interface IStorage {
   // Child operations
   getChild(id: string): Promise<Child | undefined>;
   getChildrenByParent(parentId: string): Promise<Child[]>;
-  createChild(child: InsertChild): Promise<Child>;
+  getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]>;
+  createChild(parentId: string, child: any): Promise<Child>;
   updateChild(id: string, child: Partial<Child>): Promise<Child | undefined>;
+  deleteChild(childId: string): Promise<void>;
+  
+  // AI and Parent Controls operations
+  createParentControls(data: any): Promise<any>;
+  getParentControls(parentId: string, childId?: string): Promise<any>;
+  updateParentControls(childId: string, controls: any): Promise<any>;
+  updateChildAIPreferences(childId: string, preferences: any): Promise<Child | undefined>;
+  getAIUsageStats(childId: string, month?: string): Promise<any>;
+  getChildConversations(childId: string, limit?: number): Promise<any[]>;
+  trackAIUsage(data: any): Promise<void>;
   
   // Activity operations
   getActivitiesByAge(age: number): Promise<WorldschoolingActivity[]>;
@@ -431,10 +442,112 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(children).where(eq(children.parentId, parentId));
   }
 
-  async createChild(child: InsertChild): Promise<Child> {
+  async getChildren(parentId: string, includeArchived?: boolean): Promise<Child[]> {
+    if (includeArchived) {
+      return await db.select().from(children).where(eq(children.parentId, parentId));
+    } else {
+      return await db.select().from(children).where(
+        and(
+          eq(children.parentId, parentId),
+          eq(children.archived, false)
+        )
+      );
+    }
+  }
+
+  async createChild(parentId: string, child: any): Promise<Child> {
     console.log('Creating child with data:', child);
-    const [newChild] = await db.insert(children).values(child).returning();
+    const childData = {
+      ...child,
+      parentId,
+      id: child.childId || `child_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+    };
+    
+    const [newChild] = await db.insert(children).values(childData).returning();
     return newChild;
+  }
+  
+  async deleteChild(childId: string): Promise<void> {
+    await db.delete(children).where(eq(children.id, childId));
+  }
+
+  // AI and Parent Controls operations
+  async createParentControls(data: any): Promise<any> {
+    // For now, return a simple success object since parental controls
+    // may be stored in a separate table or as part of user preferences
+    console.log('Creating parent controls:', data);
+    return { success: true, ...data };
+  }
+
+  async getParentControls(parentId: string, childId?: string): Promise<any> {
+    // Return default parent controls structure
+    return {
+      contentFiltering: {
+        enabled: true,
+        strictLevel: 'medium',
+        blockedKeywords: [],
+        approvedTopics: [],
+        blockedTopics: []
+      },
+      timeLimits: {
+        dailyMinutes: 120,
+        sessionMaxMinutes: 30,
+        allowedHours: []
+      },
+      interactionControls: {
+        allowVoiceInteractions: true,
+        allowImageGeneration: false,
+        allowCodeExecution: false,
+        emergencyStopEnabled: true,
+        notifyOnSensitiveTopics: true
+      },
+      approvedSubjects: ['math', 'reading', 'science', 'geography']
+    };
+  }
+
+  async updateParentControls(childId: string, controls: any): Promise<any> {
+    console.log('Updating parent controls for child:', childId, controls);
+    // For now, return the updated controls
+    // In a full implementation, this would update a parental_controls table
+    return { success: true, childId, ...controls };
+  }
+
+  async updateChildAIPreferences(childId: string, preferences: any): Promise<Child | undefined> {
+    const [child] = await db
+      .update(children)
+      .set({ 
+        aiPreferences: preferences,
+        updatedAt: new Date() 
+      })
+      .where(eq(children.id, childId))
+      .returning();
+    return child;
+  }
+
+  async getAIUsageStats(childId: string, month?: string): Promise<any> {
+    // Return mock AI usage stats for now
+    // In a full implementation, this would query an ai_usage_logs table
+    console.log('Getting AI usage stats for child:', childId, 'month:', month);
+    return {
+      totalInteractions: 0,
+      totalMinutes: 0,
+      averageSessionLength: 0,
+      favoriteTopics: [],
+      recentSessions: []
+    };
+  }
+
+  async getChildConversations(childId: string, limit?: number): Promise<any[]> {
+    // Return empty conversations for now
+    // In a full implementation, this would query a conversations table
+    console.log('Getting conversations for child:', childId, 'limit:', limit);
+    return [];
+  }
+
+  async trackAIUsage(data: any): Promise<void> {
+    console.log('Tracking AI usage:', data);
+    // For now, just log the usage
+    // In a full implementation, this would insert into an ai_usage_logs table
   }
 
   async updateChild(id: string, childUpdate: Partial<Child>): Promise<Child | undefined> {

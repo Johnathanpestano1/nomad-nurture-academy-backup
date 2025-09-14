@@ -187,20 +187,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/children', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const childData = {
-        ...req.body,
-        parentId: userId
-      };
-      const newChild = await storage.createChild(childData);
-      res.json(newChild);
-    } catch (error) {
-      console.error("Error creating child:", error);
-      res.status(500).json({ message: "Failed to create child profile" });
-    }
-  });
 
   // Worldschooling activities endpoints
   app.get('/api/activities/age/:age', isAuthenticated, async (req: any, res) => {

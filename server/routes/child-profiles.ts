@@ -47,6 +47,7 @@ const createChildProfileSchema = z.object({
   gradeLevel: z.string().optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
+  avatarUrl: z.string().optional(),
   aiPreferences: z.object({
     companion: z.object({
       name: z.string().min(1).max(50),

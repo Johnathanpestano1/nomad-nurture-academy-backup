@@ -34,6 +34,12 @@ export const children = pgTable("children", {
   locationHistory: jsonb("location_history"),
   culturalInterests: jsonb("cultural_interests"),
   languagePreferences: jsonb("language_preferences"),
+  avatarUrl: text("avatar_url"), // Profile avatar image URL
+  archived: boolean("archived").default(false), // Mark child as archived
+  archivedAt: timestamp("archived_at"), // When child was archived
+  aiPreferences: jsonb("ai_preferences"), // AI companion and voice settings
+  gradeLevel: text("grade_level"), // Grade level for curriculum alignment
+  interests: jsonb("interests"), // Array of child's interests
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });
