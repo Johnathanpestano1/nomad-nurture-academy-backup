@@ -4,6 +4,7 @@ import {
   worldschoolingActivities,
   activityCompletions,
   achievements,
+  childAchievements,
   progress,
   offlineContentPacks,
   childOfflinePacks,
@@ -29,6 +30,8 @@ import {
   type InsertWorldschoolingActivity,
   type Progress,
   type Achievement,
+  type ChildAchievement,
+  type InsertChildAchievement,
   type OfflineContentPack,
   type ScreenFreeActivity,
   type Evidence,
@@ -96,9 +99,9 @@ export interface IStorage {
   getChildProgress(childId: string): Promise<Progress | undefined>;
   updateProgress(childId: string, progressData: any): Promise<Progress>;
   
-  // Achievements
-  getChildAchievements(childId: string): Promise<Achievement[]>;
-  awardAchievement(achievement: any): Promise<Achievement>;
+  // Child Achievements
+  getChildAchievements(childId: string): Promise<ChildAchievement[]>;
+  awardAchievement(childId: string, achievementId: string): Promise<ChildAchievement>;
   
   // Offline content
   getOfflinePacksForChild(childId: string, age: number): Promise<OfflineContentPack[]>;
@@ -658,21 +661,36 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
-  // Achievements
-  async getChildAchievements(childId: string): Promise<Achievement[]> {
+  // Child Achievements
+  async getChildAchievements(childId: string): Promise<ChildAchievement[]> {
     return await db
-      .select()
-      .from(achievements)
-      .where(eq(achievements.childId, childId))
-      .orderBy(desc(achievements.awardedAt));
+      .select({
+        id: childAchievements.id,
+        childId: childAchievements.childId,
+        achievementId: childAchievements.achievementId,
+        earnedAt: childAchievements.earnedAt,
+        // Join achievement details
+        achievement: {
+          id: achievements.id,
+          name: achievements.name,
+          title: achievements.title,
+          description: achievements.description,
+          iconUrl: achievements.iconUrl,
+          badgeUrl: achievements.badgeUrl
+        }
+      })
+      .from(childAchievements)
+      .leftJoin(achievements, eq(childAchievements.achievementId, achievements.id))
+      .where(eq(childAchievements.childId, childId))
+      .orderBy(desc(childAchievements.earnedAt));
   }
 
-  async awardAchievement(achievement: any): Promise<Achievement> {
-    const [newAchievement] = await db
-      .insert(achievements)
-      .values(achievement)
+  async awardAchievement(childId: string, achievementId: string): Promise<ChildAchievement> {
+    const [newChildAchievement] = await db
+      .insert(childAchievements)
+      .values({ childId, achievementId })
       .returning();
-    return newAchievement;
+    return newChildAchievement;
   }
 
   // Offline content

@@ -23,23 +23,27 @@ export const users = pgTable("users", {
 export const children = pgTable("children", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()::text`),
   parentId: varchar("parent_id").references(() => users.id),
-  name: text("name").notNull(),
+  name: varchar("name").notNull(),
   birthDate: date("birth_date"),
-  age: integer("age").notNull(),
-  preferredCurriculum: text("preferred_curriculum"), // AU, UK, US
-  learningStyle: text("learning_style"),
-  screenTimeLimit: integer("screen_time_limit"),
-  wellbeingSettings: jsonb("wellbeing_settings"),
-  currentLocation: jsonb("current_location"),
-  locationHistory: jsonb("location_history"),
-  culturalInterests: jsonb("cultural_interests"),
-  languagePreferences: jsonb("language_preferences"),
-  avatarUrl: text("avatar_url"), // Profile avatar image URL
+  age: integer("age").notNull(), // Critical for age-appropriate content
+  gradeLevel: varchar("grade_level"),
+  grade: varchar("grade"), // Legacy field compatibility
+  preferredCurriculum: text("preferred_curriculum"), // 'AU'|'UK'|'US' curriculum framework
+  electives: jsonb("electives").default('[]'), // Array of selected elective subjects for paid users
+  learningPreferences: jsonb("learning_preferences").default('{}'),
+  interests: jsonb("interests").default('[]'), // Array of child's interests for personalization
+  learningStyle: varchar("learning_style"), // Visual, Auditory, Kinesthetic, etc.
+  avatarUrl: varchar("avatar_url"), // Profile avatar image URL
+  homeCountry: varchar("home_country").default('US'),
+  currentLocation: varchar("current_location").default('US'), // Current location for worldschooling
+  locationHistory: jsonb("location_history"), // History of visited locations
+  culturalInterests: jsonb("cultural_interests"), // Cultural topics of interest
+  languagePreferences: jsonb("language_preferences"), // Language learning preferences
+  aiPreferences: jsonb("ai_preferences").default('{}'), // AI companion and voice settings
+  screenTimeLimit: integer("screen_time_limit"), // Daily screen time limit in minutes
+  wellbeingSettings: jsonb("wellbeing_settings"), // Wellbeing and parental control settings
   archived: boolean("archived").default(false), // Mark child as archived
   archivedAt: timestamp("archived_at"), // When child was archived
-  aiPreferences: jsonb("ai_preferences"), // AI companion and voice settings
-  gradeLevel: text("grade_level"), // Grade level for curriculum alignment
-  interests: jsonb("interests"), // Array of child's interests
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });
@@ -88,18 +92,32 @@ export const activityCompletions = pgTable("activity_completions", {
   mode: text("mode") // 'digital' or 'screen-free'
 });
 
-// Achievements and Gamification
+// Achievement Templates (what achievements are available)
 export const achievements = pgTable("achievements", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  childId: varchar("child_id").references(() => children.id),
-  type: text("type"), // badge, streak, explorer, cultural_connection
-  name: text("name"),
+  id: varchar("id").primaryKey(),
+  name: varchar("name"),
+  title: varchar("title").notNull(),
   description: text("description"),
-  icon: text("icon"),
-  awardedAt: timestamp("awarded_at").defaultNow(),
-  age: integer("age"),
-  destination: text("destination"),
-  metadata: jsonb("metadata")
+  ageBand: varchar("age_band").notNull(),
+  category: varchar("category").notNull(),
+  requirements: jsonb("requirements"),
+  badgeDesign: jsonb("badge_design"),
+  celebrationMessage: text("celebration_message"),
+  metadata: jsonb("metadata"),
+  iconUrl: varchar("icon_url"),
+  rewardStars: integer("reward_stars").default(0),
+  badgeUrl: varchar("badge_url"),
+  criteria: jsonb("criteria"),
+  xpReward: integer("xp_reward").default(0),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Child Achievements (earned by specific children) 
+export const childAchievements = pgTable("child_achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()::text`),
+  childId: varchar("child_id").references(() => children.id),
+  achievementId: varchar("achievement_id").references(() => achievements.id),
+  earnedAt: timestamp("earned_at").defaultNow()
 });
 
 // Progress tracking with gamification
@@ -312,12 +330,41 @@ export const child_statistics = pgTable("child_statistics", {
 });
 
 // Types for TypeScript
+// Child profile enums and types
+export const CurriculumFrameworkEnum = z.enum(['AU', 'UK', 'US']);
+export const LearningStyleEnum = z.enum(['Visual', 'Auditory', 'Kinesthetic', 'Mixed']);
+export const ElectiveSubjectEnum = z.enum(['Climate', 'Nutrition', 'Finance', 'Coding', 'Art', 'Music']);
+
+// Child schema validation
+export const insertChildSchema = createInsertSchema(children, {
+  age: z.number().int().min(2).max(18),
+  preferredCurriculum: CurriculumFrameworkEnum.optional(),
+  electives: z.array(ElectiveSubjectEnum).optional(),
+  interests: z.array(z.string()).optional(),
+  learningStyle: LearningStyleEnum.optional(),
+  currentLocation: z.string().min(1).optional(),
+  aiPreferences: z.object({
+    companionName: z.string().optional(),
+    voiceType: z.enum(['child', 'adult', 'neutral']).optional(),
+    interactionLevel: z.enum(['minimal', 'moderate', 'high']).optional(),
+    enableVoiceInteraction: z.boolean().optional()
+  }).optional()
+}).omit({ id: true, createdAt: true, updatedAt: true });
+
+export const selectChildSchema = createInsertSchema(children);
+
+// TypeScript types
 export type Child = typeof children.$inferSelect;
-export type InsertChild = typeof children.$inferInsert;
+export type InsertChild = z.infer<typeof insertChildSchema>;
+export type CurriculumFramework = z.infer<typeof CurriculumFrameworkEnum>;
+export type LearningStyle = z.infer<typeof LearningStyleEnum>;
+export type ElectiveSubject = z.infer<typeof ElectiveSubjectEnum>;
 export type WorldschoolingActivity = typeof worldschoolingActivities.$inferSelect;
 export type InsertWorldschoolingActivity = typeof worldschoolingActivities.$inferInsert;
 export type Progress = typeof progress.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
+export type ChildAchievement = typeof childAchievements.$inferSelect;
+export type InsertChildAchievement = typeof childAchievements.$inferInsert;
 export type OfflineContentPack = typeof offlineContentPacks.$inferSelect;
 export type ScreenFreeActivity = typeof screenFreeActivities.$inferSelect;
 export type Evidence = typeof evidenceCollection.$inferSelect;
@@ -730,13 +777,6 @@ export const activityProgress = pgTable("activity_progress", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
-export const childAchievements = pgTable("child_achievements", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  childId: varchar("child_id").references(() => children.id),
-  achievementId: uuid("achievement_id").references(() => achievements.id),
-  awardedAt: timestamp("awarded_at").defaultNow(),
-  metadata: jsonb("metadata")
-});
 
 export const curriculumModules = pgTable("curriculum_modules", {
   id: varchar("id").notNull().primaryKey(),
