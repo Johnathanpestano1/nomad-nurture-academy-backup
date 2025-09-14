@@ -67,6 +67,23 @@ Preferred communication style: Simple, everyday language.
 - **Neon Database**: Serverless PostgreSQL hosting
 - **Replit Platform**: Development and deployment environment with integrated authentication
 
+### Slack Integration
+- **Slack Bot Token**: Required for posting messages to channels
+- **Channel-Specific Routing**: Different notification types route to specific channels
+  - **Contact Forms** → `#contact-us-form` channel
+  - **Support Tickets** → `#support-tickets` channel
+  - **General Notifications** → Default channel (email captures, subscriptions, etc.)
+
+#### Required Environment Variables:
+- `SLACK_BOT_TOKEN`: Main Slack bot token for API access
+- `SLACK_CHANNEL_ID`: Default channel ID for general notifications
+- `SLACK_CONTACT_CHANNEL_ID`: Channel ID for contact form business inquiries
+- `SLACK_SUPPORT_CHANNEL_ID`: Channel ID for customer support tickets
+
+#### Slack Channel Setup:
+1. **#contact-us-form**: Business inquiries from the contact form with company details, inquiry types, and contact preferences
+2. **#support-tickets**: Customer support tickets with priority levels, categories, user subscription tiers, and interactive buttons for ticket management
+
 ## Development Workflow
 
 ### Stage 1: Marketing Website + Waitlist

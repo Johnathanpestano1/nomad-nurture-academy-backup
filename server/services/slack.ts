@@ -41,41 +41,57 @@ export async function getCountryFromIP(ip: string): Promise<{ country: string; c
   return { country: 'Unknown', countryCode: 'XX', flag: '🌍' };
 }
 
+// Environment variables check
 if (!process.env.SLACK_BOT_TOKEN) {
   console.warn("SLACK_BOT_TOKEN not set - Slack notifications disabled");
 }
 
 if (!process.env.SLACK_CHANNEL_ID) {
-  console.warn("SLACK_CHANNEL_ID not set - Slack notifications disabled");
+  console.warn("SLACK_CHANNEL_ID not set - Default Slack notifications disabled");
+}
+
+if (!process.env.SLACK_CONTACT_CHANNEL_ID) {
+  console.warn("SLACK_CONTACT_CHANNEL_ID not set - Contact form notifications disabled");
+}
+
+if (!process.env.SLACK_SUPPORT_CHANNEL_ID) {
+  console.warn("SLACK_SUPPORT_CHANNEL_ID not set - Support ticket notifications disabled");
 }
 
 const slack = process.env.SLACK_BOT_TOKEN ? new WebClient(process.env.SLACK_BOT_TOKEN) : null;
 const channelId = process.env.SLACK_CHANNEL_ID;
+const contactChannelId = process.env.SLACK_CONTACT_CHANNEL_ID;
+const supportChannelId = process.env.SLACK_SUPPORT_CHANNEL_ID;
 
 export async function sendSlackNotification(message: {
   text: string;
   blocks?: any[];
-}) {
-  if (!slack || !channelId) {
+}, targetChannelId?: string) {
+  const useChannelId = targetChannelId || channelId;
+  
+  if (!slack || !useChannelId) {
     console.log("Slack notification skipped (not configured):", message.text);
     return;
   }
 
   try {
     const result = await slack.chat.postMessage({
-      channel: channelId,
+      channel: useChannelId,
       text: message.text,
       ...(message.blocks ? { blocks: message.blocks } : {})
     });
     
     if (result.error) {
       console.error("Slack API error:", result.error);
+    } else {
+      console.log(`Slack notification sent successfully to channel: ${useChannelId}`);
     }
   } catch (error: any) {
     console.error("Failed to send Slack notification:", error);
     if (error.data) {
       console.error("Slack API error details:", error.data);
     }
+    throw error; // Re-throw to let calling code handle appropriately
   }
 }
 
@@ -355,129 +371,147 @@ export async function notifyContactForm(data: {
   flag?: string;
   ipAddress?: string;
 }) {
-  // Use the specific webhook URL provided for contact forms
-  const contactWebhookUrl = "https://hooks.slack.com/triggers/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";
+  if (!contactChannelId) {
+    console.log("Contact form Slack notification skipped (SLACK_CONTACT_CHANNEL_ID not configured)");
+    return;
+  }
   
-  const inquiryEmoji = data.inquiryType === "partnership" ? "🤝" : data.inquiryType === "media" ? "📰" : data.inquiryType === "educational" ? "🎓" : data.inquiryType === "integration" ? "🔧" : data.inquiryType === "investment" ? "💰" : "💼";
-  const timelineEmoji = data.timeline === "urgent" ? "⚡" : data.timeline === "soon" ? "📅" : "🕒";
+  const inquiryEmoji = data.inquiryType === "partnership" ? "🤝" : 
+                       data.inquiryType === "media" ? "📰" : 
+                       data.inquiryType === "educational" ? "🎓" : 
+                       data.inquiryType === "integration" ? "🔧" : 
+                       data.inquiryType === "investment" ? "💰" : "💼";
+  const timelineEmoji = data.timeline === "urgent" ? "⚡" : 
+                        data.timeline === "soon" ? "📅" : "🕒";
   const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
   
-  const payload = {
-    blocks: [
-      {
-        type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `${inquiryEmoji} *New Business Inquiry Received*`
-        }
-      },
-      {
-        type: "section",
-        fields: [
-          {
-            type: "mrkdwn",
-            text: `*Contact:* ${data.name}`
-          },
-          {
-            type: "mrkdwn",
-            text: `*Email:* ${data.email}`
-          }
-        ]
-      },
-      {
-        type: "section",
-        fields: [
-          {
-            type: "mrkdwn",
-            text: `*Inquiry Type:* ${data.inquiryType.charAt(0).toUpperCase() + data.inquiryType.slice(1)} ${inquiryEmoji}`
-          },
-          {
-            type: "mrkdwn",
-            text: `*Timeline:* ${data.timeline.charAt(0).toUpperCase() + data.timeline.slice(1)} ${timelineEmoji}`
-          }
-        ]
-      },
-      ...(data.companyOrganization || data.roleTitle ? [{
-        type: "section",
-        fields: [
-          ...(data.companyOrganization ? [{
-            type: "mrkdwn",
-            text: `*Company:* ${data.companyOrganization}`
-          }] : []),
-          ...(data.roleTitle ? [{
-            type: "mrkdwn",
-            text: `*Role:* ${data.roleTitle}`
-          }] : [])
-        ]
-      }] : []),
-      {
-        type: "section",
-        fields: [
-          {
-            type: "mrkdwn",
-            text: `*Contact Preference:* ${data.contactPreference.replace('_', ' ').toUpperCase()}`
-          },
-          {
-            type: "mrkdwn",
-            text: `*Location:* ${data.flag} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
-          }
-        ]
-      },
-      {
-        type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `*Subject:* ${data.subject}`
-        }
-      },
-      {
-        type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `*Business Inquiry Details:*\n${data.message}`
-        }
-      },
-      ...(data.ipAddress ? [{
-        type: "section",
-        fields: [
-          {
-            type: "mrkdwn",
-            text: `*IP Address:* \`${data.ipAddress}\``
-          }
-        ]
-      }] : []),
-      {
-        type: "context",
-        elements: [
-          {
-            type: "mrkdwn",
-            text: `Time: <!date^${Math.floor(Date.now() / 1000)}^{date_short_pretty} at {time}|${new Date().toISOString()}>`
-          }
-        ]
+  // Build the blocks array properly with proper field structure
+  const blocks = [
+    {
+      type: "section",
+      text: {
+        type: "mrkdwn",
+        text: `${inquiryEmoji} *New Business Inquiry Received*`
       }
-    ],
-    text: `${inquiryEmoji} Business inquiry: ${data.name} (${data.email}) - ${data.inquiryType} inquiry${locationInfo}`
-  };
-
-  try {
-    const response = await fetch(contactWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      throw new Error(`Webhook request failed: ${response.status} ${response.statusText}`);
+    },
+    {
+      type: "section",
+      fields: [
+        {
+          type: "mrkdwn",
+          text: `*Contact:* ${data.name}`
+        },
+        {
+          type: "mrkdwn",
+          text: `*Email:* ${data.email}`
+        }
+      ]
+    },
+    {
+      type: "section",
+      fields: [
+        {
+          type: "mrkdwn",
+          text: `*Inquiry Type:* ${data.inquiryType.charAt(0).toUpperCase() + data.inquiryType.slice(1)} ${inquiryEmoji}`
+        },
+        {
+          type: "mrkdwn",
+          text: `*Timeline:* ${data.timeline.charAt(0).toUpperCase() + data.timeline.slice(1)} ${timelineEmoji}`
+        }
+      ]
     }
+  ];
 
-    console.log("Contact form notification sent to Slack");
-  } catch (error: any) {
-    console.error("Failed to send contact form notification to Slack:", error);
-    // Still throw to let the calling code handle the error appropriately
-    throw error;
+  // Add company/role section if data exists
+  if (data.companyOrganization || data.roleTitle) {
+    const fields = [];
+    if (data.companyOrganization) {
+      fields.push({
+        type: "mrkdwn",
+        text: `*Company:* ${data.companyOrganization}`
+      });
+    }
+    if (data.roleTitle) {
+      fields.push({
+        type: "mrkdwn",
+        text: `*Role:* ${data.roleTitle}`
+      });
+    }
+    blocks.push({
+      type: "section",
+      fields: fields
+    });
   }
+
+  // Add contact preference and location
+  blocks.push({
+    type: "section",
+    fields: [
+      {
+        type: "mrkdwn",
+        text: `*Contact Preference:* ${data.contactPreference.replace('_', ' ').toUpperCase()}`
+      },
+      {
+        type: "mrkdwn",
+        text: `*Location:* ${data.flag || '🌍'} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
+      }
+    ]
+  });
+
+  // Add subject
+  blocks.push({
+    type: "section",
+    text: {
+      type: "mrkdwn",
+      text: `*Subject:* ${data.subject}`
+    }
+  });
+
+  // Add message content - ensure proper text formatting
+  blocks.push({
+    type: "section",
+    text: {
+      type: "mrkdwn",
+      text: `*Business Inquiry Details:*\n${data.message.replace(/[<>&]/g, (match) => {
+        switch (match) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          default: return match;
+        }
+      })}`
+    }
+  });
+
+  // Add IP address if provided
+  if (data.ipAddress) {
+    blocks.push({
+      type: "section",
+      fields: [
+        {
+          type: "mrkdwn",
+          text: `*IP Address:* \`${data.ipAddress}\``
+        }
+      ]
+    });
+  }
+
+  // Add timestamp
+  blocks.push({
+    type: "context",
+    elements: [
+      {
+        type: "mrkdwn",
+        text: `Time: <!date^${Math.floor(Date.now() / 1000)}^{date_short_pretty} at {time}|${new Date().toISOString()}>`
+      }
+    ]
+  });
+
+  // Send notification to contact channel
+  await sendSlackNotification({
+    blocks: blocks,
+    text: `${inquiryEmoji} Business inquiry: ${data.name} (${data.email}) - ${data.inquiryType} inquiry${locationInfo}`
+  }, contactChannelId);
 }
 
 export async function notifySupportTicket(data: {
@@ -498,6 +532,11 @@ export async function notifySupportTicket(data: {
   ipAddress?: string;
   ticketId: string;
 }) {
+  if (!supportChannelId) {
+    console.log("Support ticket Slack notification skipped (SLACK_SUPPORT_CHANNEL_ID not configured)");
+    return;
+  }
+
   const priorityEmoji = data.priority === "high" ? "🚨" : data.priority === "medium" ? "⚡" : "📋";
   const categoryEmoji = data.category === "Technical" ? "🔧" : 
                        data.category === "Billing" ? "💳" : 
@@ -510,6 +549,7 @@ export async function notifySupportTicket(data: {
   const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
   const childInfo = data.childName ? ` (Child: ${data.childName}${data.childAge ? `, age ${data.childAge}` : ""})` : "";
   
+  // Send to support tickets channel
   await sendSlackNotification({
     blocks: [
       {
@@ -637,5 +677,5 @@ export async function notifySupportTicket(data: {
       }
     ],
     text: `🎫 Support Ticket ${data.ticketNumber}: ${data.userName} (${tierBadge}) - ${data.category}: ${data.subject}${locationInfo}${childInfo}`
-  });
+  }, supportChannelId); // Route to support tickets channel
 }
