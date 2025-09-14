@@ -7,22 +7,49 @@ const router = Router();
 // Demo authentication endpoints for development
 router.get("/demo-login", async (req: any, res) => {
   try {
-    console.log("🎭 Starting bulletproof demo authentication");
+    console.log("🎭 Starting enhanced demo authentication");
     console.log("Session available:", !!req.session);
-    console.log("Request headers:", JSON.stringify(req.headers, null, 2));
+    console.log("Session ID:", (req.session as any)?.id);
 
-    // Create demo user data
+    // Create demo user data with proper structure to match real auth
     const demoUser = {
       claims: {
         sub: "demo-user-123",
         email: "demo@nomadnurture.com",
         first_name: "Demo",
-        last_name: "User"
+        last_name: "User",
+        exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // Expiration in claims
       },
-      expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+      expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60), // 24 hours
+      access_token: "demo-access-token",
+      refresh_token: "demo-refresh-token"
     };
 
-    console.log("Demo user created:", demoUser);
+    console.log("Demo user created:", {
+      sub: demoUser.claims.sub,
+      email: demoUser.claims.email,
+      expires_at: demoUser.expires_at,
+      exp: demoUser.claims.exp
+    });
+
+    // Ensure session is properly initialized before login
+    if (req.session) {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err: any) => {
+            if (err) {
+              console.error('Pre-login session save error:', err);
+              reject(err);
+            } else {
+              console.log('✅ Pre-login session saved successfully');
+              resolve();
+            }
+          });
+        });
+      } catch (sessionError) {
+        console.warn('Session save warning (continuing):', sessionError);
+      }
+    }
 
     // Use proper passport login to establish session
     req.login(demoUser, (err: any) => {
@@ -32,15 +59,25 @@ router.get("/demo-login", async (req: any, res) => {
       }
       
       console.log("✅ Demo session successfully created using passport");
-      console.log("req.user after login:", req.user);
+      console.log("req.user after login:", {
+        sub: (req.user as any)?.claims?.sub,
+        expires_at: (req.user as any)?.expires_at,
+        hasAccessToken: !!(req.user as any)?.access_token
+      });
       console.log("req.isAuthenticated():", req.isAuthenticated());
       
-      // Skip Slack notification to avoid errors
-      console.log("Skipping Slack notification for now");
-      
-      // Redirect to onboarding for proper user flow
-      console.log("✅ Redirecting to onboarding...");
-      res.redirect('/onboarding/subscription');
+      // Force session save again after login to ensure persistence
+      req.session.save((saveErr: any) => {
+        if (saveErr) {
+          console.error('Post-login session save error:', saveErr);
+        } else {
+          console.log('✅ Post-login session saved and persisted');
+        }
+        
+        // Redirect to onboarding for proper user flow
+        console.log("✅ Redirecting to onboarding...");
+        res.redirect('/onboarding/subscription');
+      });
     });
 
   } catch (error: any) {

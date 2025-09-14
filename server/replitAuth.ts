@@ -100,8 +100,23 @@ export async function setupAuth(app: Express) {
     passport.use(strategy);
   }
 
-  passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  // Enhanced session serialization with better error handling
+  passport.serializeUser((user: Express.User, cb) => {
+    console.log('🔄 Serializing user:', {
+      sub: (user as any)?.claims?.sub,
+      hasExpiresAt: !!(user as any)?.expires_at
+    });
+    cb(null, user);
+  });
+  
+  passport.deserializeUser((user: Express.User, cb) => {
+    console.log('🔄 Deserializing user:', {
+      sub: (user as any)?.claims?.sub,
+      hasExpiresAt: !!(user as any)?.expires_at,
+      isDemo: (user as any)?.claims?.sub === 'demo-user-123'
+    });
+    cb(null, user);
+  });
 
   app.get("/api/login", (req, res, next) => {
     // Check if this is a development environment with auth issues
@@ -181,16 +196,34 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
+  // Enhanced logging for debugging session issues
+  console.log('🔍 Authentication check:', {
+    isAuthenticated: req.isAuthenticated(),
+    hasUser: !!user,
+    userType: user?.claims?.sub || 'unknown',
+    sessionId: (req.session as any)?.id,
+    url: req.url
+  });
+
   if (!req.isAuthenticated() || !user) {
+    console.log('❌ Authentication failed: no authenticated user or missing user object');
     return res.status(401).json({ message: "Unauthorized" });
   }
 
   // For demo users (development), check expires_at
   if (user.claims?.sub === "demo-user-123") {
     const now = Math.floor(Date.now() / 1000);
+    console.log('🎭 Demo user authentication check:', {
+      now,
+      expires_at: user.expires_at,
+      isValid: user.expires_at && now <= user.expires_at
+    });
+    
     if (user.expires_at && now <= user.expires_at) {
+      console.log('✅ Demo user session valid');
       return next();
     } else {
+      console.log('❌ Demo session expired or invalid');
       return res.status(401).json({ message: "Demo session expired" });
     }
   }
