@@ -157,12 +157,12 @@ async function processLearningUploadAI(uploadId: string): Promise<void> {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Import and mount demo auth routes for development
+  // Auth middleware MUST be set up first for req.login to work
+  await setupAuth(app);
+  
+  // Import and mount demo auth routes for development (after auth setup)
   const demoAuthRoutes = await import('./routes/demo-auth');
   app.use('/api/auth', demoAuthRoutes.default);
-  
-  // Auth middleware
-  await setupAuth(app);
 
   // Basic API endpoints for worldschooling
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {

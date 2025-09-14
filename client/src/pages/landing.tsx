@@ -102,11 +102,12 @@ export default function Landing() {
                   size="lg" 
                   className="w-full sm:w-auto bg-gradient-to-r from-primary-purple to-primary-blue hover:from-primary-blue hover:to-ocean-teal text-white font-bold px-8 py-6 text-lg rounded-xl transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105"
                   data-testid="button-start-free-trial"
+                  onClick={() => window.location.href = '/api/auth/demo-login'}
                 >
-                  <Link href="/onboarding" className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2">
                     <Zap className="w-5 h-5" />
                     <span>Start Free Trial - Try 3 Activities</span>
-                  </Link>
+                  </div>
                 </Button>
                 <div className="text-sm text-gray-500">
                   <div className="flex items-center space-x-1">

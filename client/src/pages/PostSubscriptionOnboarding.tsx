@@ -80,12 +80,9 @@ export default function PostSubscriptionOnboarding() {
 
     if (!authLoading && !subscriptionLoading) {
       if (!user) {
-        toast({
-          title: 'Sign In Required',
-          description: 'Please sign in to access onboarding.',
-          variant: 'destructive'
-        });
-        setLocation('/pricing');
+        console.log('🔒 No user found - redirecting to demo authentication');
+        // Redirect to demo authentication for development
+        window.location.href = '/api/auth/demo-login';
         return;
       }
       
