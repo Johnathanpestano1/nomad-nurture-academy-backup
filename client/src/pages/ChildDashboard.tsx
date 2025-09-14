@@ -43,6 +43,12 @@ interface Child {
   streakDays: number;
   interests?: string[];
   learningGoals?: string;
+  currentLocation?: {
+    city?: string;
+    country?: string;
+    countryCode?: string;
+    culturalContext?: string;
+  } | string;
 }
 
 interface CurriculumModule {
@@ -165,6 +171,12 @@ export default function ChildDashboard() {
   const { data: childAchievements, isLoading: achievementsLoading } = useQuery({
     queryKey: ["/api/children", selectedChild?.id, "achievements"],
     enabled: !!selectedChild,
+  });
+
+  // Get location-based recommendations for selected child
+  const { data: locationRecommendations } = useQuery({
+    queryKey: ["/api/location-recommendations", selectedChild?.id],
+    enabled: !!selectedChild?.currentLocation,
   });
 
   // Start activity mutation
@@ -306,9 +318,22 @@ export default function ChildDashboard() {
                 <h1 className="font-nunito font-bold text-2xl lg:text-3xl" data-testid="text-child-welcome">
                   Hi {selectedChild?.name}! 👋
                 </h1>
-                <p className="text-white/90" data-testid="text-child-subtitle">
-                  Ready for today's learning adventure? (Age {selectedChild?.age})
-                </p>
+                <div className="space-y-1">
+                  <p className="text-white/90" data-testid="text-child-subtitle">
+                    Ready for today's learning adventure? (Age {selectedChild?.age})
+                  </p>
+                  {selectedChild?.currentLocation && (
+                    <div className="flex items-center gap-2" data-testid="location-display">
+                      <Globe className="w-4 h-4 text-white/80" />
+                      <span className="text-white/90 text-sm">
+                        Worldschooling in {typeof selectedChild.currentLocation === 'object' 
+                          ? `${selectedChild.currentLocation.city || ''}, ${selectedChild.currentLocation.country || ''}`.trim().replace(/^,\s*/, '')
+                          : selectedChild.currentLocation || 'Unknown'
+                        }
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -339,6 +364,71 @@ export default function ChildDashboard() {
           </div>
         </div>
       </section>
+
+      {/* Worldschooling Location Context */}
+      {selectedChild?.currentLocation && locationRecommendations && (
+        <section className="py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Card className="bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3 text-blue-800">
+                  <MapPin className="w-5 h-5" />
+                  <span data-testid="text-location-context">Location-Based Learning</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {locationRecommendations.recommendations?.cultural?.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-purple-700 mb-2 flex items-center gap-1">
+                        <Star className="w-4 h-4" />
+                        Cultural
+                      </h4>
+                      <div className="space-y-1" data-testid="cultural-activities">
+                        {locationRecommendations.recommendations.cultural.slice(0, 2).map((activity: string, index: number) => (
+                          <div key={index} className="text-sm text-gray-700 bg-white rounded px-2 py-1">
+                            {activity}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {locationRecommendations.recommendations?.outdoor?.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-green-700 mb-2 flex items-center gap-1">
+                        <Target className="w-4 h-4" />
+                        Outdoor
+                      </h4>
+                      <div className="space-y-1" data-testid="outdoor-activities">
+                        {locationRecommendations.recommendations.outdoor.slice(0, 2).map((activity: string, index: number) => (
+                          <div key={index} className="text-sm text-gray-700 bg-white rounded px-2 py-1">
+                            {activity}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {locationRecommendations.recommendations?.language?.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-blue-700 mb-2 flex items-center gap-1">
+                        <Users className="w-4 h-4" />
+                        Language
+                      </h4>
+                      <div className="space-y-1" data-testid="language-activities">
+                        {locationRecommendations.recommendations.language.slice(0, 2).map((activity: string, index: number) => (
+                          <div key={index} className="text-sm text-gray-700 bg-white rounded px-2 py-1">
+                            {activity}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
 
       {/* Progress Overview */}
       <section className="py-8">

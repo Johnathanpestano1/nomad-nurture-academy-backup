@@ -1,5 +1,5 @@
-import React, { createContext, useContext } from 'react';
-import { useFreemiumData } from '@/hooks/useFreemium';
+import React from 'react';
+import { useFreemiumData, FreemiumContext } from '@/hooks/useFreemium';
 import { UpgradePromptModal } from './UpgradePromptModal';
 
 interface FreemiumContextType {
@@ -20,15 +20,7 @@ interface FreemiumContextType {
   recordActivity: () => Promise<void>;
 }
 
-const FreemiumContext = createContext<FreemiumContextType | undefined>(undefined);
-
-export const useFreemium = () => {
-  const context = useContext(FreemiumContext);
-  if (!context) {
-    throw new Error('useFreemium must be used within a FreemiumProvider');
-  }
-  return context;
-};
+// Note: useFreemium is now exported from @/hooks/useFreemium
 
 interface FreemiumProviderProps {
   children: React.ReactNode;

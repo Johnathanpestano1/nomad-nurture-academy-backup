@@ -29,7 +29,26 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    // Handle URL construction properly for parameterized routes
+    let url: string;
+    
+    if (Array.isArray(queryKey) && queryKey.length > 1) {
+      // For parameterized routes like ["/api/location-recommendations", childId]
+      const [baseUrl, ...params] = queryKey;
+      const filteredParams = params.filter(p => p !== undefined && p !== null);
+      
+      if (filteredParams.length > 0) {
+        url = `${baseUrl}/${filteredParams.join('/')}`;
+      } else {
+        // Skip query if required parameters are missing
+        return null;
+      }
+    } else {
+      // For simple routes like ["/api/auth/user"]
+      url = queryKey[0] as string;
+    }
+
+    const res = await fetch(url, {
       credentials: "include",
     });
 

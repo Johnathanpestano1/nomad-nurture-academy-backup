@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera, GraduationCap, Crown, Lock } from 'lucide-react';
+import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera, GraduationCap, Crown, Lock, Globe } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
@@ -33,7 +33,12 @@ const childProfileSchema = z.object({
   electives: z.array(z.string()).optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
-  currentLocation: z.string().optional(),
+  currentLocation: z.object({
+    city: z.string().min(1, 'City is required'),
+    country: z.string().min(1, 'Country is required'),
+    countryCode: z.string().optional(),
+    culturalContext: z.string().optional()
+  }).optional(),
   avatarUrl: z.string().optional(),
   aiPreferences: z.object({
     companion: z.object({
@@ -160,9 +165,14 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       learningStyle: child?.learningStyle || '',
       interests: Array.isArray(child?.interests) ? child.interests as string[] : [],
       // Handle both object and string formats for currentLocation
-      currentLocation: typeof child?.currentLocation === 'string' 
-        ? child.currentLocation 
-        : (child?.currentLocation as any)?.country || child?.homeCountry || 'US',
+      currentLocation: typeof child?.currentLocation === 'object' && child?.currentLocation
+        ? child.currentLocation as { city: string; country: string; countryCode?: string; culturalContext?: string }
+        : {
+            city: '',
+            country: child?.homeCountry || 'United States',
+            countryCode: child?.currentLocation || 'US',
+            culturalContext: ''
+          },
       avatarUrl: child?.avatarUrl || '',
       aiPreferences: {
         companion: {
@@ -259,7 +269,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         electives: data.electives || [],
         learningStyle: data.learningStyle || null,
         interests: data.interests || [],
-        currentLocation: data.currentLocation ? { country: data.currentLocation } : null,
+        currentLocation: data.currentLocation,
         avatarUrl: avatarUrl,
         aiPreferences: data.aiPreferences || null,
       };
@@ -616,6 +626,114 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                 </FormItem>
               )}
             />
+          </CardContent>
+        </Card>
+
+        {/* Current Location - Worldschooling Context */}
+        <Card className="border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="w-5 h-5 text-blue-600" />
+              Worldschooling Location
+            </CardTitle>
+            <CardDescription>
+              Your current city helps us provide culturally relevant learning experiences and local context for education.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="currentLocation.city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-base font-semibold">Current City</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="e.g., Bangkok, Lisbon, Mexico City"
+                        className="h-12 text-base border-2"
+                        data-testid="input-current-city"
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      The city where you're currently worldschooling
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="currentLocation.country"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-base font-semibold">Country</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger 
+                          className="h-12 text-base border-2" 
+                          data-testid="select-current-country"
+                        >
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {countryOptions.map((country) => (
+                          <SelectItem key={country.code} value={country.name}>
+                            {country.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Your current country of residence
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            <FormField
+              control={form.control}
+              name="currentLocation.culturalContext"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base font-semibold">Cultural Interests (Optional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="e.g., Buddhist temples, street food, traditional crafts"
+                      className="h-12 text-base"
+                      data-testid="input-cultural-context"
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Local cultural elements your child is interested in exploring
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            {(form.watch('currentLocation.city') || form.watch('currentLocation.country')) && (
+              <div className="mt-4 p-4 bg-blue-100 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 text-blue-800">
+                  <Globe className="w-4 h-4" />
+                  <span className="font-medium">Location Context</span>
+                </div>
+                <p className="text-blue-700 text-sm mt-1">
+                  We'll use this location to provide culturally relevant activities, local learning opportunities, and context-aware educational content.
+                  {form.watch('currentLocation.city') && form.watch('currentLocation.country') && (
+                    <span className="block mt-1 font-medium">
+                      Current location: {form.watch('currentLocation.city')}, {form.watch('currentLocation.country')}
+                    </span>
+                  )}
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 

@@ -35,7 +35,7 @@ export const children = pgTable("children", {
   learningStyle: varchar("learning_style"), // Visual, Auditory, Kinesthetic, etc.
   avatarUrl: varchar("avatar_url"), // Profile avatar image URL
   homeCountry: varchar("home_country").default('US'),
-  currentLocation: varchar("current_location").default('US'), // Current location for worldschooling
+  currentLocation: jsonb("current_location").default('{"country": "US"}'), // Current location for worldschooling
   locationHistory: jsonb("location_history"), // History of visited locations
   culturalInterests: jsonb("cultural_interests"), // Cultural topics of interest
   languagePreferences: jsonb("language_preferences"), // Language learning preferences
@@ -619,23 +619,34 @@ export const pricingPlans = pgTable("pricing_plans", {
 });
 
 export const userSubscriptions = pgTable("user_subscriptions", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: varchar("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id),
   planId: varchar("plan_id").references(() => pricingPlans.id),
   stripeSubscriptionId: varchar("stripe_subscription_id"),
+  stripeCustomerId: varchar("stripe_customer_id"),
   status: varchar("status").notNull(), // 'active', 'canceled', 'past_due'
-  currentPeriodStart: timestamp("current_period_start"),
-  currentPeriodEnd: timestamp("current_period_end"),
-  cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),
-  metadata: jsonb("metadata"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow()
+  trialEndsAt: timestamp("trial_ends_at"),
+  billingPeriod: varchar("billing_period"),
+  childrenCount: integer("children_count"),
+  baseAmountUsd: decimal("base_amount_usd", { precision: 10, scale: 2 }).notNull(),
+  siblingDiscountPercent: decimal("sibling_discount_percent", { precision: 5, scale: 2 }),
+  termDiscountPercent: decimal("term_discount_percent", { precision: 5, scale: 2 }),
+  finalAmountUsd: decimal("final_amount_usd", { precision: 10, scale: 2 }).notNull(),
+  effectiveMonthlyRate: decimal("effective_monthly_rate", { precision: 10, scale: 2 }),
+  tokensUsedToday: integer("tokens_used_today"),
+  requestsUsedToday: integer("requests_used_today"),
+  lastUsageReset: timestamp("last_usage_reset"),
+  currentPeriodStart: timestamp("current_period_start").notNull(),
+  currentPeriodEnd: timestamp("current_period_end").notNull(),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow()
 });
 
 export const billingTransactions = pgTable("billing_transactions", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: varchar("user_id").references(() => users.id),
-  subscriptionId: uuid("subscription_id").references(() => userSubscriptions.id),
+  subscriptionId: varchar("subscription_id").references(() => userSubscriptions.id),
   stripePaymentIntentId: varchar("stripe_payment_intent_id"),
   amount: decimal("amount", { precision: 10, scale: 2 }),
   currency: varchar("currency", { length: 3 }).default('USD'),

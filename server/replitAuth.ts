@@ -113,16 +113,18 @@ export async function setupAuth(app: Express) {
         })(req, res, next);
       } catch (error: any) {
         console.log("Replit auth failed, using demo mode:", error.message);
-        // Fallback to demo authentication
-        req.login({
+        // Fallback to demo authentication with proper structure
+        const demoUser = {
           claims: {
             sub: "demo-user-123",
             email: "demo@example.com",
             first_name: "Demo",
-            last_name: "User"
+            last_name: "User",
+            exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
           },
           expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
-        }, (err) => {
+        };
+        req.login(demoUser, (err) => {
           if (err) return next(err);
           res.redirect('/');
         });
@@ -179,8 +181,23 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated() || !user) {
     return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // For demo users (development), check expires_at
+  if (user.claims?.sub === "demo-user-123") {
+    const now = Math.floor(Date.now() / 1000);
+    if (user.expires_at && now <= user.expires_at) {
+      return next();
+    } else {
+      return res.status(401).json({ message: "Demo session expired" });
+    }
+  }
+
+  // For real users, check token expiration
+  if (!user.expires_at) {
+    return res.status(401).json({ message: "No expiration time found" });
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -190,7 +207,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
 
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
-    res.status(401).json({ message: "Unauthorized" });
+    res.status(401).json({ message: "Refresh token missing" });
     return;
   }
 
@@ -200,7 +217,8 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     updateUserSession(user, tokenResponse);
     return next();
   } catch (error) {
-    res.status(401).json({ message: "Unauthorized" });
+    console.error("Token refresh failed:", error);
+    res.status(401).json({ message: "Token refresh failed" });
     return;
   }
 };

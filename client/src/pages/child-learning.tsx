@@ -31,7 +31,10 @@ import {
   Bot,
   Mic,
   Crown,
-  Users
+  Users,
+  Globe,
+  MapPin,
+  Compass
 } from "lucide-react";
 
 export default function ChildLearning() {
@@ -91,6 +94,18 @@ export default function ChildLearning() {
       return response.json();
     },
     enabled: !!selectedChild?.id,
+  });
+
+  // Get location-based recommendations for selected child
+  const { data: locationRecommendations } = useQuery({
+    queryKey: ["/api/location-recommendations", selectedChild?.id],
+    enabled: !!selectedChild?.currentLocation,
+  });
+
+  // Get cultural context for current location
+  const { data: culturalContext } = useQuery({
+    queryKey: ["/api/cultural-context", selectedChild?.currentLocation],
+    enabled: !!selectedChild?.currentLocation,
   });
 
   // Create real usage status for AI tutor with actual tracking
@@ -492,6 +507,148 @@ Current learning context: The child is on their learning dashboard, ready to exp
           </div>
         </div>
       </section>
+
+      {/* Worldschooling Location Context - NEW */}
+      {selectedChild?.currentLocation && (
+        <section className="py-12 bg-gradient-to-br from-blue-50 to-green-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              {/* Current Location Display */}
+              <Card className="border-2 border-blue-200 bg-white shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <MapPin className="w-6 h-6 text-blue-600" />
+                    <span data-testid="text-worldschooling-location">Worldschooling in</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-4">
+                    <div className="flex items-center justify-center gap-2 mb-4">
+                      <Globe className="w-8 h-8 text-blue-500" />
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900" data-testid="text-current-location">
+                          {typeof selectedChild.currentLocation === 'object' 
+                            ? `${selectedChild.currentLocation.city || ''}, ${selectedChild.currentLocation.country || ''}`.trim().replace(/^,\s*/, '')
+                            : selectedChild.currentLocation || 'Unknown Location'
+                          }
+                        </h3>
+                        <p className="text-gray-600">Your learning adventure location!</p>
+                      </div>
+                    </div>
+                    
+                    {/* Cultural Context */}
+                    {culturalContext?.culturalHighlights && (
+                      <div className="bg-blue-50 rounded-lg p-4 mt-4">
+                        <h4 className="font-semibold text-blue-800 mb-2">Did you know?</h4>
+                        <div className="text-sm text-blue-700 space-y-1" data-testid="text-cultural-highlights">
+                          {culturalContext.culturalHighlights.map((highlight: string, index: number) => (
+                            <p key={index}>• {highlight}</p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+              
+              {/* Location-Based Recommendations */}
+              <Card className="border-2 border-green-200 bg-white shadow-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <Compass className="w-6 h-6 text-green-600" />
+                    <span data-testid="text-local-learning">Local Learning Adventures</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {locationRecommendations ? (
+                    <div className="space-y-4">
+                      {locationRecommendations.recommendations?.cultural?.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-purple-700 mb-2 flex items-center gap-2">
+                            <Star className="w-4 h-4" />
+                            Cultural Exploration
+                          </h4>
+                          <div className="space-y-1" data-testid="list-cultural-activities">
+                            {locationRecommendations.recommendations.cultural.slice(0, 3).map((activity: string, index: number) => (
+                              <Badge key={index} variant="outline" className="mr-2 mb-1 text-xs">
+                                {activity}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {locationRecommendations.recommendations?.outdoor?.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-green-700 mb-2 flex items-center gap-2">
+                            <Target className="w-4 h-4" />
+                            Outdoor Discovery
+                          </h4>
+                          <div className="space-y-1" data-testid="list-outdoor-activities">
+                            {locationRecommendations.recommendations.outdoor.slice(0, 3).map((activity: string, index: number) => (
+                              <Badge key={index} variant="outline" className="mr-2 mb-1 text-xs">
+                                {activity}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {locationRecommendations.recommendations?.language?.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-blue-700 mb-2 flex items-center gap-2">
+                            <Users className="w-4 h-4" />
+                            Language Learning
+                          </h4>
+                          <div className="space-y-1" data-testid="list-language-activities">
+                            {locationRecommendations.recommendations.language.slice(0, 2).map((activity: string, index: number) => (
+                              <Badge key={index} variant="outline" className="mr-2 mb-1 text-xs">
+                                {activity}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-center py-4 text-gray-500">
+                      <Globe className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p data-testid="text-loading-recommendations">Loading local recommendations...</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* Learning Opportunities */}
+            {culturalContext?.learningOpportunities && (
+              <Card className="mt-8 bg-gradient-to-r from-orange-50 to-yellow-50 border-orange-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-orange-800">
+                    <BookOpen className="w-6 h-6" />
+                    <span data-testid="text-learning-opportunities">Learning Opportunities Near You</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="list-learning-opportunities">
+                    {culturalContext.learningOpportunities.map((opportunity: string, index: number) => (
+                      <div key={index} className="bg-white rounded-lg p-4 border border-orange-200">
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                            <Sparkles className="w-4 h-4 text-orange-600" />
+                          </div>
+                          <p className="text-sm text-gray-700 font-medium">{opportunity}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* AI Tutor/Companion Section - PROMINENT FEATURE */}
       <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50">

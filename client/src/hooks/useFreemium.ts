@@ -100,12 +100,30 @@ interface FreemiumContextType {
   };
 }
 
-const FreemiumContext = createContext<FreemiumContextType | undefined>(undefined);
+export const FreemiumContext = createContext<FreemiumContextType | undefined>(undefined);
 
 export const useFreemium = () => {
   const context = useContext(FreemiumContext);
   if (!context) {
-    throw new Error('useFreemium must be used within a FreemiumProvider');
+    // Conservative fallback defaults to prevent bypass
+    console.warn('useFreemium hook used outside FreemiumProvider, providing conservative fallback defaults');
+    return {
+      subscription: null,
+      usage: null,
+      limits: FREEMIUM_LIMITS.free,
+      currentTier: 'free' as const,
+      isLoading: false,
+      canAccessFeature: () => false,
+      canPerformActivity: () => false, // Conservative: deny activities
+      getRemainingActivities: () => 0,
+      checkUsageLimit: () => ({ 
+        allowed: false, 
+        reason: 'Freemium context not available',
+        upgradeReason: 'Please reload the page or upgrade to continue'
+      }),
+      triggerUpgradePrompt: () => {},
+      recordActivity: async () => {}
+    };
   }
   return context;
 };
@@ -150,7 +168,7 @@ export const useFreemiumData = () => {
   };
 
   const canPerformActivity = (): boolean => {
-    if (!usage) return true; // Allow if usage data is not loaded yet
+    if (!usage) return false; // Conservative: deny if usage data is not loaded
     if (currentTier === 'family') return true; // Unlimited for family plan
     
     const usageData = usage as FreemiumUsage;
