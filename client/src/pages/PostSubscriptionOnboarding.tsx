@@ -192,16 +192,40 @@ export default function PostSubscriptionOnboarding() {
   const handleComplete = async () => {
     setIsSubmitting(true);
     try {
-      // Create current child profile
+      // Create current child profile with complete onboarding data
       console.log('Creating child profile for:', formData.childName);
+      console.log('Complete form data being sent:', formData);
+      
       const childResponseRaw = await apiRequest('POST', '/api/children', {
+        // Basic child information
         name: formData.childName,
         age: parseInt(formData.childAge),
         gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
         learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
+        
+        // Worldschooling context fields
         homeCountry: formData.homeCountry || 'US',
         currentLocation: formData.currentLocation || formData.homeCountry || 'US',
+        culturalInterests: formData.culturalInterests,
+        
+        // Learning preferences from onboarding (matches database schema)
+        preferredCurriculum: formData.educationalStandard || 'US', // Map educationalStandard to preferredCurriculum
+        languagePreferences: {
+          primaryLanguage: formData.primaryLanguage || 'English',
+          secondaryLanguages: [] // Could be expanded in future
+        },
+        electives: formData.focusAreas, // Map focusAreas to electives
+        
+        // Additional fields stored in learningPreferences JSONB
+        learningPreferences: {
+          learningGoals: formData.learningGoals,
+          preferredSchedule: formData.preferredSchedule,
+          weeklyGoal: formData.weeklyGoal,
+          learningStyle: formData.learningStyle,
+          primaryLanguage: formData.primaryLanguage || 'English'
+        },
+        
         aiPreferences: {
           companion: {
             name: 'Lyla',
@@ -212,14 +236,18 @@ export default function PostSubscriptionOnboarding() {
             enabled: true,
             style: 'warm' as const,
             speed: 1.0,
-            pitch: 1.0
+            pitch: 1.0,
+            preference: formData.voicePreference || 'alloy' // Include voice preference
           },
           learningPreferences: {
             explanationDepth: 'detailed' as const,
             encouragementLevel: 'moderate' as const,
             challengeLevel: 'medium' as const,
             preferredSubjects: formData.focusAreas,
-            interests: formData.interests
+            interests: formData.interests,
+            primaryLanguage: formData.primaryLanguage || 'English',
+            weeklyGoal: formData.weeklyGoal,
+            preferredSchedule: formData.preferredSchedule
           },
           contentFilters: {
             culturalConsiderations: formData.culturalInterests,

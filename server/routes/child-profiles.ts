@@ -48,6 +48,29 @@ const createChildProfileSchema = z.object({
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
   avatarUrl: z.string().optional(),
+  
+  // Worldschooling context fields
+  homeCountry: z.string().optional(),
+  currentLocation: z.string().optional(),
+  culturalInterests: z.array(z.string()).optional(),
+  
+  // Learning preferences from onboarding
+  preferredCurriculum: z.string().optional(), // Maps to educationalStandard from onboarding
+  languagePreferences: z.object({
+    primaryLanguage: z.string().optional(),
+    secondaryLanguages: z.array(z.string()).optional(),
+  }).optional(),
+  electives: z.array(z.string()).optional(), // Maps to focusAreas from onboarding
+  
+  // Additional onboarding fields (stored in learningPreferences JSONB)
+  learningPreferences: z.object({
+    learningGoals: z.string().optional(),
+    preferredSchedule: z.string().optional(),
+    weeklyGoal: z.string().optional(),
+    learningStyle: z.array(z.string()).optional(),
+    primaryLanguage: z.string().optional(),
+  }).optional(),
+  
   aiPreferences: z.object({
     companion: z.object({
       name: z.string().min(1).max(50),
@@ -62,6 +85,7 @@ const createChildProfileSchema = z.object({
       speed: z.number().min(0.5).max(2.0).optional(),
       pitch: z.number().min(0.5).max(2.0).optional(),
       enabled: z.boolean().optional(),
+      preference: z.string().optional(), // Maps to voicePreference from onboarding
     }).optional(),
     learningPreferences: z.object({
       explanationDepth: z.enum(["simple", "detailed", "comprehensive"]).optional(),
@@ -69,6 +93,13 @@ const createChildProfileSchema = z.object({
       challengeLevel: z.enum(["easy", "medium", "hard"]).optional(),
       preferredSubjects: z.array(z.string()).optional(),
       interests: z.array(z.string()).optional(),
+      primaryLanguage: z.string().optional(),
+      weeklyGoal: z.string().optional(),
+      preferredSchedule: z.string().optional(),
+    }).optional(),
+    contentFilters: z.object({
+      culturalConsiderations: z.array(z.string()).optional(),
+      approvedTopics: z.array(z.string()).optional(),
     }).optional(),
   }).optional(),
 });
