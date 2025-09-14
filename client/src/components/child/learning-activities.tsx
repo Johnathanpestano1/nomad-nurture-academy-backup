@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -88,6 +89,27 @@ interface LearningActivitiesProps {
 export default function LearningActivities({ child }: LearningActivitiesProps) {
   const [selectedModule, setSelectedModule] = useState<CurriculumModule | null>(null);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [, setLocation] = useLocation();
+
+  // Map activity slugs to available activity routes
+  const getActivityRoute = (activity: Activity) => {
+    // Map known activity slugs to existing routes
+    const activityRouteMap: Record<string, string> = {
+      'climate-change-researcher': '/activities/climate-change-researcher',
+      'animal-safari-count': '/activities/animal-safari-count',
+      'african-pattern-explorer': '/activities/african-pattern-explorer',
+      // Add more mappings as activities are created
+    };
+    
+    // Use direct mapping if available, otherwise use the first available route as fallback
+    return activityRouteMap[activity.slug] || '/activities/animal-safari-count';
+  };
+
+  const handleStartActivity = (activity: Activity) => {
+    const route = getActivityRoute(activity);
+    console.log('Starting activity:', activity.content.title, 'Route:', route);
+    setLocation(route);
+  };
 
   // Get age band based on child's age
   const ageBand = child ? getAgeBandFromAge(child.age) : 'toddler_2_4';
@@ -223,10 +245,29 @@ export default function LearningActivities({ child }: LearningActivitiesProps) {
                       </div>
                       <Button 
                         className="bg-coral hover:bg-coral/90 text-white"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // Use activities directly from the module data
+                          if (module.activities && module.activities.length > 0) {
+                            handleStartActivity(module.activities[0]);
+                          } else {
+                            // Fallback based on module subject
+                            const fallbackRoutes: Record<string, string> = {
+                              'mathematics': '/activities/animal-safari-count',
+                              'math': '/activities/animal-safari-count',
+                              'science': '/activities/climate-change-researcher',
+                              'creative-arts': '/activities/african-pattern-explorer',
+                              'nutrition': '/activities/animal-safari-count',
+                              'literacy': '/activities/animal-safari-count'
+                            };
+                            const route = fallbackRoutes[module.subject] || '/activities/animal-safari-count';
+                            setLocation(route);
+                          }
+                        }}
                         data-testid={`${module.subject}-button`}
                       >
                         <PlayCircle className="w-4 h-4 mr-2" />
-                        Explore!
+                        Start Now!
                       </Button>
                     </div>
                   </CardContent>
@@ -305,7 +346,10 @@ export default function LearningActivities({ child }: LearningActivitiesProps) {
                                     <Button 
                                       size="sm" 
                                       className="bg-coral hover:bg-coral/90 text-white"
-                                      onClick={() => setSelectedActivity(activity)}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleStartActivity(activity);
+                                      }}
                                       data-testid={`activity-${activity.slug}-start-button`}
                                     >
                                       Start Activity
