@@ -345,7 +345,11 @@ export async function notifyContactForm(data: {
   email: string;
   subject: string;
   message: string;
-  priority: string;
+  inquiryType: string;
+  companyOrganization?: string;
+  roleTitle?: string;
+  contactPreference: string;
+  timeline: string;
   country?: string;
   countryCode?: string;
   flag?: string;
@@ -354,7 +358,8 @@ export async function notifyContactForm(data: {
   // Use the specific webhook URL provided for contact forms
   const contactWebhookUrl = "https://hooks.slack.com/triggers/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";
   
-  const priorityEmoji = data.priority === "urgent" ? "🚨" : data.priority === "high" ? "⚡" : data.priority === "medium" ? "📋" : "💬";
+  const inquiryEmoji = data.inquiryType === "partnership" ? "🤝" : data.inquiryType === "media" ? "📰" : data.inquiryType === "educational" ? "🎓" : data.inquiryType === "integration" ? "🔧" : data.inquiryType === "investment" ? "💰" : "💼";
+  const timelineEmoji = data.timeline === "urgent" ? "⚡" : data.timeline === "soon" ? "📅" : "🕒";
   const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
   
   const payload = {
@@ -363,7 +368,7 @@ export async function notifyContactForm(data: {
         type: "section",
         text: {
           type: "mrkdwn",
-          text: `${priorityEmoji} *New Contact Form Submission*`
+          text: `${inquiryEmoji} *New Business Inquiry Received*`
         }
       },
       {
@@ -371,7 +376,7 @@ export async function notifyContactForm(data: {
         fields: [
           {
             type: "mrkdwn",
-            text: `*Name:* ${data.name}`
+            text: `*Contact:* ${data.name}`
           },
           {
             type: "mrkdwn",
@@ -384,7 +389,33 @@ export async function notifyContactForm(data: {
         fields: [
           {
             type: "mrkdwn",
-            text: `*Priority:* ${data.priority.toUpperCase()}`
+            text: `*Inquiry Type:* ${data.inquiryType.charAt(0).toUpperCase() + data.inquiryType.slice(1)} ${inquiryEmoji}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Timeline:* ${data.timeline.charAt(0).toUpperCase() + data.timeline.slice(1)} ${timelineEmoji}`
+          }
+        ]
+      },
+      ...(data.companyOrganization || data.roleTitle ? [{
+        type: "section",
+        fields: [
+          ...(data.companyOrganization ? [{
+            type: "mrkdwn",
+            text: `*Company:* ${data.companyOrganization}`
+          }] : []),
+          ...(data.roleTitle ? [{
+            type: "mrkdwn",
+            text: `*Role:* ${data.roleTitle}`
+          }] : [])
+        ]
+      }] : []),
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Contact Preference:* ${data.contactPreference.replace('_', ' ').toUpperCase()}`
           },
           {
             type: "mrkdwn",
@@ -403,7 +434,7 @@ export async function notifyContactForm(data: {
         type: "section",
         text: {
           type: "mrkdwn",
-          text: `*Message:*\n${data.message}`
+          text: `*Business Inquiry Details:*\n${data.message}`
         }
       },
       ...(data.ipAddress ? [{
@@ -425,7 +456,7 @@ export async function notifyContactForm(data: {
         ]
       }
     ],
-    text: `${priorityEmoji} Contact form: ${data.name} (${data.email}) - ${data.subject}${locationInfo}`
+    text: `${inquiryEmoji} Business inquiry: ${data.name} (${data.email}) - ${data.inquiryType} inquiry${locationInfo}`
   };
 
   try {

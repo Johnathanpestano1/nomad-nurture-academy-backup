@@ -1338,14 +1338,18 @@ export const age_grade_mappings = pgTable("age_grade_mappings", {
   ageIdx: index("age_grade_mappings_age_idx").on(table.age)
 }));
 
-// Contact form table
+// Business contact form table
 export const contactMessages = pgTable("contact_messages", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull(),
+  companyOrganization: text("company_organization"), // Optional company/org name
+  roleTitle: text("role_title"), // Business role/title
   subject: text("subject").notNull(),
   message: text("message").notNull(),
-  priority: text("priority").notNull(),
+  inquiryType: text("inquiry_type").notNull(), // Partnership, Media, Educational, etc.
+  contactPreference: text("contact_preference").notNull().default("email"), // email, phone, video_call
+  timeline: text("timeline").notNull().default("flexible"), // urgent, soon, flexible
   ipAddress: text("ip_address"),
   country: text("country"),
   countryCode: text("country_code"),
@@ -1354,7 +1358,7 @@ export const contactMessages = pgTable("contact_messages", {
   status: text("status").default("new") // new, in_progress, resolved
 });
 
-// Contact form schemas
+// Business contact form schemas
 export const insertContactMessageSchema = createInsertSchema(contactMessages).omit({
   id: true,
   createdAt: true,

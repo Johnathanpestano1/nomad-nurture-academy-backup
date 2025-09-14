@@ -11,11 +11,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertContactMessageSchema } from "@shared/schema";
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Briefcase, Users, Building2 } from "lucide-react";
 
 const contactFormSchema = insertContactMessageSchema.extend({
-  priority: z.enum(["low", "medium", "high", "urgent"], {
-    required_error: "Please select a priority level"
+  inquiryType: z.enum(["partnership", "media", "educational", "integration", "investment", "general"], {
+    required_error: "Please select an inquiry type"
+  }),
+  timeline: z.enum(["urgent", "soon", "flexible"], {
+    required_error: "Please select a timeline"
+  }),
+  contactPreference: z.enum(["email", "phone", "video_call"], {
+    required_error: "Please select a contact preference"
   })
 });
 
@@ -31,9 +37,13 @@ export default function Contact() {
     defaultValues: {
       name: "",
       email: "",
+      companyOrganization: "",
+      roleTitle: "",
       subject: "",
       message: "",
-      priority: "medium"
+      inquiryType: "general",
+      contactPreference: "email",
+      timeline: "flexible"
     }
   });
 
@@ -48,8 +58,8 @@ export default function Contact() {
         setSubmitted(true);
         form.reset();
         toast({
-          title: "Message sent successfully! ✉️",
-          description: "We've received your message and will get back to you soon.",
+          title: "Business inquiry sent successfully! 💼",
+          description: "We've received your inquiry and our business team will get back to you soon.",
         });
       } else {
         throw new Error('Failed to send message');
@@ -72,16 +82,16 @@ export default function Contact() {
         <Card className="w-full max-w-md">
           <CardContent className="text-center p-8">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Message Sent!</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Inquiry Sent!</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Thank you for contacting us. We'll get back to you within 24 hours.
+              Thank you for your business inquiry. Our team will review your message and get back to you within 48 hours.
             </p>
             <Button 
               onClick={() => setSubmitted(false)}
               className="w-full"
               data-testid="button-send-another"
             >
-              Send Another Message
+              Submit Another Inquiry
             </Button>
           </CardContent>
         </Card>
@@ -96,10 +106,10 @@ export default function Contact() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-page-title">
-              Contact Us
+              Partner With Us
             </h1>
             <p className="mt-2 text-lg text-gray-600 dark:text-gray-300" data-testid="text-page-description">
-              Get in touch with our team. We're here to help with your worldschooling journey.
+              Interested in partnering with Nomad Nurture Academy? Let's explore opportunities together.
             </p>
           </div>
         </div>
@@ -113,11 +123,11 @@ export default function Contact() {
             <Card className="bg-white dark:bg-gray-800 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-primary-purple" data-testid="text-contact-info-title">
-                  <Mail className="w-5 h-5" />
-                  Get in Touch
+                  <Briefcase className="w-5 h-5" />
+                  Business Inquiries
                 </CardTitle>
                 <CardDescription data-testid="text-contact-info-description">
-                  We're committed to supporting your family's learning adventure around the world.
+                  Connect with our business development team to explore partnership opportunities and collaborations.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -125,7 +135,7 @@ export default function Contact() {
                   <Mail className="w-5 h-5 text-primary-purple mt-0.5" />
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">Email</p>
-                    <p className="text-gray-600 dark:text-gray-300">support@nomadnature.academy</p>
+                    <p className="text-gray-600 dark:text-gray-300">partnerships@nomadnature.academy</p>
                   </div>
                 </div>
                 
@@ -133,19 +143,19 @@ export default function Contact() {
                   <Clock className="w-5 h-5 text-primary-purple mt-0.5" />
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">Response Time</p>
-                    <p className="text-gray-600 dark:text-gray-300">Within 24 hours</p>
+                    <p className="text-gray-600 dark:text-gray-300">Within 48 hours</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3" data-testid="contact-info-support">
-                  <AlertCircle className="w-5 h-5 text-primary-purple mt-0.5" />
+                <div className="flex items-start gap-3" data-testid="contact-info-opportunities">
+                  <Users className="w-5 h-5 text-primary-purple mt-0.5" />
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Support Areas</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Opportunities</p>
                     <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
-                      <li>• Technical assistance</li>
-                      <li>• Curriculum questions</li>
-                      <li>• Account & billing</li>
-                      <li>• Feature requests</li>
+                      <li>• Strategic partnerships</li>
+                      <li>• Educational collaborations</li>
+                      <li>• Platform integrations</li>
+                      <li>• Media & press inquiries</li>
                     </ul>
                   </div>
                 </div>
@@ -154,25 +164,25 @@ export default function Contact() {
 
             <Card className="bg-gradient-to-br from-primary-purple/10 to-accent-teal/10 border-primary-purple/20">
               <CardContent className="p-6">
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-priority-guide-title">
-                  Priority Guide
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-inquiry-types-title">
+                  Inquiry Types
                 </h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2" data-testid="priority-urgent">
-                    <span className="w-2 h-2 bg-red-500 rounded-full"></span>
-                    <span className="text-gray-700 dark:text-gray-300"><strong>Urgent:</strong> System down, security issues</span>
+                  <div className="flex items-center gap-2" data-testid="inquiry-partnership">
+                    <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
+                    <span className="text-gray-700 dark:text-gray-300"><strong>Partnership:</strong> Strategic business partnerships</span>
                   </div>
-                  <div className="flex items-center gap-2" data-testid="priority-high">
-                    <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                    <span className="text-gray-700 dark:text-gray-300"><strong>High:</strong> Billing problems, major bugs</span>
+                  <div className="flex items-center gap-2" data-testid="inquiry-media">
+                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    <span className="text-gray-700 dark:text-gray-300"><strong>Media:</strong> Press, interviews, content collaboration</span>
                   </div>
-                  <div className="flex items-center gap-2" data-testid="priority-medium">
-                    <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
-                    <span className="text-gray-700 dark:text-gray-300"><strong>Medium:</strong> Feature questions, curriculum help</span>
-                  </div>
-                  <div className="flex items-center gap-2" data-testid="priority-low">
+                  <div className="flex items-center gap-2" data-testid="inquiry-educational">
                     <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                    <span className="text-gray-700 dark:text-gray-300"><strong>Low:</strong> General inquiries, suggestions</span>
+                    <span className="text-gray-700 dark:text-gray-300"><strong>Educational:</strong> Institutional partnerships</span>
+                  </div>
+                  <div className="flex items-center gap-2" data-testid="inquiry-integration">
+                    <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
+                    <span className="text-gray-700 dark:text-gray-300"><strong>Integration:</strong> API and platform integrations</span>
                   </div>
                 </div>
               </CardContent>
@@ -184,10 +194,10 @@ export default function Contact() {
             <Card className="bg-white dark:bg-gray-800 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-2xl text-gray-900 dark:text-white" data-testid="text-form-title">
-                  Send us a Message
+                  Submit Business Inquiry
                 </CardTitle>
                 <CardDescription data-testid="text-form-description">
-                  Fill out the form below and we'll get back to you as soon as possible.
+                  Tell us about your business goals and how we can work together. We'll connect you with the right team member.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -219,11 +229,11 @@ export default function Contact() {
                         name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Email Address *</FormLabel>
+                            <FormLabel>Business Email *</FormLabel>
                             <FormControl>
                               <Input 
                                 type="email"
-                                placeholder="your.email@example.com" 
+                                placeholder="your.email@company.com" 
                                 {...field}
                                 data-testid="input-email"
                               />
@@ -234,17 +244,56 @@ export default function Contact() {
                       />
                     </div>
 
-                    {/* Subject and Priority Row */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Company and Role Row */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="companyOrganization"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Company/Organization</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="Your company or organization" 
+                                {...field}
+                                data-testid="input-company"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="roleTitle"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Role/Title</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="CEO, Business Development, etc." 
+                                {...field}
+                                data-testid="input-role"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Subject and Inquiry Type Row */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="subject"
                         render={({ field }) => (
-                          <FormItem className="md:col-span-2">
+                          <FormItem>
                             <FormLabel>Subject *</FormLabel>
                             <FormControl>
                               <Input 
-                                placeholder="Brief description of your inquiry" 
+                                placeholder="Brief description of your business inquiry" 
                                 {...field}
                                 data-testid="input-subject"
                               />
@@ -256,28 +305,34 @@ export default function Contact() {
 
                       <FormField
                         control={form.control}
-                        name="priority"
+                        name="inquiryType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Priority</FormLabel>
+                            <FormLabel>Inquiry Type *</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
-                                <SelectTrigger data-testid="select-priority">
-                                  <SelectValue placeholder="Select priority" />
+                                <SelectTrigger data-testid="select-inquiry-type">
+                                  <SelectValue placeholder="Select inquiry type" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="low" data-testid="priority-option-low">
-                                  Low - General inquiry
+                                <SelectItem value="partnership" data-testid="inquiry-option-partnership">
+                                  Partnership - Strategic collaboration
                                 </SelectItem>
-                                <SelectItem value="medium" data-testid="priority-option-medium">
-                                  Medium - Need assistance
+                                <SelectItem value="media" data-testid="inquiry-option-media">
+                                  Media - Press & content opportunities
                                 </SelectItem>
-                                <SelectItem value="high" data-testid="priority-option-high">
-                                  High - Urgent issue
+                                <SelectItem value="educational" data-testid="inquiry-option-educational">
+                                  Educational - Institutional partnerships
                                 </SelectItem>
-                                <SelectItem value="urgent" data-testid="priority-option-urgent">
-                                  Urgent - Critical problem
+                                <SelectItem value="integration" data-testid="inquiry-option-integration">
+                                  Integration - API & platform connections
+                                </SelectItem>
+                                <SelectItem value="investment" data-testid="inquiry-option-investment">
+                                  Investment - Funding opportunities
+                                </SelectItem>
+                                <SelectItem value="general" data-testid="inquiry-option-general">
+                                  General - Other business inquiries
                                 </SelectItem>
                               </SelectContent>
                             </Select>
@@ -287,17 +342,78 @@ export default function Contact() {
                       />
                     </div>
 
-                    {/* Message */}
+                    {/* Contact Preference and Timeline Row */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="contactPreference"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Preferred Contact Method *</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-contact-preference">
+                                  <SelectValue placeholder="How to contact you" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="email" data-testid="contact-option-email">
+                                  Email - Written communication
+                                </SelectItem>
+                                <SelectItem value="phone" data-testid="contact-option-phone">
+                                  Phone - Call discussion
+                                </SelectItem>
+                                <SelectItem value="video_call" data-testid="contact-option-video">
+                                  Video Call - Online meeting
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="timeline"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Timeline *</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-timeline">
+                                  <SelectValue placeholder="When to connect" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="urgent" data-testid="timeline-option-urgent">
+                                  Urgent - This week
+                                </SelectItem>
+                                <SelectItem value="soon" data-testid="timeline-option-soon">
+                                  Soon - Within 2 weeks
+                                </SelectItem>
+                                <SelectItem value="flexible" data-testid="timeline-option-flexible">
+                                  Flexible - No rush
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Business Message */}
                     <FormField
                       control={form.control}
                       name="message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Message *</FormLabel>
+                          <FormLabel>Business Inquiry Details *</FormLabel>
                           <FormControl>
                             <Textarea 
-                              placeholder="Please provide details about your inquiry or issue..."
-                              className="min-h-[120px] resize-none"
+                              placeholder="Tell us about your business goals, collaboration interests, partnership ideas, or how we can work together..."
+                              className="min-h-[150px] resize-none"
                               {...field}
                               data-testid="textarea-message"
                             />
@@ -318,12 +434,12 @@ export default function Contact() {
                       {isSubmitting ? (
                         <>
                           <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                          Sending Message...
+                          Submitting Inquiry...
                         </>
                       ) : (
                         <>
-                          <Send className="w-4 h-4 mr-2" />
-                          Send Message
+                          <Briefcase className="w-4 h-4 mr-2" />
+                          Submit Business Inquiry
                         </>
                       )}
                     </Button>
