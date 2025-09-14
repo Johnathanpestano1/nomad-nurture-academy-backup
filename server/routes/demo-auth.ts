@@ -24,15 +24,16 @@ router.get("/demo-login", async (req: any, res) => {
 
     console.log("Demo user created:", demoUser);
 
-    // Try to set session data
-    if (req.session) {
-      console.log("Setting session data...");
-      req.session.passport = { user: demoUser };
-      req.user = demoUser;
+    // Use proper passport login to establish session
+    req.login(demoUser, (err: any) => {
+      if (err) {
+        console.error("❌ Demo login error:", err);
+        return res.status(500).json({ error: "Failed to create demo session", details: err.message });
+      }
       
-      console.log("✅ Demo session set - checking...");
-      console.log("req.user after setting:", req.user);
-      console.log("req.session.passport after setting:", req.session.passport);
+      console.log("✅ Demo session successfully created using passport");
+      console.log("req.user after login:", req.user);
+      console.log("req.isAuthenticated():", req.isAuthenticated());
       
       // Skip Slack notification to avoid errors
       console.log("Skipping Slack notification for now");
@@ -40,13 +41,7 @@ router.get("/demo-login", async (req: any, res) => {
       // Redirect to onboarding for proper user flow
       console.log("✅ Redirecting to onboarding...");
       res.redirect('/onboarding/subscription');
-      
-    } else {
-      console.error("❌ No session middleware available");
-      // Return success and redirect even without session middleware
-      console.log("⚠️ Session middleware not available, but redirecting anyway");
-      res.redirect('/onboarding/subscription');
-    }
+    });
 
   } catch (error: any) {
     console.error("❌ Demo auth error:", error);

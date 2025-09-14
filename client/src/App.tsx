@@ -167,6 +167,7 @@ function Router() {
       <Route path="/lesson/:childId/:lessonId" component={LessonDelivery} />
       <Route path="/dual-ai-tester" component={DualAITester} />
       <Route path="/curriculum" component={CurriculumNavigator} />
+      <Route path="/learn" component={ChildDashboard} />
       <Route path="/child-learning" component={ChildLearning} />
       <Route path="/child-dashboard" component={ChildDashboard} />
       <Route path="/assessments" component={AssessmentList} />
