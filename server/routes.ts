@@ -19,7 +19,7 @@ import { getRepresentativeAge, type AgeBandType } from "@shared/constants";
 import { setupAdminRoutes } from "./routes/admin";
 
 // Location-based recommendation functions
-async function generateLocationRecommendations(location: any, ageGroup: string, interests: string[]) {
+async function generateLocationRecommendations(location: string | { city?: string; country?: string }, ageGroup: string, interests: string[]) {
   const locationStr = typeof location === 'object' 
     ? `${location.city || ''}, ${location.country || ''}`.trim().replace(/^,\s*/, '') 
     : location || 'Unknown';
@@ -88,7 +88,7 @@ async function generateLocationRecommendations(location: any, ageGroup: string, 
   return recommendations;
 }
 
-async function getCulturalContext(location: any) {
+async function getCulturalContext(location: string | { city?: string; country?: string }) {
   const locationStr = typeof location === 'object' 
     ? `${location.city || ''}, ${location.country || ''}`.trim().replace(/^,\s*/, '') 
     : location || 'Unknown';
@@ -380,7 +380,7 @@ async function processLearningUploadAI(uploadId: string): Promise<void> {
       })
       .where(eq(learningUploads.id, uploadId));
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('AI analysis error:', error);
     
     // Update status to failed
@@ -414,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAdminRoutes(app);
 
   // Basic API endpoints for worldschooling
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -425,7 +425,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/children', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/children', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const childrenList = await storage.getChildrenByParent(userId);
@@ -437,7 +437,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add alias for child-profiles (child-learning.tsx expects this)
-  app.get('/api/child-profiles', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/child-profiles', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const childrenList = await storage.getChildrenByParent(userId);
@@ -449,7 +449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get curriculum modules by age band (ChildDashboard.tsx expects this)
-  app.get('/api/curriculum-modules/:ageBand', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/curriculum-modules/:ageBand', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const { ageBand } = req.params;
       
@@ -517,7 +517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get activities by age band (ChildDashboard.tsx expects this format)
-  app.get('/api/activities/:ageBand', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/activities/:ageBand', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const { ageBand } = req.params;
       
@@ -533,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get activity progress for a child (ChildDashboard.tsx expects this)
-  app.get('/api/activity-progress/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/activity-progress/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       
@@ -545,7 +545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Query actual progress records from database
       const subjects = ['Mathematics', 'Science', 'Language Development', 'Creative Arts'];
-      const progressRecords: any[] = [];
+      const progressRecords: Array<{ activityId: string; completedAt: string; score?: number; progress?: number }> = [];
       
       for (const subject of subjects) {
         try {
@@ -582,7 +582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Start/update activity progress (ChildDashboard.tsx expects this)
-  app.post('/api/activity-progress/:childId/:activityId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.post('/api/activity-progress/:childId/:activityId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId, activityId } = req.params;
       const { status } = req.body;
@@ -654,7 +654,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Worldschooling activities endpoints
-  app.get('/api/activities/age/:age', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/activities/age/:age', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const age = parseInt(req.params.age);
       const activities = await storage.getActivitiesByAge(age);
@@ -665,7 +665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/activities/destination/:destination', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/activities/destination/:destination', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const { destination } = req.params;
       const activities = await storage.getActivitiesByDestination(destination);
@@ -677,7 +677,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get achievements for a child (required by ChildDashboard.tsx)
-  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       
@@ -698,7 +698,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Progress tracking
-  app.post('/api/activities/:activityId/complete', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.post('/api/activities/:activityId/complete', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const { activityId } = req.params;
       const { childId } = req.body;
@@ -723,7 +723,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Child progress
-  app.get('/api/children/:childId/progress', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/children/:childId/progress', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const progress = await storage.getChildProgress(childId);
@@ -735,7 +735,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Achievements
-  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const achievements = await storage.getChildAchievements(childId);
@@ -747,7 +747,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Screen-free activities
-  app.get('/api/screen-free-activities/:age', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.get('/api/screen-free-activities/:age', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const age = parseInt(req.params.age);
       const destination = req.query.destination as string;
@@ -760,7 +760,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Offline content packs
-  app.get('/api/offline-packs/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/offline-packs/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const child = await storage.getChild(childId);
@@ -777,7 +777,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Evidence collection
-  app.post('/api/evidence', isAuthenticated, async (req: any, res) => {
+  app.post('/api/evidence', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const evidence = {
         ...req.body,
@@ -796,7 +796,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Learning Upload API endpoints for offline-to-online integration
   
   // Submit learning upload for AI analysis
-  app.post('/api/learning-uploads', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.post('/api/learning-uploads', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const uploadData = {
@@ -828,7 +828,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get learning uploads for a child
-  app.get('/api/learning-uploads/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
+  app.get('/api/learning-uploads/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const uploads = await db
@@ -849,7 +849,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get specific AI analysis
-  app.get('/api/ai-analysis/:uploadId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/ai-analysis/:uploadId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { uploadId } = req.params;
       const [analysis] = await db
@@ -869,7 +869,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Add learning upload to portfolio
-  app.post('/api/portfolio/add-upload', isAuthenticated, async (req: any, res) => {
+  app.post('/api/portfolio/add-upload', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { uploadId, title, description, isHighlight } = req.body;
       
@@ -926,7 +926,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get portfolio entries for a child
-  app.get('/api/portfolio/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/:childId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const entries = await db
@@ -1014,7 +1014,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Complete initial onboarding endpoint - converts onboarding data to child profiles
-  app.post('/api/onboarding/complete', isAuthenticated, async (req: any, res) => {
+  app.post('/api/onboarding/complete', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const onboardingData = req.body;
@@ -1133,7 +1133,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           childId: child.id,
           childName: child.name
         });
-      } catch (dbError: any) {
+      } catch (dbError: unknown) {
         // If database is disabled, use demo storage
         if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
           console.log("Database unavailable, creating child profile in demo mode during onboarding");
@@ -1172,7 +1172,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Complete subscription onboarding endpoint
-  app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: any, res) => {
+  app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { childId, allChildrenIds, completedAt } = req.body;
       const userId = req.user.claims.sub;
@@ -1207,7 +1207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Location-based recommendations endpoint
-  app.get('/api/location-recommendations/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/location-recommendations/:childId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -1243,7 +1243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cultural context endpoint
-  app.get('/api/cultural-context/:location', async (req: any, res) => {
+  app.get('/api/cultural-context/:location', async (req: Request, res: Response) => {
     try {
       const { location } = req.params;
       const context = await getCulturalContext(location);
@@ -1255,7 +1255,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subscription info endpoint (required by frontend)
-  app.get('/api/subscription/info', isAuthenticated, async (req: any, res) => {
+  app.get('/api/subscription/info', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -1317,7 +1317,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/voice', voiceRoutes);
 
   // Subscription status endpoint (required by child-learning.tsx)
-  app.get('/api/subscription-status', isAuthenticated, async (req: any, res) => {
+  app.get('/api/subscription-status', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -1341,7 +1341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Chat endpoints for deepseek and openai
-  app.post('/api/ai-chat/deepseek', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
+  app.post('/api/ai-chat/deepseek', isAuthenticated, requireActiveSubscription, async (req: Request, res: Response) => {
     try {
       const { messages, temperature = 0.7, maxTokens = 150 } = req.body;
       
@@ -1361,7 +1361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/ai-chat/openai', isAuthenticated, requireGlobalCitizenPlan, async (req: any, res) => {
+  app.post('/api/ai-chat/openai', isAuthenticated, requireGlobalCitizenPlan, async (req: Request, res: Response) => {
     try {
       const { messages, temperature = 0.7, maxTokens = 150 } = req.body;
       
@@ -1392,7 +1392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Usage logging endpoint
-  app.post('/api/ai-usage-log', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai-usage-log', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { childId, sessionId, interactionType, model, promptTokens, completionTokens, totalTokens, cost } = req.body;
@@ -1417,7 +1417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get AI usage for a child (required by child-learning.tsx)
-  app.get('/api/ai-usage/:childId', isAuthenticated, requireChildAccess, async (req: any, res) => {
+  app.get('/api/ai-usage/:childId', isAuthenticated, requireChildAccess, async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -1442,7 +1442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GET /api/electives - List available elective modules
-  app.get('/api/electives', isAuthenticated, async (req: any, res) => {
+  app.get('/api/electives', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { age } = req.query;
       
@@ -1471,7 +1471,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/verification', verificationEvidenceRoutes);
 
   // Contact form endpoint
-  app.post('/api/contact', async (req: any, res) => {
+  app.post('/api/contact', async (req: Request, res: Response) => {
     try {
       const { insertContactMessageSchema, contactMessages } = await import('@shared/schema');
       const { notifyContactForm, getCountryFromIP } = await import('./services/slack');
@@ -1480,7 +1480,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertContactMessageSchema.parse(req.body);
       
       // Get IP and country information
-      const clientIP = req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
+      const clientIP = (req.headers['x-forwarded-for'] as string) || (req.socket?.remoteAddress) || 'unknown';
       const realIP = Array.isArray(clientIP) ? clientIP[0] : clientIP.split(',')[0];
       const { country, countryCode, flag } = await getCountryFromIP(realIP);
       
@@ -1535,7 +1535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Support ticket endpoint
-  app.post('/api/support/tickets', isAuthenticated, async (req: any, res) => {
+  app.post('/api/support/tickets', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { insertSupportTicketSchema, supportTickets } = await import('@shared/schema');
       const { notifySupportTicket, getCountryFromIP } = await import('./services/slack');
@@ -1551,7 +1551,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertSupportTicketSchema.parse(req.body);
       
       // Get IP and country information
-      const clientIP = req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
+      const clientIP = (req.headers['x-forwarded-for'] as string) || (req.socket?.remoteAddress) || 'unknown';
       const realIP = Array.isArray(clientIP) ? clientIP[0] : clientIP.split(',')[0];
       const { country, countryCode, flag } = await getCountryFromIP(realIP);
       
@@ -1654,7 +1654,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get support tickets for authenticated user
-  app.get('/api/support/tickets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/support/tickets', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { supportTickets } = await import('@shared/schema');
       const userId = req.user.claims.sub;
@@ -1688,7 +1688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== MASTERY ENGINE API ENDPOINTS =====
   
   // Get comprehensive mastery state for a child
-  app.get('/api/mastery/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: any, res) => {
+  app.get('/api/mastery/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -1716,7 +1716,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get personalized learning recommendations for a child
-  app.get('/api/mastery/:childId/recommendations', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: any, res) => {
+  app.get('/api/mastery/:childId/recommendations', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: Request, res: Response) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -1745,7 +1745,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Log performance telemetry from activity completion
-  app.post('/api/mastery/telemetry', isAuthenticated, rateLimitTelemetry(), async (req: any, res) => {
+  app.post('/api/mastery/telemetry', isAuthenticated, rateLimitTelemetry(), async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -1844,7 +1844,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== CURRICULUM STANDARDS COMPLIANCE API ENDPOINTS =====
   
   // Get all standards frameworks
-  app.get('/api/standards/frameworks', isAuthenticated, async (req: any, res) => {
+  app.get('/api/standards/frameworks', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const activeOnly = req.query.active !== 'false';
       const frameworks = await storage.listFrameworks(activeOnly);
@@ -1856,7 +1856,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Search standards with filtering and pagination
-  app.get('/api/standards', isAuthenticated, async (req: any, res) => {
+  app.get('/api/standards', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const filter = {
         frameworkCode: req.query.framework as string,
@@ -1882,7 +1882,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get specific standard by ID
-  app.get('/api/standards/:standardId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/standards/:standardId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { standardId } = req.params;
       const standard = await storage.getStandardById(standardId);
@@ -1899,7 +1899,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get standards mappings for a specific activity
-  app.get('/api/activities/:activityId/standards', isAuthenticated, async (req: any, res) => {
+  app.get('/api/activities/:activityId/standards', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { activityId } = req.params;
       const frameworkCode = req.query.framework as string;
@@ -1928,7 +1928,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create manual activity-standard mapping (admin only)
-  app.post('/api/standards/map', isAuthenticated, async (req: any, res) => {
+  app.post('/api/standards/map', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -2005,7 +2005,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update activity-standard mapping (admin only)
-  app.patch('/api/standards/map/:mappingId', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/standards/map/:mappingId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { mappingId } = req.params;
@@ -2053,7 +2053,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Remove activity-standard mapping (admin only)
-  app.delete('/api/standards/map/:mappingId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/standards/map/:mappingId', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { mappingId } = req.params;
@@ -2078,7 +2078,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate compliance report for a child
-  app.get('/api/compliance/report', isAuthenticated, async (req: any, res) => {
+  app.get('/api/compliance/report', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
 
@@ -2134,7 +2134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get age-to-grade mappings for a framework
-  app.get('/api/standards/age-grade-mappings', isAuthenticated, async (req: any, res) => {
+  app.get('/api/standards/age-grade-mappings', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const frameworkCode = req.query.framework as string;
       const age = req.query.age ? parseInt(req.query.age as string) : undefined;
@@ -2156,7 +2156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get standards coverage analytics (admin only)
-  app.get('/api/standards/analytics/coverage', isAuthenticated, async (req: any, res) => {
+  app.get('/api/standards/analytics/coverage', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -2194,7 +2194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Trigger auto-mapping for activities (admin only)
-  app.post('/api/standards/auto-map', isAuthenticated, async (req: any, res) => {
+  app.post('/api/standards/auto-map', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
