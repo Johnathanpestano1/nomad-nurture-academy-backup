@@ -1530,6 +1530,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Support ticket endpoint
+  app.post('/api/support/tickets', isAuthenticated, async (req: any, res) => {
+    try {
+      const { insertSupportTicketSchema, supportTickets } = await import('@shared/schema');
+      const { notifySupportTicket, getCountryFromIP } = await import('./services/slack');
+      
+      const userId = req.user.claims.sub;
+      const user = await storage.getUserById(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Validate the request body
+      const validatedData = insertSupportTicketSchema.parse(req.body);
+      
+      // Get IP and country information
+      const clientIP = req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
+      const realIP = Array.isArray(clientIP) ? clientIP[0] : clientIP.split(',')[0];
+      const { country, countryCode, flag } = await getCountryFromIP(realIP);
+      
+      // Generate unique ticket number
+      const timestamp = Date.now().toString();
+      const ticketNumber = `SUPP-${timestamp.slice(-6)}`;
+      
+      // Get child information if childId provided
+      let childInfo = { childName: undefined, childAge: undefined };
+      if (validatedData.childId) {
+        try {
+          const child = await storage.getChild(validatedData.childId);
+          if (child && child.parentId === userId) {
+            childInfo = { 
+              childName: child.name, 
+              childAge: child.age 
+            };
+          }
+        } catch (error) {
+          console.error('Error fetching child info:', error);
+          // Continue without child info if fetch fails
+        }
+      }
+      
+      // Get user subscription info for priority handling
+      let subscriptionTier = 'free';
+      try {
+        const userSubscriptions = await import('@shared/schema');
+        const [subscription] = await db
+          .select()
+          .from(userSubscriptions.userSubscriptions)
+          .where(eq(userSubscriptions.userSubscriptions.userId, userId))
+          .limit(1);
+        
+        if (subscription && subscription.status === 'active') {
+          subscriptionTier = subscription.planType || 'basic';
+        }
+      } catch (error) {
+        console.error('Error fetching subscription info:', error);
+        // Continue with default 'free' tier
+      }
+      
+      // Save to database
+      const [supportTicket] = await db.insert(supportTickets).values({
+        ...validatedData,
+        userId,
+        userEmail: user.email,
+        userName: user.name,
+        ticketNumber,
+        subscriptionTier,
+        ipAddress: realIP,
+        country,
+        countryCode,
+        flag
+      }).returning();
+
+      // Send Slack notification
+      try {
+        await notifySupportTicket({
+          ticketNumber: supportTicket.ticketNumber,
+          userName: user.name,
+          userEmail: user.email,
+          subject: validatedData.subject,
+          category: validatedData.category,
+          priority: validatedData.priority,
+          description: validatedData.description,
+          subscriptionTier,
+          childName: childInfo.childName,
+          childAge: childInfo.childAge,
+          contactPreference: validatedData.contactPreference || 'email',
+          country,
+          countryCode,
+          flag,
+          ipAddress: realIP,
+          ticketId: supportTicket.id
+        });
+      } catch (slackError) {
+        console.error('Failed to send Slack notification for support ticket:', slackError);
+        // Don't fail the request if Slack notification fails
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Support ticket submitted successfully',
+        ticketId: supportTicket.id,
+        ticketNumber: supportTicket.ticketNumber
+      });
+    } catch (error) {
+      console.error('Error processing support ticket:', error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          message: 'Invalid ticket data', 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ message: 'Failed to submit support ticket' });
+      }
+    }
+  });
+
+  // Get support tickets for authenticated user
+  app.get('/api/support/tickets', isAuthenticated, async (req: any, res) => {
+    try {
+      const { supportTickets } = await import('@shared/schema');
+      const userId = req.user.claims.sub;
+      
+      const tickets = await db
+        .select()
+        .from(supportTickets)
+        .where(eq(supportTickets.userId, userId))
+        .orderBy(desc(supportTickets.createdAt));
+      
+      res.json({ tickets });
+    } catch (error) {
+      console.error('Error fetching support tickets:', error);
+      res.status(500).json({ message: 'Failed to fetch support tickets' });
+    }
+  });
+
   // Import curriculum data endpoint
   app.post('/api/admin/import-curriculum', async (req, res) => {
     try {

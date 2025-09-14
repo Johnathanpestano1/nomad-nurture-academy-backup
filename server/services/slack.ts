@@ -448,3 +448,163 @@ export async function notifyContactForm(data: {
     throw error;
   }
 }
+
+export async function notifySupportTicket(data: {
+  ticketNumber: string;
+  userName: string;
+  userEmail: string;
+  subject: string;
+  category: string;
+  priority: string;
+  description: string;
+  subscriptionTier?: string;
+  childName?: string;
+  childAge?: number;
+  contactPreference: string;
+  country?: string;
+  countryCode?: string;
+  flag?: string;
+  ipAddress?: string;
+  ticketId: string;
+}) {
+  const priorityEmoji = data.priority === "high" ? "🚨" : data.priority === "medium" ? "⚡" : "📋";
+  const categoryEmoji = data.category === "Technical" ? "🔧" : 
+                       data.category === "Billing" ? "💳" : 
+                       data.category === "Content" ? "📚" : 
+                       data.category === "Feature Request" ? "💡" : "❓";
+  const tierBadge = data.subscriptionTier === "family" ? "👑 Family" : 
+                    data.subscriptionTier === "premium" ? "⭐ Premium" : 
+                    data.subscriptionTier === "basic" ? "✨ Basic" : "🆓 Free";
+  
+  const locationInfo = data.country ? ` from ${data.flag} ${data.country}` : "";
+  const childInfo = data.childName ? ` (Child: ${data.childName}${data.childAge ? `, age ${data.childAge}` : ""})` : "";
+  
+  await sendSlackNotification({
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `🎫 *New Support Ticket ${data.ticketNumber}*`
+        }
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*User:* ${data.userName}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Email:* ${data.userEmail}`
+          }
+        ]
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Plan:* ${tierBadge}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Location:* ${data.flag} ${data.country || "Unknown"}${data.countryCode ? ` (${data.countryCode})` : ""}`
+          }
+        ]
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Category:* ${categoryEmoji} ${data.category}`
+          },
+          {
+            type: "mrkdwn",
+            text: `*Priority:* ${priorityEmoji} ${data.priority.toUpperCase()}`
+          }
+        ]
+      },
+      ...(data.childName ? [{
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Child Profile:* ${data.childName}${data.childAge ? ` (${data.childAge} years old)` : ""}`
+        }
+      }] : []),
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Subject:* ${data.subject}`
+        }
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*Description:*\n${data.description}`
+        }
+      },
+      {
+        type: "section",
+        fields: [
+          {
+            type: "mrkdwn",
+            text: `*Contact Preference:* ${data.contactPreference === "email" ? "📧 Email" : "💬 Platform Message"}`
+          },
+          ...(data.ipAddress ? [{
+            type: "mrkdwn",
+            text: `*IP Address:* \`${data.ipAddress}\``
+          }] : [])
+        ]
+      },
+      {
+        type: "divider"
+      },
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "button",
+            text: {
+              type: "plain_text",
+              text: "🏃‍♂️ Take This Ticket"
+            },
+            style: "primary",
+            action_id: `assign_ticket_${data.ticketId}`
+          },
+          {
+            type: "button",
+            text: {
+              type: "plain_text",
+              text: "🔍 View Details"
+            },
+            action_id: `view_ticket_${data.ticketId}`
+          },
+          {
+            type: "button",
+            text: {
+              type: "plain_text",
+              text: "✅ Mark Resolved"
+            },
+            style: "danger",
+            action_id: `resolve_ticket_${data.ticketId}`
+          }
+        ]
+      },
+      {
+        type: "context",
+        elements: [
+          {
+            type: "mrkdwn",
+            text: `Ticket ID: \`${data.ticketId}\` | Time: <!date^${Math.floor(Date.now() / 1000)}^{date_short_pretty} at {time}|${new Date().toISOString()}>`
+          }
+        ]
+      }
+    ],
+    text: `🎫 Support Ticket ${data.ticketNumber}: ${data.userName} (${tierBadge}) - ${data.category}: ${data.subject}${locationInfo}${childInfo}`
+  });
+}

@@ -1368,6 +1368,72 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).om
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
 
+// Support tickets table for parent dashboard help requests
+export const supportTickets = pgTable("support_tickets", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  childId: varchar("child_id").references(() => children.id), // Optional - if ticket relates to specific child
+  ticketNumber: varchar("ticket_number").notNull().unique(), // Human-readable ticket ID like "SUPP-001234"
+  subject: text("subject").notNull(),
+  category: text("category").notNull(), // Technical, Billing, Content, Feature Request, Other
+  priority: text("priority").notNull().default("medium"), // low, medium, high
+  description: text("description").notNull(),
+  contactPreference: text("contact_preference").default("email"), // email, platform_message
+  status: text("status").default("new"), // new, in_progress, waiting_for_response, resolved, closed
+  assignedTo: text("assigned_to"), // Customer service team member
+  userEmail: text("user_email").notNull(),
+  userName: text("user_name").notNull(),
+  subscriptionTier: text("subscription_tier"), // For priority handling
+  slackMessageTs: text("slack_message_ts"), // Slack message timestamp for threading
+  ipAddress: text("ip_address"),
+  country: text("country"),
+  countryCode: text("country_code"),
+  flag: text("flag"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+  lastResponseAt: timestamp("last_response_at")
+});
+
+// Support ticket updates/responses table for conversation history
+export const supportTicketUpdates = pgTable("support_ticket_updates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  ticketId: uuid("ticket_id").references(() => supportTickets.id, { onDelete: 'cascade' }).notNull(),
+  authorType: text("author_type").notNull(), // user, support_agent, system
+  authorName: text("author_name").notNull(),
+  authorEmail: text("author_email"),
+  message: text("message").notNull(),
+  isPublic: boolean("is_public").default(true), // Whether visible to user
+  attachments: jsonb("attachments"), // File attachments if any
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Support ticket schemas
+export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
+  id: true,
+  ticketNumber: true,
+  createdAt: true,
+  updatedAt: true,
+  ipAddress: true,
+  country: true,
+  countryCode: true,
+  flag: true,
+  slackMessageTs: true,
+  resolvedAt: true,
+  lastResponseAt: true,
+  assignedTo: true
+});
+
+export const insertSupportTicketUpdateSchema = createInsertSchema(supportTicketUpdates).omit({
+  id: true,
+  createdAt: true
+});
+
+export type SupportTicket = typeof supportTickets.$inferSelect;
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type SupportTicketUpdate = typeof supportTicketUpdates.$inferSelect;
+export type InsertSupportTicketUpdate = z.infer<typeof insertSupportTicketUpdateSchema>;
+
 // ===== CURRICULUM STANDARDS SCHEMAS & TYPES =====
 
 // Standards Frameworks schemas

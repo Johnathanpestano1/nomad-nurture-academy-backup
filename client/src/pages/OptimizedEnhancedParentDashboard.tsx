@@ -1,14 +1,34 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Download, Settings, Brain, Crown, Lock } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { Users, Download, Settings, Brain, Crown, Lock, HelpCircle, Send } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiRequest } from '@/lib/queryClient';
 import { useFreemium } from '@/hooks/useFreemium';
 import { UpgradePromptModal } from '@/components/freemium/UpgradePromptModal';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
+// Support ticket form schema
+const supportTicketSchema = z.object({
+  subject: z.string().min(5, 'Subject must be at least 5 characters'),
+  category: z.string().min(1, 'Please select a category'),
+  priority: z.string().min(1, 'Please select a priority'),
+  description: z.string().min(20, 'Description must be at least 20 characters'),
+  childId: z.string().optional(),
+  contactPreference: z.string().default('email')
+});
+
+type SupportTicketForm = z.infer<typeof supportTicketSchema>;
 
 // Optimized Components (Lazy loaded)
 const SubscriptionStatus = React.lazy(() => import('@/components/dashboard/SubscriptionStatus'));
@@ -123,6 +143,50 @@ export default function OptimizedEnhancedParentDashboard() {
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
   const [upgradePrompt, setUpgradePrompt] = useState({ isOpen: false, reason: '', feature: '' });
+  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Support ticket form
+  const supportForm = useForm<SupportTicketForm>({
+    resolver: zodResolver(supportTicketSchema),
+    defaultValues: {
+      subject: '',
+      category: '',
+      priority: 'medium',
+      description: '',
+      childId: '',
+      contactPreference: 'email'
+    }
+  });
+
+  // Support ticket submission mutation
+  const supportTicketMutation = useMutation({
+    mutationFn: async (data: SupportTicketForm) => {
+      return apiRequest('POST', '/api/support/tickets', data);
+    },
+    onSuccess: (response) => {
+      toast({
+        title: "Support Ticket Submitted",
+        description: `Your ticket #${response.ticketNumber} has been submitted. We'll get back to you soon!`,
+      });
+      supportForm.reset();
+      setSupportDialogOpen(false);
+      // Optionally refresh support tickets if we add a list view
+      queryClient.invalidateQueries({ queryKey: ['/api/support/tickets'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit support ticket. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleSupportSubmit = useCallback((data: SupportTicketForm) => {
+    supportTicketMutation.mutate(data);
+  }, [supportTicketMutation]);
 
   // Optimized query options using useMemo
   const childrenQueryOptions = useMemo(() => createChildrenQueryOptions(isAuthenticated), [isAuthenticated]);
@@ -312,6 +376,200 @@ export default function OptimizedEnhancedParentDashboard() {
                 <Badge variant="secondary" className="ml-1 text-xs">Pro</Badge>
               )}
             </Button>
+
+            {/* Get Help */}
+            <Dialog open={supportDialogOpen} onOpenChange={setSupportDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2 w-full sm:w-auto"
+                  data-testid="button-get-help"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span className="hidden sm:inline">Get Help</span>
+                  <span className="sm:hidden">Help</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Get Help & Support</DialogTitle>
+                  <DialogDescription>
+                    Submit a support ticket and our customer service team will assist you promptly.
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <Form {...supportForm}>
+                  <form onSubmit={supportForm.handleSubmit(handleSupportSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Category */}
+                      <FormField
+                        control={supportForm.control}
+                        name="category"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Issue Category</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-category">
+                                  <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Technical">🔧 Technical Issue</SelectItem>
+                                <SelectItem value="Billing">💳 Billing & Payments</SelectItem>
+                                <SelectItem value="Content">📚 Content & Curriculum</SelectItem>
+                                <SelectItem value="Feature Request">💡 Feature Request</SelectItem>
+                                <SelectItem value="Other">❓ Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      {/* Priority */}
+                      <FormField
+                        control={supportForm.control}
+                        name="priority"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Priority Level</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-priority">
+                                  <SelectValue placeholder="Select priority" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="low">📋 Low</SelectItem>
+                                <SelectItem value="medium">⚡ Medium</SelectItem>
+                                <SelectItem value="high">🚨 High</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Child Selection (Optional) */}
+                    {children.length > 0 && (
+                      <FormField
+                        control={supportForm.control}
+                        name="childId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Related to Child (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-child">
+                                  <SelectValue placeholder="Select child if issue is child-specific" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="">Not specific to a child</SelectItem>
+                                {children.map((child) => (
+                                  <SelectItem key={child.id} value={child.id}>
+                                    {child.name} ({child.age} years old)
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+
+                    {/* Subject */}
+                    <FormField
+                      control={supportForm.control}
+                      name="subject"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Subject</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Brief summary of your issue"
+                              {...field}
+                              data-testid="input-subject"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Description */}
+                    <FormField
+                      control={supportForm.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Detailed Description</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Please provide as much detail as possible about your issue. Include any error messages, steps you've taken, and what you expected to happen."
+                              className="min-h-[120px]"
+                              {...field}
+                              data-testid="textarea-description"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Contact Preference */}
+                    <FormField
+                      control={supportForm.control}
+                      name="contactPreference"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>How should we contact you?</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-contact">
+                                <SelectValue placeholder="Select contact method" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="email">📧 Email</SelectItem>
+                              <SelectItem value="platform_message">💬 Platform Message</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <DialogFooter className="flex flex-col sm:flex-row gap-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setSupportDialogOpen(false)}
+                        data-testid="button-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={supportTicketMutation.isPending}
+                        className="flex items-center gap-2"
+                        data-testid="button-submit-ticket"
+                      >
+                        {supportTicketMutation.isPending ? (
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <Send className="w-4 h-4" />
+                        )}
+                        {supportTicketMutation.isPending ? 'Submitting...' : 'Submit Ticket'}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
 
             {/* Settings */}
             <Button 
