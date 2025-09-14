@@ -57,6 +57,7 @@ import Contact from './pages/Contact';
 import ElectivesHub from './pages/ElectivesHub';
 import ElectiveModule from './pages/ElectiveModule';
 import ElectiveWeek from './pages/ElectiveWeek';
+import AdminDashboard from './pages/AdminDashboard';
 
 // Component to handle authenticated user routing and pending subscriptions
 function AuthenticatedHome() {
@@ -198,6 +199,7 @@ function Router() {
       <Route path="/electives" component={ElectivesHub} />
       <Route path="/electives/:module" component={ElectiveModule} />
       <Route path="/electives/:module/week/:weekId" component={ElectiveWeek} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

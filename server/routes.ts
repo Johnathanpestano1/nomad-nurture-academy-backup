@@ -16,6 +16,7 @@ import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "
 import { rateLimitTelemetry, rateLimitMastery } from "./middleware/rate-limiter";
 import { requireActiveSubscription, requireChildAccess, requireGlobalCitizenPlan } from "./middleware/subscription-guard";
 import { getRepresentativeAge, type AgeBandType } from "@shared/constants";
+import { setupAdminRoutes } from "./routes/admin";
 
 // Location-based recommendation functions
 async function generateLocationRecommendations(location: any, ageGroup: string, interests: string[]) {
@@ -408,6 +409,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Import and register child profile routes
   const { registerChildProfileRoutes } = await import('./routes/child-profiles');
   registerChildProfileRoutes(app);
+
+  // Setup admin routes
+  setupAdminRoutes(app);
 
   // Basic API endpoints for worldschooling
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
