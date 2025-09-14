@@ -37,7 +37,7 @@ export const FREEMIUM_LIMITS: Record<string, FreemiumLimits> = {
     activitiesPerWeek: 10, // Reduced from 15
     activitiesPerMonth: 30, // Reduced from 50
     childrenMax: 1,
-    parentDashboardAccess: false,
+    parentDashboardAccess: true, // FIXED: Allow dashboard access for free tier
     advancedAnalytics: false,
     standardsAlignment: false,
     offlineMode: false,
@@ -87,6 +87,7 @@ interface FreemiumContextType {
   subscription: SubscriptionInfo | null;
   usage: FreemiumUsage | null;
   limits: FreemiumLimits;
+  currentTier: 'free' | 'premium' | 'family';
   isLoading: boolean;
   canAccessFeature: (feature: keyof FreemiumLimits) => boolean;
   canPerformActivity: () => boolean;

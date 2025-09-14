@@ -1,11 +1,14 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Download, Settings, Brain } from 'lucide-react';
+import { Users, Download, Settings, Brain, Crown, Lock } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { apiRequest } from '@/lib/queryClient';
+import { useFreemium } from '@/hooks/useFreemium';
+import { UpgradePromptModal } from '@/components/freemium/UpgradePromptModal';
+import { Badge } from '@/components/ui/badge';
 
 // Optimized Components (Lazy loaded)
 const SubscriptionStatus = React.lazy(() => import('@/components/dashboard/SubscriptionStatus'));
@@ -110,8 +113,16 @@ const createLearningProgressQueryOptions = (isAuthenticated: boolean, selectedCh
 
 export default function OptimizedEnhancedParentDashboard() {
   const { user, isAuthenticated } = useAuth();
+  const { 
+    canAccessFeature, 
+    triggerUpgradePrompt, 
+    limits, 
+    subscription,
+    currentTier 
+  } = useFreemium();
   const [selectedChild, setSelectedChild] = useState<string>('');
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [upgradePrompt, setUpgradePrompt] = useState({ isOpen: false, reason: '', feature: '' });
 
   // Optimized query options using useMemo
   const childrenQueryOptions = useMemo(() => createChildrenQueryOptions(isAuthenticated), [isAuthenticated]);
@@ -137,6 +148,16 @@ export default function OptimizedEnhancedParentDashboard() {
   const exportUsageReport = useCallback(async () => {
     if (!selectedChild) return;
     
+    // Check if user can export reports (premium feature)
+    if (!canAccessFeature('advancedAnalytics')) {
+      setUpgradePrompt({
+        isOpen: true,
+        reason: 'Export detailed usage reports',
+        feature: 'Advanced Analytics'
+      });
+      return;
+    }
+    
     try {
       const response = await apiRequest('GET', `/api/ai-usage/export?childId=${selectedChild}&timeRange=${timeRange}`);
       const blob = await response.blob();
@@ -151,7 +172,7 @@ export default function OptimizedEnhancedParentDashboard() {
     } catch (error) {
       console.error('Export failed:', error);
     }
-  }, [selectedChild, timeRange]);
+  }, [selectedChild, timeRange, canAccessFeature]);
 
   // Set default child when data loads (optimized)
   const defaultChild = useMemo(() => children.length > 0 ? children[0].id : '', [children]);
@@ -209,11 +230,30 @@ export default function OptimizedEnhancedParentDashboard() {
       <div className="max-w-7xl mx-auto mb-6 sm:mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-              Enhanced Parent Dashboard
-            </h1>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                Enhanced Parent Dashboard
+              </h1>
+              {currentTier === 'free' && (
+                <Badge variant="outline" className="flex items-center gap-1" data-testid="badge-free-tier">
+                  <Crown className="w-3 h-3" />
+                  Free Tier
+                </Badge>
+              )}
+              {currentTier !== 'free' && (
+                <Badge variant="default" className="flex items-center gap-1" data-testid="badge-premium-tier">
+                  <Crown className="w-3 h-3 text-yellow-300" />
+                  {currentTier === 'premium' ? 'Premium' : 'Family'}
+                </Badge>
+              )}
+            </div>
             <p className="text-gray-600">
               Monitor learning progress and AI usage analytics for your family
+              {currentTier === 'free' && (
+                <span className="block text-sm text-blue-600 mt-1">
+                  📈 Upgrade for advanced analytics and unlimited access
+                </span>
+              )}
             </p>
           </div>
 
@@ -234,12 +274,26 @@ export default function OptimizedEnhancedParentDashboard() {
             <Button 
               variant="outline"
               className="flex items-center gap-2 w-full sm:w-auto"
-              onClick={() => window.location.href = '/ai-usage'}
+              onClick={() => {
+                if (!canAccessFeature('advancedAnalytics')) {
+                  setUpgradePrompt({
+                    isOpen: true,
+                    reason: 'Access detailed AI usage analytics and insights',
+                    feature: 'Advanced Analytics'
+                  });
+                } else {
+                  window.location.href = '/ai-usage';
+                }
+              }}
               data-testid="button-ai-usage"
             >
               <Brain className="w-4 h-4" />
+              {!canAccessFeature('advancedAnalytics') && <Lock className="w-3 h-3" />}
               <span className="hidden sm:inline">AI Usage Analytics</span>
               <span className="sm:hidden">AI Analytics</span>
+              {!canAccessFeature('advancedAnalytics') && (
+                <Badge variant="secondary" className="ml-1 text-xs">Pro</Badge>
+              )}
             </Button>
 
             {/* Export Report */}
@@ -251,8 +305,12 @@ export default function OptimizedEnhancedParentDashboard() {
               data-testid="button-export-report"
             >
               <Download className="w-4 h-4" />
+              {!canAccessFeature('advancedAnalytics') && <Lock className="w-3 h-3" />}
               <span className="hidden sm:inline">Export Report</span>
               <span className="sm:hidden">Export</span>
+              {!canAccessFeature('advancedAnalytics') && (
+                <Badge variant="secondary" className="ml-1 text-xs">Pro</Badge>
+              )}
             </Button>
 
             {/* Settings */}
@@ -295,6 +353,15 @@ export default function OptimizedEnhancedParentDashboard() {
             />
           </React.Suspense>
         )}
+        
+        {/* Upgrade Prompt Modal */}
+        <UpgradePromptModal
+          isOpen={upgradePrompt.isOpen}
+          onClose={() => setUpgradePrompt({ isOpen: false, reason: '', feature: '' })}
+          reason={upgradePrompt.reason}
+          blockedFeature={upgradePrompt.feature}
+          currentTier={currentTier}
+        />
       </div>
     </div>
   );
