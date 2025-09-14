@@ -42,6 +42,29 @@ import { AIUsageDashboard } from '@/components/AIUsageDashboard';
 import { PlanSelectionDialog } from '@/components/PlanSelectionDialog';
 import type { Child } from '@shared/schema';
 
+// Type for AI preferences to handle the jsonb field properly
+interface AIPreferences {
+  companion?: {
+    name: string;
+    personality: string;
+    avatar?: string;
+    backstory?: string;
+  };
+  voiceSettings?: {
+    enabled?: boolean;
+    style?: string;
+    speed?: number;
+    pitch?: number;
+  };
+  learningPreferences?: {
+    explanationDepth?: string;
+    encouragementLevel?: string;
+    challengeLevel?: string;
+    preferredSubjects?: string[];
+    interests?: string[];
+  };
+}
+
 export default function ChildProfileManagement() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -190,6 +213,11 @@ export default function ChildProfileManagement() {
     return avatar && avatars[avatar as keyof typeof avatars] ? avatars[avatar as keyof typeof avatars] : '/avatars/default.png';
   };
 
+  // Helper to safely access AI preferences
+  const getAIPreferences = (child: Child): AIPreferences => {
+    return (child.aiPreferences as AIPreferences) || {};
+  };
+
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -283,7 +311,7 @@ export default function ChildProfileManagement() {
                         <div className="flex items-center gap-3">
                           <Avatar>
                             <AvatarImage 
-                              src={getAvatarUrl(child.aiPreferences?.companion?.avatar)} 
+                              src={getAvatarUrl(getAIPreferences(child).companion?.avatar)} 
                               alt={child.name} 
                             />
                             <AvatarFallback>
@@ -321,9 +349,9 @@ export default function ChildProfileManagement() {
                           </Button>
                         </div>
                       </div>
-                      {child.aiPreferences?.companion?.name && (
+                      {getAIPreferences(child).companion?.name && (
                         <Badge variant="secondary" className="mt-2">
-                          AI Companion: {child.aiPreferences.companion.name}
+                          AI Companion: {getAIPreferences(child).companion?.name}
                         </Badge>
                       )}
                     </div>
@@ -346,7 +374,7 @@ export default function ChildProfileManagement() {
                           <div className="flex items-center gap-3">
                             <Avatar className="w-10 h-10">
                               <AvatarImage 
-                                src={getAvatarUrl(child.aiPreferences?.companion?.avatar)} 
+                                src={getAvatarUrl(getAIPreferences(child).companion?.avatar)} 
                                 alt={child.name} 
                               />
                               <AvatarFallback>
@@ -415,7 +443,7 @@ export default function ChildProfileManagement() {
                   <div className="flex items-center gap-3">
                     <Avatar className="w-12 h-12">
                       <AvatarImage 
-                        src={getAvatarUrl(selectedChild.aiPreferences?.companion?.avatar)} 
+                        src={getAvatarUrl(getAIPreferences(selectedChild).companion?.avatar)} 
                         alt={selectedChild.name} 
                       />
                       <AvatarFallback>
@@ -481,22 +509,25 @@ export default function ChildProfileManagement() {
                         <div>
                           <p className="text-sm text-muted-foreground">AI Companion</p>
                           <p className="font-medium">
-                            {selectedChild.aiPreferences?.companion?.name || 'Not configured'}
+                            {getAIPreferences(selectedChild).companion?.name || 'Not configured'}
                           </p>
                         </div>
                       </div>
-                      {selectedChild.interests && selectedChild.interests.length > 0 && (
-                        <div>
-                          <p className="text-sm text-muted-foreground mb-2">Interests</p>
-                          <div className="flex flex-wrap gap-2">
-                            {selectedChild.interests.map((interest, idx) => (
-                              <Badge key={idx} variant="secondary">
-                                {interest}
-                              </Badge>
-                            ))}
+                      {(() => {
+                        const interests = selectedChild.interests as string[] | undefined;
+                        return interests && Array.isArray(interests) && interests.length > 0 && (
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-2">Interests</p>
+                            <div className="flex flex-wrap gap-2">
+                              {interests.map((interest: string, idx: number) => (
+                                <Badge key={idx} variant="secondary">
+                                  {interest}
+                                </Badge>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   </TabsContent>
 

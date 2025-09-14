@@ -35,6 +35,7 @@ export default function ChildLearning() {
   const [showPassword, setShowPassword] = useState(false);
   const [selectedChild, setSelectedChild] = useState<any>(null);
   const [isFirstTime, setIsFirstTime] = useState(false);
+  const [urlChildName, setUrlChildName] = useState<string | null>(null);
 
   const { data: childProfiles, isLoading: profilesLoading } = useQuery<any[]>({
     queryKey: ["/api/child-profiles"],
@@ -55,36 +56,59 @@ export default function ChildLearning() {
 
   // Auto-select first child and handle first-time user parameters
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const childIdParam = urlParams.get('childId');
+    const childNameParam = urlParams.get('childName');
+    const firstTimeParam = urlParams.get('first');
+    
+    console.log('URL params:', { childIdParam, childNameParam, firstTimeParam });
+    
+    // Store child name from URL for immediate display
+    if (childNameParam && !urlChildName) {
+      setUrlChildName(decodeURIComponent(childNameParam));
+    }
+    
+    if (firstTimeParam === 'true') {
+      setIsFirstTime(true);
+    }
+    
     if (childProfiles && Array.isArray(childProfiles) && childProfiles.length > 0 && !selectedChild) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const childIdParam = urlParams.get('childId');
-      const firstTimeParam = urlParams.get('first');
-      
       // Select child based on URL param or first child
-      const child = childIdParam 
-        ? childProfiles.find(c => c.id === childIdParam)
-        : childProfiles[0];
+      let child = null;
+      
+      if (childIdParam && childIdParam !== 'undefined') {
+        child = childProfiles.find(c => c.id === childIdParam);
+        console.log('Found child by ID:', child);
+      }
+      
+      // Fallback to first child if not found by ID
+      if (!child) {
+        child = childProfiles[0];
+        console.log('Using first child as fallback:', child);
+      }
       
       if (child) {
         setSelectedChild(child);
         
         if (firstTimeParam === 'true') {
-          setIsFirstTime(true);
           // Show welcome message and suggest first lesson
+          const displayName = child.name || urlChildName || 'Explorer';
           setTimeout(() => {
             toast({
-              title: `Welcome to your learning adventure, ${child.name}! 🌟`,
+              title: `Welcome to your learning adventure, ${displayName}! 🌟`,
               description: "Your personalized lessons are ready. Look for the 'Start First Lesson' button to begin!",
             });
           }, 1000);
           
-          // Remove the parameter from URL
-          const newUrl = window.location.pathname;
-          window.history.replaceState({}, '', newUrl);
+          // Remove the parameter from URL after a delay
+          setTimeout(() => {
+            const newUrl = window.location.pathname;
+            window.history.replaceState({}, '', newUrl);
+          }, 2000);
         }
       }
     }
-  }, [childProfiles, selectedChild, toast]);
+  }, [childProfiles, selectedChild, toast, urlChildName]);
 
   // Parent access verification
   const verifyParentPasswordMutation = useMutation({
@@ -200,10 +224,10 @@ export default function ChildLearning() {
               </div>
             </div>
             <h1 className="font-nunito font-bold text-3xl lg:text-5xl mb-4" data-testid="text-child-welcome">
-              {selectedChild ? `Hi ${selectedChild.name}! Ready to Learn?` : 'Hi Explorer! Ready to Learn?'}
+              {selectedChild ? `Hi ${selectedChild.name}! Ready to Learn?` : urlChildName ? `Hi ${urlChildName}! Ready to Learn?` : 'Hi Explorer! Ready to Learn?'}
             </h1>
             <p className="text-xl mb-8 text-white drop-shadow-lg" data-testid="text-child-subtitle">
-              {isFirstTime ? "Let's start with your very first lesson!" : "Choose your adventure and discover amazing things!"}
+              {isFirstTime ? `Welcome ${selectedChild?.name || urlChildName || 'to your learning journey'}! Let's start with your very first lesson!` : "Choose your adventure and discover amazing things!"}
             </p>
             
             {/* First Time User - Start First Lesson Button */}

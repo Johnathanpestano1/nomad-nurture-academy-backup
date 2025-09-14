@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
@@ -14,6 +14,7 @@ import { masteryComputationService, type PerformanceEvidence } from "./services/
 import { adaptiveRecommendationEngine } from "./services/adaptive-recommendation-engine";
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 import { rateLimitTelemetry, rateLimitMastery } from "./middleware/rate-limiter";
+import { requireActiveSubscription, requireChildAccess, requireGlobalCitizenPlan } from "./middleware/subscription-guard";
 
 // Initialize OpenAI client
 const openai = new OpenAI({ 
@@ -160,9 +161,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware MUST be set up first for req.login to work
   await setupAuth(app);
   
-  // Import and mount demo auth routes for development (after auth setup)
-  const demoAuthRoutes = await import('./routes/demo-auth');
-  app.use('/api/auth', demoAuthRoutes.default);
+  // Import and mount demo auth routes for development only (after auth setup)
+  console.log('🔍 Environment check - NODE_ENV:', process.env.NODE_ENV);
+  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'dev' || !process.env.NODE_ENV) {
+    const demoAuthRoutes = await import('./routes/demo-auth');
+    app.use('/api/auth', demoAuthRoutes.default);
+    console.log('🎭 Demo auth routes enabled for development environment');
+  } else {
+    console.log('🔒 Demo auth routes DISABLED for production environment (NODE_ENV=' + process.env.NODE_ENV + ')');
+  }
 
   // Import and register child profile routes
   const { registerChildProfileRoutes } = await import('./routes/child-profiles');
@@ -180,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/children', isAuthenticated, async (req: any, res) => {
+  app.get('/api/children', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const childrenList = await storage.getChildrenByParent(userId);
@@ -192,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add alias for child-profiles (child-learning.tsx expects this)
-  app.get('/api/child-profiles', isAuthenticated, async (req: any, res) => {
+  app.get('/api/child-profiles', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const childrenList = await storage.getChildrenByParent(userId);
@@ -204,7 +211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get curriculum modules by age band (ChildDashboard.tsx expects this)
-  app.get('/api/curriculum-modules/:ageBand', isAuthenticated, async (req: any, res) => {
+  app.get('/api/curriculum-modules/:ageBand', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { ageBand } = req.params;
       
@@ -260,7 +267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get activities by age band (ChildDashboard.tsx expects this format)
-  app.get('/api/activities/:ageBand', isAuthenticated, async (req: any, res) => {
+  app.get('/api/activities/:ageBand', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { ageBand } = req.params;
       
@@ -278,7 +285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get activity progress for a child (ChildDashboard.tsx expects this)
-  app.get('/api/activity-progress/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/activity-progress/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       
@@ -327,7 +334,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Start/update activity progress (ChildDashboard.tsx expects this)
-  app.post('/api/activity-progress/:childId/:activityId', isAuthenticated, async (req: any, res) => {
+  app.post('/api/activity-progress/:childId/:activityId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId, activityId } = req.params;
       const { status } = req.body;
@@ -399,7 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Worldschooling activities endpoints
-  app.get('/api/activities/age/:age', isAuthenticated, async (req: any, res) => {
+  app.get('/api/activities/age/:age', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const age = parseInt(req.params.age);
       const activities = await storage.getActivitiesByAge(age);
@@ -410,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/activities/destination/:destination', isAuthenticated, async (req: any, res) => {
+  app.get('/api/activities/destination/:destination', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { destination } = req.params;
       const activities = await storage.getActivitiesByDestination(destination);
@@ -422,7 +429,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get achievements for a child (required by ChildDashboard.tsx)
-  app.get('/api/children/:childId/achievements', isAuthenticated, async (req: any, res) => {
+  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       
@@ -443,7 +450,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Progress tracking
-  app.post('/api/activities/:activityId/complete', isAuthenticated, async (req: any, res) => {
+  app.post('/api/activities/:activityId/complete', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { activityId } = req.params;
       const { childId } = req.body;
@@ -468,7 +475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Child progress
-  app.get('/api/children/:childId/progress', isAuthenticated, async (req: any, res) => {
+  app.get('/api/children/:childId/progress', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       const progress = await storage.getChildProgress(childId);
@@ -480,7 +487,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Achievements
-  app.get('/api/children/:childId/achievements', isAuthenticated, async (req: any, res) => {
+  app.get('/api/children/:childId/achievements', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       const achievements = await storage.getChildAchievements(childId);
@@ -492,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Screen-free activities
-  app.get('/api/screen-free-activities/:age', isAuthenticated, async (req: any, res) => {
+  app.get('/api/screen-free-activities/:age', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const age = parseInt(req.params.age);
       const destination = req.query.destination as string;
@@ -505,7 +512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Offline content packs
-  app.get('/api/offline-packs/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/offline-packs/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       const child = await storage.getChild(childId);
@@ -541,7 +548,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Learning Upload API endpoints for offline-to-online integration
   
   // Submit learning upload for AI analysis
-  app.post('/api/learning-uploads', isAuthenticated, async (req: any, res) => {
+  app.post('/api/learning-uploads', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const uploadData = {
@@ -573,7 +580,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get learning uploads for a child
-  app.get('/api/learning-uploads/:childId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/learning-uploads/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, async (req: any, res) => {
     try {
       const { childId } = req.params;
       const uploads = await db
@@ -960,7 +967,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== MASTERY ENGINE API ENDPOINTS =====
   
   // Get comprehensive mastery state for a child
-  app.get('/api/mastery/:childId', isAuthenticated, rateLimitMastery(), async (req: any, res) => {
+  app.get('/api/mastery/:childId', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: any, res) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;
@@ -988,7 +995,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get personalized learning recommendations for a child
-  app.get('/api/mastery/:childId/recommendations', isAuthenticated, rateLimitMastery(), async (req: any, res) => {
+  app.get('/api/mastery/:childId/recommendations', isAuthenticated, requireActiveSubscription, requireChildAccess, rateLimitMastery(), async (req: any, res) => {
     try {
       const { childId } = req.params;
       const userId = req.user.claims.sub;

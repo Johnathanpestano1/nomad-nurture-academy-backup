@@ -251,8 +251,14 @@ export function registerChildProfileRoutes(app: Express) {
           gradeLevel: validation.data.gradeLevel,
           learningStyle: validation.data.learningStyle,
           interests: validation.data.interests,
-          avatarUrl: validation.data.avatarUrl || null,
-          aiPreferences: validation.data.aiPreferences
+          avatarUrl: validation.data.avatarUrl || undefined,
+          aiPreferences: validation.data.aiPreferences ? {
+            ...validation.data.aiPreferences,
+            companion: validation.data.aiPreferences.companion ? {
+              ...validation.data.aiPreferences.companion,
+              avatar: validation.data.aiPreferences.companion.avatar || 'default'
+            } : undefined
+          } : undefined
         });
         
         // Return the created child with parentId
@@ -282,8 +288,14 @@ export function registerChildProfileRoutes(app: Express) {
             gradeLevel: validation.data.gradeLevel,
             learningStyle: validation.data.learningStyle,
             interests: validation.data.interests,
-            avatarUrl: validation.data.avatarUrl || null,
-            aiPreferences: validation.data.aiPreferences
+            avatarUrl: validation.data.avatarUrl || undefined,
+            aiPreferences: validation.data.aiPreferences ? {
+            ...validation.data.aiPreferences,
+            companion: validation.data.aiPreferences.companion ? {
+              ...validation.data.aiPreferences.companion,
+              avatar: validation.data.aiPreferences.companion.avatar || 'default'
+            } : undefined
+          } : undefined
           });
           
           // Return the created child with parentId
@@ -315,7 +327,17 @@ export function registerChildProfileRoutes(app: Express) {
         }
         
         // Update demo child in storage
-        const updatedChild = demoStorage.updateChild(childId, validation.data);
+        const updateData = {
+          ...validation.data,
+          aiPreferences: validation.data.aiPreferences ? {
+            ...validation.data.aiPreferences,
+            companion: validation.data.aiPreferences.companion ? {
+              ...validation.data.aiPreferences.companion,
+              avatar: validation.data.aiPreferences.companion.avatar || 'default'
+            } : undefined
+          } : undefined
+        };
+        const updatedChild = demoStorage.updateChild(childId, updateData);
         if (!updatedChild) {
           return res.status(404).json({ message: "Child not found" });
         }

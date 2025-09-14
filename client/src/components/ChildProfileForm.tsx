@@ -30,8 +30,8 @@ const childProfileSchema = z.object({
   gradeLevel: z.string().optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
-  homeCountry: z.string().optional(),
   currentLocation: z.string().optional(),
+  avatarUrl: z.string().optional(),
   aiPreferences: z.object({
     companion: z.object({
       name: z.string().min(1, 'Companion name is required').max(50),
@@ -111,7 +111,9 @@ const countryOptions = [
 
 export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const { toast } = useToast();
-  const [selectedInterests, setSelectedInterests] = useState<string[]>(child?.interests || []);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>(
+    Array.isArray(child?.interests) ? child.interests as string[] : []
+  );
   const [newInterest, setNewInterest] = useState('');
   const [uploadedAvatar, setUploadedAvatar] = useState<string | null>(child?.avatarUrl || null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -125,15 +127,15 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       age: child?.age || 5,
       gradeLevel: child?.gradeLevel || '',
       learningStyle: child?.learningStyle || '',
-      interests: child?.interests || [],
-      homeCountry: child?.homeCountry || 'US',
-      currentLocation: child?.currentLocation || 'US',
+      interests: Array.isArray(child?.interests) ? child.interests as string[] : [],
+      currentLocation: (child?.currentLocation as any)?.country || 'US',
+      avatarUrl: child?.avatarUrl || '',
       aiPreferences: {
         companion: {
-          name: child?.aiPreferences?.companion?.name || '',
-          personality: child?.aiPreferences?.companion?.personality || 'friendly',
-          avatar: child?.aiPreferences?.companion?.avatar || 'astronaut',
-          backstory: child?.aiPreferences?.companion?.backstory || '',
+          name: (child?.aiPreferences as any)?.companion?.name || '',
+          personality: (child?.aiPreferences as any)?.companion?.personality || 'friendly',
+          avatar: (child?.aiPreferences as any)?.companion?.avatar || 'astronaut',
+          backstory: (child?.aiPreferences as any)?.companion?.backstory || '',
         },
       },
     },
@@ -196,9 +198,36 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     }
   };
 
+  // Avatar URL mapping function
+  const getAvatarUrl = (avatar?: string) => {
+    const avatars = {
+      astronaut: '/avatars/astronaut.png',
+      explorer: '/avatars/explorer.png',
+      scientist: '/avatars/scientist.png',
+      artist: '/avatars/artist.png',
+      musician: '/avatars/musician.png',
+      athlete: '/avatars/athlete.png',
+    };
+    return avatar && avatars[avatar as keyof typeof avatars] ? avatars[avatar as keyof typeof avatars] : '/avatars/default.png';
+  };
+
   const createMutation = useMutation({
     mutationFn: async (data: ChildProfileFormData) => {
-      const profileData = { ...data, avatarUrl: uploadedAvatar };
+      // Use uploaded avatar if available, otherwise map companion avatar to URL
+      const avatarUrl = uploadedAvatar || getAvatarUrl(data.aiPreferences?.companion?.avatar);
+      
+      // Transform form data to match API expectations
+      const profileData = {
+        name: data.name,
+        age: data.age,
+        gradeLevel: data.gradeLevel || null,
+        learningStyle: data.learningStyle || null,
+        interests: data.interests || [],
+        currentLocation: data.currentLocation ? { country: data.currentLocation } : null,
+        avatarUrl: avatarUrl,
+        aiPreferences: data.aiPreferences || null,
+      };
+      
       if (child) {
         return await apiRequest('PATCH', `/api/children/${child.id}`, profileData);
       } else {
@@ -380,63 +409,33 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="homeCountry"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Home Country</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-home-country">
-                          <SelectValue placeholder="Select country" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {countryOptions.map((country) => (
-                          <SelectItem key={country.code} value={country.code}>
-                            {country.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Your child's home country
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="currentLocation"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Current Location</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-current-location">
-                          <SelectValue placeholder="Select country" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {countryOptions.map((country) => (
-                          <SelectItem key={country.code} value={country.code}>
-                            {country.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Where you're currently located (for localized content)
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="currentLocation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Current Location</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-current-location">
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {countryOptions.map((country) => (
+                        <SelectItem key={country.code} value={country.code}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Where you're currently located (for localized content)
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Interests */}
             <FormField

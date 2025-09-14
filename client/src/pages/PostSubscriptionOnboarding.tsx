@@ -193,7 +193,8 @@ export default function PostSubscriptionOnboarding() {
     setIsSubmitting(true);
     try {
       // Create current child profile
-      const childResponse = await apiRequest('POST', '/api/children', {
+      console.log('Creating child profile for:', formData.childName);
+      const childResponseRaw = await apiRequest('POST', '/api/children', {
         name: formData.childName,
         age: parseInt(formData.childAge),
         gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
@@ -225,10 +226,23 @@ export default function PostSubscriptionOnboarding() {
             approvedTopics: [...formData.interests, ...formData.culturalInterests]
           }
         }
-      }) as any;
+      });
+      
+      const childResponse = await childResponseRaw.json();
+      console.log('Child creation response:', childResponse);
+      console.log('Child ID:', childResponse?.id);
+      
+      if (!childResponse || !childResponse.id) {
+        throw new Error('Failed to create child profile - no ID returned');
+      }
 
       // Add to created children list
-      const newChild = { ...childResponse, name: formData.childName };
+      const newChild = {
+        id: childResponse.id,
+        name: formData.childName,
+        age: parseInt(formData.childAge),
+        ...childResponse
+      };
       setCreatedChildren(prev => [...prev, newChild]);
 
       // Check if this is the last child
@@ -272,11 +286,12 @@ export default function PostSubscriptionOnboarding() {
       }
 
       // Mark onboarding complete with all children
-      await apiRequest('POST', '/api/onboarding/complete-subscription', {
+      const completeResponseRaw = await apiRequest('POST', '/api/onboarding/complete-subscription', {
         childId: childResponse.id,
         allChildrenIds: [...createdChildren.map(c => c.id), childResponse.id],
         completedAt: new Date().toISOString()
       });
+      await completeResponseRaw.json();
 
       toast({
         title: "Welcome to Nomad Nurture Academy! 🎉",
@@ -288,7 +303,7 @@ export default function PostSubscriptionOnboarding() {
         if (totalChildren > 1) {
           setLocation('/parent-dashboard'); // Show dashboard to select child
         } else {
-          setLocation(`/child-learning?childId=${childResponse.id}&first=true`);
+          setLocation(`/child-learning?childId=${childResponse.id}&childName=${encodeURIComponent(formData.childName)}&first=true`);
         }
       }, 1500);
 
