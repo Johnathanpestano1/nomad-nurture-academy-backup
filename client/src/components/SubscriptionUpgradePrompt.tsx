@@ -89,7 +89,7 @@ export function SubscriptionUpgradePrompt({
                 </div>
               </div>
               <Button 
-                onClick={() => handleUpgrade('explorer')}
+                onClick={() => handleUpgrade('free')}
                 disabled={isUpgrading}
                 className="w-full bg-green-600 hover:bg-green-700"
               >
@@ -131,7 +131,7 @@ export function SubscriptionUpgradePrompt({
                 </div>
               </div>
               <Button 
-                onClick={() => handleUpgrade('global-citizen')}
+                onClick={() => handleUpgrade('premium')}
                 disabled={isUpgrading}
                 className="w-full bg-blue-600 hover:bg-blue-700"
               >
