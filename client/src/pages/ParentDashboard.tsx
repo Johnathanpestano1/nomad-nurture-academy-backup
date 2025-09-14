@@ -113,93 +113,81 @@ export function ParentDashboard() {
   } = useQuery<FamilyDashboardData>({
     queryKey: ['parent-dashboard', user?.id, timeRange],
     queryFn: async () => {
-      // Mock data for now - replace with actual API call
-      const mockData: FamilyDashboardData = {
-        children: [
-          {
-            child: {
-              id: '1',
-              name: 'Emma',
-              birthDate: '2018-03-15',
-              currentAge: 6,
-              subscriptionTier: 'global_citizen',
-              avatar: undefined
-            },
-            stats: {
-              totalActivities: 45,
-              currentStreak: 7,
-              totalBadges: 12,
-              level: 3,
-              points: 850,
-              weeklyActivities: 8,
-              engagementScore: 87,
-              longestStreak: 14,
-              favoriteSubject: 'Science'
-            },
-            currentWeek: {
-              weekNumber: 12,
-              theme: 'Ocean Exploration',
-              totalActivities: 10,
-              completedActivities: 6,
-              progressPercentage: 60
-            },
-            recentActivities: [
-              {
-                id: '1',
-                title: 'Marine Life Discovery',
-                subject: 'Science',
-                completedAt: '2025-01-11T14:30:00Z',
-                rating: 5,
-                timeSpent: 25
-              },
-              {
-                id: '2',
-                title: 'Ocean Math Adventure',
-                subject: 'Math',
-                completedAt: '2025-01-10T16:15:00Z',
-                rating: 4,
-                timeSpent: 20
-              }
-            ],
-            engagement: {
-              overallScore: 87,
-              consistency: 85,
-              completion: 92,
-              enjoyment: 88,
-              progression: 83,
-              recommendations: [
-                'Try more creative writing activities to boost expression skills',
-                'Consider exploring advanced math concepts given strong performance'
-              ],
-              trend: 'improving'
-            },
-            voiceUsage: {
-              used: 3,
-              limit: 5,
-              totalMinutes: 45
-            },
-            safetyStatus: {
-              status: 'good',
-              lastCheck: '2025-01-11T18:00:00Z'
-            }
-          }
-        ],
+      // Fetch real child profiles from API
+      const response = await fetch('/api/children?includeArchived=false');
+      if (!response.ok) {
+        throw new Error('Failed to fetch children');
+      }
+      const children = await response.json();
+      
+      // Transform child data to match dashboard structure
+      const dashboardChildren = (Array.isArray(children) ? children : []).map((child: any) => ({
+        child: {
+          id: child.id,
+          name: child.name,
+          birthDate: child.birthDate || new Date(new Date().setFullYear(new Date().getFullYear() - child.age)).toISOString().split('T')[0],
+          currentAge: child.age,
+          subscriptionTier: 'explorer', // Default tier
+          avatar: child.avatarUrl
+        },
+        stats: {
+          totalActivities: 0, // Will be populated from activity data later
+          currentStreak: 0,
+          totalBadges: 0,
+          level: 1,
+          points: 0,
+          weeklyActivities: 0,
+          engagementScore: 75,
+          longestStreak: 0,
+          favoriteSubject: child.interests?.[0] || 'General'
+        },
+        currentWeek: {
+          weekNumber: Math.ceil((new Date().getTime() - new Date(new Date().getFullYear(), 0, 1).getTime()) / (7 * 24 * 60 * 60 * 1000)),
+          theme: 'Learning Adventure',
+          totalActivities: 10,
+          completedActivities: 0,
+          progressPercentage: 0
+        },
+        recentActivities: [],
+        engagement: {
+          overallScore: 75,
+          consistency: 70,
+          completion: 80,
+          enjoyment: 75,
+          progression: 70,
+          recommendations: [
+            `Continue exploring ${child.interests?.[0] || 'various topics'} to build on natural interests`,
+            'Try new subjects to broaden learning horizons'
+          ],
+          trend: 'stable' as const
+        },
+        voiceUsage: {
+          used: 0,
+          limit: 5,
+          totalMinutes: 0
+        },
+        safetyStatus: {
+          status: 'good' as const,
+          lastCheck: new Date().toISOString()
+        }
+      }));
+      
+      return {
+        children: dashboardChildren,
         familyInsights: {
-          totalActivitiesThisWeek: 8,
-          activeStreaks: 1,
-          averageEngagement: 87,
-          weeklyActivityTrend: 15,
-          streakTrend: 1,
-          engagementTrend: 5
+          totalActivitiesThisWeek: 0,
+          activeStreaks: 0,
+          averageEngagement: dashboardChildren.length > 0 ? 75 : 0,
+          weeklyActivityTrend: 0,
+          streakTrend: 0,
+          engagementTrend: 0
         },
         safetyAlerts: [],
         subscriptionStatus: {
-          planType: 'global_citizen',
-          status: 'active'
+          planType: 'explorer' as const,
+          status: 'active' as const
         }
       };
-      
-      return mockData;
     },
     refetchInterval: 30000, // Refresh every 30 seconds
     retry: 2,

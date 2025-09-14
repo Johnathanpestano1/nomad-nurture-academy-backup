@@ -18,16 +18,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera } from 'lucide-react';
+import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera, GraduationCap, Crown, Lock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
 import { SubscriptionUpgradePrompt } from './SubscriptionUpgradePrompt';
+import { useFreemium } from '@/hooks/useFreemium';
 
 const childProfileSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   age: z.number().min(2, 'Age must be at least 2').max(18, 'Age must be at most 18'),
   gradeLevel: z.string().optional(),
+  preferredCurriculum: z.enum(['AU', 'US', 'UK']).optional(),
+  electives: z.array(z.string()).optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
   currentLocation: z.string().optional(),
@@ -71,6 +74,27 @@ const interestOptions = [
   'Nature', 'Technology', 'History', 'Languages', 'Cooking', 'Games'
 ];
 
+const curriculumOptions = [
+  { value: 'AU', label: 'Australian (ACARA)', description: 'Australian Curriculum, Assessment and Reporting Authority' },
+  { value: 'US', label: 'United States (CCSS)', description: 'Common Core State Standards' },
+  { value: 'UK', label: 'United Kingdom', description: 'UK National Curriculum' },
+];
+
+const electiveOptions = [
+  'Environmental Science',
+  'Nutrition & Health',
+  'Financial Literacy',
+  'Cultural Studies',
+  'Digital Citizenship',
+  'Entrepreneurship',
+  'World Languages',
+  'Art & Design',
+  'Music & Performance',
+  'STEM Engineering',
+  'Life Skills',
+  'Leadership',
+];
+
 const countryOptions = [
   { code: 'US', name: 'United States' },
   { code: 'GB', name: 'United Kingdom' },
@@ -111,8 +135,13 @@ const countryOptions = [
 
 export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const { toast } = useToast();
+  const { subscription, canAccessFeature, triggerUpgradePrompt } = useFreemium();
+  const currentTier = subscription?.tier || 'free';
   const [selectedInterests, setSelectedInterests] = useState<string[]>(
     Array.isArray(child?.interests) ? child.interests as string[] : []
+  );
+  const [selectedElectives, setSelectedElectives] = useState<string[]>(
+    Array.isArray(child?.electives) ? child.electives as string[] : []
   );
   const [newInterest, setNewInterest] = useState('');
   const [uploadedAvatar, setUploadedAvatar] = useState<string | null>(child?.avatarUrl || null);
@@ -126,9 +155,14 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       name: child?.name || '',
       age: child?.age || 5,
       gradeLevel: child?.gradeLevel || '',
+      preferredCurriculum: (child?.preferredCurriculum as 'AU' | 'US' | 'UK') || 'AU',
+      electives: Array.isArray(child?.electives) ? child.electives as string[] : [],
       learningStyle: child?.learningStyle || '',
       interests: Array.isArray(child?.interests) ? child.interests as string[] : [],
-      currentLocation: (child?.currentLocation as any)?.country || 'US',
+      // Handle both object and string formats for currentLocation
+      currentLocation: typeof child?.currentLocation === 'string' 
+        ? child.currentLocation 
+        : (child?.currentLocation as any)?.country || child?.homeCountry || 'US',
       avatarUrl: child?.avatarUrl || '',
       aiPreferences: {
         companion: {
@@ -221,6 +255,8 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         name: data.name,
         age: data.age,
         gradeLevel: data.gradeLevel || null,
+        preferredCurriculum: data.preferredCurriculum || 'AU',
+        electives: data.electives || [],
         learningStyle: data.learningStyle || null,
         interests: data.interests || [],
         currentLocation: data.currentLocation ? { country: data.currentLocation } : null,
@@ -284,6 +320,25 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     const newInterests = selectedInterests.filter(i => i !== interest);
     setSelectedInterests(newInterests);
     form.setValue('interests', newInterests);
+  };
+
+  const handleAddElective = (elective: string) => {
+    if (currentTier === 'free') {
+      triggerUpgradePrompt('Elective subjects are only available with paid subscriptions', 'electives');
+      return;
+    }
+    
+    if (elective && !selectedElectives.includes(elective)) {
+      const newElectives = [...selectedElectives, elective];
+      setSelectedElectives(newElectives);
+      form.setValue('electives', newElectives);
+    }
+  };
+
+  const handleRemoveElective = (elective: string) => {
+    const newElectives = selectedElectives.filter(e => e !== elective);
+    setSelectedElectives(newElectives);
+    form.setValue('electives', newElectives);
   };
 
   const handleSubscriptionUpgrade = async (childId: string, tierName: 'explorer' | 'global-citizen') => {
@@ -507,6 +562,154 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                 </FormItem>
               )}
             />
+          </CardContent>
+        </Card>
+
+        {/* Curriculum Framework Selection */}
+        <Card className="border-2 border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <GraduationCap className="w-5 h-5 text-primary" />
+              Educational Framework
+            </CardTitle>
+            <CardDescription>
+              Choose the curriculum standards that align with your child's educational needs
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormField
+              control={form.control}
+              name="preferredCurriculum"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base font-semibold">Curriculum Framework</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger 
+                        className="h-12 text-base border-2" 
+                        data-testid="select-curriculum-framework"
+                      >
+                        <SelectValue placeholder="Select curriculum framework" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {curriculumOptions.map((curriculum) => (
+                        <SelectItem key={curriculum.value} value={curriculum.value}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{curriculum.label}</span>
+                            <span className="text-sm text-muted-foreground">{curriculum.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription className="text-sm">
+                    This determines the learning standards and assessment criteria for your child's education.
+                    {form.watch('preferredCurriculum') && (
+                      <div className="mt-2 p-2 bg-primary/10 rounded-md">
+                        <strong>Selected: </strong>
+                        {curriculumOptions.find(c => c.value === form.watch('preferredCurriculum'))?.label}
+                      </div>
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Elective Subjects */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Star className="w-5 h-5 text-yellow-500" />
+              Elective Subjects
+              {currentTier === 'free' && (
+                <Badge variant="outline" className="ml-2">
+                  <Crown className="w-3 h-3 mr-1" />
+                  Premium Feature
+                </Badge>
+              )}
+            </CardTitle>
+            <CardDescription>
+              {currentTier === 'free' 
+                ? 'Upgrade to access specialized elective subjects that enhance your child\'s learning experience'
+                : 'Choose specialized subjects to complement your child\'s core curriculum'
+              }
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {currentTier === 'free' ? (
+              <div className="p-6 border-2 border-dashed border-muted-foreground/30 rounded-lg text-center space-y-4">
+                <Lock className="w-12 h-12 text-muted-foreground mx-auto" />
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">Unlock Elective Subjects</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Access specialized learning modules including Environmental Science, Financial Literacy, Cultural Studies, and more.
+                  </p>
+                  <Button 
+                    type="button"
+                    onClick={() => triggerUpgradePrompt('Access elective subjects', 'electives')}
+                    data-testid="button-upgrade-electives"
+                  >
+                    <Crown className="w-4 h-4 mr-2" />
+                    Upgrade Now
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <FormField
+                control={form.control}
+                name="electives"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Available Elective Subjects</FormLabel>
+                    <FormDescription>
+                      Select elective subjects to enhance your child's learning journey
+                    </FormDescription>
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                        {electiveOptions.map((elective) => (
+                          <Badge
+                            key={elective}
+                            variant={selectedElectives.includes(elective) ? 'default' : 'outline'}
+                            className="cursor-pointer p-3 justify-center text-center h-auto"
+                            onClick={() => {
+                              if (selectedElectives.includes(elective)) {
+                                handleRemoveElective(elective);
+                              } else {
+                                handleAddElective(elective);
+                              }
+                            }}
+                            data-testid={`elective-${elective.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            {elective}
+                          </Badge>
+                        ))}
+                      </div>
+                      {selectedElectives.length > 0 && (
+                        <div className="p-3 bg-secondary/20 rounded-lg">
+                          <h4 className="font-medium mb-2">Selected Electives ({selectedElectives.length}):</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedElectives.map((elective) => (
+                              <Badge key={elective} variant="secondary" className="bg-primary/10">
+                                {elective}
+                                <X
+                                  className="w-3 h-3 ml-2 cursor-pointer"
+                                  onClick={() => handleRemoveElective(elective)}
+                                />
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
           </CardContent>
         </Card>
 

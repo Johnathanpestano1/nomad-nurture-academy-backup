@@ -872,6 +872,164 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Complete initial onboarding endpoint - converts onboarding data to child profiles
+  app.post('/api/onboarding/complete', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const onboardingData = req.body;
+      
+      console.log(`🎯 Completing onboarding for user ${userId}`);
+      console.log('Onboarding data received:', onboardingData);
+      
+      // Validate required onboarding data
+      if (!onboardingData.childName || !onboardingData.childAge) {
+        return res.status(400).json({ 
+          message: 'Child name and age are required',
+          received: { childName: onboardingData.childName, childAge: onboardingData.childAge }
+        });
+      }
+      
+      // Generate a unique childId
+      const childId = `child_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Map onboarding data to child profile structure
+      const childProfileData = {
+        id: childId,
+        parentId: userId,
+        name: onboardingData.childName,
+        age: parseInt(onboardingData.childAge) || 6,
+        gradeLevel: calculateGradeLevel(onboardingData.childAge),
+        learningStyle: onboardingData.learningStyle?.join(', ') || null,
+        interests: onboardingData.interests || [],
+        
+        // Curriculum preferences
+        preferredCurriculum: onboardingData.educationalStandards || 'AU',
+        electives: onboardingData.focusAreas || [],
+        
+        // Location and travel context
+        homeCountry: 'AU', // Default to AU since most users are likely Australian
+        currentLocation: onboardingData.currentLocation || 'AU',
+        culturalInterests: onboardingData.culturalInterests || [],
+        
+        // Learning preferences stored in JSONB
+        learningPreferences: {
+          learningGoals: onboardingData.learningGoals || null,
+          preferredSchedule: onboardingData.preferredSchedule || null,
+          weeklyGoal: onboardingData.weeklyGoal || null,
+          learningStyle: onboardingData.learningStyle || [],
+          primaryLanguage: onboardingData.primaryLanguage || 'English'
+        },
+        
+        // Language preferences
+        languagePreferences: {
+          primaryLanguage: onboardingData.primaryLanguage || 'English',
+          secondaryLanguages: onboardingData.additionalLanguages || []
+        },
+        
+        // AI preferences with basic companion setup
+        aiPreferences: {
+          companion: {
+            name: onboardingData.childName ? `${onboardingData.childName}'s Helper` : 'Learning Buddy',
+            personality: 'friendly',
+            avatar: 'explorer',
+            backstory: `Hi! I'm your learning companion, ready to explore the world with you!`
+          },
+          voiceSettings: {
+            enabled: true,
+            preference: onboardingData.voicePreference || 'neutral',
+            gender: 'neutral',
+            style: 'warm',
+            accent: 'neutral',
+            speed: 1.0,
+            pitch: 1.0
+          },
+          learningPreferences: {
+            explanationDepth: 'detailed',
+            encouragementLevel: 'moderate',
+            challengeLevel: 'medium',
+            preferredSubjects: onboardingData.focusAreas || [],
+            interests: onboardingData.interests || [],
+            primaryLanguage: onboardingData.primaryLanguage || 'English',
+            weeklyGoal: onboardingData.weeklyGoal || null,
+            preferredSchedule: onboardingData.preferredSchedule || null
+          }
+        }
+      };
+      
+      // Handle demo mode
+      if (userId === "demo-user-123") {
+        console.log("🎭 Creating child profile in demo mode during onboarding");
+        const demoChildId = `demo-${childId}`;
+        const newChild = demoStorage.createChild(userId, {
+          id: demoChildId,
+          ...childProfileData
+        });
+        
+        console.log(`✅ Demo child profile created: ${newChild.name} (ID: ${demoChildId})`);
+        return res.json({ 
+          success: true, 
+          message: 'Onboarding completed successfully!',
+          childId: demoChildId,
+          childName: newChild.name
+        });
+      }
+      
+      // Try database operation
+      try {
+        const child = await storage.createChild(userId, childProfileData);
+        
+        // Create default parent controls for the child
+        await storage.createParentControls({
+          parentId: userId,
+          childId: child.id,
+        });
+        
+        console.log(`✅ Child profile created from onboarding: ${child.name} (ID: ${child.id})`);
+        
+        res.json({ 
+          success: true, 
+          message: 'Onboarding completed successfully!',
+          childId: child.id,
+          childName: child.name
+        });
+      } catch (dbError: any) {
+        // If database is disabled, use demo storage
+        if (dbError?.code === 'XX000' || dbError?.message?.includes('endpoint has been disabled')) {
+          console.log("Database unavailable, creating child profile in demo mode during onboarding");
+          const demoChildId = `demo-${childId}`;
+          const newChild = demoStorage.createChild(userId, {
+            id: demoChildId,
+            ...childProfileData
+          });
+          
+          console.log(`✅ Demo child profile created from onboarding: ${newChild.name} (ID: ${demoChildId})`);
+          return res.json({ 
+            success: true, 
+            message: 'Onboarding completed successfully! (Demo mode)',
+            childId: demoChildId,
+            childName: newChild.name
+          });
+        }
+        throw dbError;
+      }
+    } catch (error) {
+      console.error('❌ Error completing onboarding:', error);
+      res.status(500).json({ 
+        message: 'Failed to complete onboarding',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Helper function to calculate grade level from age
+  function calculateGradeLevel(age: number): string {
+    if (age <= 3) return 'toddler';
+    if (age <= 4) return 'preschool';
+    if (age <= 5) return 'pre-k';
+    if (age <= 6) return 'kindergarten';
+    return `${age - 5}`; // Grade 1, 2, 3, etc.
+  }
+
   // Complete subscription onboarding endpoint
   app.post('/api/onboarding/complete-subscription', isAuthenticated, async (req: any, res) => {
     try {
