@@ -21,6 +21,7 @@ import {
   MapPin,
   Utensils
 } from "lucide-react";
+import { getAgeBandFromAge, AGE_BAND_DISPLAY, AGE_BAND_DESCRIPTIONS } from "@shared/constants";
 
 interface CurriculumModule {
   id: string;
@@ -77,14 +78,26 @@ const kindIcons = {
   game: PlayCircle
 };
 
-export default function LearningActivities() {
+interface LearningActivitiesProps {
+  child?: {
+    age: number;
+    name?: string;
+  };
+}
+
+export default function LearningActivities({ child }: LearningActivitiesProps) {
   const [selectedModule, setSelectedModule] = useState<CurriculumModule | null>(null);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
 
+  // Get age band based on child's age
+  const ageBand = child ? getAgeBandFromAge(child.age) : 'toddler_2_4';
+  const journeyTitle = AGE_BAND_DISPLAY[ageBand];
+  const journeyDescription = AGE_BAND_DESCRIPTIONS[ageBand];
+
   const { data: modules, isLoading } = useQuery<CurriculumModule[]>({
-    queryKey: ["/api/curriculum/modules"],
+    queryKey: ["/api/curriculum/modules", ageBand],
     queryFn: async () => {
-      const response = await fetch("/api/curriculum/modules?ageBand=wee_2_4");
+      const response = await fetch(`/api/curriculum-modules/${ageBand}`);
       if (!response.ok) throw new Error("Failed to fetch modules");
       return response.json();
     }
@@ -115,7 +128,7 @@ export default function LearningActivities() {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-nunito font-bold text-xl text-white drop-shadow-lg" data-testid="text-journey-title">
-              Wee Explorers Journey (Ages 2-4)
+              {journeyTitle}
             </h3>
             <div className="flex items-center space-x-2">
               <div className="flex space-x-1">

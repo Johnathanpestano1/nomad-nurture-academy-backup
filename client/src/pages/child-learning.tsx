@@ -296,7 +296,7 @@ export default function ChildLearning() {
               Pick an activity and start exploring!
             </p>
           </div>
-          <LearningActivities />
+          <LearningActivities child={selectedChild} />
         </div>
       </section>
 

@@ -15,6 +15,7 @@ import { adaptiveRecommendationEngine } from "./services/adaptive-recommendation
 import { notifyEmailCapture, notifyActivityCompletion, getCountryFromIP } from "./services/slack";
 import { rateLimitTelemetry, rateLimitMastery } from "./middleware/rate-limiter";
 import { requireActiveSubscription, requireChildAccess, requireGlobalCitizenPlan } from "./middleware/subscription-guard";
+import { getRepresentativeAge, type AgeBandType } from "@shared/constants";
 
 // Initialize OpenAI client
 const openai = new OpenAI({ 
@@ -215,10 +216,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { ageBand } = req.params;
       
-      // Convert age band to age for storage call
-      let age = 4; // default
-      if (ageBand === 'junior_5_7') age = 6;
-      else if (ageBand === 'tween_8_12') age = 9;
+      // Convert age band to age for storage call using unified constants
+      const age = getRepresentativeAge(ageBand as AgeBandType);
       
       // Get real curriculum modules from storage
       const subjects = ['Mathematics', 'Science', 'Language Development', 'Creative Arts', 'Social-Emotional Development'];
@@ -271,10 +270,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { ageBand } = req.params;
       
-      // Convert age band to age for storage call
-      let age = 4; // default for toddler_2_4
-      if (ageBand === 'junior_5_7') age = 6;
-      else if (ageBand === 'tween_8_12') age = 9;
+      // Convert age band to age for storage call using unified constants
+      const age = getRepresentativeAge(ageBand as AgeBandType);
       
       const activities = await storage.getActivitiesByAge(age);
       res.json(activities);
