@@ -80,10 +80,27 @@ export default function PostSubscriptionOnboarding() {
 
     if (!authLoading && !subscriptionLoading) {
       if (!user) {
-        console.log('🔒 No user found - redirecting to demo authentication');
-        // Redirect to demo authentication for development
-        window.location.href = '/api/auth/demo-login';
-        return;
+        // Only redirect to demo auth if not already coming from there
+        const isFromDemoAuth = window.location.search.includes('from=demo') || 
+                              sessionStorage.getItem('demo_auth_attempted') === 'true';
+        
+        if (!isFromDemoAuth) {
+          console.log('🔒 No user found - redirecting to demo authentication');
+          sessionStorage.setItem('demo_auth_attempted', 'true');
+          // Redirect to demo authentication for development
+          window.location.href = '/api/auth/demo-login';
+          return;
+        } else {
+          console.log('⏳ Waiting for authentication to be recognized...');
+          // Give the auth state time to update after demo login
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+          return;
+        }
+      } else {
+        // Clear the demo auth attempt flag if user is authenticated
+        sessionStorage.removeItem('demo_auth_attempted');
       }
       
       // Free subscription creation is now handled in App.tsx AuthenticatedHome component

@@ -164,6 +164,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const demoAuthRoutes = await import('./routes/demo-auth');
   app.use('/api/auth', demoAuthRoutes.default);
 
+  // Import and register child profile routes
+  const { registerChildProfileRoutes } = await import('./routes/child-profiles');
+  registerChildProfileRoutes(app);
+
   // Basic API endpoints for worldschooling
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
