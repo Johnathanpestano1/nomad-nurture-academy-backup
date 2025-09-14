@@ -1018,6 +1018,22 @@ export const parentAiReports = pgTable("parent_ai_reports", {
   metadata: jsonb("metadata")
 });
 
+// AI Conversation Usage Quotas for daily/monthly limits
+export const usageQuotas = pgTable("usage_quotas", {
+  id: varchar("id").primaryKey(), // Format: "quota_{userId}_{YYYY-MM}" or "quota_{userId}_{YYYY-MM-DD}"
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  planId: varchar("plan_id").references(() => pricingPlans.id).notNull(),
+  period: varchar("period").notNull(), // "daily" or "monthly"
+  date: varchar("date").notNull(), // YYYY-MM-DD for daily, YYYY-MM for monthly
+  conversationsUsed: integer("conversations_used").default(0).notNull(),
+  conversationsLimit: integer("conversations_limit"), // null = unlimited
+  resetDate: timestamp("reset_date").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  userPeriodDateIdx: index("usage_quotas_user_period_date_idx").on(table.userId, table.period, table.date)
+}));
+
 export const aiUsageAnalytics = pgTable("ai_usage_analytics", {
   id: uuid("id").defaultRandom().primaryKey(),
   childId: varchar("child_id").references(() => children.id),
@@ -1476,6 +1492,15 @@ export type ActivityStandard = typeof activity_standards.$inferSelect;
 export type InsertActivityStandard = z.infer<typeof insertActivityStandardSchema>;
 export type AgeGradeMapping = typeof age_grade_mappings.$inferSelect;
 export type InsertAgeGradeMapping = z.infer<typeof insertAgeGradeMappingSchema>;
+
+// Usage Quota schemas
+export const insertUsageQuotaSchema = createInsertSchema(usageQuotas).omit({
+  createdAt: true,
+  updatedAt: true
+});
+
+export type UsageQuota = typeof usageQuotas.$inferSelect;
+export type InsertUsageQuota = z.infer<typeof insertUsageQuotaSchema>;
 
 // Re-export existing tables for compatibility
 export { 

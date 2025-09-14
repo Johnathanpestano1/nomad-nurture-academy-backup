@@ -24,6 +24,7 @@ import {
   standards,
   activity_standards,
   age_grade_mappings,
+  usageQuotas,
   type Child,
   type InsertChild,
   type WorldschoolingActivity,
@@ -185,6 +186,12 @@ export interface IStorage {
     totalConcepts: number;
     avgMasteryScore: number;
   }>;
+
+  // AI Conversation Usage Quota operations
+  getUsageQuota(userId: string, date: string, period?: 'daily' | 'monthly'): Promise<any>;
+  createUsageQuota(quota: any): Promise<any>;
+  incrementConversationUsage(userId: string): Promise<void>;
+  getDailyConversationCount(userId: string, date?: string): Promise<number>;
   
   // ===== CURRICULUM STANDARDS OPERATIONS =====
   // Standards frameworks management
@@ -1925,6 +1932,96 @@ export class DatabaseStorage implements IStorage {
         { range: '0.0-0.6', count: 0, percentage: 0 }
       ]
     };
+  }
+
+  // AI Conversation Usage Quota operations
+  async getUsageQuota(userId: string, date: string, period: 'daily' | 'monthly' = 'monthly'): Promise<any> {
+    const results = await db
+      .select()
+      .from(usageQuotas)
+      .where(and(
+        eq(usageQuotas.userId, userId),
+        eq(usageQuotas.date, date),
+        eq(usageQuotas.period, period)
+      ))
+      .limit(1);
+
+    return results[0] || null;
+  }
+
+  async createUsageQuota(quota: any): Promise<any> {
+    const insertData = {
+      id: quota.id,
+      userId: quota.userId,
+      planId: quota.planId,
+      period: quota.period || 'monthly',
+      date: quota.date || quota.month,
+      conversationsUsed: quota.conversationsUsed || 0,
+      conversationsLimit: quota.conversationsLimit,
+      resetDate: quota.resetDate,
+    };
+
+    const [result] = await db.insert(usageQuotas).values(insertData).returning();
+    return result;
+  }
+
+  async incrementConversationUsage(userId: string): Promise<void> {
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    const currentMonth = today.substring(0, 7); // YYYY-MM
+
+    // Update daily quota
+    const dailyQuotaId = `quota_${userId}_${today}`;
+    await db
+      .insert(usageQuotas)
+      .values({
+        id: dailyQuotaId,
+        userId,
+        planId: 'explorer', // Default to free tier, should be updated based on actual subscription
+        period: 'daily',
+        date: today,
+        conversationsUsed: 1,
+        conversationsLimit: 5, // Free tier daily limit
+        resetDate: new Date(Date.now() + 24 * 60 * 60 * 1000) // Tomorrow
+      })
+      .onConflictDoUpdate({
+        target: usageQuotas.id,
+        set: {
+          conversationsUsed: sql`${usageQuotas.conversationsUsed} + 1`,
+          updatedAt: new Date()
+        }
+      });
+
+    // Update monthly quota
+    const monthlyQuotaId = `quota_${userId}_${currentMonth}`;
+    const nextMonth = new Date();
+    nextMonth.setMonth(nextMonth.getMonth() + 1, 1);
+    nextMonth.setHours(0, 0, 0, 0);
+
+    await db
+      .insert(usageQuotas)
+      .values({
+        id: monthlyQuotaId,
+        userId,
+        planId: 'explorer', // Default to free tier
+        period: 'monthly',
+        date: currentMonth,
+        conversationsUsed: 1,
+        conversationsLimit: 30, // Free tier monthly limit
+        resetDate: nextMonth
+      })
+      .onConflictDoUpdate({
+        target: usageQuotas.id,
+        set: {
+          conversationsUsed: sql`${usageQuotas.conversationsUsed} + 1`,
+          updatedAt: new Date()
+        }
+      });
+  }
+
+  async getDailyConversationCount(userId: string, date?: string): Promise<number> {
+    const targetDate = date || new Date().toISOString().split('T')[0];
+    const quota = await this.getUsageQuota(userId, targetDate, 'daily');
+    return quota?.conversationsUsed || 0;
   }
 }
 

@@ -49,7 +49,7 @@ const assessRequestSchema = z.object({
   }).optional(),
 });
 
-// Tier enforcement for conversation-based limits
+// Tier enforcement for conversation-based limits with DAILY limits for free tier
 async function checkConversationLimits(userId: string): Promise<{ allowed: boolean; usage: any }> {
   try {
     // Get user's subscription
@@ -64,18 +64,54 @@ async function checkConversationLimits(userId: string): Promise<{ allowed: boole
       return { allowed: false, usage: { tier: "unknown", reason: "Plan not found" } };
     }
 
-    // Check current month usage
     const now = new Date();
     const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    
-    let quota = await storage.getUsageQuota(userId, currentMonth);
-    if (!quota) {
+    const today = now.toISOString().split('T')[0]; // YYYY-MM-DD
+
+    // CRITICAL: For free tier (explorer), enforce DAILY limit of 5 conversations
+    if (plan.name === 'explorer' || plan.id === 'explorer') {
+      // Check daily usage first
+      const dailyQuota = await storage.getUsageQuota(userId, today, 'daily');
+      const dailyUsed = dailyQuota?.conversationsUsed || 0;
+      const dailyLimit = 5; // Free tier daily limit
+
+      if (dailyUsed >= dailyLimit) {
+        return {
+          allowed: false,
+          usage: {
+            tier: plan.name,
+            used: dailyUsed,
+            limit: dailyLimit,
+            period: 'daily',
+            reason: "Daily conversation limit exceeded (free tier)",
+            upgradeReason: `You've used all ${dailyLimit} daily conversations. Upgrade to Premium for ${plan.name === 'global-citizen' ? 'unlimited' : '50'} conversations per day!`
+          }
+        };
+      }
+
+      // Return daily usage info for free tier
+      return {
+        allowed: true,
+        usage: {
+          tier: plan.name,
+          used: dailyUsed,
+          limit: dailyLimit,
+          period: 'daily',
+          remaining: dailyLimit - dailyUsed
+        }
+      };
+    }
+
+    // For premium and family tiers, check monthly limits
+    let monthlyQuota = await storage.getUsageQuota(userId, currentMonth, 'monthly');
+    if (!monthlyQuota) {
       // Create new quota for this month
-      quota = await storage.createUsageQuota({
+      monthlyQuota = await storage.createUsageQuota({
         id: `quota_${userId}_${currentMonth}`,
         userId,
         planId: plan.id,
-        month: currentMonth,
+        period: 'monthly',
+        date: currentMonth,
         conversationsUsed: 0,
         conversationsLimit: plan.monthlyConversations,
         resetDate: new Date(now.getFullYear(), now.getMonth() + 1, 1), // First day of next month
@@ -83,26 +119,29 @@ async function checkConversationLimits(userId: string): Promise<{ allowed: boole
     }
 
     // Check if unlimited plan (Global Citizen)
-    if (plan.monthlyConversations === null) {
+    if (plan.monthlyConversations === null || plan.name === 'global-citizen' || plan.name === 'family') {
       return { 
         allowed: true, 
         usage: { 
           tier: plan.name, 
-          used: quota.conversationsUsed, 
-          limit: "unlimited" 
+          used: monthlyQuota.conversationsUsed, 
+          limit: "unlimited",
+          period: 'monthly'
         } 
       };
     }
 
-    // Check if within limits
-    if (quota.conversationsUsed >= plan.monthlyConversations) {
+    // Check if within monthly limits for premium plans
+    if (monthlyQuota.conversationsUsed >= plan.monthlyConversations) {
       return { 
         allowed: false, 
         usage: { 
           tier: plan.name, 
-          used: quota.conversationsUsed, 
+          used: monthlyQuota.conversationsUsed, 
           limit: plan.monthlyConversations,
-          reason: "Monthly conversation limit exceeded"
+          period: 'monthly',
+          reason: "Monthly conversation limit exceeded",
+          upgradeReason: `Upgrade to Global Citizen for unlimited conversations!`
         } 
       };
     }
@@ -111,8 +150,9 @@ async function checkConversationLimits(userId: string): Promise<{ allowed: boole
       allowed: true, 
       usage: { 
         tier: plan.name, 
-        used: quota.conversationsUsed, 
-        limit: plan.monthlyConversations 
+        used: monthlyQuota.conversationsUsed, 
+        limit: plan.monthlyConversations,
+        period: 'monthly'
       } 
     };
 
