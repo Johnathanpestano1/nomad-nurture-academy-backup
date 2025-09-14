@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import VoiceInteractionWidget from "@/components/voice/VoiceInteractionWidget";
 import { 
   Star, 
   Trophy,
@@ -27,7 +28,8 @@ import {
   Heart,
   Users,
   Gamepad2,
-  CheckCircle
+  CheckCircle,
+  Mic
 } from "lucide-react";
 
 interface Child {
@@ -133,6 +135,14 @@ export default function ChildDashboard() {
     return 'toddler_2_4'; // default
   };
 
+  // Helper function to get voice age group from age
+  const getVoiceAgeGroup = (age: number): '2-4' | '5-7' | '8-12' => {
+    if (age >= 2 && age <= 4) return '2-4';
+    if (age >= 5 && age <= 7) return '5-7';
+    if (age >= 8 && age <= 12) return '8-12';
+    return '2-4'; // default
+  };
+
   // Fetch curriculum modules for selected child
   const { data: curriculumModules, isLoading: modulesLoading } = useQuery({
     queryKey: ["/api/curriculum-modules", selectedChild ? getAgeBand(selectedChild.age) : null],
@@ -148,6 +158,12 @@ export default function ChildDashboard() {
   // Fetch activity progress for selected child
   const { data: activityProgress, isLoading: progressLoading } = useQuery({
     queryKey: ["/api/activity-progress", selectedChild?.id],
+    enabled: !!selectedChild,
+  });
+
+  // Fetch achievements for selected child
+  const { data: childAchievements, isLoading: achievementsLoading } = useQuery({
+    queryKey: ["/api/children", selectedChild?.id, "achievements"],
     enabled: !!selectedChild,
   });
 
@@ -211,6 +227,54 @@ export default function ChildDashboard() {
     const completed = getCompletedActivitiesCount();
     return total > 0 ? Math.round((completed / total) * 100) : 0;
   };
+
+  // Calculate weekly learning time from real progress data
+  const getWeeklyLearningTime = () => {
+    if (!activityProgress || !Array.isArray(activityProgress)) {
+      return { hours: 0, minutes: 0, display: '0m' };
+    }
+
+    // Get activities completed this week
+    const weekStart = new Date();
+    weekStart.setDate(weekStart.getDate() - weekStart.getDay()); // Start of week
+    weekStart.setHours(0, 0, 0, 0);
+
+    const thisWeekProgress = activityProgress.filter(p => {
+      const progressDate = new Date(p.completedAt || p.startedAt || Date.now());
+      return progressDate >= weekStart && p.status === 'completed';
+    });
+
+    // Sum up time spent (assuming timeSpentMin field exists)
+    const totalMinutes = thisWeekProgress.reduce((sum, p) => sum + (p.timeSpentMin || 5), 0); // Default 5 min per activity
+    
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    
+    if (hours > 0 && minutes > 0) {
+      return { hours, minutes, display: `${hours}h ${minutes}m` };
+    } else if (hours > 0) {
+      return { hours, minutes, display: `${hours}h` };
+    } else {
+      return { hours, minutes, display: `${minutes}m` };
+    }
+  };
+
+  // Get most recent achievement
+  const getRecentAchievement = () => {
+    if (!childAchievements || !Array.isArray(childAchievements) || childAchievements.length === 0) {
+      return { name: 'Start Learning!', description: 'Complete your first activity to earn badges' };
+    }
+    
+    // Sort by date and get most recent
+    const sortedAchievements = [...childAchievements].sort((a, b) => 
+      new Date(b.earnedAt || b.createdAt || 0).getTime() - new Date(a.earnedAt || a.createdAt || 0).getTime()
+    );
+    
+    return sortedAchievements[0];
+  };
+
+  const weeklyTime = getWeeklyLearningTime();
+  const recentAchievement = getRecentAchievement();
 
   const handleStartActivity = (activity: Activity) => {
     startActivityMutation.mutate(activity.id);
@@ -299,7 +363,9 @@ export default function ChildDashboard() {
                   <p className="text-sm text-gray-600 mb-2">This Week</p>
                   <div className="flex items-center space-x-2">
                     <Clock className="w-4 h-4 text-gray-500" />
-                    <span className="font-semibold">2h 30m</span>
+                    <span className="font-semibold" data-testid="text-weekly-time">
+                      {progressLoading ? "Loading..." : weeklyTime.display}
+                    </span>
                     <span className="text-sm text-gray-600">learning time</span>
                   </div>
                 </div>
@@ -307,7 +373,9 @@ export default function ChildDashboard() {
                   <p className="text-sm text-gray-600 mb-2">Recent Achievements</p>
                   <div className="flex items-center space-x-2">
                     <Award className="w-4 h-4 text-yellow-500" />
-                    <span className="text-sm">Math Explorer Badge</span>
+                    <span className="text-sm" data-testid="text-recent-achievement">
+                      {achievementsLoading ? "Loading..." : (recentAchievement.name || recentAchievement.title || "No achievements yet")}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -487,6 +555,42 @@ export default function ChildDashboard() {
       </section>
 
       <Footer />
+      
+      {/* AI Voice Assistant - Floating Widget */}
+      {selectedChild && (
+        <div className="fixed bottom-6 right-6 z-50">
+          <Card className="bg-white shadow-lg border-2 border-primary-purple">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Mic className="w-4 h-4 text-primary-purple" />
+                  <span className="text-sm font-semibold text-gray-700">
+                    AI Helper
+                  </span>
+                </div>
+              </div>
+              
+              <VoiceInteractionWidget
+                ageGroup={getVoiceAgeGroup(selectedChild.age)}
+                childId={selectedChild.id}
+                tier="global_citizen"
+                context="Child Dashboard - Learning Activities"
+                country="Global"
+                onTranscript={(text) => {
+                  console.log('Child said:', text);
+                  // Could be used for voice navigation or questions
+                }}
+                onSpeechStart={() => {
+                  console.log('Child started speaking');
+                }}
+                onSpeechEnd={() => {
+                  console.log('Child finished speaking');
+                }}
+              />
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,8 +4,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
 import LearningActivities from "@/components/child/learning-activities";
 import AchievementPassport from "@/components/child/achievement-passport";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,7 +33,7 @@ export default function ChildLearning() {
   const [showParentAccess, setShowParentAccess] = useState(false);
   const [parentPassword, setParentPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [childName, setChildName] = useState('');
+  const [selectedChild, setSelectedChild] = useState<any>(null);
   const [isFirstTime, setIsFirstTime] = useState(false);
 
   const { data: childProfiles, isLoading: profilesLoading } = useQuery<any[]>({
@@ -43,21 +41,35 @@ export default function ChildLearning() {
     enabled: !!user,
   });
 
-  // Check for first-time user parameters
+  // Get activity progress for selected child
+  const { data: activityProgress, isLoading: progressLoading } = useQuery<any[]>({
+    queryKey: ["/api/activity-progress", selectedChild?.id],
+    enabled: !!selectedChild,
+  });
+
+  // Get achievements for selected child
+  const { data: achievements, isLoading: achievementsLoading } = useQuery<any[]>({
+    queryKey: ["/api/children", selectedChild?.id, "achievements"],
+    enabled: !!selectedChild,
+  });
+
+  // Auto-select first child and handle first-time user parameters
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const childIdParam = urlParams.get('childId');
-    const firstTimeParam = urlParams.get('first');
-    
-    if (firstTimeParam === 'true') {
-      setIsFirstTime(true);
-      // Get child name from profiles if available
-      if (childProfiles && childProfiles.length > 0) {
-        const child = childIdParam 
-          ? childProfiles.find(c => c.id === childIdParam)
-          : childProfiles[0];
-        if (child) {
-          setChildName(child.name);
+    if (childProfiles && Array.isArray(childProfiles) && childProfiles.length > 0 && !selectedChild) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const childIdParam = urlParams.get('childId');
+      const firstTimeParam = urlParams.get('first');
+      
+      // Select child based on URL param or first child
+      const child = childIdParam 
+        ? childProfiles.find(c => c.id === childIdParam)
+        : childProfiles[0];
+      
+      if (child) {
+        setSelectedChild(child);
+        
+        if (firstTimeParam === 'true') {
+          setIsFirstTime(true);
           // Show welcome message and suggest first lesson
           setTimeout(() => {
             toast({
@@ -65,13 +77,14 @@ export default function ChildLearning() {
               description: "Your personalized lessons are ready. Look for the 'Start First Lesson' button to begin!",
             });
           }, 1000);
+          
+          // Remove the parameter from URL
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, '', newUrl);
         }
       }
-      // Remove the parameter from URL
-      const newUrl = window.location.pathname;
-      window.history.replaceState({}, '', newUrl);
     }
-  }, [childProfiles, toast]);
+  }, [childProfiles, selectedChild, toast]);
 
   // Parent access verification
   const verifyParentPasswordMutation = useMutation({
@@ -118,6 +131,42 @@ export default function ChildLearning() {
     }
   };
 
+  // Calculate daily goals progress
+  const calculateDailyProgress = () => {
+    if (!activityProgress || !Array.isArray(activityProgress)) {
+      return {
+        math: { completed: false, status: 'Not Started' },
+        reading: { completed: false, status: 'Not Started' },
+        science: { completed: false, status: 'Not Started' },
+        total: 0,
+        completed: 0
+      };
+    }
+
+    // Count activities completed today by subject
+    const today = new Date().toDateString();
+    const todayProgress = activityProgress.filter(p => {
+      const progressDate = new Date(p.completedAt || p.startedAt || Date.now()).toDateString();
+      return progressDate === today && p.status === 'completed';
+    });
+
+    const mathCompleted = todayProgress.some(p => p.subject === 'Mathematics' || p.subject === 'Math');
+    const readingCompleted = todayProgress.some(p => p.subject === 'Language Development' || p.subject === 'Reading');
+    const scienceCompleted = todayProgress.some(p => p.subject === 'Science' || p.subject === 'Scientific Discovery');
+
+    const completedCount = [mathCompleted, readingCompleted, scienceCompleted].filter(Boolean).length;
+
+    return {
+      math: { completed: mathCompleted, status: mathCompleted ? 'Complete!' : 'Ready to Start' },
+      reading: { completed: readingCompleted, status: readingCompleted ? 'Complete!' : 'Ready to Start' },
+      science: { completed: scienceCompleted, status: scienceCompleted ? 'Complete!' : 'Ready to Start' },
+      total: 3,
+      completed: completedCount
+    };
+  };
+
+  const dailyProgress = calculateDailyProgress();
+
   if (authLoading || profilesLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -128,7 +177,6 @@ export default function ChildLearning() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header activeView={activeView} onViewChange={setActiveView} />
       
       {/* Parent Access Button - Fixed position */}
       <div className="fixed bottom-6 right-6 z-40">
@@ -152,7 +200,7 @@ export default function ChildLearning() {
               </div>
             </div>
             <h1 className="font-nunito font-bold text-3xl lg:text-5xl mb-4" data-testid="text-child-welcome">
-              {isFirstTime && childName ? `Hi ${childName}! Ready to Learn?` : 'Hi Explorer! Ready to Learn?'}
+              {selectedChild ? `Hi ${selectedChild.name}! Ready to Learn?` : 'Hi Explorer! Ready to Learn?'}
             </h1>
             <p className="text-xl mb-8 text-white drop-shadow-lg" data-testid="text-child-subtitle">
               {isFirstTime ? "Let's start with your very first lesson!" : "Choose your adventure and discover amazing things!"}
@@ -173,7 +221,7 @@ export default function ChildLearning() {
               </div>
             )}
             
-            {/* Daily Goals */}
+            {/* Daily Goals - Real Progress Data */}
             <Card className="max-w-2xl mx-auto bg-white/10 backdrop-blur-sm border-white/20">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
@@ -181,30 +229,30 @@ export default function ChildLearning() {
                     Today's Goals
                   </h3>
                   <Badge className="bg-white/90 text-primary-purple font-semibold" data-testid="badge-goals-progress">
-                    2 of 3 complete!
+                    {dailyProgress.completed} of {dailyProgress.total} complete!
                   </Badge>
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Star className="w-6 h-6 text-primary-purple" />
+                    <div className={`w-12 h-12 ${dailyProgress.math.completed ? 'bg-white/90' : 'bg-white/30'} rounded-full flex items-center justify-center mx-auto mb-2`}>
+                      <Star className={`w-6 h-6 ${dailyProgress.math.completed ? 'text-primary-purple' : 'text-white'}`} />
                     </div>
                     <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-math">Math Fun</p>
-                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-math-status">Complete!</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-math-status">{dailyProgress.math.status}</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <BookOpen className="w-6 h-6 text-primary-purple" />
+                    <div className={`w-12 h-12 ${dailyProgress.reading.completed ? 'bg-white/90' : 'bg-white/30'} rounded-full flex items-center justify-center mx-auto mb-2`}>
+                      <BookOpen className={`w-6 h-6 ${dailyProgress.reading.completed ? 'text-primary-purple' : 'text-white'}`} />
                     </div>
                     <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-reading">Reading</p>
-                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-reading-status">Complete!</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-reading-status">{dailyProgress.reading.status}</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-white/30 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Target className="w-6 h-6 text-white" />
+                    <div className={`w-12 h-12 ${dailyProgress.science.completed ? 'bg-white/90' : 'bg-white/30'} rounded-full flex items-center justify-center mx-auto mb-2`}>
+                      <Target className={`w-6 h-6 ${dailyProgress.science.completed ? 'text-primary-purple' : 'text-white'}`} />
                     </div>
                     <p className="text-xs font-semibold text-white drop-shadow-sm" data-testid="text-goal-science">Science</p>
-                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-science-status">In Progress</p>
+                    <p className="text-xs text-white/90 font-medium" data-testid="text-goal-science-status">{dailyProgress.science.status}</p>
                   </div>
                 </div>
               </CardContent>
@@ -242,10 +290,38 @@ export default function ChildLearning() {
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { title: "Word Match", icon: "🔤", time: "2 min", subject: "Literacy", color: "bg-green-500" },
-              { title: "Number Pop", icon: "🔢", time: "3 min", subject: "Math", color: "bg-blue-500" },
-              { title: "Flag Quiz", icon: "🏁", time: "5 min", subject: "Geography", color: "bg-orange-500" },
-              { title: "Animal Facts", icon: "🐘", time: "4 min", subject: "Science", color: "bg-purple-500" }
+              { 
+                title: "Climate Research", 
+                icon: "📚", 
+                time: "5 min", 
+                subject: "Science", 
+                color: "bg-green-500",
+                route: "/activities/climate-change-researcher"
+              },
+              { 
+                title: "Math Safari", 
+                icon: "🔢", 
+                time: "5 min", 
+                subject: "Math", 
+                color: "bg-blue-500",
+                route: "/activities/animal-safari-count"
+              },
+              { 
+                title: "African Patterns", 
+                icon: "🌍", 
+                time: "8 min", 
+                subject: "Culture & Art", 
+                color: "bg-orange-500",
+                route: "/activities/african-pattern-explorer"
+              },
+              { 
+                title: "Animal Safari Count", 
+                icon: "🔬", 
+                time: "6 min", 
+                subject: "Math & Animals", 
+                color: "bg-purple-500",
+                route: "/activities/animal-safari-count"
+              }
             ].map((game, index) => (
               <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer">
                 <CardContent className="p-6 text-center">
@@ -262,6 +338,7 @@ export default function ChildLearning() {
                   <br />
                   <Button 
                     className={`${game.color} hover:opacity-90 text-white w-full`}
+                    onClick={() => setLocation(game.route)}
                     data-testid={`quick-game-${index}-button`}
                   >
                     <Play className="w-4 h-4 mr-2" />
@@ -280,8 +357,6 @@ export default function ChildLearning() {
           <AchievementPassport />
         </div>
       </section>
-
-      <Footer />
       
       {/* Parent Access Dialog */}
       <Dialog open={showParentAccess} onOpenChange={setShowParentAccess}>

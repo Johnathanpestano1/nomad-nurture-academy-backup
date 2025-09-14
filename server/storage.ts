@@ -984,24 +984,27 @@ export class DatabaseStorage implements IStorage {
   
   // Concept management
   async getConcepts(subject?: string, age?: number): Promise<Concept[]> {
-    let query = db.select().from(concepts);
+    const baseQuery = db.select().from(concepts);
     
+    let finalQuery;
     if (subject && age) {
-      query = query.where(and(
+      finalQuery = baseQuery.where(and(
         eq(concepts.subject, subject),
         lte(concepts.ageMin, age),
         gte(concepts.ageMax, age)
       ));
     } else if (subject) {
-      query = query.where(eq(concepts.subject, subject));
+      finalQuery = baseQuery.where(eq(concepts.subject, subject));
     } else if (age) {
-      query = query.where(and(
+      finalQuery = baseQuery.where(and(
         lte(concepts.ageMin, age),
         gte(concepts.ageMax, age)
       ));
+    } else {
+      finalQuery = baseQuery;
     }
     
-    return await query.orderBy(asc(concepts.subject), asc(concepts.difficultyBand));
+    return await finalQuery.orderBy(asc(concepts.subject), asc(concepts.difficultyBand));
   }
 
   async getConceptById(id: string): Promise<Concept | undefined> {
@@ -1030,16 +1033,19 @@ export class DatabaseStorage implements IStorage {
 
   // Child mastery tracking
   async getChildMastery(childId: string, conceptId?: string): Promise<ChildMastery[]> {
-    let query = db.select().from(childMastery).where(eq(childMastery.childId, childId));
+    const baseQuery = db.select().from(childMastery);
     
+    let finalQuery;
     if (conceptId) {
-      query = query.where(and(
+      finalQuery = baseQuery.where(and(
         eq(childMastery.childId, childId),
         eq(childMastery.conceptId, conceptId)
       ));
+    } else {
+      finalQuery = baseQuery.where(eq(childMastery.childId, childId));
     }
     
-    return await query.orderBy(desc(childMastery.updatedAt));
+    return await finalQuery.orderBy(desc(childMastery.updatedAt));
   }
 
   async updateChildMastery(childId: string, conceptId: string, updates: Partial<ChildMastery>): Promise<ChildMastery> {
@@ -1063,14 +1069,14 @@ export class DatabaseStorage implements IStorage {
     const initialMastery: InsertChildMastery = {
       childId,
       conceptId,
-      score: 0.1, // BKT initial probability
-      stability: 0.1,
+      score: '0.1000', // BKT initial probability
+      stability: '0.1000',
       streak: 0,
       totalExposures: 0,
       correctExposures: 0,
       averageTimeSpent: 0,
       lastDifficulty: 1,
-      forgettingRate: 0.3,
+      forgettingRate: '0.3000',
       optimalInterval: 1
     };
     
@@ -1095,17 +1101,20 @@ export class DatabaseStorage implements IStorage {
 
   // Recommendations
   async getRecommendations(childId: string, active: boolean = true): Promise<Recommendation[]> {
-    let query = db.select().from(recommendations).where(eq(recommendations.childId, childId));
+    const baseQuery = db.select().from(recommendations);
     
+    let finalQuery;
     if (active) {
-      query = query.where(and(
+      finalQuery = baseQuery.where(and(
         eq(recommendations.childId, childId),
         eq(recommendations.isActive, true),
         sql`${recommendations.expiresAt} > NOW()`
       ));
+    } else {
+      finalQuery = baseQuery.where(eq(recommendations.childId, childId));
     }
     
-    return await query.orderBy(desc(recommendations.priority), desc(recommendations.generatedAt));
+    return await finalQuery.orderBy(desc(recommendations.priority), desc(recommendations.generatedAt));
   }
 
   async createRecommendation(recommendation: InsertRecommendation): Promise<Recommendation> {
@@ -1184,7 +1193,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       return {
-        conceptId: mastery.conceptId,
+        conceptId: mastery.conceptId || '',
         conceptName: mastery.conceptName,
         subject: mastery.subject,
         currentScore: currentScore,
@@ -1271,7 +1280,7 @@ export class DatabaseStorage implements IStorage {
     description?: string;
     isActive: boolean;
   }[]> {
-    let query = db.select({
+    const baseQuery = db.select({
       id: standards_frameworks.id,
       code: standards_frameworks.code,
       name: standards_frameworks.name,
@@ -1282,11 +1291,22 @@ export class DatabaseStorage implements IStorage {
       isActive: standards_frameworks.isActive
     }).from(standards_frameworks);
 
-    if (activeOnly) {
-      query = query.where(eq(standards_frameworks.isActive, true));
-    }
+    const finalQuery = activeOnly 
+      ? baseQuery.where(eq(standards_frameworks.isActive, true))
+      : baseQuery;
 
-    return await query.orderBy(standards_frameworks.code);
+    const results = await finalQuery.orderBy(standards_frameworks.code);
+    
+    return results.map(framework => ({
+      id: framework.id,
+      code: framework.code,
+      name: framework.name,
+      country: framework.country,
+      url: framework.url || undefined,
+      version: framework.version || undefined,
+      description: framework.description || undefined,
+      isActive: framework.isActive || false
+    }));
   }
 
   async getFrameworkById(id: string): Promise<{
@@ -1314,7 +1334,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(standards_frameworks.id, id))
       .limit(1);
 
-    return framework;
+    if (!framework) return undefined;
+    
+    return {
+      id: framework.id,
+      code: framework.code,
+      name: framework.name,
+      country: framework.country,
+      url: framework.url || undefined,
+      version: framework.version || undefined,
+      description: framework.description || undefined,
+      isActive: framework.isActive || false
+    };
   }
 
   // Standards querying and filtering
@@ -1389,9 +1420,9 @@ export class DatabaseStorage implements IStorage {
       );
     }
 
-    if (conditions.length > 0) {
-      baseQuery = baseQuery.where(and(...conditions));
-    }
+    const finalBaseQuery = conditions.length > 0 
+      ? baseQuery.where(and(...conditions))
+      : baseQuery;
 
     // Get total count
     const countQuery = db
@@ -1399,14 +1430,14 @@ export class DatabaseStorage implements IStorage {
       .from(standards)
       .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id));
 
-    if (conditions.length > 0) {
-      countQuery.where(and(...conditions));
-    }
+    const finalCountQuery = conditions.length > 0
+      ? countQuery.where(and(...conditions))
+      : countQuery;
 
-    const [{ count: total }] = await countQuery;
+    const [{ count: total }] = await finalCountQuery;
 
     // Get paginated results
-    const results = await baseQuery
+    const results = await finalBaseQuery
       .orderBy(standards_frameworks.code, standards.subject, standards.gradeBand, standards.code)
       .limit(limit)
       .offset(offset);
@@ -1484,9 +1515,9 @@ export class DatabaseStorage implements IStorage {
       gradeBand: result.gradeBand,
       ageRange: result.ageRange,
       tags: Array.isArray(result.tags) ? result.tags : [],
-      parentCode: result.parentCode,
-      level: result.level,
-      isCore: result.isCore,
+      parentCode: result.parentCode || undefined,
+      level: result.level || 0,
+      isCore: result.isCore || false,
       framework: {
         code: result.frameworkCode,
         name: result.frameworkName,
@@ -1542,25 +1573,44 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
       .where(eq(activity_standards.activityId, activityId));
 
-    if (frameworkCode) {
-      query = query.where(
-        and(
+    const finalQuery = frameworkCode 
+      ? db.select({
+          id: activity_standards.id,
+          confidence: activity_standards.confidence,
+          method: activity_standards.method,
+          mappedBy: activity_standards.mappedBy,
+          mappedAt: activity_standards.mappedAt,
+          isVerified: activity_standards.isVerified,
+          notes: activity_standards.notes,
+          standardId: standards.id,
+          standardCode: standards.code,
+          standardTitle: standards.title,
+          standardDescription: standards.description,
+          standardSubject: standards.subject,
+          standardGradeBand: standards.gradeBand,
+          standardAgeRange: standards.ageRange,
+          frameworkCode: standards_frameworks.code,
+          frameworkName: standards_frameworks.name
+        })
+        .from(activity_standards)
+        .innerJoin(standards, eq(activity_standards.standardId, standards.id))
+        .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+        .where(and(
           eq(activity_standards.activityId, activityId),
           eq(standards_frameworks.code, frameworkCode)
-        )
-      );
-    }
+        ))
+      : query;
 
-    const results = await query.orderBy(desc(activity_standards.confidence), standards_frameworks.code);
+    const results = await finalQuery.orderBy(desc(activity_standards.confidence), standards_frameworks.code);
 
     return results.map(row => ({
       id: row.id,
       confidence: parseFloat(row.confidence?.toString() || '0'),
       method: row.method,
-      mappedBy: row.mappedBy,
-      mappedAt: row.mappedAt,
-      isVerified: row.isVerified,
-      notes: row.notes,
+      mappedBy: row.mappedBy || undefined,
+      mappedAt: row.mappedAt || new Date(),
+      isVerified: row.isVerified || false,
+      notes: row.notes || undefined,
       standard: {
         id: row.standardId,
         code: row.standardCode,
@@ -1693,16 +1743,29 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(standards_frameworks, eq(age_grade_mappings.frameworkId, standards_frameworks.id))
       .where(eq(standards_frameworks.code, frameworkCode));
 
-    if (age !== undefined) {
-      query = query.where(
-        and(
+    const finalQuery = age !== undefined
+      ? db.select({
+          age: age_grade_mappings.age,
+          gradeBand: age_grade_mappings.gradeBand,
+          yearLevel: age_grade_mappings.yearLevel,
+          isTypical: age_grade_mappings.isTypical
+        })
+        .from(age_grade_mappings)
+        .innerJoin(standards_frameworks, eq(age_grade_mappings.frameworkId, standards_frameworks.id))
+        .where(and(
           eq(standards_frameworks.code, frameworkCode),
           eq(age_grade_mappings.age, age)
-        )
-      );
-    }
+        ))
+      : query;
 
-    return await query.orderBy(age_grade_mappings.age);
+    const results = await finalQuery.orderBy(age_grade_mappings.age);
+    
+    return results.map(row => ({
+      age: row.age,
+      gradeBand: row.gradeBand,
+      yearLevel: row.yearLevel || undefined,
+      isTypical: row.isTypical || false
+    }));
   }
 
   // Compliance reporting (simplified implementation - can be expanded)
@@ -1790,16 +1853,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(standards_frameworks.code, options.frameworkCode))
       .groupBy(standards.subject);
 
-    if (options.subjects && options.subjects.length > 0) {
-      standardsQuery = standardsQuery.where(
-        and(
+    const finalStandardsQuery = options.subjects && options.subjects.length > 0
+      ? db.select({ count: sql<number>`count(*)`, subject: standards.subject })
+        .from(standards)
+        .innerJoin(standards_frameworks, eq(standards.frameworkId, standards_frameworks.id))
+        .where(and(
           eq(standards_frameworks.code, options.frameworkCode),
           sql`${standards.subject} = ANY(${options.subjects})`
-        )
-      );
-    }
+        ))
+        .groupBy(standards.subject)
+      : standardsQuery;
 
-    const totalsBySubject = await standardsQuery;
+    const totalsBySubject = await finalStandardsQuery;
     const totalStandards = totalsBySubject.reduce((sum, row) => sum + row.count, 0);
 
     // Get mapped standards count
