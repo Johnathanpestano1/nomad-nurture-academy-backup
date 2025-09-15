@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera, GraduationCap, Crown, Lock, Globe } from 'lucide-react';
+import { X, Sparkles, Heart, Rocket, Star, Zap, Music, Upload, Camera, GraduationCap, Crown, Lock, Globe, Clock, Users, TrendingUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
@@ -55,6 +55,35 @@ const childProfileSchema = z.object({
     culturalContext: z.string().optional()
   }).optional(),
   avatarUrl: z.string().optional(),
+  // Enhanced learning preferences
+  learningPreferences: z.object({
+    attentionSpan: z.enum(['short', 'medium', 'long']).optional(),
+    difficultyPreference: z.enum(['easy', 'moderate', 'challenging']).optional(),
+    sessionLength: z.enum(['5-10', '10-15', '15-20', '20-30', '30+']).optional(),
+    timeOfDay: z.enum(['morning', 'afternoon', 'evening', 'anytime']).optional(),
+    screenTimeLimit: z.enum(['30min', '1hour', '2hours', 'unlimited']).optional(),
+    offlineActivities: z.boolean().optional(),
+  }).optional(),
+  // Special learning needs and accommodations
+  learningNeeds: z.object({
+    hasSpecialNeeds: z.boolean().optional(),
+    specialNeeds: z.array(z.string()).optional(),
+    accommodations: z.string().optional(),
+    accessibilityRequirements: z.string().optional(),
+  }).optional(),
+  // Family and worldschooling context
+  familyContext: z.object({
+    siblingsCount: z.number().min(0).max(10).optional(),
+    travelFrequency: z.enum(['stationary', 'occasional', 'frequent', 'nomadic']).optional(),
+    parentSupervision: z.enum(['high', 'medium', 'low', 'independent']).optional(),
+    languagesSpoken: z.array(z.string()).optional(),
+  }).optional(),
+  // Assessment and progress preferences
+  assessmentPreferences: z.object({
+    progressTracking: z.enum(['detailed', 'summary', 'minimal']).optional(),
+    celebrationStyle: z.enum(['enthusiastic', 'moderate', 'subtle']).optional(),
+    feedbackPreference: z.enum(['immediate', 'end-of-session', 'daily', 'weekly']).optional(),
+  }).optional(),
   aiPreferences: z.object({
     companion: z.object({
       name: z.string().min(1, 'Companion name is required').max(50),
@@ -224,6 +253,35 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
             culturalContext: ''
           },
       avatarUrl: child?.avatarUrl || '',
+      // Enhanced learning preferences
+      learningPreferences: {
+        attentionSpan: (child?.learningPreferences as any)?.attentionSpan || 'medium',
+        difficultyPreference: (child?.learningPreferences as any)?.difficultyPreference || 'moderate',
+        sessionLength: (child?.learningPreferences as any)?.sessionLength || '15-20',
+        timeOfDay: (child?.learningPreferences as any)?.timeOfDay || 'anytime',
+        screenTimeLimit: (child?.learningPreferences as any)?.screenTimeLimit || '1hour',
+        offlineActivities: (child?.learningPreferences as any)?.offlineActivities || true,
+      },
+      // Special learning needs
+      learningNeeds: {
+        hasSpecialNeeds: (child?.learningNeeds as any)?.hasSpecialNeeds || false,
+        specialNeeds: (child?.learningNeeds as any)?.specialNeeds || [],
+        accommodations: (child?.learningNeeds as any)?.accommodations || '',
+        accessibilityRequirements: (child?.learningNeeds as any)?.accessibilityRequirements || '',
+      },
+      // Family context
+      familyContext: {
+        siblingsCount: (child?.familyContext as any)?.siblingsCount || 0,
+        travelFrequency: (child?.familyContext as any)?.travelFrequency || 'occasional',
+        parentSupervision: (child?.familyContext as any)?.parentSupervision || 'medium',
+        languagesSpoken: (child?.familyContext as any)?.languagesSpoken || ['English'],
+      },
+      // Assessment preferences
+      assessmentPreferences: {
+        progressTracking: (child?.assessmentPreferences as any)?.progressTracking || 'summary',
+        celebrationStyle: (child?.assessmentPreferences as any)?.celebrationStyle || 'moderate',
+        feedbackPreference: (child?.assessmentPreferences as any)?.feedbackPreference || 'end-of-session',
+      },
       aiPreferences: {
         companion: {
           name: (child?.aiPreferences as any)?.companion?.name || '',
@@ -327,11 +385,38 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         languagePreferences: {
           primaryLanguage: data.primaryLanguage || 'English'
         },
-        // Learning preferences stored in JSONB  
+        // Enhanced learning preferences stored in JSONB  
         learningPreferences: {
           learningGoals: data.learningGoals || null,
           weeklyGoal: data.weeklyGoal || '5',
-          primaryLanguage: data.primaryLanguage || 'English' // For legacy compatibility
+          primaryLanguage: data.primaryLanguage || 'English', // For legacy compatibility
+          // Enhanced preferences
+          attentionSpan: data.learningPreferences?.attentionSpan || 'medium',
+          difficultyPreference: data.learningPreferences?.difficultyPreference || 'moderate',
+          sessionLength: data.learningPreferences?.sessionLength || '15-20',
+          timeOfDay: data.learningPreferences?.timeOfDay || 'anytime',
+          screenTimeLimit: data.learningPreferences?.screenTimeLimit || '1hour',
+          offlineActivities: data.learningPreferences?.offlineActivities ?? true,
+        },
+        // Special learning needs stored in JSONB
+        learningNeeds: data.learningNeeds || {
+          hasSpecialNeeds: false,
+          specialNeeds: [],
+          accommodations: '',
+          accessibilityRequirements: '',
+        },
+        // Family context stored in JSONB
+        familyContext: data.familyContext || {
+          siblingsCount: 0,
+          travelFrequency: 'occasional',
+          parentSupervision: 'medium',
+          languagesSpoken: ['English'],
+        },
+        // Assessment preferences stored in JSONB
+        assessmentPreferences: data.assessmentPreferences || {
+          progressTracking: 'summary',
+          celebrationStyle: 'moderate',
+          feedbackPreference: 'end-of-session',
         },
         // AI preferences with voice preference
         aiPreferences: data.aiPreferences ? {
@@ -1097,6 +1182,273 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                   </p>
                 )}
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Enhanced Learning Preferences */}
+        <Card className="border-2 border-green-200 bg-gradient-to-r from-green-50 to-blue-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-green-600" />
+              Learning Preferences
+            </CardTitle>
+            <CardDescription>
+              Help us personalize your child's learning experience with their preferences and optimal learning conditions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="learningPreferences.attentionSpan"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Typical Attention Span</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-attention-span">
+                          <SelectValue placeholder="Select attention span" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="short">Short (5-10 minutes)</SelectItem>
+                        <SelectItem value="medium">Medium (10-20 minutes)</SelectItem>
+                        <SelectItem value="long">Long (20+ minutes)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>How long can your child typically focus on activities?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="learningPreferences.sessionLength"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preferred Session Length</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-session-length">
+                          <SelectValue placeholder="Select session length" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="5-10">5-10 minutes</SelectItem>
+                        <SelectItem value="10-15">10-15 minutes</SelectItem>
+                        <SelectItem value="15-20">15-20 minutes</SelectItem>
+                        <SelectItem value="20-30">20-30 minutes</SelectItem>
+                        <SelectItem value="30+">30+ minutes</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>Ideal learning session duration</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="learningPreferences.difficultyPreference"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Challenge Level</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-difficulty">
+                          <SelectValue placeholder="Select difficulty" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="easy">Easy & Confidence Building</SelectItem>
+                        <SelectItem value="moderate">Moderate Challenge</SelectItem>
+                        <SelectItem value="challenging">Advanced & Challenging</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>What level of challenge motivates your child?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="learningPreferences.timeOfDay"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Best Learning Time</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-time-of-day">
+                          <SelectValue placeholder="Select preferred time" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="morning">Morning (Most alert)</SelectItem>
+                        <SelectItem value="afternoon">Afternoon</SelectItem>
+                        <SelectItem value="evening">Evening</SelectItem>
+                        <SelectItem value="anytime">Anytime</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>When is your child most focused and ready to learn?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Family & Worldschooling Context */}
+        <Card className="border-2 border-orange-200 bg-gradient-to-r from-orange-50 to-yellow-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-orange-600" />
+              Family & Worldschooling Context
+            </CardTitle>
+            <CardDescription>
+              Tell us about your family's travel style and learning environment to personalize the experience.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="familyContext.siblingsCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Number of Siblings</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        min="0" 
+                        max="10" 
+                        {...field} 
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        data-testid="input-siblings-count"
+                      />
+                    </FormControl>
+                    <FormDescription>How many brothers/sisters does your child have?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="familyContext.travelFrequency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Travel Frequency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-travel-frequency">
+                          <SelectValue placeholder="Select travel style" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="stationary">Stationary (rarely travel)</SelectItem>
+                        <SelectItem value="occasional">Occasional travel</SelectItem>
+                        <SelectItem value="frequent">Frequent travel</SelectItem>
+                        <SelectItem value="nomadic">Full-time nomadic</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>How often does your family travel?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="familyContext.parentSupervision"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Learning Independence</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-supervision">
+                          <SelectValue placeholder="Select supervision level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="high">High guidance needed</SelectItem>
+                        <SelectItem value="medium">Some guidance</SelectItem>
+                        <SelectItem value="low">Minimal guidance</SelectItem>
+                        <SelectItem value="independent">Independent learner</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>How much adult supervision does your child typically need?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Assessment & Progress Preferences */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-blue-600" />
+              Progress & Feedback Preferences
+            </CardTitle>
+            <CardDescription>
+              How would you like to track progress and receive feedback on your child's learning?
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="assessmentPreferences.progressTracking"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Progress Detail Level</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-progress-tracking">
+                          <SelectValue placeholder="Select tracking style" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="detailed">Detailed analytics & reports</SelectItem>
+                        <SelectItem value="summary">Summary progress reports</SelectItem>
+                        <SelectItem value="minimal">Basic progress only</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>How much detail do you want in progress reports?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="assessmentPreferences.celebrationStyle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Celebration Style</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-celebration-style">
+                          <SelectValue placeholder="Select celebration style" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="enthusiastic">Enthusiastic & animated</SelectItem>
+                        <SelectItem value="moderate">Moderate encouragement</SelectItem>
+                        <SelectItem value="subtle">Subtle & calm</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>How should we celebrate your child's achievements?</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </CardContent>
         </Card>

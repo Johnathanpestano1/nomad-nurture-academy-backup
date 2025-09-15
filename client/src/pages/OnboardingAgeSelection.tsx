@@ -20,44 +20,44 @@ export default function OnboardingAgeSelection() {
       age: "Ages 2-4",
       icon: <Baby className="w-8 h-8" />,
       color: "from-pink-400 to-purple-400",
-      description: "Playful learning through stories, colors, and simple counting",
+      description: "Interactive learning through safari adventures, voice play, and hands-on counting",
       features: [
-        "Interactive story adventures",
-        "Color and shape games",
-        "Simple counting activities",
-        "Music and movement"
+        "Voice-guided safari counting",
+        "Interactive animal sounds",
+        "Personalized learning with AI companion",
+        "Celebration rewards and encouragement"
       ],
-      sampleActivities: ["Animal Safari Count", "Color Magic Garden", "Story Time Adventures"]
+      sampleActivities: ["Animal Safari Count", "World Passport Game", "Color Discovery Journey"]
     },
     {
       id: "junior_5_7",
-      title: "Junior Adventurer",
+      title: "Junior Adventurer", 
       age: "Ages 5-7",
       icon: <Users className="w-8 h-8" />,
       color: "from-blue-400 to-green-400",
-      description: "Hands-on exploration with math, patterns, and cultural discovery",
+      description: "Cultural exploration through African patterns, global traditions, and creative expression",
       features: [
-        "Market math adventures",
-        "Pattern exploration",
-        "Basic reading comprehension",
-        "Cultural crafts"
+        "African pattern mastery",
+        "Cultural storytelling",
+        "Creative pattern completion",
+        "International heritage discovery"
       ],
-      sampleActivities: ["Thai Market Math", "African Pattern Explorer", "Nutrition Detective"]
+      sampleActivities: ["African Pattern Explorer", "Global Culture Quest", "Market Math Adventures"]
     },
     {
       id: "tween_8_12",
       title: "Global Scholar",
-      age: "Ages 8-12",
+      age: "Ages 8-12", 
       icon: <GraduationCap className="w-8 h-8" />,
       color: "from-orange-400 to-red-400",
-      description: "Critical thinking through research, leadership, and global challenges",
+      description: "Research-based learning with climate science, data analysis, and solution design",
       features: [
-        "Research projects",
-        "Fact-checking challenges",
-        "Leadership activities",
-        "Global problem-solving"
+        "Real climate data analysis",
+        "Scientific fact-checking",
+        "Environmental solution design",
+        "Global problem-solving projects"
       ],
-      sampleActivities: ["Fact Detective", "Climate Change Researcher", "Young Entrepreneur"]
+      sampleActivities: ["Climate Change Researcher", "Global Solutions Lab", "Young Scientist Program"]
     }
   ];
 

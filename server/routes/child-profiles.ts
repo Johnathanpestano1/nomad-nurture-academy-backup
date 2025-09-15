@@ -40,67 +40,79 @@ const upload = multer({
   }
 });
 
-// Validation schemas
+// Validation schemas - Updated to match enhanced ChildProfileForm
 const createChildProfileSchema = z.object({
-  name: z.string().min(1).max(100),
-  age: z.number().min(2).max(18),
+  name: z.string().min(1, 'Name is required').max(100),
+  age: z.number().min(2, 'Age must be at least 2').max(18, 'Age must be at most 18'),
+  gender: z.enum(['boy', 'girl', 'other', 'prefer_not_to_say']).optional(),
   gradeLevel: z.string().optional(),
+  preferredCurriculum: z.enum(['AU', 'US', 'UK']).optional(),
+  electives: z.array(z.string()).optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
   avatarUrl: z.string().optional(),
   
-  // Worldschooling context fields
-  homeCountry: z.string().optional(),
-  currentLocation: z.string().optional(),
-  culturalInterests: z.array(z.string()).optional(),
-  
-  // Learning preferences from onboarding
-  preferredCurriculum: z.string().optional(), // Maps to educationalStandard from onboarding
-  languagePreferences: z.object({
-    primaryLanguage: z.string().optional(),
-    secondaryLanguages: z.array(z.string()).optional(),
+  // NEW PERSONALIZATION FIELDS - matching ChildProfileForm exactly
+  primaryLanguage: z.string().optional(),
+  learningGoals: z.string().optional(),
+  weeklyGoal: z.string().optional(),
+  currentLocation: z.object({
+    city: z.string().min(1, 'City is required'),
+    country: z.string().min(1, 'Country is required'),
+    countryCode: z.string().optional(),
+    culturalContext: z.string().optional()
   }).optional(),
-  electives: z.array(z.string()).optional(), // Maps to focusAreas from onboarding
   
-  // Additional onboarding fields (stored in learningPreferences JSONB)
+  // Enhanced learning preferences
   learningPreferences: z.object({
-    learningGoals: z.string().optional(),
-    preferredSchedule: z.string().optional(),
-    weeklyGoal: z.string().optional(),
-    learningStyle: z.array(z.string()).optional(),
-    primaryLanguage: z.string().optional(),
+    attentionSpan: z.enum(['short', 'medium', 'long']).optional(),
+    difficultyPreference: z.enum(['easy', 'moderate', 'challenging']).optional(),
+    sessionLength: z.enum(['5-10', '10-15', '15-20', '20-30', '30+']).optional(),
+    timeOfDay: z.enum(['morning', 'afternoon', 'evening', 'anytime']).optional(),
+    screenTimeLimit: z.enum(['30min', '1hour', '2hours', 'unlimited']).optional(),
+    offlineActivities: z.boolean().optional(),
   }).optional(),
   
+  // Special learning needs and accommodations
+  learningNeeds: z.object({
+    hasSpecialNeeds: z.boolean().optional(),
+    specialNeeds: z.array(z.string()).optional(),
+    accommodations: z.string().optional(),
+    accessibilityRequirements: z.string().optional(),
+  }).optional(),
+  
+  // Family and worldschooling context
+  familyContext: z.object({
+    siblingsCount: z.number().min(0).max(10).optional(),
+    travelFrequency: z.enum(['stationary', 'occasional', 'frequent', 'nomadic']).optional(),
+    parentSupervision: z.enum(['high', 'medium', 'low', 'independent']).optional(),
+    languagesSpoken: z.array(z.string()).optional(),
+  }).optional(),
+  
+  // Assessment and progress preferences
+  assessmentPreferences: z.object({
+    progressTracking: z.enum(['detailed', 'summary', 'minimal']).optional(),
+    celebrationStyle: z.enum(['enthusiastic', 'moderate', 'subtle']).optional(),
+    feedbackPreference: z.enum(['immediate', 'end-of-session', 'daily', 'weekly']).optional(),
+  }).optional(),
+  
+  // Enhanced AI preferences
   aiPreferences: z.object({
     companion: z.object({
-      name: z.string().min(1).max(50),
-      personality: z.enum(["friendly", "wise", "playful", "encouraging", "adventurous"]),
+      name: z.string().min(1, 'Companion name is required').max(50),
+      personality: z.enum(['friendly', 'wise', 'playful', 'encouraging', 'adventurous']),
       avatar: z.string().optional(),
       backstory: z.string().optional(),
     }).optional(),
-    voiceSettings: z.object({
-      gender: z.enum(["male", "female", "neutral"]).optional(),
-      style: z.enum(["warm", "energetic", "calm", "cheerful"]).optional(),
-      accent: z.enum(["american", "british", "australian", "neutral"]).optional(),
-      speed: z.number().min(0.5).max(2.0).optional(),
-      pitch: z.number().min(0.5).max(2.0).optional(),
-      enabled: z.boolean().optional(),
-      preference: z.string().optional(), // Maps to voicePreference from onboarding
-    }).optional(),
-    learningPreferences: z.object({
-      explanationDepth: z.enum(["simple", "detailed", "comprehensive"]).optional(),
-      encouragementLevel: z.enum(["minimal", "moderate", "high"]).optional(),
-      challengeLevel: z.enum(["easy", "medium", "hard"]).optional(),
-      preferredSubjects: z.array(z.string()).optional(),
-      interests: z.array(z.string()).optional(),
-      primaryLanguage: z.string().optional(),
-      weeklyGoal: z.string().optional(),
-      preferredSchedule: z.string().optional(),
-    }).optional(),
-    contentFilters: z.object({
-      culturalConsiderations: z.array(z.string()).optional(),
-      approvedTopics: z.array(z.string()).optional(),
-    }).optional(),
+    voicePreference: z.string().optional(),
+  }).optional(),
+  
+  // Legacy worldschooling fields for backward compatibility
+  homeCountry: z.string().optional(),
+  culturalInterests: z.array(z.string()).optional(),
+  languagePreferences: z.object({
+    primaryLanguage: z.string().optional(),
+    secondaryLanguages: z.array(z.string()).optional(),
   }).optional(),
 });
 

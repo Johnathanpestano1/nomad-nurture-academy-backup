@@ -9,7 +9,12 @@ interface DemoChild {
   interests?: string[];
   avatarUrl?: string;
   homeCountry?: string;
-  currentLocation?: string;
+  currentLocation?: {
+    city: string;
+    country: string;
+    countryCode?: string;
+    culturalContext?: string;
+  };
   aiPreferences?: {
     companion?: {
       name: string;
@@ -77,7 +82,12 @@ class DemoStorage {
       learningStyle: "visual",
       interests: ["science", "art", "reading"],
       homeCountry: "US",
-      currentLocation: "US",
+      currentLocation: {
+        city: "New York",
+        country: "United States",
+        countryCode: "US",
+        culturalContext: "Urban American culture"
+      },
       aiPreferences: {
         companion: {
           name: "Mia",
@@ -116,7 +126,12 @@ class DemoStorage {
       learningStyle: "kinesthetic",
       interests: ["animals", "music", "art"],
       homeCountry: "AU",
-      currentLocation: "TH",
+      currentLocation: {
+        city: "Bangkok",
+        country: "Thailand",
+        countryCode: "TH",
+        culturalContext: "Southeast Asian culture"
+      },
       aiPreferences: {
         companion: {
           name: "Sam",
@@ -188,10 +203,12 @@ class DemoStorage {
       updatedChild.aiPreferences = {
         ...child.aiPreferences,
         ...updates.aiPreferences,
-        companion: {
-          ...child.aiPreferences?.companion,
-          ...updates.aiPreferences?.companion
-        },
+        companion: updates.aiPreferences?.companion ? {
+          name: updates.aiPreferences.companion.name || child.aiPreferences?.companion?.name || "Buddy",
+          personality: updates.aiPreferences.companion.personality || child.aiPreferences?.companion?.personality || "friendly",
+          avatar: updates.aiPreferences.companion.avatar || child.aiPreferences?.companion?.avatar || "astronaut",
+          backstory: updates.aiPreferences.companion.backstory || child.aiPreferences?.companion?.backstory
+        } : child.aiPreferences?.companion,
         voiceSettings: {
           ...child.aiPreferences?.voiceSettings,
           ...updates.aiPreferences?.voiceSettings
@@ -221,7 +238,12 @@ class DemoStorage {
       interests: childData.interests,
       avatarUrl: childData.avatarUrl,
       homeCountry: childData.homeCountry || "US",
-      currentLocation: childData.currentLocation || "US",
+      currentLocation: childData.currentLocation || {
+        city: "New York",
+        country: "United States",
+        countryCode: "US",
+        culturalContext: "Urban American culture"
+      },
       aiPreferences: childData.aiPreferences || {
         companion: {
           name: "Buddy",

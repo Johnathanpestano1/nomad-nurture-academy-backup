@@ -31,7 +31,7 @@ export const children = pgTable("children", {
   grade: varchar("grade"), // Legacy field compatibility
   preferredCurriculum: text("preferred_curriculum"), // 'AU'|'UK'|'US' curriculum framework
   electives: jsonb("electives").default('[]'), // Array of selected elective subjects for paid users
-  learningPreferences: jsonb("learning_preferences").default('{}'),
+  learningPreferences: jsonb("learning_preferences").default('{}'), // Enhanced with attentionSpan, difficultyPreference, sessionLength, timeOfDay, screenTimeLimit, offlineActivities
   interests: jsonb("interests").default('[]'), // Array of child's interests for personalization
   learningStyle: varchar("learning_style"), // Visual, Auditory, Kinesthetic, etc.
   avatarUrl: varchar("avatar_url"), // Profile avatar image URL
@@ -40,11 +40,18 @@ export const children = pgTable("children", {
   locationHistory: jsonb("location_history"), // History of visited locations
   culturalInterests: jsonb("cultural_interests"), // Cultural topics of interest
   languagePreferences: jsonb("language_preferences"), // Language learning preferences
-  aiPreferences: jsonb("ai_preferences").default('{}'), // AI companion and voice settings
+  aiPreferences: jsonb("ai_preferences").default('{}'), // Enhanced with companion settings and voice preferences
   screenTimeLimit: integer("screen_time_limit"), // Daily screen time limit in minutes
   wellbeingSettings: jsonb("wellbeing_settings"), // Wellbeing and parental control settings
   archived: boolean("archived").default(false), // Mark child as archived
   archivedAt: timestamp("archived_at"), // When child was archived
+  // NEW PERSONALIZATION FIELDS
+  primaryLanguage: varchar("primary_language"), // Child's primary language
+  learningGoals: text("learning_goals"), // Parent-set learning goals for the child
+  weeklyGoal: text("weekly_goal"), // Weekly learning objectives
+  learningNeeds: jsonb("learning_needs").default('{}'), // hasSpecialNeeds, specialNeeds[], accommodations, accessibilityRequirements
+  familyContext: jsonb("family_context").default('{}'), // siblingsCount, travelFrequency, parentSupervision, languagesSpoken[]
+  assessmentPreferences: jsonb("assessment_preferences").default('{}'), // progressTracking, celebrationStyle, feedbackPreference
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });

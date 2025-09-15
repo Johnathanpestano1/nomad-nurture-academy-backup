@@ -411,42 +411,7 @@ export default function AfricanPatternExplorer() {
     };
   };
 
-  const generateStoryChallenge = (pattern: Pattern): Challenge => {
-    const stories = [
-      pattern.story,
-      "This pattern was invented by a computer program last year",
-      "This pattern comes from a different continent entirely"
-    ];
-    const options = stories.sort(() => Math.random() - 0.5);
-    
-    return {
-      id: `${pattern.id}-story-${Date.now()}`,
-      type: 'story',
-      pattern,
-      title: 'Pattern Story',
-      instruction: `Learn about ${pattern.name} from ${pattern.country}! Which story is true?`,
-      correct: pattern.story,
-      options
-    };
-  };
 
-  const generateColorChallenge = (pattern: Pattern): Challenge => {
-    const correctColors = pattern.colors;
-    const wrongColors1 = ["#FF69B4", "#00CED1", "#9370DB", "#FF1493"];
-    const wrongColors2 = ["#000000", "#FFFFFF", "#808080", "#C0C0C0"];
-    const allOptions = [correctColors, wrongColors1, wrongColors2];
-    const options = allOptions.sort(() => Math.random() - 0.5);
-    
-    return {
-      id: `${pattern.id}-color-${Date.now()}`,
-      type: 'color',
-      pattern,
-      title: 'Color Challenge',
-      instruction: `Which colors belong to traditional ${pattern.name} patterns from ${pattern.country}?`,
-      correct: correctColors,
-      options
-    };
-  };
 
 
   const speakText = async (text: string) => {
@@ -857,8 +822,6 @@ export default function AfricanPatternExplorer() {
               <div className="flex items-center justify-center gap-2 mb-4">
                 {currentChallenge.type === 'completion' && <Target className="w-6 h-6 text-amber-600" />}
                 {currentChallenge.type === 'cultural' && <Globe className="w-6 h-6 text-amber-600" />}
-                {currentChallenge.type === 'story' && <BookOpen className="w-6 h-6 text-amber-600" />}
-                {currentChallenge.type === 'color' && <Palette className="w-6 h-6 text-amber-600" />}
                 <h3 className="text-lg font-semibold">{currentChallenge.title}</h3>
               </div>
               
@@ -887,7 +850,7 @@ export default function AfricanPatternExplorer() {
                 </div>
               )}
 
-              {(currentChallenge.type === 'cultural' || currentChallenge.type === 'story') && (
+              {currentChallenge.type === 'cultural' && (
                 <div>
                   {renderPattern(currentChallenge.pattern)}
                   <p className="text-gray-600 mt-4 mb-6">{currentChallenge.instruction}</p>
@@ -913,33 +876,6 @@ export default function AfricanPatternExplorer() {
                 </div>
               )}
 
-              {currentChallenge.type === 'color' && (
-                <div>
-                  {renderPattern(currentChallenge.pattern)}
-                  <p className="text-gray-600 mt-4 mb-6">{currentChallenge.instruction}</p>
-                  <div className="space-y-4">
-                    {currentChallenge.options?.map((colorSet: string[], index: number) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        className="w-full p-4 hover:bg-amber-50"
-                        onClick={() => handleAnswer(colorSet)}
-                        data-testid={`color-option-${index}`}
-                      >
-                        <div className="flex gap-2 items-center justify-center">
-                          {colorSet.map((color: string, colorIndex: number) => (
-                            <div
-                              key={colorIndex}
-                              className="w-8 h-8 rounded-full border-2 border-gray-300"
-                              style={{ backgroundColor: color }}
-                            />
-                          ))}
-                        </div>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             <div className="flex justify-center gap-3 mt-6 flex-wrap">
