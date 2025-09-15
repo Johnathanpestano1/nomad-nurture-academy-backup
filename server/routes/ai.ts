@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { aiEducationService } from "../services/ai-service";
+import { aiService } from "../ai-service";
 import { storage } from "../storage";
 import { z } from "zod";
+import { isAuthenticated } from "../replitAuth";
+import { requireGlobalCitizenPlan, type AuthenticatedRequest } from "../middleware/subscription-guard";
 
 const router = Router();
 
@@ -44,47 +47,27 @@ const aiConfigSchema = z.object({
 // AI education service is ready to use as a singleton
 console.log("✓ AI Education service initialized");
 
-// Generate lesson content with AI
-router.post("/generate-lesson", async (req, res) => {
+// Generate lesson content with AI - SECURITY FIX: Requires premium subscription
+router.post("/generate-lesson", isAuthenticated, requireGlobalCitizenPlan, async (req, res) => {
   try {
-    if (!req.user) {
-      return res.status(401).json({ error: "Authentication required" });
-    }
 
     const { childId, subject, ageBand, learningObjectives, additionalContext } = 
       generateLessonSchema.parse(req.body);
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    // Generate lesson using intelligent AI routing
-    const aiResponse = await aiEducationService.routeRequest(
-      'content_generation',
-      {
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert educational content creator. Create engaging, age-appropriate lessons for children aged ${ageBand}.`
-          },
-          {
-            role: 'user',
-            content: `Create a lesson on ${subject} with these objectives: ${learningObjectives.join(', ')}. ${additionalContext || ''}`
-          }
-        ],
-        temperature: 0.7,
-        maxTokens: 2000
-      },
-      {
-        childId,
-        userId: req.user.claims.sub,
-        subject,
-        ageBand,
-        activityId: undefined,
-        lessonId: undefined
-      }
+    // Generate lesson using AI service
+    const aiResponse = await aiService.generateLesson(
+      childId,
+      (req.user as any).claims.sub,
+      subject,
+      ageBand,
+      learningObjectives,
+      additionalContext
     );
 
     // Parse the AI response and create lesson record
@@ -139,26 +122,23 @@ router.post("/generate-lesson", async (req, res) => {
   }
 });
 
-// Provide AI feedback on child's work
-router.post("/provide-feedback", async (req, res) => {
+// Provide AI feedback on child's work - SECURITY FIX: Requires premium subscription
+router.post("/provide-feedback", isAuthenticated, requireGlobalCitizenPlan, async (req, res) => {
   try {
-    if (!req.user) {
-      return res.status(401).json({ error: "Authentication required" });
-    }
 
     const { childId, childResponse, lessonContext, correctAnswer } = 
       provideFeedbackSchema.parse(req.body);
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 
     // Generate feedback using AI
     const aiResponse = await aiService.provideFeedback(
       childId,
-      req.user.claims.sub,
+      (req.user as any).claims.sub,
       childResponse,
       lessonContext,
       correctAnswer
@@ -184,26 +164,23 @@ router.post("/provide-feedback", async (req, res) => {
   }
 });
 
-// Generate assessment with AI
-router.post("/generate-assessment", async (req, res) => {
+// Generate assessment with AI - SECURITY FIX: Requires premium subscription  
+router.post("/generate-assessment", isAuthenticated, requireGlobalCitizenPlan, async (req, res) => {
   try {
-    if (!req.user) {
-      return res.status(401).json({ error: "Authentication required" });
-    }
 
     const { childId, subject, ageBand, topics } = 
       generateAssessmentSchema.parse(req.body);
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 
     // Generate assessment using AI
     const aiResponse = await aiService.generateAssessment(
       childId,
-      req.user.claims.sub,
+      (req.user as any).claims.sub,
       subject,
       ageBand,
       topics
@@ -250,7 +227,7 @@ router.get("/usage/:childId", async (req, res) => {
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 
@@ -370,7 +347,7 @@ router.get("/lessons/:childId", async (req, res) => {
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 
@@ -402,7 +379,7 @@ router.put("/lessons/:lessonId/progress", async (req, res) => {
 
     // Verify child belongs to authenticated user
     const child = await storage.getChild(childId);
-    if (!child || child.parentId !== req.user.claims.sub) {
+    if (!child || child.parentId !== (req.user as any).claims.sub) {
       return res.status(403).json({ error: "Access denied" });
     }
 

@@ -33,10 +33,15 @@ import {
   BookCheck,
   Filter,
   Shield,
-  GraduationCap
+  GraduationCap,
+  Crown,
+  Lock,
+  Rocket
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { StandardsChip } from "@/components/ui/standards-chip";
+import { useFreemium } from "@/hooks/useFreemium";
+import { UpgradePromptModal } from "@/components/freemium/UpgradePromptModal";
 
 interface Child {
   id: string;
@@ -117,6 +122,14 @@ interface ActivityStandard {
 export default function CurriculumNavigator() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { 
+    canAccessFeature, 
+    triggerUpgradePrompt, 
+    currentTier,
+    checkUsageLimit,
+    limits 
+  } = useFreemium();
+  
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [selectedAgeBand, setSelectedAgeBand] = useState<string>("");
   const [selectedSubject, setSelectedSubject] = useState<string>("");
@@ -126,16 +139,17 @@ export default function CurriculumNavigator() {
   const [chatMessage, setChatMessage] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState<any>(null);
+  const [upgradePromptOpen, setUpgradePromptOpen] = useState(false);
 
   // Fetch children
   const { data: children = [], isLoading: childrenLoading } = useQuery<Child[]>({
     queryKey: ["/api/children"],
   });
 
-  // Fetch standards frameworks
+  // Fetch standards frameworks - only if user has standards alignment access
   const { data: frameworks = [] } = useQuery<Framework[]>({
     queryKey: ["/api/standards/frameworks"],
-    enabled: showStandardsFilter
+    enabled: showStandardsFilter && canAccessFeature('standardsAlignment')
   });
 
   // Fetch curriculum structure for selected age band
@@ -182,6 +196,26 @@ export default function CurriculumNavigator() {
 
   // Enhanced AI chat with curriculum integration
   const handleEnhancedChat = async () => {
+    // Check if user can access advanced AI features
+    if (!canAccessFeature('advancedAnalytics')) {
+      triggerUpgradePrompt(
+        "AI Curriculum Tutor requires a premium subscription",
+        "ai-tutor"
+      );
+      setUpgradePromptOpen(true);
+      return;
+    }
+
+    const usageCheck = checkUsageLimit('ai-chat');
+    if (!usageCheck.allowed) {
+      triggerUpgradePrompt(
+        usageCheck.upgradeReason || "Daily AI usage limit reached",
+        "ai-chat-limit"
+      );
+      setUpgradePromptOpen(true);
+      return;
+    }
+
     if (!chatMessage.trim() || !selectedChildId || !selectedSubject) {
       toast({
         title: "Missing Information",
@@ -243,6 +277,115 @@ export default function CurriculumNavigator() {
       setChatLoading(false);
     }
   };
+
+  // ACCESS CONTROL: Block free users from expensive curriculum features
+  if (!canAccessFeature('advancedAnalytics') || !canAccessFeature('standardsAlignment')) {
+    return (
+      <div className="container mx-auto p-6 space-y-6">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-8 w-8 text-purple-600" />
+          <h1 className="text-3xl font-bold">Curriculum Navigator</h1>
+          <Badge variant="outline" className="ml-auto">Premium Feature</Badge>
+        </div>
+
+        {/* Upgrade Prompt for Free Users */}
+        <Card className="p-8 text-center space-y-6 border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50">
+          <div className="space-y-4">
+            <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
+              <Lock className="h-8 w-8 text-purple-600" />
+            </div>
+            
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-gray-900">Unlock AI-Powered Curriculum</h2>
+              <p className="text-gray-600 max-w-md mx-auto">
+                Access our advanced curriculum navigator with AI tutoring, personalized learning paths, and comprehensive progress tracking.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 max-w-2xl mx-auto text-left">
+            <div className="space-y-3">
+              <h3 className="font-semibold flex items-center gap-2">
+                <Brain className="h-5 w-5 text-purple-600" />
+                Dual AI Tutoring System
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  DeepSeek V3.1 for structured learning
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  GPT-4o for creative conversations
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  Adaptive difficulty adjustment
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-semibold flex items-center gap-2">
+                <Target className="h-5 w-5 text-blue-600" />
+                Standards Alignment & Analytics
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  Global curriculum standards mapping
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  Detailed progress analytics
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  Personalized learning paths
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <Alert className="border-amber-200 bg-amber-50 text-left max-w-2xl mx-auto">
+            <Sparkles className="h-4 w-4 text-amber-600" />
+            <AlertDescription>
+              <strong>Current Tier: Explorer (Free)</strong> - You have access to basic activities. 
+              Upgrade to unlock our advanced AI curriculum system with unlimited learning potential.
+            </AlertDescription>
+          </Alert>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button 
+              size="lg"
+              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+              onClick={() => setUpgradePromptOpen(true)}
+              data-testid="button-upgrade-curriculum"
+            >
+              <Crown className="h-5 w-5 mr-2" />
+              Upgrade to Premium
+            </Button>
+            <Button 
+              variant="outline" 
+              size="lg"
+              onClick={() => window.history.back()}
+              data-testid="button-back-curriculum"
+            >
+              Back to Dashboard
+            </Button>
+          </div>
+        </Card>
+
+        <UpgradePromptModal 
+          isOpen={upgradePromptOpen}
+          onClose={() => setUpgradePromptOpen(false)}
+          reason="Access AI-powered curriculum navigation with personalized learning paths, dual AI tutoring system, and comprehensive progress analytics."
+          blockedFeature="curriculum-navigator"
+          currentTier={currentTier}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -496,7 +639,25 @@ export default function CurriculumNavigator() {
 
           {/* Learning Path Tab */}
           <TabsContent value="learning-path" className="space-y-6">
-            {pathLoading ? (
+            {!canAccessFeature('advancedAnalytics') ? (
+              <Card className="p-6 text-center border-2 border-amber-200 bg-amber-50">
+                <Lock className="h-8 w-8 text-amber-600 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold mb-2">Advanced Learning Paths</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Personalized AI-generated learning paths require a premium subscription
+                </p>
+                <Button 
+                  onClick={() => {
+                    triggerUpgradePrompt("AI-generated learning paths require premium access", "learning-paths");
+                    setUpgradePromptOpen(true);
+                  }}
+                  data-testid="button-upgrade-learning-paths"
+                >
+                  <Crown className="h-4 w-4 mr-2" />
+                  Upgrade for Learning Paths
+                </Button>
+              </Card>
+            ) : pathLoading ? (
               <div className="flex items-center justify-center p-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
               </div>
@@ -653,66 +814,131 @@ export default function CurriculumNavigator() {
 
           {/* Progress Tab */}
           <TabsContent value="progress" className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-3">
-              <Card className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <BarChart3 className="h-5 w-5 text-green-600" />
-                  <h3 className="font-medium">Completion Rate</h3>
-                </div>
-                <div className="text-2xl font-bold">23%</div>
-                <Progress value={23} className="h-2 mt-2" />
+            {!canAccessFeature('advancedAnalytics') ? (
+              <Card className="p-6 text-center border-2 border-amber-200 bg-amber-50">
+                <BarChart3 className="h-8 w-8 text-amber-600 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold mb-2">Advanced Progress Analytics</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Detailed progress tracking and curriculum analytics require a premium subscription
+                </p>
+                <Button 
+                  onClick={() => {
+                    triggerUpgradePrompt("Advanced progress analytics require premium access", "progress-analytics");
+                    setUpgradePromptOpen(true);
+                  }}
+                  data-testid="button-upgrade-progress-analytics"
+                >
+                  <Crown className="h-4 w-4 mr-2" />
+                  Upgrade for Analytics
+                </Button>
               </Card>
-
-              <Card className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Clock className="h-5 w-5 text-blue-600" />
-                  <h3 className="font-medium">Time Spent</h3>
-                </div>
-                <div className="text-2xl font-bold">12.5h</div>
-                <p className="text-sm text-muted-foreground">across all subjects</p>
-              </Card>
-
-              <Card className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Award className="h-5 w-5 text-purple-600" />
-                  <h3 className="font-medium">Skills Mastered</h3>
-                </div>
-                <div className="text-2xl font-bold">8</div>
-                <p className="text-sm text-muted-foreground">out of 24 total</p>
-              </Card>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Subject Progress</CardTitle>
-                <CardDescription>
-                  Detailed progress across curriculum subjects
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {curriculumData && Object.keys(curriculumData.structure.subjects).map((subject) => (
-                    <div key={subject} className="flex items-center gap-4 p-4 border rounded-lg">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-medium">{subject}</h4>
-                          <Badge variant="outline">{curriculumData.structure.subjects[subject].moduleCode}</Badge>
-                        </div>
-                        <Progress value={Math.random() * 100} className="h-2 mb-2" />
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>{Math.round(Math.random() * 100)}% complete</span>
-                          <span>{Math.round(Math.random() * 10)} hours spent</span>
-                          <span>{Math.round(Math.random() * 5)} skills mastered</span>
-                        </div>
-                      </div>
+            ) : (
+              <>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <BarChart3 className="h-5 w-5 text-green-600" />
+                      <h3 className="font-medium">Completion Rate</h3>
                     </div>
-                  ))}
+                    <div className="text-2xl font-bold">23%</div>
+                    <Progress value={23} className="h-2 mt-2" />
+                  </Card>
+
+                  <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Clock className="h-5 w-5 text-blue-600" />
+                      <h3 className="font-medium">Time Spent</h3>
+                    </div>
+                    <div className="text-2xl font-bold">12.5h</div>
+                    <p className="text-sm text-muted-foreground">across all subjects</p>
+                  </Card>
+
+                  <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Award className="h-5 w-5 text-purple-600" />
+                      <h3 className="font-medium">Skills Mastered</h3>
+                    </div>
+                    <div className="text-2xl font-bold">8</div>
+                    <p className="text-sm text-muted-foreground">out of 24 total</p>
+                  </Card>
                 </div>
-              </CardContent>
-            </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      Subject Progress
+                      {currentTier === 'premium' && (
+                        <Badge variant="outline" className="text-xs">
+                          <Crown className="h-3 w-3 mr-1" />
+                          Premium
+                        </Badge>
+                      )}
+                      {currentTier === 'family' && (
+                        <Badge variant="outline" className="text-xs bg-purple-100">
+                          <Sparkles className="h-3 w-3 mr-1" />
+                          Family
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    <CardDescription>
+                      Detailed progress across curriculum subjects
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {curriculumData && Object.keys(curriculumData.structure.subjects).map((subject) => (
+                        <div key={subject} className="flex items-center gap-4 p-4 border rounded-lg">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-medium">{subject}</h4>
+                              <Badge variant="outline">{curriculumData.structure.subjects[subject].moduleCode}</Badge>
+                            </div>
+                            <Progress value={Math.random() * 100} className="h-2 mb-2" />
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <span>{Math.round(Math.random() * 100)}% complete</span>
+                              <span>{Math.round(Math.random() * 10)} hours spent</span>
+                              <span>{Math.round(Math.random() * 5)} skills mastered</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            )}
           </TabsContent>
         </Tabs>
       )}
+      
+      {/* Standards Filter - Premium Feature */}
+      {showStandardsFilter && !canAccessFeature('standardsAlignment') && (
+        <Alert className="border-amber-200 bg-amber-50">
+          <Shield className="h-4 w-4 text-amber-600" />
+          <AlertDescription>
+            <strong>Standards Alignment:</strong> Global curriculum standards mapping requires a premium subscription.{' '}
+            <Button 
+              variant="link" 
+              className="p-0 h-auto font-semibold text-amber-700"
+              onClick={() => {
+                triggerUpgradePrompt("Standards alignment requires premium access", "standards-alignment");
+                setUpgradePromptOpen(true);
+              }}
+            >
+              Upgrade to access
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Upgrade Prompt Modal */}
+      <UpgradePromptModal 
+        isOpen={upgradePromptOpen}
+        onClose={() => setUpgradePromptOpen(false)}
+        reason="Access AI-powered curriculum navigation with personalized learning paths, dual AI tutoring system, and comprehensive progress analytics."
+        blockedFeature="curriculum-navigator"
+        currentTier={currentTier}
+      />
     </div>
   );
 }

@@ -229,6 +229,7 @@ export const userSubscriptions = pgTable("user_subscriptions", {
   userId: varchar("user_id").references(() => users.id).notNull(),
   stripeCustomerId: varchar("stripe_customer_id"),
   stripeSubscriptionId: varchar("stripe_subscription_id"),
+  planId: varchar("plan_id"), // explorer, global_citizen, family - plan identifier
   tier: varchar("tier").notNull().default("explorer"), // explorer, global-citizen
   status: varchar("status").notNull().default("active"), // active, cancelled, past_due
   currentPeriodStart: timestamp("current_period_start"),
@@ -418,6 +419,12 @@ export const learningUploads = pgTable("learning_uploads", {
   childId: varchar("child_id").references(() => children.id),
   filename: text("filename").notNull(),
   url: text("url").notNull(),
+  processingStatus: varchar("processing_status").default("pending"), // pending, processing, completed, failed
+  destination: text("destination"), // Location/destination context
+  activityNumber: integer("activity_number"), // Activity sequence number
+  activityTitle: text("activity_title"), // Title of the activity
+  description: text("description"), // Description of the learning activity
+  parentNotes: text("parent_notes"), // Notes from parent about the submission
   uploadedAt: timestamp("uploaded_at").defaultNow()
 });
 

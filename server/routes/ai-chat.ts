@@ -4,15 +4,16 @@ import { aiClient } from '../services/ai-client';
 import { tokenTracker } from '../services/token-tracker';
 import { AIProvider, getRecommendedProvider } from '../config/ai-config';
 import { isAuthenticated } from '../replitAuth';
+import { requireActiveSubscription, requireGlobalCitizenPlan, type AuthenticatedRequest } from '../middleware/subscription-guard';
 
 const router = Router();
 
-// AI Chat Endpoint with Provider Selection and Tracking
-router.post('/:provider', createAIRateLimiter('deepseek'), async (req: any, res) => {
+// AI Chat Endpoint with Provider Selection and Tracking - SECURITY FIX: Requires premium subscription
+router.post('/:provider', isAuthenticated, requireGlobalCitizenPlan, createAIRateLimiter('deepseek'), async (req, res) => {
   try {
     const provider = req.params.provider as AIProvider;
     const { messages, temperature, maxTokens, context = 'general' } = req.body;
-    const userId = req.user?.claims?.sub || req.ip;
+    const userId = (req.user as any)?.claims?.sub || req.ip;
     
     // Get chat completion from AI client
     const result = await aiClient.chatCompletion(provider, {
@@ -48,11 +49,11 @@ router.post('/:provider', createAIRateLimiter('deepseek'), async (req: any, res)
   }
 });
 
-// Smart AI Chat with Automatic Provider Selection
-router.post('/smart', globalAIRateLimiter, async (req: any, res) => {
+// Smart AI Chat with Automatic Provider Selection - SECURITY FIX: Requires premium subscription  
+router.post('/smart', isAuthenticated, requireGlobalCitizenPlan, globalAIRateLimiter, async (req, res) => {
   try {
     const { messages, context = 'tutoring', temperature, maxTokens } = req.body;
-    const userId = req.user?.claims?.sub || req.ip;
+    const userId = (req.user as any)?.claims?.sub || req.ip;
     
     // Get recommended provider based on context
     const provider = getRecommendedProvider(context as any);

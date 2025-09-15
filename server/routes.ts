@@ -25,10 +25,10 @@ async function generateLocationRecommendations(location: string | { city?: strin
     : location || 'Unknown';
     
   const recommendations = {
-    cultural: [],
-    outdoor: [],
-    educational: [],
-    language: []
+    cultural: [] as string[],
+    outdoor: [] as string[],
+    educational: [] as string[],
+    language: [] as string[]
   };
   
   // Location-specific recommendations based on common worldschooling destinations
@@ -95,10 +95,10 @@ async function getCulturalContext(location: string | { city?: string; country?: 
     
   const context = {
     location: locationStr,
-    culturalHighlights: [],
-    learningOpportunities: [],
-    localCustoms: [],
-    recommendedActivities: []
+    culturalHighlights: [] as string[],
+    learningOpportunities: [] as string[],
+    localCustoms: [] as string[],
+    recommendedActivities: [] as string[]
   };
   
   // Provide cultural context based on location
@@ -848,8 +848,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Get specific AI analysis
-  app.get('/api/ai-analysis/:uploadId', isAuthenticated, async (req: Request, res: Response) => {
+  // Get specific AI analysis - SECURITY FIX: Requires premium subscription for AI features
+  app.get('/api/ai-analysis/:uploadId', isAuthenticated, requireGlobalCitizenPlan, async (req: Request, res: Response) => {
     try {
       const { uploadId } = req.params;
       const [analysis] = await db
