@@ -106,6 +106,11 @@ export const FreemiumContext = createContext<FreemiumContextType | undefined>(un
 // CRITICAL SECURITY FIX: Mapping function to standardize tier names
 // Maps database tier names to consistent freemium tier names
 const mapDatabaseTierToStandardTier = (dbTier: string | null | undefined): 'free' | 'premium' | 'family' => {
+  // Handle null/undefined values silently for unauthenticated flows
+  if (dbTier === null || dbTier === undefined) {
+    return 'free';
+  }
+
   switch (dbTier) {
     case 'explorer':
       return 'free';
@@ -119,7 +124,7 @@ const mapDatabaseTierToStandardTier = (dbTier: string | null | undefined): 'free
     case 'premium':
       return 'premium';
     default:
-      console.warn(`Unknown subscription tier: ${dbTier}, defaulting to 'free'`);
+      console.warn(`Unknown subscription tier: "${dbTier}", defaulting to 'free'`);
       return 'free'; // Default to free tier for safety
   }
 };
