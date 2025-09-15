@@ -208,10 +208,10 @@ export default function PostSubscriptionOnboarding() {
       console.log('Creating child profile for:', formData.childName);
       console.log('Complete form data being sent:', formData);
       
-      const childResponseRaw = await apiRequest('POST', '/api/children', {
-        // Basic child information
-        name: formData.childName,
-        age: parseInt(formData.childAge),
+      const childResponseRaw = await apiRequest('POST', '/api/onboarding/complete', {
+        // Basic child information (backend expects childName/childAge format)
+        childName: formData.childName,
+        childAge: parseInt(formData.childAge),
         gradeLevel: formData.gradeLevel ? getCurriculumGradeLabel(formData.gradeLevel, formData.educationalStandard) : `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
         learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
