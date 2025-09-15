@@ -955,8 +955,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
                        (req.connection as any)?.socket?.remoteAddress ||
                        '127.0.0.1';
       
-      // Log the onboarding event
-      console.log(`Onboarding event tracked: ${event}`, { sessionId, data, timestamp, clientIP });
+      // Log the onboarding event (sensitive data redacted)
+      console.log(`Onboarding event tracked: ${event}`, { 
+        sessionId: sessionId ? '[REDACTED]' : 'none', 
+        data, 
+        timestamp, 
+        clientIP: clientIP ? '[REDACTED]' : 'unknown'
+      });
       
       // Handle email capture events specifically
       if (event === 'email_captured' && data?.email) {
@@ -1541,7 +1546,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { notifySupportTicket, getCountryFromIP } = await import('./services/slack');
       
       const userId = req.user.claims.sub;
-      const user = await storage.getUserById(userId);
+      const user = await storage.getUser(userId);
       
       if (!user) {
         return res.status(404).json({ message: 'User not found' });

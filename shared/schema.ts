@@ -1440,6 +1440,9 @@ export const supportTicketUpdates = pgTable("support_ticket_updates", {
 export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
   id: true,
   ticketNumber: true,
+  userId: true,    // Server populates from auth session
+  userEmail: true, // Server populates from auth session  
+  userName: true,  // Server populates from auth session
   createdAt: true,
   updatedAt: true,
   ipAddress: true,

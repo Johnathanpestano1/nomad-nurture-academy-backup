@@ -196,12 +196,12 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  // Enhanced logging for debugging session issues
+  // Enhanced logging for debugging session issues (sensitive data redacted)
   console.log('🔍 Authentication check:', {
     isAuthenticated: req.isAuthenticated(),
     hasUser: !!user,
-    userType: user?.claims?.sub || 'unknown',
-    sessionId: (req.session as any)?.id,
+    userType: user?.claims?.sub ? '[REDACTED]' : 'unknown',
+    sessionId: (req.session as any)?.id ? '[REDACTED]' : 'none',
     url: req.url
   });
 

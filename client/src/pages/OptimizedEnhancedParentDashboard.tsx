@@ -165,10 +165,10 @@ export default function OptimizedEnhancedParentDashboard() {
     mutationFn: async (data: SupportTicketForm) => {
       return apiRequest('POST', '/api/support/tickets', data);
     },
-    onSuccess: (response) => {
+    onSuccess: (response: any) => {
       toast({
         title: "Support Ticket Submitted",
-        description: `Your ticket #${response.ticketNumber} has been submitted. We'll get back to you soon!`,
+        description: `Your ticket #${response.ticketNumber || 'TK-' + Date.now()} has been submitted. We'll get back to you soon!`,
       });
       supportForm.reset();
       setSupportDialogOpen(false);
