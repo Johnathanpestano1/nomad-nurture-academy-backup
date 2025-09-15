@@ -93,15 +93,7 @@ export default function Header({ activeView, onViewChange }: {
                   Login
                 </Button>
                 <Button 
-                  onClick={() => {
-                    const activitiesSection = document.getElementById('activities-section');
-                    if (activitiesSection) {
-                      activitiesSection.scrollIntoView({ 
-                        behavior: 'smooth',
-                        block: 'start'
-                      });
-                    }
-                  }}
+                  onClick={handleStartFree}
                   data-testid="button-start-free"
                   className="bg-primary-purple hover:bg-primary-blue text-white font-semibold px-6 py-2 rounded-xl transition-all duration-300"
                 >
@@ -203,16 +195,7 @@ export default function Header({ activeView, onViewChange }: {
                       Login
                     </Button>
                     <Button 
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        const activitiesSection = document.getElementById('activities-section');
-                        if (activitiesSection) {
-                          activitiesSection.scrollIntoView({ 
-                            behavior: 'smooth',
-                            block: 'start'
-                          });
-                        }
-                      }}
+                      onClick={handleStartFree}
                       data-testid="button-mobile-start-free"
                       className="w-full bg-primary-purple hover:bg-primary-blue text-white font-semibold py-2 rounded-xl"
                     >
