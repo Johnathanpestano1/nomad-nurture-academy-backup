@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertContactMessageSchema } from "@shared/schema";
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Briefcase, Users, Building2 } from "lucide-react";
+import { Link } from "wouter";
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Briefcase, Users, Building2, ArrowLeft } from "lucide-react";
 
 const contactFormSchema = insertContactMessageSchema.extend({
   inquiryType: z.enum(["partnership", "media", "educational", "integration", "investment", "general"], {
@@ -86,13 +87,25 @@ export default function Contact() {
             <p className="text-gray-600 dark:text-gray-300 mb-6">
               Thank you for your business inquiry. Our team will review your message and get back to you within 48 hours.
             </p>
-            <Button 
-              onClick={() => setSubmitted(false)}
-              className="w-full"
-              data-testid="button-send-another"
-            >
-              Submit Another Inquiry
-            </Button>
+            <div className="space-y-3">
+              <Button 
+                asChild
+                className="w-full"
+                data-testid="button-go-to-about"
+              >
+                <Link href="/about">
+                  Learn More About Us
+                </Link>
+              </Button>
+              <Button 
+                onClick={() => setSubmitted(false)}
+                variant="outline"
+                className="w-full"
+                data-testid="button-send-another"
+              >
+                Submit Another Inquiry
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -104,6 +117,19 @@ export default function Contact() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-900 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between mb-4">
+            <Button 
+              asChild
+              variant="ghost"
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+              data-testid="button-back-home"
+            >
+              <Link href="/">
+                <ArrowLeft className="w-4 h-4" />
+                Back to Home
+              </Link>
+            </Button>
+          </div>
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-page-title">
               Partner With Us
@@ -256,6 +282,7 @@ export default function Contact() {
                               <Input 
                                 placeholder="Your company or organization" 
                                 {...field}
+                                value={field.value || ""}
                                 data-testid="input-company"
                               />
                             </FormControl>
@@ -274,6 +301,7 @@ export default function Contact() {
                               <Input 
                                 placeholder="CEO, Business Development, etc." 
                                 {...field}
+                                value={field.value || ""}
                                 data-testid="input-role"
                               />
                             </FormControl>
