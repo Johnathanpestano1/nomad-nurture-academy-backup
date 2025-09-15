@@ -1,6 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { demoStorage } from "./demoStorage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { db } from "./db";
 import { children, users, worldschoolingActivities, learningUploads, aiLearningAnalysis, portfolioEntries, insertLearningUploadSchema, userSubscriptions } from "@shared/schema";
@@ -1045,7 +1046,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: onboardingData.childName,
         age: parseInt(onboardingData.childAge) || 6,
         gradeLevel: calculateGradeLevel(onboardingData.childAge),
-        learningStyle: onboardingData.learningStyle?.join(', ') || null,
+        learningStyle: onboardingData.learningStyle || null,
         interests: onboardingData.interests || [],
         
         // Curriculum preferences
