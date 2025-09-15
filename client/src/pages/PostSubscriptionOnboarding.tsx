@@ -31,8 +31,19 @@ import {
   Eye,
   Lock,
   MapPin,
-  Plane
+  Plane,
+  GraduationCap
 } from 'lucide-react';
+import { 
+  GRADE_LEVELS, 
+  CURRICULUM_SYSTEMS, 
+  getGradeLevelFromAge, 
+  getCurriculumGradeLabel, 
+  getGradeLevelsForAgeBand,
+  getAgeBandFromAge,
+  type GradeLevelType,
+  type CurriculumSystemType
+} from '@shared/constants';
 
 interface OnboardingStep {
   id: string;
@@ -137,6 +148,7 @@ export default function PostSubscriptionOnboarding() {
     // Child Profile
     childName: '',
     childAge: '',
+    gradeLevel: '' as GradeLevelType | '',
     childGender: 'prefer_not_to_say',
     learningGoals: '',
     interests: [] as string[],
@@ -150,7 +162,7 @@ export default function PostSubscriptionOnboarding() {
     
     // Learning Preferences
     primaryLanguage: 'English',
-    educationalStandard: 'US',
+    educationalStandard: 'US' as CurriculumSystemType,
     preferredSchedule: 'flexible',
     weeklyGoal: '5',
     voicePreference: 'alloy',
@@ -200,7 +212,7 @@ export default function PostSubscriptionOnboarding() {
         // Basic child information
         name: formData.childName,
         age: parseInt(formData.childAge),
-        gradeLevel: `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
+        gradeLevel: formData.gradeLevel ? getCurriculumGradeLabel(formData.gradeLevel, formData.educationalStandard) : `Grade ${Math.floor(parseInt(formData.childAge) - 3)}`,
         learningStyle: formData.learningStyle.join(', ') || 'visual',
         interests: formData.interests,
         
@@ -449,7 +461,14 @@ export default function PostSubscriptionOnboarding() {
                   <Label htmlFor="childAge">Age *</Label>
                   <Select 
                     value={formData.childAge} 
-                    onValueChange={(value) => setFormData({ ...formData, childAge: value })}
+                    onValueChange={(value) => {
+                      const suggestedGrade = getGradeLevelFromAge(parseInt(value));
+                      setFormData({ 
+                        ...formData, 
+                        childAge: value,
+                        gradeLevel: suggestedGrade // Auto-suggest grade level based on age
+                      });
+                    }}
                   >
                     <SelectTrigger data-testid="select-child-age">
                       <SelectValue placeholder="Select age" />
@@ -464,6 +483,42 @@ export default function PostSubscriptionOnboarding() {
                   </Select>
                 </div>
               </div>
+
+              {/* Grade Level Selection */}
+              {formData.childAge && (
+                <div className="space-y-2">
+                  <Label htmlFor="gradeLevel" className="flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-blue-500" />
+                    Grade Level *
+                  </Label>
+                  <Select 
+                    value={formData.gradeLevel} 
+                    onValueChange={(value: GradeLevelType) => setFormData({ ...formData, gradeLevel: value })}
+                  >
+                    <SelectTrigger data-testid="select-grade-level">
+                      <SelectValue placeholder="Select grade level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getGradeLevelsForAgeBand(getAgeBandFromAge(parseInt(formData.childAge))).map((gradeId) => {
+                        const grade = GRADE_LEVELS[gradeId];
+                        const curriculumLabel = getCurriculumGradeLabel(gradeId, formData.educationalStandard);
+                        return (
+                          <SelectItem key={gradeId} value={gradeId}>
+                            <div className="flex flex-col">
+                              <span className="font-medium">{curriculumLabel}</span>
+                              <span className="text-xs text-gray-500">Typical age: {grade.ageRange}</span>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-gray-500">
+                    💡 Grade level helps us provide content that matches your curriculum standards. 
+                    {formData.gradeLevel && ` Selected: ${getCurriculumGradeLabel(formData.gradeLevel, formData.educationalStandard)}`}
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label>What are your child's interests? (Select all that apply)</Label>

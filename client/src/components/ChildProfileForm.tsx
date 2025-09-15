@@ -25,6 +25,16 @@ import { useToast } from '@/hooks/use-toast';
 import type { Child } from '@shared/schema';
 import { SubscriptionUpgradePrompt } from './SubscriptionUpgradePrompt';
 import { useFreemium } from '@/hooks/useFreemium';
+import { 
+  GRADE_LEVELS, 
+  CURRICULUM_SYSTEMS, 
+  getGradeLevelFromAge, 
+  getCurriculumGradeLabel, 
+  getGradeLevelsForAgeBand,
+  getAgeBandFromAge,
+  type GradeLevelType,
+  type CurriculumSystemType
+} from '@shared/constants';
 
 const childProfileSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
@@ -196,7 +206,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       name: child?.name || '',
       age: child?.age || 5,
       gender: (child?.gender as 'boy' | 'girl' | 'other' | 'prefer_not_to_say') || 'prefer_not_to_say',
-      gradeLevel: child?.gradeLevel || '',
+      gradeLevel: child?.gradeLevel || (child?.age ? getGradeLevelFromAge(child.age) : ''),
       preferredCurriculum: (child?.preferredCurriculum as 'AU' | 'US' | 'UK') || 'AU',
       electives: Array.isArray(child?.electives) ? child.electives as string[] : [],
       learningStyle: child?.learningStyle || '',
@@ -476,7 +486,15 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                         min="2" 
                         max="18" 
                         {...field} 
-                        onChange={(e) => field.onChange(parseInt(e.target.value))}
+                        onChange={(e) => {
+                          const newAge = parseInt(e.target.value);
+                          field.onChange(newAge);
+                          // Auto-suggest grade level when age changes
+                          if (newAge >= 2 && newAge <= 18) {
+                            const suggestedGrade = getGradeLevelFromAge(newAge);
+                            form.setValue('gradeLevel', suggestedGrade);
+                          }
+                        }}
                         data-testid="input-age"
                       />
                     </FormControl>
@@ -488,30 +506,46 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
               <FormField
                 control={form.control}
                 name="gradeLevel"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Grade Level</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-grade-level">
-                          <SelectValue placeholder="Select grade" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="toddler">Toddler (Ages 2-3)</SelectItem>
-                        <SelectItem value="preschool">Preschool (Ages 3-4)</SelectItem>
-                        <SelectItem value="pre-k">Pre-K (Ages 4-5)</SelectItem>
-                        <SelectItem value="kindergarten">Kindergarten (Age 5-6)</SelectItem>
-                        {[...Array(6)].map((_, i) => (
-                          <SelectItem key={i + 1} value={`${i + 1}`}>
-                            Grade {i + 1} (Age {i + 6}-{i + 7})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  const currentAge = form.watch('age') || 5;
+                  const curriculum = form.watch('preferredCurriculum') || 'AU';
+                  const availableGrades = getGradeLevelsForAgeBand(getAgeBandFromAge(currentAge));
+                  
+                  return (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2">
+                        <GraduationCap className="w-4 h-4 text-blue-500" />
+                        Grade Level
+                      </FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-grade-level">
+                            <SelectValue placeholder="Select grade level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {availableGrades.map((gradeId) => {
+                            const grade = GRADE_LEVELS[gradeId];
+                            const curriculumLabel = getCurriculumGradeLabel(gradeId, curriculum as CurriculumSystemType);
+                            return (
+                              <SelectItem key={gradeId} value={gradeId}>
+                                <div className="flex flex-col">
+                                  <span className="font-medium">{curriculumLabel}</span>
+                                  <span className="text-xs text-gray-500">Typical age: {grade.ageRange}</span>
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        💡 Grade level helps us provide age-appropriate, curriculum-aligned content
+                        {field.value && ` • Current: ${getCurriculumGradeLabel(field.value as GradeLevelType, curriculum as CurriculumSystemType)}`}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
             </div>
 

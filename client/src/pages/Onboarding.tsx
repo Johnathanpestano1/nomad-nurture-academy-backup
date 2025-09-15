@@ -26,8 +26,19 @@ import {
   Target,
   Clock,
   Lightbulb,
-  Award
+  Award,
+  GraduationCap
 } from 'lucide-react';
+import { 
+  GRADE_LEVELS, 
+  CURRICULUM_SYSTEMS, 
+  getGradeLevelFromAge, 
+  getCurriculumGradeLabel, 
+  getGradeLevelsForAgeBand,
+  getAgeBandFromAge,
+  type GradeLevelType,
+  type CurriculumSystemType
+} from '@shared/constants';
 
 interface OnboardingData {
   // Step 1: Parent info
@@ -47,7 +58,8 @@ interface OnboardingData {
   // Step 3: Educational preferences
   primaryLanguage: string;
   additionalLanguages: string[];
-  educationalStandards: 'AU' | 'UK' | 'US';
+  educationalStandards: CurriculumSystemType;
+  gradeLevel: GradeLevelType | '';
   focusAreas: string[];
   learningGoals: string;
   
@@ -86,6 +98,7 @@ export default function Onboarding() {
     primaryLanguage: 'English',
     additionalLanguages: [],
     educationalStandards: 'AU',
+    gradeLevel: getGradeLevelFromAge(6), // Auto-populate based on default age
     focusAreas: [],
     learningGoals: '',
     currentLocation: '',
@@ -475,7 +488,14 @@ const ChildProfileStep: React.FC<{
             <Label htmlFor="child-age">Age</Label>
             <Select 
               value={data.childAge.toString()} 
-              onValueChange={(value) => updateData({ childAge: parseInt(value) })}
+              onValueChange={(value) => {
+                const newAge = parseInt(value);
+                const suggestedGrade = getGradeLevelFromAge(newAge);
+                updateData({ 
+                  childAge: newAge,
+                  gradeLevel: suggestedGrade // Auto-suggest grade level when age changes
+                });
+              }}
             >
               <SelectTrigger data-testid="select-child-age">
                 <SelectValue />
@@ -573,7 +593,7 @@ const EducationStep: React.FC<{
   onNext: () => void;
   onBack: () => void;
 }> = ({ data, updateData, onNext, onBack }) => {
-  const canProceed = data.primaryLanguage && data.educationalStandards;
+  const canProceed = data.primaryLanguage && data.educationalStandards && data.gradeLevel;
 
   const focusAreaOptions = [
     'Reading & Language Arts', 'Mathematics', 'Science Discovery', 'Creative Arts',
@@ -624,7 +644,7 @@ const EducationStep: React.FC<{
                 <Button
                   key={option.value}
                   variant={data.educationalStandards === option.value ? 'default' : 'outline'}
-                  onClick={() => updateData({ educationalStandards: option.value as any })}
+                  onClick={() => updateData({ educationalStandards: option.value as CurriculumSystemType })}
                   className="flex-1 h-auto p-3 flex flex-col gap-1"
                   data-testid={`button-standards-${option.value.toLowerCase()}`}
                 >
@@ -635,6 +655,42 @@ const EducationStep: React.FC<{
             </div>
           </div>
         </div>
+        
+        {/* Grade Level Selection */}
+        {data.childAge && (
+          <div className="space-y-2">
+            <Label htmlFor="gradeLevel" className="flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-green-500" />
+              Grade Level *
+            </Label>
+            <Select 
+              value={data.gradeLevel} 
+              onValueChange={(value: GradeLevelType) => updateData({ gradeLevel: value })}
+            >
+              <SelectTrigger data-testid="select-grade-level">
+                <SelectValue placeholder="Select grade level" />
+              </SelectTrigger>
+              <SelectContent>
+                {getGradeLevelsForAgeBand(getAgeBandFromAge(data.childAge)).map((gradeId) => {
+                  const grade = GRADE_LEVELS[gradeId];
+                  const curriculumLabel = getCurriculumGradeLabel(gradeId, data.educationalStandards);
+                  return (
+                    <SelectItem key={gradeId} value={gradeId}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{curriculumLabel}</span>
+                        <span className="text-xs text-gray-500">Age range: {grade.ageRange}</span>
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-gray-500">
+              💡 Grade level helps us provide curriculum-aligned content. 
+              {data.gradeLevel && ` Current: ${getCurriculumGradeLabel(data.gradeLevel, data.educationalStandards)}`}
+            </p>
+          </div>
+        )}
 
         <div className="space-y-3">
           <Label>Focus Areas (Select priorities)</Label>
