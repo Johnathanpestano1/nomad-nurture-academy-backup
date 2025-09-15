@@ -52,6 +52,7 @@ export interface AuthenticatedRequest extends Request {
 export interface SubscriptionInfo {
   hasActiveSubscription: boolean;
   planId: string | null;
+  tier?: 'free' | 'premium' | 'family';
   maxChildren: number;
   subscriptionStatus: string | null;
   currentPeriodEnd: Date | null;
@@ -85,13 +86,25 @@ export const requireActiveSubscription = async (
       ))
       .limit(1);
 
-    // Check if subscription exists and is active
+    // Handle users without subscription records - treat as free tier Explorer users
     if (!subscription) {
-      return res.status(403).json({
-        error: 'SUBSCRIPTION_REQUIRED',
-        message: 'Active subscription required to access this feature',
-        upgradeUrl: '/pricing'
-      });
+      console.log(`📋 No subscription found for user ${userId}, treating as free tier Explorer user`);
+      
+      // Default to Explorer plan (free tier) for users without subscription records
+      const tier = 'free';
+      const tierLimits = getTierLimits(tier);
+      
+      // Attach free tier subscription info to request
+      (req as any).subscription = {
+        hasActiveSubscription: true, // Free tier is still "active" 
+        planId: 'explorer', // Default to explorer plan
+        tier: tier,
+        maxChildren: tierLimits.maxChildren,
+        subscriptionStatus: 'active', // Free tier counts as active
+        currentPeriodEnd: null // Free tier has no expiration
+      };
+
+      return next(); // Allow free tier users through
     }
 
     // Check if subscription is expired
@@ -290,6 +303,7 @@ export const getSubscriptionInfo = async (userId: string): Promise<SubscriptionI
       return {
         hasActiveSubscription: false,
         planId: null,
+        tier: 'free',
         maxChildren: 0,
         subscriptionStatus: null,
         currentPeriodEnd: null
@@ -315,6 +329,7 @@ export const getSubscriptionInfo = async (userId: string): Promise<SubscriptionI
     return {
       hasActiveSubscription: false,
       planId: null,
+      tier: 'free',
       maxChildren: 0,
       subscriptionStatus: null,
       currentPeriodEnd: null
