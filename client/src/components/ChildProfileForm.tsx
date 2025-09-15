@@ -685,7 +685,17 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Current Location</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    onValueChange={(value) => {
+                      const selectedCountry = countryOptions.find(c => c.code === value);
+                      field.onChange({
+                        city: '',
+                        country: selectedCountry?.name || '',
+                        countryCode: value,
+                        culturalContext: ''
+                      });
+                    }} 
+                    defaultValue={typeof field.value === 'object' && field.value?.countryCode ? field.value.countryCode : (typeof field.value === 'string' ? field.value : '')}>
                     <FormControl>
                       <SelectTrigger data-testid="select-current-location">
                         <SelectValue placeholder="Select country" />
