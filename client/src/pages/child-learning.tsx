@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChatMessage, AIPersonality, UsageStatus, EducationalContext } from "@/types/chat";
+import { ChatMessage, AIPersonality, UsageStatus, EducationalContext, SubscriptionInfo, AIApiResponse, CulturalContext, LocationRecommendations } from "@/types/chat";
 import { 
   Star, 
   Trophy,
@@ -76,7 +76,7 @@ export default function ChildLearning() {
   });
 
   // Get user subscription info for AI tutor gating
-  const { data: subscriptionInfo } = useQuery({
+  const { data: subscriptionInfo } = useQuery<SubscriptionInfo>({
     queryKey: ["/api/subscription-status"],
     enabled: !!user,
   });
@@ -97,13 +97,13 @@ export default function ChildLearning() {
   });
 
   // Get location-based recommendations for selected child
-  const { data: locationRecommendations } = useQuery({
+  const { data: locationRecommendations } = useQuery<LocationRecommendations>({
     queryKey: ["/api/location-recommendations", selectedChild?.id],
     enabled: !!selectedChild?.currentLocation,
   });
 
   // Get cultural context for current location
-  const { data: culturalContext } = useQuery({
+  const { data: culturalContext } = useQuery<CulturalContext>({
     queryKey: ["/api/cultural-context", selectedChild?.currentLocation],
     enabled: !!selectedChild?.currentLocation,
   });
@@ -111,18 +111,18 @@ export default function ChildLearning() {
   // Create real usage status for AI tutor with actual tracking
   const usageStatus: UsageStatus = {
     currentUsage: aiUsageData?.dailyUsage || 0,
-    limit: subscriptionInfo?.plan === 'explorer' ? 5 : null, // 5 conversations for free, unlimited for paid
-    tier: subscriptionInfo?.plan || 'explorer',
-    percentUsed: subscriptionInfo?.plan === 'explorer' 
+    limit: (subscriptionInfo?.plan === 'explorer' || !subscriptionInfo?.plan) ? 5 : null, // 5 conversations for free, unlimited for paid
+    tier: (subscriptionInfo?.plan as string) || 'explorer',
+    percentUsed: (subscriptionInfo?.plan === 'explorer' || !subscriptionInfo?.plan) 
       ? Math.min(100, ((aiUsageData?.dailyUsage || 0) / 5) * 100) 
       : 0,
-    isApproachingLimit: subscriptionInfo?.plan === 'explorer' 
+    isApproachingLimit: (subscriptionInfo?.plan === 'explorer' || !subscriptionInfo?.plan) 
       ? (aiUsageData?.dailyUsage || 0) >= 3 
       : false,
-    isAtLimit: subscriptionInfo?.plan === 'explorer' 
+    isAtLimit: (subscriptionInfo?.plan === 'explorer' || !subscriptionInfo?.plan) 
       ? (aiUsageData?.dailyUsage || 0) >= 5 
       : false,
-    remainingConversations: subscriptionInfo?.plan === 'explorer' 
+    remainingConversations: (subscriptionInfo?.plan === 'explorer' || !subscriptionInfo?.plan) 
       ? Math.max(0, 5 - (aiUsageData?.dailyUsage || 0)) 
       : null
   };
@@ -203,7 +203,7 @@ Current learning context: The child is on their learning dashboard, ready to exp
         temperature: 0.7,
         maxTokens: 150,
         context: 'child_tutor'
-      });
+      }) as unknown as AIApiResponse;
 
       // Add AI response
       const aiMessage: ChatMessage = {
@@ -771,7 +771,7 @@ Current learning context: The child is on their learning dashboard, ready to exp
                                 ageGroup={selectedChild.age >= 2 && selectedChild.age <= 4 ? '2-4' : 
                                          selectedChild.age >= 5 && selectedChild.age <= 7 ? '5-7' : '8-12'}
                                 childId={selectedChild.id}
-                                tier={subscriptionInfo?.plan || 'global_citizen'}
+                                tier={(subscriptionInfo?.plan === 'explorer' ? 'free' : 'premium') as 'free' | 'premium' | 'family' | undefined}
                                 context="AI Tutor Voice Learning"
                                 country={selectedChild.currentLocation || 'Global'}
                                 expectedWords={selectedChild.interests}

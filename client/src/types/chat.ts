@@ -48,6 +48,8 @@ export interface VoiceState {
 export interface EducationalContext {
   currentSubject?: string;
   currentLesson?: string;
+  subject?: string; // Added for compatibility
+  lesson?: string; // Added for compatibility
   skillLevel?: string;
   learningObjectives?: string[];
   suggestedTopics?: string[];
@@ -73,4 +75,34 @@ export interface ConversationSession {
   totalTokens: number;
   duration: number; // minutes
   topics: string[];
+}
+
+// Additional type definitions for child learning page
+export interface SubscriptionInfo {
+  plan: string;
+  status: 'active' | 'inactive' | 'canceled';
+  tier: 'explorer' | 'global_citizen' | 'academic_excellence' | 'educational_pioneer';
+}
+
+export interface AIApiResponse {
+  content: string;
+  usage?: {
+    tokens: number;
+    cost: number;
+  };
+}
+
+export interface CulturalContext {
+  culturalHighlights: string[];
+  learningOpportunities: string[];
+  localLanguage?: string;
+  traditions?: string[];
+}
+
+export interface LocationRecommendations {
+  recommendations: {
+    cultural: string[];
+    outdoor: string[];
+    language: string[];
+  };
 }

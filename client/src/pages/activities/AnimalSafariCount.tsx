@@ -433,7 +433,7 @@ export default function AnimalSafariCount() {
   };
 
   const goHome = () => {
-    setLocation("/");
+    setLocation("/child-learning");
   };
 
   return (

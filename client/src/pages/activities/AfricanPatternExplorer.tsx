@@ -633,7 +633,7 @@ export default function AfricanPatternExplorer() {
   };
 
   const goHome = () => {
-    setLocation("/");
+    setLocation("/child-learning");
   };
 
   const readCurrentQuestion = () => {

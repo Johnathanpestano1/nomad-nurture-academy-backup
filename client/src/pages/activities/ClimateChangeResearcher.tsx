@@ -525,7 +525,7 @@ export default function ClimateChangeResearcher() {
   };
 
   const goHome = () => {
-    setLocation("/");
+    setLocation("/child-learning");
   };
 
   const getChallengeIcon = (type: string) => {
