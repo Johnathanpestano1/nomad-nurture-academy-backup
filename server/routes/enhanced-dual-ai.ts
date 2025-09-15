@@ -11,7 +11,7 @@ const enhancedChatRequestSchema = z.object({
   conversationId: z.string().optional(),
   childId: z.string().optional(),
   curriculumContext: z.object({
-    ageBand: z.enum(["2-4", "5-7", "8-12"]).optional(),
+    ageBand: z.enum(["toddler_2_4", "junior_5_7", "tween_8_12"]).optional(),
     subject: z.string().optional(),
     topic: z.string().optional(),
     learningObjectives: z.array(z.string()).optional(),
@@ -48,7 +48,7 @@ function determineOptimalProvider(
     const { ageBand, subject, topic } = curriculumContext;
     
     // Age-band specific routing
-    if (ageBand === "2-4") {
+    if (ageBand === "toddler_2_4") {
       // For toddlers, prioritize conversational and creative content
       if (messageContent.includes("story") || messageContent.includes("play") || 
           messageContent.includes("imagine") || messageContent.includes("fun")) {
@@ -56,7 +56,7 @@ function determineOptimalProvider(
       }
     }
     
-    if (ageBand === "8-12") {
+    if (ageBand === "tween_8_12") {
       // For older children, prioritize research and analytical content
       if (subject === "Advanced Nutrition Science & Research Literacy" ||
           messageContent.includes("research") || messageContent.includes("study") ||
@@ -182,7 +182,7 @@ Please provide an educational response that:
 
 function getAgeAppropriateGuidance(ageBand: string): string {
   const guidelines = {
-    "2-4": `AGE-APPROPRIATE GUIDELINES (2-4 years):
+    "toddler_2_4": `AGE-APPROPRIATE GUIDELINES (2-4 years):
 - Use very simple language and short sentences (5-8 words max)
 - Include lots of sensory descriptions (colors, sounds, textures)
 - Keep interactions brief (2-3 minutes)
@@ -192,7 +192,7 @@ function getAgeAppropriateGuidance(ageBand: string): string {
 - Celebrate small achievements enthusiastically
 
 `,
-    "5-7": `AGE-APPROPRIATE GUIDELINES (5-7 years):
+    "junior_5_7": `AGE-APPROPRIATE GUIDELINES (5-7 years):
 - Use clear, concrete language with some new vocabulary
 - Encourage questions and natural curiosity
 - Include interactive elements and discovery-based learning
@@ -202,7 +202,7 @@ function getAgeAppropriateGuidance(ageBand: string): string {
 - Use examples from their expanding world experience
 
 `,
-    "8-12": `AGE-APPROPRIATE GUIDELINES (8-12 years):
+    "tween_8_12": `AGE-APPROPRIATE GUIDELINES (8-12 years):
 - Encourage critical thinking and analytical reasoning
 - Present complex concepts in structured, logical sequences
 - Support independent research and exploration
@@ -281,19 +281,19 @@ function analyzeRecentPerformance(conversationHistory: any[]) {
 // Misconception detection and analysis
 function detectMisconceptions(conversationHistory: any[], ageBand: string, subject: string) {
   const commonMisconceptions = {
-    "2-4": {
+    "toddler_2_4": {
       "Nutrition & Food Discovery": [
         { concept: "Food groups", patterns: ["candy is healthy", "vegetables are yucky", "all snacks are bad"] },
         { concept: "Food origins", patterns: ["food comes from stores", "farmers don't make food"] }
       ]
     },
-    "5-7": {
+    "junior_5_7": {
       "Advanced Nutrition Science": [
         { concept: "Carbohydrates", patterns: ["carbs are bad", "bread makes you fat", "sugar is energy"] },
         { concept: "Organic foods", patterns: ["organic has no chemicals", "natural is always better"] }
       ]
     },
-    "8-12": {
+    "tween_8_12": {
       "Advanced Nutrition Science & Research Literacy": [
         { concept: "Research interpretation", patterns: ["correlation means causation", "one study proves everything"] },
         { concept: "Dietary requirements", patterns: ["everyone needs the same diet", "supplements replace food"] }
@@ -366,7 +366,7 @@ router.post("/enhanced-chat", isAuthenticated, async (req: any, res) => {
     // Detect misconceptions
     const misconceptions = detectMisconceptions(
       [...conversationHistory, { role: "user", content: message }],
-      curriculumContext?.ageBand || "5-7",
+      curriculumContext?.ageBand || "junior_5_7",
       curriculumContext?.subject || "General"
     );
 
@@ -408,7 +408,7 @@ router.post("/analyze-conversation", isAuthenticated, async (req: any, res) => {
         case "misconception":
           analyses[analysisType] = detectMisconceptions(
             conversationHistory, 
-            "5-7", // This would come from child data
+            "junior_5_7", // This would come from child data
             "General"
           );
           break;

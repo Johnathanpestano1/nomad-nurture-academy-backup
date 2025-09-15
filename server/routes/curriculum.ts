@@ -2,19 +2,13 @@ import { Router } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../replitAuth";
 import { z } from "zod";
+import { getAgeBandFromAge, AGE_BANDS, AGE_BAND_DISPLAY, type AgeBandType } from "@shared/constants";
 
 const router = Router();
 
-// Age band and curriculum structure definitions
-const AGE_BANDS = {
-  "2-4": "Wee Explorers",
-  "5-7": "Junior Problem-Solvers", 
-  "8-12": "Tech-Savvy Tweens"
-} as const;
-
 // Curriculum structure for comprehensive learning framework
 const curriculumStructure = {
-  "2-4": {
+  "toddler_2_4": {
     subjects: {
       "Nutrition & Food Discovery": {
         moduleCode: "M1",
@@ -74,7 +68,7 @@ const curriculumStructure = {
       }
     }
   },
-  "5-7": {
+  "junior_5_7": {
     subjects: {
       "Advanced Nutrition Science": {
         moduleCode: "M1",
@@ -134,7 +128,7 @@ const curriculumStructure = {
       }
     }
   },
-  "8-12": {
+  "tween_8_12": {
     subjects: {
       "Advanced Nutrition Science & Research Literacy": {
         moduleCode: "M1",
@@ -199,7 +193,7 @@ const curriculumStructure = {
 // Schema for AI context enrichment
 const enrichContextSchema = z.object({
   childId: z.string(),
-  ageBand: z.enum(["2-4", "5-7", "8-12"]),
+  ageBand: z.enum(["toddler_2_4", "junior_5_7", "tween_8_12"]),
   subject: z.string(),
   topic: z.string(),
   difficulty: z.number().min(1).max(5).optional(),
@@ -267,9 +261,9 @@ function enrichContextForAI(params: z.infer<typeof enrichContextSchema>) {
 
 function getEstimatedDuration(ageBand: string, difficulty: number): number {
   const baseDurations = {
-    "2-4": 10,  // 10 minutes base for toddlers
-    "5-7": 20,  // 20 minutes base for young children
-    "8-12": 30  // 30 minutes base for older children
+    "toddler_2_4": 10,  // 10 minutes base for toddlers
+    "junior_5_7": 20,  // 20 minutes base for young children
+    "tween_8_12": 30  // 30 minutes base for older children
   };
   
   const difficultyMultiplier = {
@@ -337,21 +331,21 @@ PERSONALIZATION:
 AGE-APPROPRIATE GUIDELINES:
 `;
 
-  if (ageBand === "2-4") {
+  if (ageBand === "toddler_2_4") {
     prompt += `- Use very simple language and short sentences
 - Include lots of sensory descriptions (colors, textures, sounds)
 - Keep interactions to 2-3 minutes at a time
 - Use repetition and positive reinforcement
 - Include movement and hands-on activities
 - Connect to familiar experiences and objects`;
-  } else if (ageBand === "5-7") {
+  } else if (ageBand === "junior_5_7") {
     prompt += `- Use clear, concrete language with some new vocabulary
 - Encourage questions and curiosity
 - Include interactive elements and discovery-based learning
 - Connect to real-world applications
 - Support early independence while providing guidance
 - Include collaborative and social learning opportunities`;
-  } else if (ageBand === "8-12") {
+  } else if (ageBand === "tween_8_12") {
     prompt += `- Encourage critical thinking and analysis
 - Present complex concepts in structured, logical ways
 - Support independent research and exploration
@@ -379,9 +373,9 @@ function getAdaptationRules(ageBand: string) {
       enabled: true,
       factors: ["response_time", "question_frequency", "comprehension_indicators"],
       thresholds: {
-        "2-4": { struggling: 0.3, mastering: 0.8 },
-        "5-7": { struggling: 0.4, mastering: 0.85 },
-        "8-12": { struggling: 0.5, mastering: 0.9 }
+        "toddler_2_4": { struggling: 0.3, mastering: 0.8 },
+        "junior_5_7": { struggling: 0.4, mastering: 0.85 },
+        "tween_8_12": { struggling: 0.5, mastering: 0.9 }
       }[ageBand]
     },
     misconceptionDetection: {
@@ -390,26 +384,26 @@ function getAdaptationRules(ageBand: string) {
     },
     personalizedContent: {
       enabled: true,
-      adaptationSpeed: ageBand === "2-4" ? "fast" : ageBand === "5-7" ? "medium" : "gradual"
+      adaptationSpeed: ageBand === "toddler_2_4" ? "fast" : ageBand === "junior_5_7" ? "medium" : "gradual"
     }
   };
 }
 
 function getCurriculumMisconceptions(ageBand: string): string[] {
   const misconceptions = {
-    "2-4": [
+    "toddler_2_4": [
       "All vegetables taste bad",
       "Candy is a food group",
       "Food magically appears in stores",
       "Only some families eat 'real' food"
     ],
-    "5-7": [
+    "junior_5_7": [
       "Carbohydrates are always bad",
       "Organic means no chemicals at all",
       "Supplements can replace whole foods",
       "Traditional foods are less nutritious than modern foods"
     ],
-    "8-12": [
+    "tween_8_12": [
       "Correlation always implies causation in nutrition studies",
       "All processed foods are equally unhealthy",
       "Individual dietary needs are the same for everyone",
@@ -630,7 +624,7 @@ router.post("/misconceptions/detect", isAuthenticated, async (req, res) => {
 
 function generateDemoLearningPath(childId: string) {
   const isEmma = childId === "demo-child-1";
-  const ageBand = isEmma ? "5-7" : "8-12";
+  const ageBand = isEmma ? "junior_5_7" : "tween_8_12";
   
   const demoPath = [
     {
@@ -807,7 +801,7 @@ async function enrichContextForTutoring(params: {
   const { childId, topic, conversationHistory, currentDifficulty, strugglingAreas } = params;
   
   // Get child's age band for demo users
-  const ageBand = childId === "demo-child-1" ? "5-7" : "8-12";
+  const ageBand = childId === "demo-child-1" ? "junior_5_7" : "tween_8_12";
   
   // Analyze conversation for personalization
   const personalization = analyzePersonalizationNeeds(conversationHistory, ageBand);

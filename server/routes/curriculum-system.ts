@@ -401,9 +401,9 @@ router.post("/admin/curriculum/generate", isAuthenticated, requireAdmin, adminCu
     }
 
     // Ensure consistent age group mapping with validation
-    const ageGroup = age >= 2 && age <= 4 ? "2-4" : 
-                    age >= 5 && age <= 7 ? "5-7" : 
-                    age >= 8 && age <= 12 ? "8-12" : "unknown";
+    const ageGroup = age >= 2 && age <= 4 ? "toddler_2_4" : 
+                    age >= 5 && age <= 7 ? "junior_5_7" : 
+                    age >= 8 && age <= 12 ? "tween_8_12" : "unknown";
     
     if (ageGroup === "unknown") {
       return res.status(400).json({
