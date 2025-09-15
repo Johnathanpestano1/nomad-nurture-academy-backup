@@ -13,6 +13,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -28,11 +29,15 @@ import { useFreemium } from '@/hooks/useFreemium';
 const childProfileSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   age: z.number().min(2, 'Age must be at least 2').max(18, 'Age must be at most 18'),
+  gender: z.enum(['boy', 'girl', 'other', 'prefer_not_to_say']).optional(),
   gradeLevel: z.string().optional(),
   preferredCurriculum: z.enum(['AU', 'US', 'UK']).optional(),
   electives: z.array(z.string()).optional(),
   learningStyle: z.string().optional(),
   interests: z.array(z.string()).optional(),
+  primaryLanguage: z.string().optional(),
+  learningGoals: z.string().optional(),
+  weeklyGoal: z.string().optional(),
   currentLocation: z.object({
     city: z.string().min(1, 'City is required'),
     country: z.string().min(1, 'Country is required'),
@@ -47,6 +52,7 @@ const childProfileSchema = z.object({
       avatar: z.string().optional(),
       backstory: z.string().optional(),
     }).optional(),
+    voicePreference: z.string().optional(),
   }).optional(),
 });
 
@@ -138,6 +144,36 @@ const countryOptions = [
   { code: 'TR', name: 'Turkey' },
 ];
 
+const genderOptions = [
+  { value: 'boy', label: 'Boy' },
+  { value: 'girl', label: 'Girl' },
+  { value: 'other', label: 'Other' },
+  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+];
+
+const languageOptions = [
+  'English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Dutch', 
+  'Chinese (Mandarin)', 'Japanese', 'Korean', 'Arabic', 'Hindi', 'Russian',
+  'Thai', 'Vietnamese', 'Indonesian', 'Malaysian', 'Other'
+];
+
+const weeklyGoalOptions = [
+  { value: '3', label: '3 days per week' },
+  { value: '4', label: '4 days per week' },
+  { value: '5', label: '5 days per week (Recommended)' },
+  { value: '6', label: '6 days per week' },
+  { value: '7', label: 'Every day' },
+];
+
+const voiceOptions = [
+  { id: 'alloy', name: 'Alloy', description: 'Warm and friendly voice' },
+  { id: 'echo', name: 'Echo', description: 'Clear and articulate' },
+  { id: 'fable', name: 'Fable', description: 'Expressive and engaging' },
+  { id: 'onyx', name: 'Onyx', description: 'Deep and reassuring' },
+  { id: 'nova', name: 'Nova', description: 'Bright and energetic' },
+  { id: 'shimmer', name: 'Shimmer', description: 'Gentle and soothing' },
+];
+
 export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
   const { toast } = useToast();
   const { subscription, canAccessFeature, triggerUpgradePrompt } = useFreemium();
@@ -159,18 +195,22 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
     defaultValues: {
       name: child?.name || '',
       age: child?.age || 5,
+      gender: (child?.gender as 'boy' | 'girl' | 'other' | 'prefer_not_to_say') || 'prefer_not_to_say',
       gradeLevel: child?.gradeLevel || '',
       preferredCurriculum: (child?.preferredCurriculum as 'AU' | 'US' | 'UK') || 'AU',
       electives: Array.isArray(child?.electives) ? child.electives as string[] : [],
       learningStyle: child?.learningStyle || '',
       interests: Array.isArray(child?.interests) ? child.interests as string[] : [],
+      primaryLanguage: (child?.languagePreferences as any)?.primaryLanguage || 'English',
+      learningGoals: (child?.learningPreferences as any)?.learningGoals || '',
+      weeklyGoal: (child?.learningPreferences as any)?.weeklyGoal || '5',
       // Handle both object and string formats for currentLocation
       currentLocation: typeof child?.currentLocation === 'object' && child?.currentLocation
         ? child.currentLocation as { city: string; country: string; countryCode?: string; culturalContext?: string }
         : {
             city: '',
             country: child?.homeCountry || 'United States',
-            countryCode: child?.currentLocation || 'US',
+            countryCode: (typeof child?.currentLocation === 'string' ? child?.currentLocation : 'US'),
             culturalContext: ''
           },
       avatarUrl: child?.avatarUrl || '',
@@ -181,6 +221,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
           avatar: (child?.aiPreferences as any)?.companion?.avatar || 'astronaut',
           backstory: (child?.aiPreferences as any)?.companion?.backstory || '',
         },
+        voicePreference: (child?.aiPreferences as any)?.voiceSettings?.preference || 'alloy',
       },
     },
   });
@@ -264,6 +305,7 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
       const profileData = {
         name: data.name,
         age: data.age,
+        gender: data.gender || null,
         gradeLevel: data.gradeLevel || null,
         preferredCurriculum: data.preferredCurriculum || 'AU',
         electives: data.electives || [],
@@ -271,7 +313,29 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
         interests: data.interests || [],
         currentLocation: data.currentLocation,
         avatarUrl: avatarUrl,
-        aiPreferences: data.aiPreferences || null,
+        // Language preferences stored in JSONB
+        languagePreferences: {
+          primaryLanguage: data.primaryLanguage || 'English'
+        },
+        // Learning preferences stored in JSONB  
+        learningPreferences: {
+          learningGoals: data.learningGoals || null,
+          weeklyGoal: data.weeklyGoal || '5',
+          primaryLanguage: data.primaryLanguage || 'English' // For legacy compatibility
+        },
+        // AI preferences with voice preference
+        aiPreferences: data.aiPreferences ? {
+          ...data.aiPreferences,
+          voiceSettings: {
+            enabled: true,
+            preference: data.aiPreferences.voicePreference || 'alloy'
+          }
+        } : {
+          voiceSettings: {
+            enabled: true,
+            preference: 'alloy'
+          }
+        },
       };
       
       if (child) {
@@ -450,6 +514,108 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Gender (Optional)</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-gender">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {genderOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    This helps us personalize content and use appropriate pronouns
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="primaryLanguage"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Primary Language</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-primary-language">
+                          <SelectValue placeholder="Select language" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {languageOptions.map((language) => (
+                          <SelectItem key={language} value={language}>
+                            {language}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="weeklyGoal"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Weekly Learning Goal</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-weekly-goal">
+                          <SelectValue placeholder="Select goal" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {weeklyGoalOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="learningGoals"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Learning Goals (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="e.g., Improve reading skills, learn about different cultures, develop math confidence..."
+                      {...field}
+                      data-testid="textarea-learning-goals"
+                      rows={3}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Describe what you'd like your child to achieve or focus on
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}
@@ -995,6 +1161,37 @@ export function ChildProfileForm({ child, onSuccess }: ChildProfileFormProps) {
                   </FormControl>
                   <FormDescription>
                     Give your companion a unique story that will engage your child
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="aiPreferences.voicePreference"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Voice Preference</FormLabel>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {voiceOptions.map((voice) => (
+                      <div
+                        key={voice.id}
+                        className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                          field.value === voice.id
+                            ? 'border-primary bg-primary/10'
+                            : 'border-muted hover:border-primary/50'
+                        }`}
+                        onClick={() => field.onChange(voice.id)}
+                        data-testid={`voice-${voice.id}`}
+                      >
+                        <div className="font-medium text-sm">{voice.name}</div>
+                        <div className="text-xs text-muted-foreground">{voice.description}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <FormDescription>
+                    Choose the AI voice that your child will hear during lessons
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

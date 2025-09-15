@@ -26,6 +26,7 @@ export const children = pgTable("children", {
   name: varchar("name").notNull(),
   birthDate: date("birth_date"),
   age: integer("age").notNull(), // Critical for age-appropriate content
+  gender: varchar("gender"), // Gender identity for personalized content and pronouns
   gradeLevel: varchar("grade_level"),
   grade: varchar("grade"), // Legacy field compatibility
   preferredCurriculum: text("preferred_curriculum"), // 'AU'|'UK'|'US' curriculum framework
