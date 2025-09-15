@@ -578,18 +578,17 @@ export default function ChildProfileManagement() {
               });
               
               if (isFirstTimeSetup) {
-                // For first-time users, redirect to parent dashboard password setup
+                // For first-time users, redirect to the child's first lesson
                 toast({
-                  title: "Next: Set up parent access",
-                  description: "Let's create your secure parent dashboard password.",
+                  title: "Welcome! 🎉",
+                  description: "Let's start your child's learning journey!",
                 });
                 setTimeout(() => {
-                  setLocation(`/parent-dashboard-setup?childId=${child.id}&childName=${encodeURIComponent(child.name)}`);
+                  setLocation(`/lesson/${child.id}/first`);
                 }, 1500);
               } else {
-                // For existing users, show plan selection dialog
-                setNewChildName(child?.name || 'your child');
-                setShowPlanDialog(true);
+                // For existing users adding additional children, stay on management page
+                setSelectedChild(child);
               }
             }}
           />
