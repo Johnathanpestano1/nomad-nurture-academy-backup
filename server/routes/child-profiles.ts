@@ -280,7 +280,7 @@ export function registerChildProfileRoutes(app: Express) {
       const childData = {
         ...validation.data,
         parentId: userId,
-        childId,
+        id: childId,
       };
       
       // Handle demo mode
