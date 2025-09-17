@@ -8,9 +8,7 @@ import memoize from "memoizee";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
-}
+// Environment check moved to setupAuth function
 
 const getOidcConfig = memoize(
   async () => {
@@ -30,13 +28,14 @@ export function getSession() {
   });
   
   return session({
-    secret: process.env.SESSION_SECRET || 'fallback-secret-for-development',
+    secret: process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? (() => { throw new Error('SESSION_SECRET required in production'); })() : 'dev-only-session-secret'),
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false, // Set to false for development
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
       maxAge: sessionTtl,
     },
   });
@@ -106,6 +105,16 @@ export async function setupAuth(app: Express) {
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
+
+  // Environment check - allow demo auth in dev/test if REPLIT_DOMAINS missing
+  if (!process.env.REPLIT_DOMAINS) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error("Environment variable REPLIT_DOMAINS not provided for production");
+    }
+    console.log('🎭 Demo auth routes enabled for development environment');
+    // Skip OIDC setup, only use demo auth for development
+    return setupDemoAuthRoutes(app);
+  }
 
   const config = await getOidcConfig();
 
@@ -222,6 +231,64 @@ export async function setupAuth(app: Express) {
           post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
         }).href
       );
+    });
+  });
+}
+
+function setupDemoAuthRoutes(app: Express) {
+  // Demo login endpoint for development and testing - returns JSON, not redirect
+  app.get("/api/auth/demo-login", (req, res) => {
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ message: "Not found" });
+    }
+    
+    const demoUser = {
+      claims: {
+        sub: "demo-user-123",
+        email: "demo@example.com",
+        first_name: "Demo",
+        last_name: "User",
+        exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+      },
+      expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+    };
+    
+    req.login(demoUser, (err) => {
+      if (err) {
+        console.error('Demo login failed:', err);
+        return res.status(500).json({ message: "Demo login failed" });
+      }
+      // Return JSON response for tests to capture session cookie
+      res.json({ success: true, user: { sub: demoUser.claims.sub, email: demoUser.claims.email } });
+    });
+  });
+  
+  // Keep existing /api/login route that redirects for browser users  
+  app.get("/api/login", (req, res) => {
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ message: "Not found" });
+    }
+    
+    const demoUser = {
+      claims: {
+        sub: "demo-user-123",
+        email: "demo@example.com",
+        first_name: "Demo",
+        last_name: "User",
+        exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+      },
+      expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+    };
+    
+    req.login(demoUser, (err) => {
+      if (err) return res.status(500).json({ message: "Demo login failed" });
+      res.redirect('/');
+    });
+  });
+  
+  app.get("/api/logout", (req, res) => {
+    req.logout(() => {
+      res.redirect('/');
     });
   });
 }
