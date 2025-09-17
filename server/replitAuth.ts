@@ -3,7 +3,7 @@ import { Strategy, type VerifyFunction } from "openid-client/passport";
 
 import passport from "passport";
 import session from "express-session";
-import type { Express, RequestHandler } from "express";
+import type { Express, RequestHandler, Request } from "express";
 import memoize from "memoizee";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
@@ -66,6 +66,39 @@ async function upsertUser(
     console.error("Error upserting user:", error);
     // Continue without failing - user auth will still work
   }
+}
+
+// Enhanced TypeScript interfaces for authentication
+export interface AuthenticatedUser {
+  claims: {
+    sub: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    exp?: number;
+  };
+  access_token?: string;
+  refresh_token?: string;
+  expires_at?: number;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user: AuthenticatedUser;
+}
+
+// Helper function to safely get user ID from authenticated request
+export function getUserId(req: Request): string {
+  const user = req.user as AuthenticatedUser;
+  if (!user?.claims?.sub) {
+    throw new Error('User not authenticated or missing claims');
+  }
+  return user.claims.sub;
+}
+
+// Helper function to check if user is authenticated (type guard)
+export function isUserAuthenticated(req: Request): req is AuthenticatedRequest {
+  const user = req.user as any;
+  return req.isAuthenticated() && user?.claims?.sub;
 }
 
 export async function setupAuth(app: Express) {
