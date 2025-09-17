@@ -8,7 +8,7 @@ import {
   BarChart3, Download, Star, 
   ArrowRight, Sparkles 
 } from 'lucide-react';
-import UpgradePromptModal from '@/components/freemium/UpgradePromptModal';
+import { UpgradePromptModal } from '@/components/freemium/UpgradePromptModal';
 
 interface FeatureGateProps {
   feature: 'unlimitedAI' | 'offlineContent' | 'advancedAnalytics' | 'prioritySupport' | 'voiceInteractions' | 'customCurriculum';

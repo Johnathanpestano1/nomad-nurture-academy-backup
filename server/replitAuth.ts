@@ -6,6 +6,8 @@ import session from "express-session";
 import type { Express, RequestHandler, Request } from "express";
 import memoize from "memoizee";
 import MemoryStore from "memorystore";
+import { RedisStore } from "connect-redis";
+import { Redis } from "ioredis";
 import { storage } from "./storage";
 
 // Environment check moved to setupAuth function
@@ -22,10 +24,50 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const MemoryStoreClass = MemoryStore(session);
-  const sessionStore = new MemoryStoreClass({
-    checkPeriod: sessionTtl, // prune expired entries every 24h
-  });
+  const sessionTtlSeconds = Math.floor(sessionTtl / 1000); // Convert to seconds for Redis
+  
+  let sessionStore;
+  
+  if (process.env.NODE_ENV === 'production' && process.env.REDIS_URL) {
+    // Production: Use Redis session store
+    console.log('🔧 Configuring Redis session store for production');
+    
+    const redisClient = new Redis(process.env.REDIS_URL, {
+      // Enable TLS for production Redis
+      tls: process.env.REDIS_URL.startsWith('rediss://') ? {} : undefined,
+      // Connection retry configuration
+      retryDelayOnFailover: 100,
+      maxRetriesPerRequest: 3,
+      // Connection timeout
+      connectTimeout: 10000,
+      // Graceful error handling
+      lazyConnect: true,
+    });
+    
+    // Redis connection event handlers
+    redisClient.on('connect', () => console.log('✅ Redis session store connected'));
+    redisClient.on('error', (err) => {
+      console.error('❌ Redis session store error:', err.message);
+      // In production, this is critical - we want to know about Redis issues
+    });
+    redisClient.on('reconnecting', () => console.log('🔄 Redis session store reconnecting...'));
+    
+    sessionStore = new RedisStore({
+      client: redisClient,
+      prefix: 'nna:sess:',
+      ttl: sessionTtlSeconds, // TTL in seconds
+    });
+    
+    console.log('🎯 Redis session store configured with TTL:', sessionTtlSeconds, 'seconds');
+  } else {
+    // Development/Test: Use memory store fallback
+    console.log('🧠 Using memory session store for development');
+    
+    const MemoryStoreClass = MemoryStore(session);
+    sessionStore = new MemoryStoreClass({
+      checkPeriod: sessionTtl, // prune expired entries every week
+    });
+  }
   
   return session({
     secret: process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? (() => { throw new Error('SESSION_SECRET required in production'); })() : 'dev-only-session-secret'),
