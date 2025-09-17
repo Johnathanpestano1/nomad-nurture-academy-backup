@@ -5,6 +5,10 @@ import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import { useFreemium } from "@/contexts/FreemiumProvider";
+import FeatureGate from "@/components/FeatureGate";
+import EnhancedSubscriptionStatus from "@/components/subscription/EnhancedSubscriptionStatus";
+import UsageLimitBanner from "@/components/freemium/UsageLimitBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -647,39 +651,58 @@ export default function ChildDashboard() {
       <Footer />
       
       {/* AI Voice Assistant - Floating Widget */}
+      {/* 🚀 LAUNCH-READY FEATURE GATING - Voice Interactions for Global Citizen only */}
       {selectedChild && (
-        <div className="fixed bottom-6 right-6 z-50">
-          <Card className="bg-white shadow-lg border-2 border-primary-purple">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-primary-purple" />
-                  <span className="text-sm font-semibold text-gray-700">
-                    AI Helper
-                  </span>
+        <FeatureGate
+          feature="voiceInteractions"
+          gracefulDegradation={true}
+          fallback={
+            <div className="fixed bottom-6 right-6 z-50">
+              <Card className="bg-blue-50 border-2 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="text-center space-y-2">
+                    <Mic className="w-6 h-6 text-blue-500 mx-auto" />
+                    <p className="text-sm text-blue-900 font-medium">Voice Learning</p>
+                    <p className="text-xs text-blue-700">Upgrade to Global Citizen for voice interactions</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          }
+        >
+          <div className="fixed bottom-6 right-6 z-50">
+            <Card className="bg-white shadow-lg border-2 border-primary-purple">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <Mic className="w-4 h-4 text-primary-purple" />
+                    <span className="text-sm font-semibold text-gray-700">
+                      AI Helper
+                    </span>
+                  </div>
                 </div>
-              </div>
-              
-              <VoiceInteractionWidget
-                ageGroup={getVoiceAgeGroup(selectedChild.age)}
-                childId={selectedChild.id}
-                tier="global_citizen"
-                context="Child Dashboard - Learning Activities"
-                country="Global"
-                onTranscript={(text) => {
-                  console.log('Child said:', text);
-                  // Could be used for voice navigation or questions
-                }}
-                onSpeechStart={() => {
-                  console.log('Child started speaking');
-                }}
-                onSpeechEnd={() => {
-                  console.log('Child finished speaking');
-                }}
-              />
-            </CardContent>
-          </Card>
-        </div>
+                
+                <VoiceInteractionWidget
+                  ageGroup={getVoiceAgeGroup(selectedChild.age)}
+                  childId={selectedChild.id}
+                  tier="global_citizen"
+                  context="Child Dashboard - Learning Activities"
+                  country="Global"
+                  onTranscript={(text) => {
+                    console.log('Child said:', text);
+                    // Could be used for voice navigation or questions
+                  }}
+                  onSpeechStart={() => {
+                    console.log('Child started speaking');
+                  }}
+                  onSpeechEnd={() => {
+                    console.log('Child finished speaking');
+                  }}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </FeatureGate>
       )}
     </div>
   );

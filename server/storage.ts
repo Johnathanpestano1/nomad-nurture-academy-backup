@@ -88,6 +88,10 @@ export interface IStorage {
   getAIUsageStats(childId: string, month?: string): Promise<any>;
   getChildConversations(childId: string, limit?: number): Promise<any[]>;
   trackAIUsage(data: any): Promise<void>;
+
+  // Subscription operations
+  getUserSubscription(userId: string): Promise<any>;
+  getAiUsage(childId: string, options: { start: Date; end: Date }): Promise<any[]>;
   
   // Activity operations
   getActivitiesByAge(age: number): Promise<WorldschoolingActivity[]>;
@@ -2021,6 +2025,173 @@ export class DatabaseStorage implements IStorage {
     const targetDate = date || new Date().toISOString().split('T')[0];
     const quota = await this.getUsageQuota(userId, targetDate, 'daily');
     return quota?.conversationsUsed || 0;
+  }
+
+  // 🚀 LAUNCH-READY SUBSCRIPTION SYSTEM - Storage Implementation
+  async getUserSubscription(userId: string): Promise<any> {
+    try {
+      const [subscription] = await db
+        .select()
+        .from(userSubscriptions)
+        .where(eq(userSubscriptions.userId, userId))
+        .limit(1);
+
+      if (!subscription) {
+        // Return default Explorer plan for users without active subscription
+        return {
+          plan: {
+            id: 'explorer',
+            name: 'Explorer',
+            tier: 'explorer',
+            childrenCount: 1,
+            monthlyPrice: 0
+          },
+          status: 'active',
+          currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year from now
+          trialEndsAt: null,
+          usage: {
+            aiConversations: {
+              used: await this.getWeeklyAiUsageCount(userId),
+              limit: 3,
+              resetDate: this.getNextWeekResetDate()
+            },
+            offlineDownloads: { used: 0, limit: 5 },
+            children: { active: await this.getChildrenCount(userId), limit: 1 }
+          },
+          features: {
+            aiTutorConversations: true,
+            unlimitedAI: false,
+            offlineContent: false,
+            advancedAnalytics: false,
+            prioritySupport: false,
+            voiceInteractions: false,
+            customCurriculum: false
+          }
+        };
+      }
+
+      // For Global Citizens with active subscription
+      const tier = subscription.planId === 'global-citizen' ? 'global-citizen' : 'explorer';
+      const isGlobalCitizen = tier === 'global-citizen';
+      
+      return {
+        plan: {
+          id: subscription.planId,
+          name: isGlobalCitizen ? 'Global Citizen' : 'Explorer',
+          tier,
+          childrenCount: isGlobalCitizen ? 6 : 1,
+          monthlyPrice: isGlobalCitizen ? 37.50 : 0
+        },
+        status: subscription.status || 'active',
+        currentPeriodEnd: subscription.currentPeriodEnd || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        trialEndsAt: subscription.trialEnd,
+        usage: {
+          aiConversations: {
+            used: await this.getWeeklyAiUsageCount(userId),
+            limit: isGlobalCitizen ? null : 3, // null means unlimited
+            resetDate: this.getNextWeekResetDate()
+          },
+          offlineDownloads: { 
+            used: await this.getOfflineDownloadsCount(userId), 
+            limit: isGlobalCitizen ? 50 : 5 
+          },
+          children: { 
+            active: await this.getChildrenCount(userId), 
+            limit: isGlobalCitizen ? 6 : 1 
+          }
+        },
+        features: {
+          aiTutorConversations: true,
+          unlimitedAI: isGlobalCitizen,
+          offlineContent: isGlobalCitizen,
+          advancedAnalytics: isGlobalCitizen,
+          prioritySupport: isGlobalCitizen,
+          voiceInteractions: isGlobalCitizen,
+          customCurriculum: isGlobalCitizen
+        }
+      };
+    } catch (error) {
+      console.error('Error fetching user subscription:', error);
+      throw error;
+    }
+  }
+
+  async getAiUsage(childId: string, options: { start: Date; end: Date }): Promise<any[]> {
+    try {
+      const results = await db
+        .select()
+        .from(aiConversations)
+        .where(and(
+          eq(aiConversations.childId, childId),
+          gte(aiConversations.createdAt, options.start),
+          lte(aiConversations.createdAt, options.end)
+        ))
+        .orderBy(desc(aiConversations.createdAt));
+
+      return results.map(conv => ({
+        id: conv.id,
+        childId: conv.childId,
+        sessionType: 'tutoring',
+        duration: conv.duration || 0,
+        messagesCount: conv.messageCount || 0,
+        createdAt: conv.createdAt,
+        subject: conv.subject || 'general'
+      }));
+    } catch (error) {
+      console.error('Error fetching AI usage:', error);
+      return [];
+    }
+  }
+
+  // Helper methods for subscription system
+  private async getWeeklyAiUsageCount(userId: string): Promise<number> {
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+
+    // Get all children for this user first
+    const childrenResults = await db
+      .select({ id: children.id })
+      .from(children)
+      .where(eq(children.parentId, userId));
+
+    if (childrenResults.length === 0) return 0;
+
+    const childIds = childrenResults.map(c => c.id);
+    
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(aiConversations)
+      .where(and(
+        sql`${aiConversations.childId} IN (${sql.raw(childIds.map(id => `'${id}'`).join(','))})`,
+        gte(aiConversations.createdAt, weekAgo)
+      ));
+
+    return result[0]?.count || 0;
+  }
+
+  private async getChildrenCount(userId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(children)
+      .where(and(
+        eq(children.parentId, userId),
+        isNull(children.archivedAt)
+      ));
+
+    return result[0]?.count || 0;
+  }
+
+  private async getOfflineDownloadsCount(userId: string): Promise<number> {
+    // This would track offline content downloads per user
+    // For now, return 0 as offline tracking isn't fully implemented
+    return 0;
+  }
+
+  private getNextWeekResetDate(): string {
+    const nextWeek = new Date();
+    nextWeek.setDate(nextWeek.getDate() + (7 - nextWeek.getDay())); // Next Sunday
+    nextWeek.setHours(0, 0, 0, 0);
+    return nextWeek.toISOString();
   }
 }
 

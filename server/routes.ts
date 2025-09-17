@@ -18,6 +18,7 @@ import { rateLimitTelemetry, rateLimitMastery } from "./middleware/rate-limiter"
 import { requireActiveSubscription, requireChildAccess, requireGlobalCitizenPlan } from "./middleware/subscription-guard";
 import { getRepresentativeAge, type AgeBandType } from "@shared/constants";
 import { setupAdminRoutes } from "./routes/admin";
+import subscriptionInfoRoutes from "./routes/subscription-info";
 
 // Location-based recommendation functions
 async function generateLocationRecommendations(location: string | { city?: string; country?: string }, ageGroup: string, interests: string[]) {
@@ -1313,31 +1314,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return [];
     }
   }
-          console.log("Database unavailable, creating child profile in demo mode during onboarding");
-          const demoChildId = `demo-${childId}`;
-          const newChild = demoStorage.createChild(userId, {
-            id: demoChildId,
-            ...childProfileData
-          });
-          
-          console.log(`✅ Demo child profile created from onboarding: ${newChild.name} (ID: ${demoChildId})`);
-          return res.json({ 
-            success: true, 
-            message: 'Onboarding completed successfully! (Demo mode)',
-            childId: demoChildId,
-            childName: newChild.name
-          });
-        }
-        throw dbError;
-      }
-    } catch (error) {
-      console.error('❌ Error completing onboarding:', error);
-      res.status(500).json({ 
-        message: 'Failed to complete onboarding',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
 
   // Helper function to calculate grade level from age
   function calculateGradeLevel(age: number): string {
@@ -2589,6 +2565,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to trigger auto-mapping' });
     }
   });
+
+  // 🚀 LAUNCH-READY SUBSCRIPTION SYSTEM - Integrate subscription info routes
+  subscriptionInfoRoutes(app);
+
+  // 🚀 LAUNCH READINESS - Health Check Routes for Production Deployment
+  const healthRoutes = await import('./routes/health-check');
+  app.use('/api', healthRoutes.default);
 
   const httpServer = createServer(app);
   return httpServer;

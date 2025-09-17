@@ -55,17 +55,17 @@ export const UpgradePromptModal: React.FC<UpgradePromptModalProps> = ({
       id: 'premium',
       name: 'Premium',
       icon: <Star className="w-6 h-6 text-yellow-500" />,
-      price: { monthly: 19.99, yearly: 199.99 },
-      description: 'Perfect for single families',
+      price: { monthly: 37.50, yearly: 375.00 },
+      description: 'Perfect for worldschooling families',
       badge: currentTier === 'free' ? 'Most Popular' : null,
       features: [
-        'Up to 3 children',
-        '200 activities per month',
-        'Parent dashboard access',
-        'Standards alignment (AU/UK/US)',
-        'Advanced analytics',
-        'Offline learning mode',
-        '14-day free trial'
+        'Up to 6 children',
+        'Unlimited AI tutoring sessions',
+        'Advanced learning analytics',
+        'Offline learning content',
+        'Custom curriculum paths',
+        'Priority support',
+        '7-day free trial'
       ],
       color: 'border-yellow-200 bg-yellow-50',
       buttonColor: 'bg-yellow-500 hover:bg-yellow-600 text-white'

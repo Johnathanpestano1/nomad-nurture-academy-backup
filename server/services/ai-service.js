@@ -1,27 +1,49 @@
 import { storage } from "../storage.js";
 
-// Pricing tiers and limits
+// LAUNCH-READY TIER LIMITS - Explorer vs Global Citizen ($37.50/month)
 const TIER_LIMITS = {
-  freemium: {
-    dailyTokens: 2000,
-    monthlyTokens: 60000, // 2000 * 30 days
-    dailyRequests: 5,
-    monthlyRequests: 150, // 5 * 30 days
-    features: ['text_tutoring'] // Remove basic_assessments to keep it minimal
+  // Explorer Plan (Free) - 3 AI sessions per week
+  explorer: {
+    dailyTokens: 1000,
+    weeklyTokens: 3000,   // ~3 sessions per week
+    monthlyTokens: 12000, // ~3 sessions per week * 4 weeks
+    dailyRequests: 1,     // 1 session per day max
+    weeklyRequests: 3,    // 3 sessions per week total
+    monthlyRequests: 12,  // 3 sessions per week * 4 weeks
+    children: 1,          // 1 child only
+    features: ['text_tutoring', 'basic_activities', 'basic_progress']
   },
-  basic: {
-    dailyTokens: 50000,
-    monthlyTokens: 500000,
-    dailyRequests: 100,
-    monthlyRequests: 1000,
-    features: ['text_tutoring', 'voice_interactions', 'assessments', 'feedback']
+  // Global Citizen Plan ($37.50/month) - Unlimited AI + Premium Features
+  'global-citizen': {
+    dailyTokens: -1,      // Unlimited
+    weeklyTokens: -1,     // Unlimited
+    monthlyTokens: -1,    // Unlimited
+    dailyRequests: -1,    // Unlimited
+    weeklyRequests: -1,   // Unlimited
+    monthlyRequests: -1,  // Unlimited
+    children: 6,          // Up to 6 children
+    features: ['text_tutoring', 'voice_interactions', 'assessments', 'feedback', 'advanced_analytics', 'offline_content', 'premium_curriculum', 'custom_assessments']
+  },
+  // Legacy support (map to new system)
+  freemium: {
+    dailyTokens: 1000,
+    weeklyTokens: 3000,
+    monthlyTokens: 12000,
+    dailyRequests: 1,
+    weeklyRequests: 3,
+    monthlyRequests: 12,
+    children: 1,
+    features: ['text_tutoring', 'basic_activities']
   },
   premium: {
-    dailyTokens: 200000,
-    monthlyTokens: 2000000,
-    dailyRequests: 500,
-    monthlyRequests: 5000,
-    features: ['text_tutoring', 'voice_interactions', 'assessments', 'feedback', 'advanced_analytics']
+    dailyTokens: -1,
+    weeklyTokens: -1,
+    monthlyTokens: -1,
+    dailyRequests: -1,
+    weeklyRequests: -1,
+    monthlyRequests: -1,
+    children: 6,
+    features: ['text_tutoring', 'voice_interactions', 'assessments', 'feedback', 'advanced_analytics', 'offline_content', 'premium_curriculum']
   }
 };
 
@@ -254,42 +276,96 @@ class IntelligentAiService {
   }
 
   async enforceTierLimits(userId, childId, interactionType) {
-    // Get user's subscription tier (default to freemium)
+    // Get user's subscription tier (default to explorer)
     const userTier = await this.getUserTier(userId);
-    const limits = TIER_LIMITS[userTier];
+    const limits = TIER_LIMITS[userTier] || TIER_LIMITS.explorer;
 
     // Check if interaction type is allowed for this tier
     if (!limits.features.includes(interactionType)) {
-      throw new Error(`Feature ${interactionType} not available in ${userTier} tier. Upgrade to access this feature.`);
+      const errorMessage = userTier === 'explorer' 
+        ? `🌟 Upgrade to Global Citizen ($37.50/month) to unlock ${interactionType.replace('_', ' ')}! Join 2,000+ worldschooling families.`
+        : `Feature ${interactionType} not available in ${userTier} tier.`;
+      
+      const error = new Error(errorMessage);
+      error.code = 'FEATURE_GATED';
+      error.requiredTier = 'global-citizen';
+      error.currentTier = userTier;
+      error.upgradeUrl = '/pricing';
+      throw error;
     }
 
-    // Check daily and monthly usage
+    // Get current usage for all time periods
     const usage = await this.getUsageForPeriod(childId, userId);
     
-    if (usage.dailyTokens >= limits.dailyTokens) {
-      throw new Error(`Daily token limit reached (${limits.dailyTokens}). Upgrade for higher limits.`);
+    // Check limits (skip if -1 = unlimited)
+    if (limits.dailyTokens !== -1 && usage.dailyTokens >= limits.dailyTokens) {
+      const error = new Error(`Daily AI limit reached! You've used your ${limits.dailyRequests} session(s) for today. Upgrade to Global Citizen for unlimited AI tutoring.`);
+      error.code = 'DAILY_LIMIT_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
     }
 
-    if (usage.monthlyTokens >= limits.monthlyTokens) {
-      throw new Error(`Monthly token limit reached (${limits.monthlyTokens}). Upgrade for higher limits.`);
+    if (limits.weeklyTokens !== -1 && usage.weeklyTokens >= limits.weeklyTokens) {
+      const error = new Error(`Weekly AI limit reached! You've used all ${limits.weeklyRequests} sessions this week. Upgrade to Global Citizen for unlimited learning.`);
+      error.code = 'WEEKLY_LIMIT_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
     }
 
-    if (usage.dailyRequests >= limits.dailyRequests) {
-      throw new Error(`Daily request limit reached (${limits.dailyRequests}). Upgrade for higher limits.`);
+    if (limits.monthlyTokens !== -1 && usage.monthlyTokens >= limits.monthlyTokens) {
+      const error = new Error(`Monthly AI limit reached! Upgrade to Global Citizen for unlimited sessions.`);
+      error.code = 'MONTHLY_LIMIT_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
     }
 
-    if (usage.monthlyRequests >= limits.monthlyRequests) {
-      throw new Error(`Monthly request limit reached (${limits.monthlyRequests}). Upgrade for higher limits.`);
+    // Check request limits
+    if (limits.dailyRequests !== -1 && usage.dailyRequests >= limits.dailyRequests) {
+      const error = new Error(`You've completed your AI session for today! Come back tomorrow, or upgrade to Global Citizen for unlimited sessions.`);
+      error.code = 'DAILY_REQUESTS_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
+    }
+
+    if (limits.weeklyRequests !== -1 && usage.weeklyRequests >= limits.weeklyRequests) {
+      const error = new Error(`You've used all ${limits.weeklyRequests} AI sessions this week! Upgrade to Global Citizen to continue learning.`);
+      error.code = 'WEEKLY_REQUESTS_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
+    }
+
+    if (limits.monthlyRequests !== -1 && usage.monthlyRequests >= limits.monthlyRequests) {
+      const error = new Error(`Monthly AI session limit reached! Upgrade to Global Citizen for unlimited learning adventures.`);
+      error.code = 'MONTHLY_REQUESTS_REACHED';
+      error.upgradeUrl = '/pricing';
+      throw error;
     }
   }
 
   async getUserTier(userId) {
     try {
-      // This would query the user's subscription from the database
-      // For now, return freemium as default
-      return 'freemium';
-    } catch {
-      return 'freemium';
+      // Query user's subscription from the database
+      const subscription = await storage.getUserSubscription(userId);
+      
+      if (!subscription || subscription.status !== 'active') {
+        return 'explorer'; // Default to explorer for free users
+      }
+      
+      // Map database plan IDs to tier system
+      switch (subscription.planId) {
+        case 'global_citizen':
+        case 'global-citizen':
+          return 'global-citizen';
+        case 'premium':
+          return 'global-citizen'; // Map premium to global-citizen
+        case 'explorer':
+        case 'freemium':
+        default:
+          return 'explorer';
+      }
+    } catch (error) {
+      console.error('Error getting user tier:', error);
+      return 'explorer'; // Safe default
     }
   }
 
@@ -297,11 +373,20 @@ class IntelligentAiService {
     try {
       const now = new Date();
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - now.getDay()); // Start of week (Sunday)
+      startOfWeek.setHours(0, 0, 0, 0);
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
       // Get daily usage
       const dailyUsage = await storage.getAiUsage(childId, {
         start: startOfDay,
+        end: now
+      });
+
+      // Get weekly usage
+      const weeklyUsage = await storage.getAiUsage(childId, {
+        start: startOfWeek,
         end: now
       });
 
@@ -313,13 +398,22 @@ class IntelligentAiService {
 
       return {
         dailyTokens: dailyUsage.reduce((sum, usage) => sum + (usage.totalTokens || 0), 0),
+        weeklyTokens: weeklyUsage.reduce((sum, usage) => sum + (usage.totalTokens || 0), 0),
         monthlyTokens: monthlyUsage.reduce((sum, usage) => sum + (usage.totalTokens || 0), 0),
         dailyRequests: dailyUsage.length,
+        weeklyRequests: weeklyUsage.length,
         monthlyRequests: monthlyUsage.length
       };
     } catch (error) {
       console.error('Error getting usage:', error);
-      return { dailyTokens: 0, monthlyTokens: 0, dailyRequests: 0, monthlyRequests: 0 };
+      return { 
+        dailyTokens: 0, 
+        weeklyTokens: 0, 
+        monthlyTokens: 0, 
+        dailyRequests: 0, 
+        weeklyRequests: 0, 
+        monthlyRequests: 0 
+      };
     }
   }
 
