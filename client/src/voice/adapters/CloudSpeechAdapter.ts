@@ -82,9 +82,14 @@ export class CloudSpeechAdapter implements VoiceAdapter {
     }
   }
 
-  async speak(text: string, options: { language?: string; rate?: number; pitch?: number } = {}): Promise<void> {
+  async speak(text: string, options: { language?: string; rate?: number; pitch?: number; accent?: string } = {}): Promise<void> {
     try {
-      const response = await fetch(this.ttsUrl, {
+      // Use UK voice endpoint for better accent support
+      const endpoint = options.accent === 'uk' || options.accent === 'british' 
+        ? '/api/voice/uk-voice' 
+        : this.ttsUrl;
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -93,7 +98,8 @@ export class CloudSpeechAdapter implements VoiceAdapter {
           text,
           language: options.language || 'en-US',
           rate: options.rate || 1,
-          pitch: options.pitch || 1
+          pitch: options.pitch || 1,
+          accent: options.accent || 'american'
         })
       });
 

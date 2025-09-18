@@ -152,7 +152,7 @@ export default function ClimateChangeResearcher() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm Onyx, your dedicated climate research assistant! Ready to investigate more climate mysteries and analyze important scientific data? Here's how to be a great researcher: Look at the data carefully, read the evidence, and choose the best answer! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new challenge, and the YELLOW button gives you research hints. We have fascinating new challenges that will help us better understand and protect our planet!`);
+        speakText(`Welcome back ${savedName}! I'm your dedicated climate research assistant! Ready to investigate more climate mysteries and analyze important scientific data? Here's how to be a great researcher: Look at the data carefully, read the evidence, and choose the best answer! If you need help, look for the colorful buttons: the BLUE button lets you hear the question again, the ORANGE button skips to a new challenge, and the YELLOW button gives you research hints. We have fascinating new challenges that will help us better understand and protect our planet!`);
       }, 1000);
     }
     // For new users or first time accessing activities, always show name input
@@ -209,24 +209,22 @@ export default function ClimateChangeResearcher() {
     try {
       setIsSpeaking(true);
       
-      // Always show visual feedback immediately
+      // Always show visual feedback immediately  
       toast({
-        title: "🔊 Onyx says:",
+        title: "🔊 Climate Assistant says:",
         description: text,
         duration: 5000,
       });
       
-      // Try OpenAI TTS first for high-quality voice
+      // Try UK accent voice for consistent British pronunciation
       try {
-        const response = await fetch('/api/voice/tts', {
+        const response = await fetch('/api/voice/uk-voice', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text,
-            ageGroup: '8-12',
             personality: 'encouraging',
-            speed: 0.95,
-            voice: 'onyx'
+            accent: 'british'
           })
         });
         

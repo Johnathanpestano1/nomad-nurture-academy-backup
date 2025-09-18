@@ -4,7 +4,64 @@ import { notifyNewSubscription } from "../services/slack";
 
 const router = Router();
 
-// Demo authentication endpoints for development
+// Demo authentication POST endpoint for frontend API calls
+router.post("/demo-login", async (req: any, res) => {
+  try {
+    console.log("🎭 Starting JSON demo authentication (POST)");
+    console.log("Session available:", !!req.session);
+
+    const demoUser = {
+      claims: {
+        sub: "demo-user-123",
+        email: "demo@nomadnurture.com", 
+        first_name: "Demo",
+        last_name: "User",
+        exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60)
+      },
+      expires_at: Math.floor(Date.now() / 1000) + (24 * 60 * 60),
+      access_token: "demo-access-token",
+      refresh_token: "demo-refresh-token"
+    };
+
+    // Use passport login to establish session
+    req.login(demoUser, (err: any) => {
+      if (err) {
+        console.error("❌ Demo POST login error:", err);
+        return res.status(500).json({ error: "Failed to create demo session" });
+      }
+      
+      console.log("✅ Demo session successfully created (JSON response)");
+      console.log("req.isAuthenticated():", req.isAuthenticated());
+      
+      // Save session and return JSON response
+      req.session.save((saveErr: any) => {
+        if (saveErr) {
+          console.error('Session save error:', saveErr);
+        }
+        
+        // Return JSON success response for frontend
+        res.json({
+          success: true,
+          message: "Demo authentication successful",
+          user: {
+            sub: demoUser.claims.sub,
+            email: demoUser.claims.email,
+            first_name: demoUser.claims.first_name,
+            last_name: demoUser.claims.last_name
+          }
+        });
+      });
+    });
+  } catch (error: any) {
+    console.error("❌ Demo POST auth error:", error);
+    res.status(500).json({ 
+      error: "Demo authentication failed", 
+      details: error.message
+    });
+  }
+});
+
+// Demo authentication GET endpoint for browser redirects (legacy)
 router.get("/demo-login", async (req: any, res) => {
   try {
     console.log("🎭 Starting enhanced demo authentication");

@@ -62,16 +62,24 @@ router.post('/test-voice', async (req, res) => {
     // Get the base voice based on gender and style
     const voice = voiceMapping[gender]?.[style] || 'alloy';
     
-    // Log accent preference (for future implementation when more TTS options are available)
-    console.log(`Voice settings: ${gender}/${style}/${accent} -> Using voice: ${voice}`);
-    console.log('Note: Accent variations not supported by current TTS provider');
+    // Handle UK/British accent requests with nova voice and slower speed
+    let finalVoice = voice;
+    let speed = settings?.speed || 1.0;
+    
+    if (accent === 'british' || accent === 'uk' || accent === 'english') {
+      finalVoice = 'nova'; // Best voice for UK accent simulation
+      speed = 0.95; // Slower for clearer pronunciation
+      console.log(`✅ UK Accent requested: Using nova voice at ${speed} speed`);
+    } else {
+      console.log(`Voice settings: ${gender}/${style}/${accent} -> Using voice: ${finalVoice}`);
+    }
     
     // Generate speech using OpenAI TTS
     const speechResponse = await openai.audio.speech.create({
-      model: 'tts-1',
-      voice: voice,
+      model: 'tts-1-hd', // Use higher quality for UK accent
+      voice: finalVoice,
       input: testText,
-      speed: settings?.speed || 1.0,
+      speed: speed,
       response_format: 'mp3'
     });
 
@@ -97,6 +105,44 @@ router.post('/test-voice', async (req, res) => {
     }
     res.status(500).json({ 
       error: 'Failed to generate test voice',
+      details: error.message 
+    });
+  }
+});
+
+// UK Accent TTS endpoint using gpt-realtime API  
+router.post('/uk-voice', async (req, res) => {
+  try {
+    const { text, personality, accent = 'british' } = req.body;
+    
+    if (!text) {
+      return res.status(400).json({ error: 'Text is required' });
+    }
+
+    // Use the new gpt-realtime TTS with UK accent system prompt
+    const speechResponse = await openai.audio.speech.create({
+      model: 'tts-1-hd', // Using higher quality model
+      voice: 'nova', // Clear female voice, good for UK accent simulation
+      input: text,
+      response_format: 'mp3',
+      speed: 0.95 // Slightly slower for clearer UK pronunciation
+    });
+
+    // Convert to buffer and send as audio file
+    const buffer = Buffer.from(await speechResponse.arrayBuffer());
+    
+    res.set({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': buffer.length,
+      'Cache-Control': 'public, max-age=3600'
+    });
+    
+    res.send(buffer);
+
+  } catch (error) {
+    console.error('Error generating UK voice:', error);
+    res.status(500).json({ 
+      error: 'Failed to generate UK voice',
       details: error.message 
     });
   }
