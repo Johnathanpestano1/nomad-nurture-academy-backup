@@ -291,7 +291,7 @@ export default function AfricanPatternExplorer() {
       setChildName(savedName);
       setShowNameInput(false);
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm Nova, your cultural pattern guide! Today we're exploring the amazing world of African patterns. You can choose different types of challenges - from completing patterns to learning their beautiful stories. Ready to discover the art and culture behind these incredible designs?`);
+        speakText(`Welcome back ${savedName}! I'm your UK cultural assistant! Today we're exploring the amazing world of African patterns. You can choose different types of challenges - from completing patterns to learning their beautiful stories. Ready to discover the art and culture behind these incredible designs?`);
       }, 1000);
     }
     
@@ -421,21 +421,19 @@ export default function AfricanPatternExplorer() {
       setIsSpeaking(true);
       
       toast({
-        title: "🔊 Nova says:",
+        title: "🔊 UK Assistant says:",
         description: text,
         duration: 5000,
       });
       
       try {
-        const response = await fetch('/api/voice/tts', {
+        const response = await fetch('/api/voice/uk-voice', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text,
-            ageGroup: '5-7',
             personality: 'energetic',
-            speed: 0.9,
-            voice: 'nova'
+            accent: 'british'
           })
         });
         
@@ -590,7 +588,7 @@ export default function AfricanPatternExplorer() {
       localStorage.setItem('completed_name_entry', 'true');
       setShowNameInput(false);
       
-      speakText(`Hello ${childName}! I'm Nova, your cultural pattern guide! Welcome to the amazing world of African patterns. These beautiful designs come from many different countries across Africa - from Ghana to South Africa, from Mali to Ethiopia. Each pattern tells a special story and has deep meaning that has been passed down for hundreds of years. You'll discover how families use these patterns to share their history, wisdom, and creativity. Are you ready to explore and learn? Let's discover some incredible art together!`);
+      speakText(`Hello ${childName}! I'm your UK cultural assistant! Welcome to the amazing world of African patterns. These beautiful designs come from many different countries across Africa - from Ghana to South Africa, from Mali to Ethiopia. Each pattern tells a special story and has deep meaning that has been passed down for hundreds of years. You'll discover how families use these patterns to share their history, wisdom, and creativity. Are you ready to explore and learn? Let's discover some incredible art together!`);
     }
   };
 

@@ -13,7 +13,9 @@ export function useAuth() {
     if (initRef.current) return;
     initRef.current = true;
     
-    const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV;
+    // Use Vite's built-in development flag - this is more secure than process.env checks
+    // import.meta.env.DEV is only true in development, false in production builds
+    const isDev = import.meta.env.DEV;
     
     if (isDev) {
       setIsAutoAuthenticating(true);

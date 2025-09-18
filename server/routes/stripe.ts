@@ -159,9 +159,14 @@ router.post('/create-free-subscription', isAuthenticated, async (req: any, res) 
     
   } catch (error) {
     console.error('Error creating free subscription:', error);
-    res.status(500).json({ 
-      error: 'Failed to create free subscription. Please try again.' 
-    });
+    // Ensure we always return JSON, never HTML
+    if (!res.headersSent) {
+      res.status(500).json({ 
+        error: 'SUBSCRIPTION_CREATION_FAILED',
+        message: 'Failed to create free subscription. Please try again.',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   }
 });
 
@@ -281,10 +286,14 @@ router.post('/create-checkout-session', isAuthenticated, async (req: any, res) =
     });
   } catch (error) {
     console.error('Error creating checkout session:', error);
-    res.status(500).json({ 
-      error: 'Failed to create checkout session',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    });
+    // Ensure we always return JSON, never HTML
+    if (!res.headersSent) {
+      res.status(500).json({ 
+        error: 'CHECKOUT_SESSION_FAILED',
+        message: 'Failed to create checkout session',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   }
 });
 

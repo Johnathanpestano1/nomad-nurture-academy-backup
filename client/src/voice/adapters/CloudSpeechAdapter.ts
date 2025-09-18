@@ -93,6 +93,7 @@ export class CloudSpeechAdapter implements VoiceAdapter {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'audio/mpeg, application/json'
         },
         body: JSON.stringify({
           text,
@@ -103,31 +104,105 @@ export class CloudSpeechAdapter implements VoiceAdapter {
         })
       });
 
+      // Verify response and handle fallbacks
       if (!response.ok) {
-        throw new Error(`TTS request failed: ${response.status}`);
+        console.warn(`TTS request failed: ${response.status}, falling back to browser speech`);
+        await this.fallbackToBrowserSpeech(text, options);
+        return;
+      }
+
+      const contentType = response.headers.get('content-type');
+      
+      // Check if server returned JSON fallback indicator (status 206)
+      if (response.status === 206 || contentType?.includes('application/json')) {
+        console.log('Server indicated fallback to browser speech');
+        await this.fallbackToBrowserSpeech(text, options);
+        return;
+      }
+
+      // Verify we got audio content
+      if (!contentType?.includes('audio/')) {
+        console.warn('Voice API returned unexpected content type, using browser fallback');
+        await this.fallbackToBrowserSpeech(text, options);
+        return;
       }
 
       const audioBlob = await response.blob();
+      
+      // Verify audio blob has content
+      if (audioBlob.size === 0) {
+        console.warn('Voice API returned empty audio, using browser fallback');
+        await this.fallbackToBrowserSpeech(text, options);
+        return;
+      }
+
       const audio = new Audio(URL.createObjectURL(audioBlob));
       
       return new Promise((resolve, reject) => {
         audio.onplay = () => this.emit('speak_start');
         audio.onended = () => {
           this.emit('speak_end');
+          URL.revokeObjectURL(audio.src); // Clean up blob URL
           resolve();
         };
         audio.onerror = () => {
-          const error = new Error('Audio playback failed');
+          URL.revokeObjectURL(audio.src); // Clean up blob URL
+          console.warn('Audio playback failed, using browser fallback');
+          this.fallbackToBrowserSpeech(text, options).then(resolve).catch(reject);
+        };
+        
+        audio.play().catch(() => {
+          URL.revokeObjectURL(audio.src);
+          this.fallbackToBrowserSpeech(text, options).then(resolve).catch(reject);
+        });
+      });
+    } catch (error) {
+      console.warn('Voice API error, using browser fallback:', error);
+      await this.fallbackToBrowserSpeech(text, options);
+    }
+  }
+
+  private async fallbackToBrowserSpeech(text: string, options: { language?: string; rate?: number; pitch?: number } = {}): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!('speechSynthesis' in window)) {
+        this.emit('error', new Error('Speech synthesis not available'));
+        reject(new Error('Speech synthesis not available'));
+        return;
+      }
+
+      try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = options.rate || 1;
+        utterance.pitch = options.pitch || 1;
+        utterance.lang = options.language || 'en-US';
+
+        // Try to use a suitable voice
+        const voices = speechSynthesis.getVoices();
+        const preferredVoice = voices.find(voice => 
+          voice.lang.startsWith('en') && 
+          (voice.name.toLowerCase().includes('female') || voice.name.toLowerCase().includes('woman'))
+        );
+        if (preferredVoice) {
+          utterance.voice = preferredVoice;
+        }
+
+        utterance.onstart = () => this.emit('speak_start');
+        utterance.onend = () => {
+          this.emit('speak_end');
+          resolve();
+        };
+        utterance.onerror = (event) => {
+          const error = new Error(`Browser speech synthesis failed: ${event.error}`);
           this.emit('error', error);
           reject(error);
         };
-        
-        audio.play();
-      });
-    } catch (error) {
-      this.emit('error', error);
-      throw error;
-    }
+
+        speechSynthesis.speak(utterance);
+      } catch (error) {
+        this.emit('error', error);
+        reject(error);
+      }
+    });
   }
 
   stopSpeaking(): void {

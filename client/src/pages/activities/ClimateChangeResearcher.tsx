@@ -490,6 +490,18 @@ export default function ClimateChangeResearcher() {
   };
 
   const skipQuestion = () => {
+    // Stop any current speech immediately when user skips
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+
     const newSkipCount = skipCount + 1;
     setSkipCount(newSkipCount);
     

@@ -1592,61 +1592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Subscription info endpoint (required by frontend)
-  app.get('/api/subscription/info', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const userId = req.user.claims.sub;
-      
-      // Get user's active subscription - select specific columns only
-      const [subscription] = await db
-        .select({
-          id: userSubscriptions.id,
-          userId: userSubscriptions.userId,
-          planId: userSubscriptions.planId,
-          stripeSubscriptionId: userSubscriptions.stripeSubscriptionId,
-          status: userSubscriptions.status,
-          currentPeriodStart: userSubscriptions.currentPeriodStart,
-          currentPeriodEnd: userSubscriptions.currentPeriodEnd,
-          cancelAtPeriodEnd: userSubscriptions.cancelAtPeriodEnd,
-          createdAt: userSubscriptions.createdAt,
-          updatedAt: userSubscriptions.updatedAt
-        })
-        .from(userSubscriptions)
-        .where(eq(userSubscriptions.userId, userId))
-        .orderBy(userSubscriptions.createdAt);
-      
-      if (subscription) {
-        // Return subscription data in expected format
-        res.json({
-          subscription: {
-            id: subscription.id,
-            planId: subscription.planId,
-            status: subscription.status,
-            currentPeriodStart: subscription.currentPeriodStart,
-            currentPeriodEnd: subscription.currentPeriodEnd
-          },
-          plan: {
-            id: subscription.planId,
-            name: subscription.planId === 'explorer' ? 'Explorer' : 'Global Citizen',
-            childrenCount: subscription.planId === 'explorer' ? 1 : 6
-          }
-        });
-      } else {
-        // No subscription found - return explorer default
-        res.json({
-          subscription: null,
-          plan: {
-            id: 'explorer',
-            name: 'Explorer',
-            childrenCount: 1
-          }
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching subscription info:', error);
-      res.status(500).json({ error: 'Failed to fetch subscription info' });
-    }
-  });
+  // Subscription info endpoint is now handled by subscription-info.ts routes
 
   // Mount consent routes
   app.use('/api/consent', consentRoutes);

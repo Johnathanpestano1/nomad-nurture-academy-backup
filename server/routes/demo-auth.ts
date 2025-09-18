@@ -4,8 +4,24 @@ import { notifyNewSubscription } from "../services/slack";
 
 const router = Router();
 
+// Production safety middleware - disable demo auth in production
+const checkDevelopmentOnly = (req: any, res: any, next: any) => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isReplit = process.env.REPLIT_ENVIRONMENT === 'production';
+  
+  if (isProduction || isReplit) {
+    console.warn('🚫 Demo authentication blocked in production environment');
+    return res.status(403).json({ 
+      error: 'DEMO_AUTH_DISABLED',
+      message: 'Demo authentication is not available in production environment' 
+    });
+  }
+  
+  next();
+};
+
 // Demo authentication POST endpoint for frontend API calls
-router.post("/demo-login", async (req: any, res) => {
+router.post("/demo-login", checkDevelopmentOnly, async (req: any, res) => {
   try {
     console.log("🎭 Starting JSON demo authentication (POST)");
     console.log("Session available:", !!req.session);
@@ -62,7 +78,7 @@ router.post("/demo-login", async (req: any, res) => {
 });
 
 // Demo authentication GET endpoint for browser redirects (legacy)
-router.get("/demo-login", async (req: any, res) => {
+router.get("/demo-login", checkDevelopmentOnly, async (req: any, res) => {
   try {
     console.log("🎭 Starting enhanced demo authentication");
     console.log("Session available:", !!req.session);

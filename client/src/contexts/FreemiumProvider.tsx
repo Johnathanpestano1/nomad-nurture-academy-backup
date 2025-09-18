@@ -80,7 +80,7 @@ export const FreemiumProvider: React.FC<FreemiumProviderProps> = ({ children }) 
   const queryClient = useQueryClient();
   const [upgradePromptCount, setUpgradePromptCount] = useState(0);
 
-  // Fetch subscription data
+  // Fetch subscription data with JSON verification and fallbacks
   const { 
     data: subscription, 
     isLoading: loading, 
@@ -91,6 +91,117 @@ export const FreemiumProvider: React.FC<FreemiumProviderProps> = ({ children }) 
     enabled: isAuthenticated && !!user,
     refetchInterval: 60000, // Refetch every minute for real-time usage updates
     staleTime: 30000, // Consider data stale after 30 seconds
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/subscription/info', {
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        // Verify response status and content type
+        if (!response.ok) {
+          throw new Error(`Subscription API error: ${response.status}`);
+        }
+
+        const contentType = response.headers.get('content-type');
+        if (!contentType?.includes('application/json')) {
+          console.warn('Subscription API returned non-JSON response, using fallback');
+          throw new Error('Invalid response format from subscription API');
+        }
+
+        const data = await response.json();
+        
+        // Verify the response has the expected structure
+        if (!data || typeof data !== 'object') {
+          throw new Error('Invalid subscription data structure');
+        }
+
+        // Ensure required fields exist with fallbacks
+        const verified: SubscriptionData = {
+          plan: {
+            id: data.plan?.id || 'explorer',
+            name: data.plan?.name || 'Explorer',
+            tier: data.plan?.tier || 'explorer',
+            childrenCount: data.plan?.childrenCount || 1,
+            monthlyPrice: data.plan?.monthlyPrice || 0
+          },
+          status: data.status || 'active',
+          currentPeriodEnd: data.currentPeriodEnd || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          trialEndsAt: data.trialEndsAt || null,
+          usage: {
+            aiConversations: {
+              used: data.usage?.aiConversations?.used || 0,
+              limit: data.usage?.aiConversations?.limit ?? 3,
+              resetDate: data.usage?.aiConversations?.resetDate || new Date().toISOString()
+            },
+            offlineDownloads: {
+              used: data.usage?.offlineDownloads?.used || 0,
+              limit: data.usage?.offlineDownloads?.limit || 0
+            },
+            children: {
+              active: data.usage?.children?.active || 0,
+              limit: data.usage?.children?.limit || 1
+            }
+          },
+          features: {
+            aiTutorConversations: data.features?.aiTutorConversations ?? true,
+            unlimitedAI: data.features?.unlimitedAI ?? false,
+            offlineContent: data.features?.offlineContent ?? false,
+            advancedAnalytics: data.features?.advancedAnalytics ?? false,
+            prioritySupport: data.features?.prioritySupport ?? false,
+            voiceInteractions: data.features?.voiceInteractions ?? true,
+            customCurriculum: data.features?.customCurriculum ?? false
+          }
+        };
+
+        return verified;
+      } catch (error) {
+        console.error('Subscription fetch error:', error);
+        
+        // Return safe fallback data for Explorer tier
+        const fallbackData: SubscriptionData = {
+          plan: {
+            id: 'explorer',
+            name: 'Explorer',
+            tier: 'explorer',
+            childrenCount: 1,
+            monthlyPrice: 0
+          },
+          status: 'active',
+          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          trialEndsAt: null,
+          usage: {
+            aiConversations: {
+              used: 0,
+              limit: 3,
+              resetDate: new Date().toISOString()
+            },
+            offlineDownloads: {
+              used: 0,
+              limit: 0
+            },
+            children: {
+              active: 1,
+              limit: 1
+            }
+          },
+          features: {
+            aiTutorConversations: true,
+            unlimitedAI: false,
+            offlineContent: false,
+            advancedAnalytics: false,
+            prioritySupport: false,
+            voiceInteractions: true,
+            customCurriculum: false
+          }
+        };
+        
+        return fallbackData;
+      }
+    }
   });
 
   // Computed values

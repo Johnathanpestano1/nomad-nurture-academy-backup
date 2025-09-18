@@ -94,7 +94,7 @@ export default function AnimalSafariCount() {
       setShowNameInput(false);
       // Give immediate welcome when returning with saved name
       setTimeout(() => {
-        speakText(`Welcome back ${savedName}! I'm Shimmer, your playful safari guide! Ready for another amazing Animal Safari Count adventure? Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. Pick any animal and let's start counting together!`);
+        speakText(`Welcome back ${savedName}! I'm your UK safari assistant! Ready for another amazing Animal Safari Count adventure? Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. Pick any animal and let's start counting together!`);
       }, 1000);
     }
     // For new users or first time accessing activities, always show name input
@@ -127,22 +127,20 @@ export default function AnimalSafariCount() {
       
       // Always show visual feedback immediately
       toast({
-        title: "🔊 Shimmer says:",
+        title: "🔊 UK Assistant says:",
         description: text,
         duration: 5000,
       });
       
       // Try OpenAI TTS first for high-quality voice
       try {
-        const response = await fetch('/api/voice/tts', {
+        const response = await fetch('/api/voice/uk-voice', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text,
-            ageGroup: '2-4',
             personality: 'playful',
-            speed: 0.8,
-            voice: 'shimmer'
+            accent: 'british'
           })
         });
         
@@ -341,7 +339,7 @@ export default function AnimalSafariCount() {
       
       // Comprehensive automatic introduction and first question  
       setTimeout(() => {
-        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm Shimmer, your playful safari guide! In this fun game, you'll count adorable safari animals and learn their amazing sounds. Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
+        speakText(`Hello ${childName}! Welcome to the Animal Safari Count adventure! I'm your UK safari assistant! In this fun game, you'll count adorable safari animals and learn their amazing sounds. Here's how to play: Click any animal to hear their sound and see how many there are. Then click the number buttons to count them! If you need help, look for the colorful buttons: the BLUE button with the circle lets you hear the question again, the ORANGE button skips to a new animal, and the YELLOW button gives you a helpful hint. I see lots of beautiful animals here! Let's start by clicking on any animal you'd like to count. Which one catches your eye first?`);
         
         // Then automatically ask about first animal after instructions
         setTimeout(() => {
@@ -399,6 +397,18 @@ export default function AnimalSafariCount() {
   };
 
   const skipQuestion = () => {
+    // Stop any current speech immediately when user skips
+    if (isSpeaking) {
+      if (currentAudio) {
+        currentAudio.pause();
+        setCurrentAudio(null);
+      }
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+    }
+
     const newSkipCount = skipCount + 1;
     setSkipCount(newSkipCount);
     

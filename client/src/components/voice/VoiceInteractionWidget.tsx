@@ -242,16 +242,13 @@ export default function VoiceInteractionWidget({
       setVisualFeedback('speaking');
       onSpeechStart?.();
 
-      const response = await fetch('/api/voice/tts', {
+      const response = await fetch('/api/voice/uk-voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text,
-          voice: settings.voice,
-          rate: settings.speed,
-          ageGroup,
           personality: settings.personality,
-          style: 'conversation'
+          accent: 'british'
         })
       });
 

@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { userSubscriptions, users } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { userSubscriptions, users, children } from "@shared/schema";
+import { eq, and, count } from "drizzle-orm";
 import { isAuthenticated, AuthenticatedRequest } from "../replitAuth";
 
 interface SubscriptionData {
@@ -236,10 +236,11 @@ async function getAIUsageStats(userId: string) {
 // Get children count for a user
 async function getChildrenCount(userId: string): Promise<number> {
   try {
-    const childrenResult = await db
-      .select({ count: db.$count() })
-      .from(db.select().from(db.table('children')).where(eq(db.table('children').parentId, userId)));
-    return childrenResult[0]?.count || 0;
+    const [result] = await db
+      .select({ count: count() })
+      .from(children)
+      .where(eq(children.parentId, userId));
+    return result?.count || 0;
   } catch (error) {
     console.error('Error getting children count:', error);
     return 0;
@@ -259,15 +260,23 @@ export default function subscriptionInfoRoutes(app: Express) {
   // GET /api/subscription/info - Get user subscription information
   app.get('/api/subscription/info', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = req.user.claims.sub;
-      const subscriptionData = await getSubscriptionInfo(userId);
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ 
+          error: 'UNAUTHORIZED',
+          message: 'User authentication required' 
+        });
+      }
       
+      const subscriptionData = await getSubscriptionInfo(userId);
       res.json(subscriptionData);
     } catch (error) {
       console.error('Subscription info error:', error);
+      // Ensure we always return JSON, never HTML
       res.status(500).json({ 
         error: 'SUBSCRIPTION_INFO_FAILED',
-        message: 'Unable to fetch subscription information' 
+        message: 'Unable to fetch subscription information',
+        details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
