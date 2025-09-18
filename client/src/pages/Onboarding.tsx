@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
 import { useMutation } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '@/lib/queryClient';
+import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { 
   User, 
@@ -84,35 +84,6 @@ export default function Onboarding() {
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
-  const [autoLoginAttempted, setAutoLoginAttempted] = useState(false);
-
-  // Auto-authentication for development to fix the circular dependency
-  useEffect(() => {
-    if (!user && !isLoading && !autoLoginAttempted) {
-      setAutoLoginAttempted(true);
-      console.log('🎭 Auto-authenticating user for development...');
-      
-      // Call the demo login endpoint
-      fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      })
-      .then(response => response.json())
-      .then(result => {
-        if (result.success) {
-          console.log('✅ Auto-authentication successful');
-          // Invalidate auth query to refetch user data
-          queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-        } else {
-          console.warn('⚠️ Auto-authentication failed:', result);
-        }
-      })
-      .catch(error => {
-        console.error('❌ Auto-authentication error:', error);
-      });
-    }
-  }, [user, isLoading, autoLoginAttempted]);
 
   const [data, setData] = useState<OnboardingData>({
     parentName: (user as any)?.firstName || '',
