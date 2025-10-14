@@ -1,0 +1,56 @@
+index-B79h9Vv4.js:203 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+index-B79h9Vv4.js:1904 [Storage] Persistent storage granted
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+ content script loaded
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+index-B79h9Vv4.js:1031 Subscription error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+O @ index-B79h9Vv4.js:1031
+index-B79h9Vv4.js:853 🎭 Starting auto-authentication for development...
+index-B79h9Vv4.js:1038 Setting total children from subscription: 1
+index-B79h9Vv4.js:853 ❌ Auto-authentication error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ index-B79h9Vv4.js:853
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+chrome-extension://invalid/:1  Failed to load resource: net::ERR_FAILED
+index-B79h9Vv4.js:1038 Creating child profile for: Lyla
+index-B79h9Vv4.js:1038 Complete form data being sent: {childName: 'Lyla', childAge: '6', gradeLevel: 'grade-1', childGender: 'prefer_not_to_say', learningGoals: '', …}
+index-B79h9Vv4.js:1038 Child creation response: {success: true, message: 'Onboarding completed successfully!', childId: 'child_1760451201439_6w78k8jqx', childName: 'Lyla', setupComplete: true}
+index-B79h9Vv4.js:1038 Child ID: undefined
+index-B79h9Vv4.js:1038 Onboarding error: Error: Failed to create child profile - no ID returned
+    at k (index-B79h9Vv4.js:1038:43949)
+k @ index-B79h9Vv4.js:1038
+await in k
+Zr @ index-B79h9Vv4.js:78
+RO @ index-B79h9Vv4.js:78
+gj @ index-B79h9Vv4.js:78
+wae @ index-B79h9Vv4.js:78
+Q7 @ index-B79h9Vv4.js:90
+bce @ index-B79h9Vv4.js:90
+Z7 @ index-B79h9Vv4.js:90
+Nce @ index-B79h9Vv4.js:90
+(anonymous) @ index-B79h9Vv4.js:90
+TA @ index-B79h9Vv4.js:174
+_O @ index-B79h9Vv4.js:78
+vV @ index-B79h9Vv4.js:90
+Goe @ index-B79h9Vv4.js:78
+sV @ index-B79h9Vv4.js:78
+Boe @ index-B79h9Vv4.js:78
