@@ -270,15 +270,15 @@ export default function PostSubscriptionOnboarding() {
       
       const childResponse = await childResponseRaw.json();
       console.log('Child creation response:', childResponse);
-      console.log('Child ID:', childResponse?.id);
+      console.log('Child ID:', childResponse?.childId);
       
-      if (!childResponse || !childResponse.id) {
+      if (!childResponse || !childResponse.childId) {
         throw new Error('Failed to create child profile - no ID returned');
       }
 
       // Add to created children list
       const newChild = {
-        id: childResponse.id,
+        id: childResponse.childId,
         name: formData.childName,
         age: parseInt(formData.childAge),
         ...childResponse
@@ -327,8 +327,8 @@ export default function PostSubscriptionOnboarding() {
 
       // Mark onboarding complete with all children
       const completeResponseRaw = await apiRequest('POST', '/api/onboarding/complete-subscription', {
-        childId: childResponse.id,
-        allChildrenIds: [...createdChildren.map(c => c.id), childResponse.id],
+        childId: childResponse.childId,
+        allChildrenIds: [...createdChildren.map(c => c.id), childResponse.childId],
         completedAt: new Date().toISOString()
       });
       await completeResponseRaw.json();
@@ -343,7 +343,7 @@ export default function PostSubscriptionOnboarding() {
         if (totalChildren > 1) {
           setLocation('/parent-dashboard'); // Show dashboard to select child
         } else {
-          setLocation(`/child-learning?childId=${childResponse.id}&childName=${encodeURIComponent(formData.childName)}&first=true`);
+          setLocation(`/child-learning?childId=${childResponse.childId}&childName=${encodeURIComponent(formData.childName)}&first=true`);
         }
       }, 1500);
 
