@@ -7,6 +7,12 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
 
 ## Recent Changes
 
+### October 14, 2025: Child Onboarding Field Mismatch Fix ✅
+- **Fixed critical onboarding completion bug** that prevented users from accessing the app
+- Resolved field name mismatch between API response (`childId`) and frontend expectation (`id`)
+- Updated PostSubscriptionOnboarding.tsx to correctly read `childId` from `/api/onboarding/complete` response
+- Users can now successfully complete onboarding and access the child learning interface
+
 ### September 11, 2025: Curriculum Import System Complete ✅
 - **Successfully resolved major curriculum data blocker**
 - Fixed critical Drizzle ORM schema mapping issues (snake_case database columns)
