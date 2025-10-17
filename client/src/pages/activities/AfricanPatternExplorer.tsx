@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { VoiceManager } from "@/voice/VoiceManager";
 
 interface Pattern {
   id: string;
@@ -265,7 +266,7 @@ export default function AfricanPatternExplorer() {
   const [parentEmail, setParentEmail] = useState('');
   const [selectedChallengeType, setSelectedChallengeType] = useState<string | null>(null);
   const [showStory, setShowStory] = useState(false);
-  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  const [voiceManager] = useState(() => new VoiceManager());
   const [storyNarrationTimeoutId, setStoryNarrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
   const [celebrationTimeoutId, setCelebrationTimeoutId] = useState<NodeJS.Timeout | null>(null);
   const [hasReadCurrentQuestion, setHasReadCurrentQuestion] = useState(false);
@@ -297,15 +298,9 @@ export default function AfricanPatternExplorer() {
     
     // Cleanup on unmount to prevent lingering audio
     return () => {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
     };
-  }, [currentAudio]);
+  }, [voiceManager]);
 
   const generateChallenge = () => {
     if (!selectedChallengeType) return;
@@ -421,74 +416,26 @@ export default function AfricanPatternExplorer() {
       setIsSpeaking(true);
       
       toast({
-        title: "🔊 UK Assistant says:",
+        title: "🔊 Pattern Guide says:",
         description: text,
         duration: 5000,
       });
       
-      try {
-        const response = await fetch('/api/voice/uk-voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text,
-            personality: 'energetic',
-            accent: 'british'
-          })
-        });
-        
-        if (response.ok && response.status !== 206) {
-          const audioBuffer = await response.arrayBuffer();
-          const audio = new Audio();
-          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-          
-          setCurrentAudio(audio);
-          
-          audio.onended = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          audio.onerror = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          await audio.play();
-          return;
-        } else if (response.status === 206) {
-          console.log('OpenAI TTS unavailable, using browser voice');
-        }
-      } catch (apiError) {
-        console.log('OpenAI TTS unavailable, using browser voice');
-      }
-      
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.9;
-        utterance.pitch = 1.1;
-        utterance.volume = 0.8;
-        
-        const voices = speechSynthesis.getVoices();
-        const energeticVoice = voices.find(voice => 
-          voice.name.toLowerCase().includes('female') || 
-          voice.name.toLowerCase().includes('woman')
-        );
-        if (energeticVoice) {
-          utterance.voice = energeticVoice;
-        }
-        
-        utterance.onend = () => setIsSpeaking(false);
-        utterance.onerror = () => setIsSpeaking(false);
-        
-        speechSynthesis.speak(utterance);
-      } else {
-        setIsSpeaking(false);
-      }
+      // Use OpenAI Realtime API voice (natural, high-quality voice)
+      await voiceManager.speak(text);
+      setIsSpeaking(false);
       
     } catch (error) {
-      console.error('Speech error:', error);
+      console.error('Voice error:', error);
       setIsSpeaking(false);
+      
+      // Show user-friendly error message
+      toast({
+        title: "Voice unavailable",
+        description: "Please check your internet connection and try again.",
+        variant: "destructive",
+        duration: 3000,
+      });
     }
   };
 
@@ -496,13 +443,7 @@ export default function AfricanPatternExplorer() {
     if (!currentChallenge) return;
 
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
 
@@ -557,14 +498,7 @@ export default function AfricanPatternExplorer() {
   const handleNextChallenge = () => {
     // Stop any current speech when moving to next challenge
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
     
@@ -595,14 +529,7 @@ export default function AfricanPatternExplorer() {
   const resetGame = () => {
     // Stop any current speech when resetting
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
     
@@ -653,14 +580,7 @@ export default function AfricanPatternExplorer() {
   const skipQuestion = () => {
     // Stop any current speech immediately
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
     
@@ -989,13 +909,7 @@ export default function AfricanPatternExplorer() {
               size="sm"
               onClick={() => {
                 if (isSpeaking) {
-                  if (currentAudio) {
-                    currentAudio.pause();
-                    setCurrentAudio(null);
-                  }
-                  if (window.speechSynthesis && window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                  }
+                  voiceManager.stopSpeaking();
                   setIsSpeaking(false);
                 }
                 setSoundEnabled(!soundEnabled);
