@@ -255,10 +255,10 @@ function createSampleActivitiesForSubject(subject: string, ageBand: string) {
   return subjectMap[subjectKey]?.activities || subjectMap['nutrition'].activities;
 }
 
-// Initialize OpenAI client
-const openai = new OpenAI({ 
+// Initialize OpenAI client (only if API key is available)
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ 
   apiKey: process.env.OPENAI_API_KEY 
-});
+}) : null;
 
 // AI Analysis function for learning uploads
 async function processLearningUploadAI(uploadId: string): Promise<void> {
@@ -330,6 +330,10 @@ async function processLearningUploadAI(uploadId: string): Promise<void> {
     const startTime = Date.now();
     
     // Call OpenAI for analysis
+    if (!openai) {
+      throw new Error('OpenAI client not initialized. Please set OPENAI_API_KEY environment variable.');
+    }
+    
     const response = await openai.chat.completions.create({
       model: "gpt-4o", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       messages: [
@@ -1651,7 +1655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { messages, temperature = 0.7, maxTokens = 150 } = req.body;
       
-      if (!process.env.OPENAI_API_KEY) {
+      if (!openai) {
         return res.status(503).json({ message: 'OpenAI service not configured' });
       }
       
