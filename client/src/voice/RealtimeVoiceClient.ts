@@ -172,10 +172,20 @@ export class RealtimeVoiceClient {
 
   /**
    * Handle incoming WebSocket messages
+   * Handles both JSON control messages (text) and binary audio frames
    */
-  private handleMessage(data: string): void {
+  private handleMessage(data: string | Blob | ArrayBuffer): void {
+    // Handle binary audio frames
+    if (data instanceof Blob || data instanceof ArrayBuffer) {
+      // Binary audio frames are not used in the current implementation
+      // Audio comes as base64 in JSON response.audio.delta messages
+      console.debug('[Realtime] Received binary frame (not used)');
+      return;
+    }
+
+    // Handle JSON control messages
     try {
-      const message = JSON.parse(data);
+      const message = JSON.parse(data as string);
 
       switch (message.type) {
         case 'session.created':

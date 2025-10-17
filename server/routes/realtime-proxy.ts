@@ -40,28 +40,47 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
       return;
     }
 
+    // Debug: Log incoming headers to understand session handling
+    console.log('[Realtime Proxy] WebSocket upgrade request headers:', {
+      cookie: req.headers.cookie ? 'present' : 'missing',
+      origin: req.headers.origin,
+      userAgent: req.headers['user-agent']?.substring(0, 50)
+    });
+
     // SECURITY: Verify session authentication using express-session middleware
     // Parse and validate the session before allowing WebSocket connection
     sessionMiddleware(req as any, {} as any, () => {
       const session = (req as any).session;
       const user = (req as any).user;
 
-      // Check if user is properly authenticated
-      if (!session || !session.passport || !session.passport.user) {
-        console.log('[Realtime Proxy] Unauthorized WebSocket attempt - no valid session');
+      // Allow both authenticated and freemium (unauthenticated) users
+      // For freemium: use session ID, for authenticated: use user ID
+      let userId: string;
+      let userType: string;
+      
+      if (session?.passport?.user) {
+        // Authenticated user
+        userId = session.passport.user;
+        userType = 'authenticated';
+        console.log(`[Realtime Proxy] Authenticated user ${userId} connecting`);
+      } else if (session?.id) {
+        // Freemium user (unauthenticated but has valid session)
+        userId = `freemium-${session.id}`;
+        userType = 'freemium';
+        console.log(`[Realtime Proxy] Freemium session ${session.id} connecting`);
+      } else {
+        // No session at all - reject
+        console.log('[Realtime Proxy] Unauthorized WebSocket attempt - no session found');
         clientWs.send(JSON.stringify({
           type: 'error',
           error: {
-            message: 'Authentication required for voice interactions',
+            message: 'Session required for voice interactions',
             code: 'unauthorized'
           }
         }));
         clientWs.close(1008, 'Unauthorized');
         return;
       }
-
-      const userId = session.passport.user;
-      console.log(`[Realtime Proxy] Authenticated user ${userId} connecting`);
 
       const sessionId = nanoid();
       const apiKey = process.env.OPENAI_API_KEY;
@@ -84,7 +103,7 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
       const ageGroup = url.searchParams.get('ageGroup');
       const personality = url.searchParams.get('personality');
 
-      console.log(`[Realtime Proxy] New connection: ${sessionId}, user: ${userId}, model: ${model}, voice: ${voice}, age: ${ageGroup}, personality: ${personality}`);
+      console.log(`[Realtime Proxy] New connection: ${sessionId}, user: ${userId} (${userType}), model: ${model}, voice: ${voice}, age: ${ageGroup}, personality: ${personality}`);
 
     // Connect to OpenAI Realtime API
     const openaiWsUrl = `wss://api.openai.com/v1/realtime?model=${model}`;
