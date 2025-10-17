@@ -350,7 +350,11 @@ export class RealtimeVoiceClient {
     }));
 
     this.ws.send(JSON.stringify({
-      type: 'response.create'
+      type: 'response.create',
+      response: {
+        modalities: ['text', 'audio'],
+        voice: this.voice
+      }
     }));
   }
 
@@ -378,7 +382,11 @@ export class RealtimeVoiceClient {
     }));
 
     this.ws.send(JSON.stringify({
-      type: 'response.create'
+      type: 'response.create',
+      response: {
+        modalities: ['text', 'audio'],
+        voice: this.voice
+      }
     }));
   }
 
