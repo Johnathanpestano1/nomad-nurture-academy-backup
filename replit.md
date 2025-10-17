@@ -20,8 +20,13 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
   - Now correctly distinguishes binary (audio) frames from text (JSON) control messages
   - Eliminated "Failed to parse message" JSON errors on binary data
 - **Child-optimized voice selection** for ages 2-4, 5-7, 8-12 with age-appropriate instructions
+- **Resolved OpenAI API key permissions issue**
+  - Initial API key lacked Realtime API access (gpt-4o-realtime-preview model)
+  - Added comprehensive WebSocket logging to diagnose connection issues
+  - User updated API key with proper Realtime API permissions
+  - **Verified working**: WebSocket connects successfully, audio streaming operational
 - Voice quality significantly improved with real-time audio streaming
-- **E2E tested successfully** - no errors, natural voice playback working
+- **E2E tested successfully** - no errors, natural voice playback working in production
 
 ### October 14, 2025: Child Onboarding Field Mismatch Fix ✅
 - **Fixed critical onboarding completion bug** that prevented users from accessing the app
