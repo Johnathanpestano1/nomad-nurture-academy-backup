@@ -152,6 +152,11 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
         const message = JSON.parse(data.toString());
         console.log(`[Realtime Proxy] OpenAI → Client: ${message.type}`);
         
+        // Log detailed error information
+        if (message.type === 'error') {
+          console.error('[Realtime Proxy] OpenAI Error Details:', JSON.stringify(message.error, null, 2));
+        }
+        
         if (clientWs.readyState === WebSocket.OPEN) {
           clientWs.send(data);
         } else {
