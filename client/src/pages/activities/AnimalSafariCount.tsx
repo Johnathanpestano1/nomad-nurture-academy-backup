@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { VoiceManager } from "@/voice/VoiceManager";
 
 interface Animal {
   id: string;
@@ -57,13 +58,13 @@ export default function AnimalSafariCount() {
   const [isSkipping, setIsSkipping] = useState(false);
   const [showEmailCapture, setShowEmailCapture] = useState(false);
   const [parentEmail, setParentEmail] = useState('');
+  const [voiceManager] = useState(() => new VoiceManager());
 
   // Email validation function
   const isValidEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email.trim());
   };
-  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     // Initialize animals with random counts for current level
@@ -72,15 +73,6 @@ export default function AnimalSafariCount() {
       count: Math.floor(Math.random() * Math.min(currentLevel + 2, 5)) + 1
     }));
     setAnimals(newAnimals);
-    
-    // Initialize speech synthesis voices
-    if ('speechSynthesis' in window) {
-      speechSynthesis.getVoices();
-      // Ensure voices are loaded
-      speechSynthesis.onvoiceschanged = () => {
-        speechSynthesis.getVoices();
-      };
-    }
   }, [currentLevel]);
 
   useEffect(() => {
@@ -127,87 +119,26 @@ export default function AnimalSafariCount() {
       
       // Always show visual feedback immediately
       toast({
-        title: "🔊 UK Assistant says:",
+        title: "🔊 Safari Guide says:",
         description: text,
         duration: 5000,
       });
       
-      // Try OpenAI TTS first for high-quality voice
-      try {
-        const response = await fetch('/api/voice/uk-voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text,
-            personality: 'playful',
-            accent: 'british'
-          })
-        });
-        
-        if (response.ok) {
-          const audioBuffer = await response.arrayBuffer();
-          const audio = new Audio();
-          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-          
-          // Store reference to current audio for pausing
-          setCurrentAudio(audio);
-          
-          audio.onended = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          audio.onerror = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          await audio.play();
-          return; // Successfully used OpenAI TTS
-        } else if (response.status === 206) {
-          // Server indicates browser fallback should be used
-          console.log('OpenAI TTS unavailable, using browser voice');
-          // Continue to browser fallback below
-        }
-      } catch (apiError) {
-        console.log('OpenAI TTS unavailable, using browser voice');
-      }
-      
-      // Fallback to browser-based speech
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.8;
-        utterance.pitch = 1.2;
-        utterance.volume = 0.8;
-        
-        // Use a child-friendly voice if available
-        const voices = speechSynthesis.getVoices();
-        const femaleVoice = voices.find(voice => 
-          voice.name.toLowerCase().includes('female') || 
-          voice.name.toLowerCase().includes('woman') ||
-          voice.name.toLowerCase().includes('karen') ||
-          voice.name.toLowerCase().includes('alice')
-        );
-        if (femaleVoice) {
-          utterance.voice = femaleVoice;
-        }
-        
-        utterance.onend = () => {
-          setIsSpeaking(false);
-        };
-        
-        utterance.onerror = () => {
-          setIsSpeaking(false);
-        };
-        
-        speechSynthesis.speak(utterance);
-      } else {
-        setIsSpeaking(false);
-      }
+      // Use OpenAI Realtime API voice (natural, high-quality voice)
+      await voiceManager.speak(text);
+      setIsSpeaking(false);
       
     } catch (error) {
-      console.error('Speech error:', error);
+      console.error('Voice error:', error);
       setIsSpeaking(false);
+      
+      // Show user-friendly error message
+      toast({
+        title: "Voice unavailable",
+        description: "Please check your internet connection and try again.",
+        variant: "destructive",
+        duration: 3000,
+      });
     }
   };
 
@@ -216,13 +147,7 @@ export default function AnimalSafariCount() {
 
     // Stop any current speech immediately when user answers
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
 
@@ -399,13 +324,7 @@ export default function AnimalSafariCount() {
   const skipQuestion = () => {
     // Stop any current speech immediately when user skips
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
 
@@ -479,13 +398,7 @@ export default function AnimalSafariCount() {
               onClick={() => {
                 if (isSpeaking || soundEnabled) {
                   // Stop any current speech and pause voice
-                  if (currentAudio) {
-                    currentAudio.pause();
-                    setCurrentAudio(null);
-                  }
-                  if (window.speechSynthesis && window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                  }
+                  voiceManager.stopSpeaking();
                   setIsSpeaking(false);
                 }
                 setSoundEnabled(!soundEnabled);
