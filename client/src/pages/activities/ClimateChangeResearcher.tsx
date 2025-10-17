@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { VoiceManager } from "@/voice/VoiceManager";
 
 interface ClimateData {
   id: string;
@@ -129,7 +130,7 @@ export default function ClimateChangeResearcher() {
   const [isSkipping, setIsSkipping] = useState(false);
   const [showEmailCapture, setShowEmailCapture] = useState(false);
   const [parentEmail, setParentEmail] = useState('');
-  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  const [voiceManager] = useState(() => new VoiceManager());
 
   // Email validation function
   const isValidEmail = (email: string) => {
@@ -216,82 +217,21 @@ export default function ClimateChangeResearcher() {
         duration: 5000,
       });
       
-      // Try UK accent voice for consistent British pronunciation
-      try {
-        const response = await fetch('/api/voice/uk-voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text,
-            personality: 'encouraging',
-            accent: 'british'
-          })
-        });
-        
-        if (response.ok && response.status !== 206) {
-          const audioBuffer = await response.arrayBuffer();
-          const audio = new Audio();
-          audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-          
-          // Store reference to current audio for pausing
-          setCurrentAudio(audio);
-          
-          audio.onended = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          audio.onerror = () => {
-            setIsSpeaking(false);
-            setCurrentAudio(null);
-          };
-          
-          await audio.play();
-          return; // Successfully used OpenAI TTS
-        } else if (response.status === 206) {
-          // Server indicates browser fallback should be used
-          console.log('OpenAI TTS unavailable, using browser voice');
-          // Continue to browser fallback below
-        }
-      } catch (apiError) {
-        console.log('OpenAI TTS unavailable, using browser voice');
-      }
-      
-      // Fallback to browser-based speech
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.95;
-        utterance.pitch = 1.0;
-        utterance.volume = 0.8;
-        
-        // Use a professional voice if available
-        const voices = speechSynthesis.getVoices();
-        const professionalVoice = voices.find(voice => 
-          voice.name.toLowerCase().includes('female') || 
-          voice.name.toLowerCase().includes('woman') ||
-          voice.name.toLowerCase().includes('aria') ||
-          voice.name.toLowerCase().includes('eva')
-        );
-        if (professionalVoice) {
-          utterance.voice = professionalVoice;
-        }
-        
-        utterance.onend = () => {
-          setIsSpeaking(false);
-        };
-        
-        utterance.onerror = () => {
-          setIsSpeaking(false);
-        };
-        
-        speechSynthesis.speak(utterance);
-      } else {
-        setIsSpeaking(false);
-      }
+      // Use OpenAI Realtime API voice (natural, high-quality voice)
+      await voiceManager.speak(text);
+      setIsSpeaking(false);
       
     } catch (error) {
-      console.error('Speech error:', error);
+      console.error('Voice error:', error);
       setIsSpeaking(false);
+      
+      // Show user-friendly error message
+      toast({
+        title: "Voice unavailable",
+        description: "Please check your internet connection and try again.",
+        variant: "destructive",
+        duration: 3000,
+      });
     }
   };
 
@@ -300,13 +240,7 @@ export default function ClimateChangeResearcher() {
 
     // Stop any current speech immediately when user answers
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
 
@@ -492,13 +426,7 @@ export default function ClimateChangeResearcher() {
   const skipQuestion = () => {
     // Stop any current speech immediately when user skips
     if (isSpeaking) {
-      if (currentAudio) {
-        currentAudio.pause();
-        setCurrentAudio(null);
-      }
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
+      voiceManager.stopSpeaking();
       setIsSpeaking(false);
     }
 
@@ -633,13 +561,7 @@ export default function ClimateChangeResearcher() {
               onClick={() => {
                 if (isSpeaking || soundEnabled) {
                   // Stop any current speech and pause voice
-                  if (currentAudio) {
-                    currentAudio.pause();
-                    setCurrentAudio(null);
-                  }
-                  if (window.speechSynthesis && window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                  }
+                  voiceManager.stopSpeaking();
                   setIsSpeaking(false);
                 }
                 setSoundEnabled(!soundEnabled);

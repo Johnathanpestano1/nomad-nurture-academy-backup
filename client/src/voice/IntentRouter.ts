@@ -1,6 +1,6 @@
 
-import { Intent, IntentResult } from '../../shared/types';
-import { INTENTS } from '../../shared/constants';
+import { Intent, IntentResult } from '@shared/types';
+import { INTENTS } from '@shared/constants';
 
 export class IntentRouter {
   private nluUrl: string;
