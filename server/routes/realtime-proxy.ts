@@ -128,7 +128,7 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
           
           // Add age-appropriate instructions
           if (ageGroup) {
-            const instructions = getAgeAppropriateInstructions(ageGroup, personality);
+            const instructions = getAgeAppropriateInstructions(ageGroup, personality || undefined);
             if (instructions) {
               message.session.instructions = instructions;
             }
@@ -136,7 +136,10 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
         }
 
         if (openaiWs.readyState === WebSocket.OPEN) {
+          console.log(`[Realtime Proxy] Client → OpenAI: ${message.type}`);
           openaiWs.send(JSON.stringify(message));
+        } else {
+          console.warn(`[Realtime Proxy] Cannot send to OpenAI (state: ${openaiWs.readyState}), message type: ${message.type}`);
         }
       } catch (error) {
         console.error('[Realtime Proxy] Error forwarding client message:', error);
@@ -145,8 +148,20 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
 
     // Forward messages from OpenAI to client
     openaiWs.on('message', (data) => {
-      if (clientWs.readyState === WebSocket.OPEN) {
-        clientWs.send(data);
+      try {
+        const message = JSON.parse(data.toString());
+        console.log(`[Realtime Proxy] OpenAI → Client: ${message.type}`);
+        
+        if (clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(data);
+        } else {
+          console.warn(`[Realtime Proxy] Cannot send to client (state: ${clientWs.readyState}), message type: ${message.type}`);
+        }
+      } catch (error) {
+        // Binary data or non-JSON, forward as-is
+        if (clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(data);
+        }
       }
     });
 
@@ -183,23 +198,34 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
       console.error('[Realtime Proxy] Client WebSocket error:', error);
     });
 
-    // Handle connection close
-      const cleanup = () => {
-        activeConnections.delete(sessionId);
-        
-        if (openaiWs.readyState === WebSocket.OPEN) {
-          openaiWs.close();
-        }
-        
-        if (clientWs.readyState === WebSocket.OPEN) {
-          clientWs.close();
-        }
-        
-        console.log(`[Realtime Proxy] Session ${sessionId} closed`);
-      };
+    // Handle connection close with detailed logging
+    let cleanupCalled = false;
+    const cleanup = (source: string, code?: number, reason?: string) => {
+      if (cleanupCalled) {
+        console.log(`[Realtime Proxy] Cleanup already called for session ${sessionId}, ignoring ${source} close`);
+        return;
+      }
+      cleanupCalled = true;
+      
+      console.log(`[Realtime Proxy] Session ${sessionId} closing from ${source} (code: ${code}, reason: ${reason || 'none'})`);
+      activeConnections.delete(sessionId);
+      
+      if (openaiWs.readyState === WebSocket.OPEN || openaiWs.readyState === WebSocket.CONNECTING) {
+        openaiWs.close();
+      }
+      
+      if (clientWs.readyState === WebSocket.OPEN || clientWs.readyState === WebSocket.CONNECTING) {
+        clientWs.close();
+      }
+    };
 
-      openaiWs.on('close', cleanup);
-      clientWs.on('close', cleanup);
+    openaiWs.on('close', (code, reason) => {
+      cleanup('OpenAI', code, reason.toString());
+    });
+    
+    clientWs.on('close', (code, reason) => {
+      cleanup('Client', code, reason.toString());
+    });
     });
   });
 }
