@@ -1,212 +1,233 @@
+/**
+ * Cloud Speech Adapter - OpenAI Realtime API Integration
+ * 
+ * Uses OpenAI Realtime API for natural, streaming voice interactions.
+ * No browser fallback - OpenAI voice quality only.
+ * 
+ * Reference: blueprint:javascript_openai
+ */
 
 import { VoiceAdapter, VoiceCapabilities, VoiceEvent } from './VoiceAdapter';
+import { RealtimeVoiceClient } from '../RealtimeVoiceClient';
 
 export class CloudSpeechAdapter implements VoiceAdapter {
-  name = 'Cloud Speech';
+  name = 'OpenAI Realtime Voice';
   capabilities: VoiceCapabilities = {
     stt: true,
     tts: true,
     offline: false,
-    languages: ['en-US', 'es-ES', 'fr-FR', 'th-TH']
+    languages: ['en-US', 'es-ES', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'nl-NL', 'pl-PL', 'ru-RU', 'ja-JP', 'zh-CN']
   };
 
-  private websocket?: WebSocket;
+  private realtimeClient: RealtimeVoiceClient | null = null;
   private eventCallbacks: Map<string, Function[]> = new Map();
   private isListening = false;
-  private audioContext?: AudioContext;
   private mediaRecorder?: MediaRecorder;
-  private audioChunks: Blob[] = [];
-
-  private speechWsUrl: string;
-  private ttsUrl: string;
+  private audioContext?: AudioContext;
+  private apiKey: string = '';
+  private ageGroup?: '2-4' | '5-7' | '8-12' | 'adult';
+  private personality?: 'friendly' | 'encouraging' | 'playful' | 'calm' | 'energetic';
 
   constructor() {
-    this.speechWsUrl = import.meta.env.VITE_SPEECH_WS_URL || '';
-    this.ttsUrl = import.meta.env.VITE_TTS_URL || '';
+    // API key will be set during initialization
   }
 
   async initialize(config: any): Promise<void> {
-    if (!this.speechWsUrl || !this.ttsUrl) {
-      throw new Error('Cloud speech URLs not configured');
-    }
-    
+    // Store voice preferences
+    this.ageGroup = config.ageGroup;
+    this.personality = config.personality;
+
     try {
       this.audioContext = new AudioContext();
     } catch (error) {
       console.warn('AudioContext not available:', error);
     }
+
+    // Initialize Realtime client (no API key needed - backend proxy handles it)
+    await this.initializeRealtimeClient();
+  }
+
+  private async initializeRealtimeClient(): Promise<void> {
+    this.realtimeClient = new RealtimeVoiceClient({
+      apiKey: '', // Proxy handles authentication
+      ageGroup: this.ageGroup,
+      personality: this.personality,
+      language: 'en-US'
+    });
+
+    // Set up event handlers
+    this.realtimeClient.on('connected', () => {
+      console.log('Realtime API connected');
+    });
+
+    this.realtimeClient.on('disconnected', () => {
+      console.log('Realtime API disconnected');
+    });
+
+    this.realtimeClient.on('error', (error: any) => {
+      this.emit('error', error);
+    });
+
+    this.realtimeClient.on('speech_started', () => {
+      this.emit('start');
+    });
+
+    this.realtimeClient.on('speech_stopped', () => {
+      this.emit('end');
+    });
+
+    this.realtimeClient.on('text_done', (text: string) => {
+      this.emit('result', { transcript: text, isFinal: true });
+    });
+
+    this.realtimeClient.on('playback_started', () => {
+      this.emit('speak_start');
+    });
+
+    this.realtimeClient.on('playback_ended', () => {
+      this.emit('speak_end');
+    });
+
+    this.realtimeClient.on('connection_failed', (reason: string) => {
+      this.emit('error', new Error(`Failed to connect to OpenAI Realtime API: ${reason}`));
+    });
+
+    // Connect to Realtime API
+    await this.realtimeClient.connect();
   }
 
   destroy(): void {
     this.stopListening();
     this.eventCallbacks.clear();
-    if (this.websocket) {
-      this.websocket.close();
+    
+    if (this.realtimeClient) {
+      this.realtimeClient.disconnect();
+      this.realtimeClient = null;
     }
+    
     if (this.audioContext) {
       this.audioContext.close();
+      this.audioContext = undefined;
     }
   }
 
   async startListening(options: { language?: string; continuous?: boolean } = {}): Promise<void> {
     if (this.isListening) return;
 
+    if (!this.realtimeClient || !this.realtimeClient.isConnected()) {
+      throw new Error('OpenAI Realtime API not connected. Please check your internet connection and API key.');
+    }
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.mediaRecorder = new MediaRecorder(stream);
-      this.audioChunks = [];
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          channelCount: 1, // Mono audio
+          sampleRate: 24000, // 24kHz for Realtime API
+          echoCancellation: true,
+          noiseSuppression: true
+        }
+      });
 
-      this.mediaRecorder.ondataavailable = (event) => {
-        this.audioChunks.push(event.data);
+      // Create audio context for transcoding
+      if (!this.audioContext) {
+        this.audioContext = new AudioContext({ sampleRate: 24000 });
+      }
+
+      const source = this.audioContext.createMediaStreamSource(stream);
+      const processor = this.audioContext.createScriptProcessor(4096, 1, 1);
+
+      source.connect(processor);
+      processor.connect(this.audioContext.destination);
+
+      processor.onaudioprocess = (e) => {
+        if (!this.realtimeClient) return;
+
+        // Get audio data from the processor
+        const inputData = e.inputBuffer.getChannelData(0);
+        
+        // Convert Float32 to Int16 (PCM16 format)
+        const pcm16 = new Int16Array(inputData.length);
+        for (let i = 0; i < inputData.length; i++) {
+          const s = Math.max(-1, Math.min(1, inputData[i]));
+          pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+
+        // Send PCM16 data to Realtime API
+        this.realtimeClient.sendAudio(pcm16.buffer);
       };
 
-      this.mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
-        await this.sendAudioToServer(audioBlob, options.language || 'en-US');
-        stream.getTracks().forEach(track => track.stop());
-      };
+      // Store for cleanup
+      (this as any)._audioStream = stream;
+      (this as any)._audioProcessor = processor;
+      (this as any)._audioSource = source;
 
-      this.mediaRecorder.start();
       this.isListening = true;
       this.emit('start');
     } catch (error) {
       this.emit('error', error);
+      throw error;
     }
   }
 
   stopListening(): void {
-    if (this.mediaRecorder && this.isListening) {
-      this.mediaRecorder.stop();
+    if (this.isListening) {
+      // Stop audio processing
+      const processor = (this as any)._audioProcessor;
+      const source = (this as any)._audioSource;
+      const stream = (this as any)._audioStream;
+
+      if (processor) {
+        processor.disconnect();
+        (this as any)._audioProcessor = null;
+      }
+
+      if (source) {
+        source.disconnect();
+        (this as any)._audioSource = null;
+      }
+
+      if (stream) {
+        stream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
+        (this as any)._audioStream = null;
+      }
+
+      if (this.realtimeClient) {
+        this.realtimeClient.commitAudio();
+      }
+
       this.isListening = false;
       this.emit('end');
     }
   }
 
   async speak(text: string, options: { language?: string; rate?: number; pitch?: number; accent?: string } = {}): Promise<void> {
+    if (!this.realtimeClient || !this.realtimeClient.isConnected()) {
+      throw new Error('OpenAI Realtime API not connected. Please check your internet connection and API key.');
+    }
+
     try {
-      // Use UK voice endpoint for better accent support
-      const endpoint = options.accent === 'uk' || options.accent === 'british' 
-        ? '/api/voice/uk-voice' 
-        : this.ttsUrl;
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'audio/mpeg, application/json'
-        },
-        body: JSON.stringify({
-          text,
-          language: options.language || 'en-US',
-          rate: options.rate || 1,
-          pitch: options.pitch || 1,
-          accent: options.accent || 'american'
-        })
-      });
-
-      // Verify response and handle fallbacks
-      if (!response.ok) {
-        console.warn(`TTS request failed: ${response.status}, falling back to browser speech`);
-        await this.fallbackToBrowserSpeech(text, options);
-        return;
-      }
-
-      const contentType = response.headers.get('content-type');
+      // Send text for voice synthesis via Realtime API
+      this.realtimeClient.sendText(text);
       
-      // Check if server returned JSON fallback indicator (status 206)
-      if (response.status === 206 || contentType?.includes('application/json')) {
-        console.log('Server indicated fallback to browser speech');
-        await this.fallbackToBrowserSpeech(text, options);
-        return;
-      }
-
-      // Verify we got audio content
-      if (!contentType?.includes('audio/')) {
-        console.warn('Voice API returned unexpected content type, using browser fallback');
-        await this.fallbackToBrowserSpeech(text, options);
-        return;
-      }
-
-      const audioBlob = await response.blob();
-      
-      // Verify audio blob has content
-      if (audioBlob.size === 0) {
-        console.warn('Voice API returned empty audio, using browser fallback');
-        await this.fallbackToBrowserSpeech(text, options);
-        return;
-      }
-
-      const audio = new Audio(URL.createObjectURL(audioBlob));
-      
-      return new Promise((resolve, reject) => {
-        audio.onplay = () => this.emit('speak_start');
-        audio.onended = () => {
-          this.emit('speak_end');
-          URL.revokeObjectURL(audio.src); // Clean up blob URL
+      // The audio will be streamed back automatically via the event handlers
+      return new Promise((resolve) => {
+        const onPlaybackEnded = () => {
+          this.realtimeClient?.off('playback_ended', onPlaybackEnded);
           resolve();
         };
-        audio.onerror = () => {
-          URL.revokeObjectURL(audio.src); // Clean up blob URL
-          console.warn('Audio playback failed, using browser fallback');
-          this.fallbackToBrowserSpeech(text, options).then(resolve).catch(reject);
-        };
-        
-        audio.play().catch(() => {
-          URL.revokeObjectURL(audio.src);
-          this.fallbackToBrowserSpeech(text, options).then(resolve).catch(reject);
-        });
+        this.realtimeClient?.on('playback_ended', onPlaybackEnded);
       });
     } catch (error) {
-      console.warn('Voice API error, using browser fallback:', error);
-      await this.fallbackToBrowserSpeech(text, options);
+      console.error('OpenAI Realtime voice error:', error);
+      this.emit('error', error);
+      throw error;
     }
   }
 
-  private async fallbackToBrowserSpeech(text: string, options: { language?: string; rate?: number; pitch?: number } = {}): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (!('speechSynthesis' in window)) {
-        this.emit('error', new Error('Speech synthesis not available'));
-        reject(new Error('Speech synthesis not available'));
-        return;
-      }
-
-      try {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = options.rate || 1;
-        utterance.pitch = options.pitch || 1;
-        utterance.lang = options.language || 'en-US';
-
-        // Try to use a suitable voice
-        const voices = speechSynthesis.getVoices();
-        const preferredVoice = voices.find(voice => 
-          voice.lang.startsWith('en') && 
-          (voice.name.toLowerCase().includes('female') || voice.name.toLowerCase().includes('woman'))
-        );
-        if (preferredVoice) {
-          utterance.voice = preferredVoice;
-        }
-
-        utterance.onstart = () => this.emit('speak_start');
-        utterance.onend = () => {
-          this.emit('speak_end');
-          resolve();
-        };
-        utterance.onerror = (event) => {
-          const error = new Error(`Browser speech synthesis failed: ${event.error}`);
-          this.emit('error', error);
-          reject(error);
-        };
-
-        speechSynthesis.speak(utterance);
-      } catch (error) {
-        this.emit('error', error);
-        reject(error);
-      }
-    });
-  }
-
   stopSpeaking(): void {
-    // Audio elements would need to be tracked separately for stopping
+    if (this.realtimeClient) {
+      this.realtimeClient.cancelResponse();
+    }
   }
 
   on(event: string, callback: Function): void {
@@ -230,26 +251,6 @@ export class CloudSpeechAdapter implements VoiceAdapter {
 
   getLanguages(): string[] {
     return this.capabilities.languages;
-  }
-
-  private async sendAudioToServer(audioBlob: Blob, language: string): Promise<void> {
-    try {
-      const formData = new FormData();
-      formData.append('audio', audioBlob);
-      formData.append('language', language);
-
-      const response = await fetch('/api/voice/stt', {
-        method: 'POST',
-        body: formData
-      });
-
-      const result = await response.json();
-      if (result.transcript) {
-        this.emit('result', { transcript: result.transcript, isFinal: true });
-      }
-    } catch (error) {
-      this.emit('error', error);
-    }
   }
 
   private emit(type: VoiceEvent['type'], data?: any): void {

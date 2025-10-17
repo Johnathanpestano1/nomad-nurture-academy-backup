@@ -40,58 +40,13 @@ router.post('/stt', upload.single('audio'), async (req, res) => {
   }
 });
 
-// Text-to-Speech endpoint with child optimization
+// DEPRECATED: Legacy TTS endpoint - replaced by OpenAI Realtime API (WebSocket)
+// Kept for backward compatibility only
 router.post('/tts', async (req, res) => {
-  try {
-    const { text, language, voice, rate, pitch, ageGroup, personality, gender, style } = req.body;
-    
-    if (!text) {
-      return res.status(400).json({ error: 'Text is required' });
-    }
-
-    const audioBuffer = await ttsProxy.synthesizeSpeech({
-      text,
-      language: language || 'en-US',
-      voice,
-      rate,
-      pitch,
-      ageGroup,
-      personality,
-      gender,
-      style
-    });
-
-    // If audioBuffer is null, signal browser fallback
-    if (audioBuffer === null) {
-      return res.status(206).json({ 
-        fallback: 'browser',
-        message: 'Using browser speech synthesis',
-        text: text,
-        voice: voice || 'default',
-        rate: rate || 1.0,
-        ageGroup
-      });
-    }
-
-    res.set({
-      'Content-Type': 'audio/mpeg',
-      'Content-Length': audioBuffer.length.toString(),
-      'Cache-Control': 'public, max-age=3600' // Cache for 1 hour
-    });
-
-    res.send(audioBuffer);
-  } catch (error) {
-    console.error('TTS error:', error);
-    // Return browser fallback instead of hard error
-    return res.status(206).json({ 
-      fallback: 'browser',
-      message: 'OpenAI TTS unavailable, using browser speech',
-      text: req.body.text || 'Speech synthesis unavailable',
-      voice: req.body.voice || 'default',
-      rate: req.body.rate || 1.0,
-      ageGroup: req.body.ageGroup
-    });
-  }
+  return res.status(410).json({ 
+    error: 'This endpoint is deprecated. Please use OpenAI Realtime API for voice interactions.',
+    message: 'Voice functionality has been migrated to real-time streaming for better quality and performance.'
+  });
 });
 
 // Get available voices with tier-based filtering

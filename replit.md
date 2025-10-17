@@ -7,6 +7,15 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
 
 ## Recent Changes
 
+### October 17, 2025: OpenAI Realtime API Voice Migration ✅
+- **Migrated voice system from legacy TTS to OpenAI Realtime API** for natural, streaming voice interactions
+- **Removed all browser speechSynthesis fallbacks** - no more robotic computer-generated voices
+- **Implemented secure WebSocket proxy** on backend to handle OpenAI authentication (prevents API key exposure)
+- **Added proper audio transcoding** (Float32 → PCM16 at 24kHz mono) for Realtime API compatibility
+- **Child-optimized voice selection** for ages 2-4, 5-7, 8-12 with age-appropriate instructions
+- **Session authentication required** for voice WebSocket connections (security enhancement)
+- Voice quality significantly improved with real-time audio streaming
+
 ### October 14, 2025: Child Onboarding Field Mismatch Fix ✅
 - **Fixed critical onboarding completion bug** that prevented users from accessing the app
 - Resolved field name mismatch between API response (`childId`) and frontend expectation (`id`)

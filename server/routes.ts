@@ -1,5 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer } from "ws";
 import { storage } from "./storage";
 import { demoStorage } from "./demoStorage";
 import { setupAuth, isAuthenticated, getUserId, AuthenticatedRequest } from "./replitAuth";
@@ -10,6 +11,7 @@ import { z } from "zod";
 import consentRoutes from "./routes/consent";
 import { voiceRoutes } from "./routes/voice";
 import verificationEvidenceRoutes from "./routes/verification-evidence";
+import { setupRealtimeProxy, realtimeProxyRoutes } from "./routes/realtime-proxy";
 import OpenAI from "openai";
 import { masteryComputationService, type PerformanceEvidence } from "./services/mastery-computation";
 import { adaptiveRecommendationEngine } from "./services/adaptive-recommendation-engine";
@@ -2519,6 +2521,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const healthRoutes = await import('./routes/health-check');
   app.use('/api', healthRoutes.default);
 
+  // Setup Realtime API proxy routes
+  app.use('/api/voice/realtime', realtimeProxyRoutes);
+
   const httpServer = createServer(app);
+  
+  // Setup WebSocket server for OpenAI Realtime API proxy
+  const wss = new WebSocketServer({ 
+    server: httpServer,
+    path: '/api/voice/realtime'
+  });
+  
+  setupRealtimeProxy(wss);
+  console.log('✅ OpenAI Realtime API WebSocket proxy configured');
+  
   return httpServer;
 }

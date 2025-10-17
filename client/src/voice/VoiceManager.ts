@@ -19,7 +19,7 @@ export class VoiceManager {
   }
 
   private async initializeAdapters(): Promise<void> {
-    // Only use OpenAI/cloud adapter - no browser TTS fallback
+    // Only use OpenAI Realtime API - no browser TTS fallback
     try {
       const cloudAdapter = new CloudSpeechAdapter();
       await cloudAdapter.initialize({});
@@ -28,8 +28,12 @@ export class VoiceManager {
       // Set cloud adapter as the only option
       this.setAdapter('cloud');
     } catch (error) {
-      console.error('OpenAI cloud adapter failed to initialize:', error);
-      // No fallback - only use OpenAI voice
+      console.error('OpenAI Realtime API failed to initialize:', error);
+      // Throw error instead of failing silently - user needs to know voice is unavailable
+      this.emit('error', { 
+        message: 'Voice interactions unavailable. Please check your internet connection and try again.',
+        details: error
+      });
     }
   }
 
@@ -56,7 +60,8 @@ export class VoiceManager {
   getCurrentAdapter(): AdapterType | null {
     if (!this.currentAdapter) return null;
     
-    for (const [type, adapter] of this.adapters.entries()) {
+    const entries = Array.from(this.adapters.entries());
+    for (const [type, adapter] of entries) {
       if (adapter === this.currentAdapter) {
         return type;
       }
@@ -66,7 +71,8 @@ export class VoiceManager {
 
   getAvailableAdapters(): AdapterType[] {
     const available: AdapterType[] = [];
-    for (const [type, adapter] of this.adapters.entries()) {
+    const entries = Array.from(this.adapters.entries());
+    for (const [type, adapter] of entries) {
       if (adapter.isSupported()) {
         available.push(type);
       }
@@ -76,7 +82,7 @@ export class VoiceManager {
 
   async startListening(): Promise<void> {
     if (!this.currentAdapter) {
-      throw new Error('No voice adapter available');
+      throw new Error('Voice interactions are currently unavailable. Please check your internet connection.');
     }
     await this.currentAdapter.startListening({ language: this.currentLanguage });
   }
@@ -87,7 +93,7 @@ export class VoiceManager {
 
   async speak(text: string): Promise<void> {
     if (!this.currentAdapter) {
-      throw new Error('No voice adapter available');
+      throw new Error('Voice interactions are currently unavailable. Please check your internet connection.');
     }
     await this.currentAdapter.speak(text, { language: this.currentLanguage });
   }
