@@ -1,0 +1,99 @@
+client:536 WebSocket connection to 'wss://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/?token=5r7iJ9xwPPBE' failed: 
+setupWebSocket @ client:536
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=5r7iJ9xwPPBE' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+chunk-RPCDYKBN.js?v=12dae3cb:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+2useAuth.ts:23 🎭 Starting auto-authentication for development...
+service-worker-registration.ts:120 [Storage] Persistent storage granted
+/api/auth/demo-login:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+/api/subscription/info:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)
+/api/auth/demo-login:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+ content script loaded
+useAuth.ts:33 🎭 Auto-authentication result: Object
+useAuth.ts:39 ⚠️ Auto-authentication failed: Object
+(anonymous) @ useAuth.ts:39
+useAuth.ts:33 🎭 Auto-authentication result: Object
+useAuth.ts:39 ⚠️ Auto-authentication failed: Object
+(anonymous) @ useAuth.ts:39
+/api/auth/user:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chunk-RPCDYKBN.js?v=12dae3cb:521 Warning: validateDOMNesting(...): <div> cannot appear as a descendant of <p>.
+    at div
+    at p
+    at div
+    at div
+    at div
+    at _c9 (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/src/components/ui/card.tsx:114:12)
+    at div
+    at _c (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/src/components/ui/card.tsx:20:11)
+    at div
+    at div
+    at section
+    at div
+    at div
+    at About
+    at Route (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=12dae3cb:323:16)
+    at Switch (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=12dae3cb:379:17)
+    at Router (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/src/App.tsx?v=BpAE5DvyHicfEm6BKvYtF:165:42)
+    at FreemiumProvider (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/src/components/freemium/FreemiumProvider.tsx:20:36)
+    at Provider (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=12dae3cb:38:15)
+    at TooltipProvider (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=12dae3cb:64:5)
+    at QueryClientProvider (https://81333d5f-2a59-420e-a05e-b7a7a2449b04-00-qpk587q7jif0.pike.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=12dae3cb:2805:3)
+    at App
+printWarning @ chunk-RPCDYKBN.js?v=12dae3cb:521
+useAuth.ts:23 🎭 Starting auto-authentication for development...
+/api/auth/demo-login:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+useAuth.ts:33 🎭 Auto-authentication result: Object
+useAuth.ts:39 ⚠️ Auto-authentication failed: Object
+(anonymous) @ useAuth.ts:39
+useAuth.ts:23 🎭 Starting auto-authentication for development...
+/api/auth/demo-login:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+useAuth.ts:33 🎭 Auto-authentication result: Object
+useAuth.ts:39 ⚠️ Auto-authentication failed: Object
+(anonymous) @ useAuth.ts:39
+ClimateChangeResearcher.tsx:225 Voice error: Error: Voice interactions are currently unavailable. Please check your internet connection.
+    at VoiceManager.speak (VoiceManager.ts:96:13)
+    at speakText (ClimateChangeResearcher.tsx:221:26)
+    at ClimateChangeResearcher.tsx:156:9
+speakText @ ClimateChangeResearcher.tsx:225
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
+CloudSpeechAdapter.ts:64 Realtime API disconnected
+RealtimeVoiceClient.ts:408 Reconnecting in 2000ms (attempt 1/3)
+CloudSpeechAdapter.ts:60 Realtime API connected
