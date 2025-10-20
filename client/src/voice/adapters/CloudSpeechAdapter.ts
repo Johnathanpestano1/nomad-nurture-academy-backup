@@ -27,6 +27,8 @@ export class CloudSpeechAdapter implements VoiceAdapter {
   private apiKey: string = '';
   private ageGroup?: '2-4' | '5-7' | '8-12' | 'adult';
   private personality?: 'friendly' | 'encouraging' | 'playful' | 'calm' | 'energetic';
+  private connectionPromise: Promise<void> | null = null;
+  private isConnected = false;
 
   constructor() {
     // API key will be set during initialization
@@ -58,10 +60,13 @@ export class CloudSpeechAdapter implements VoiceAdapter {
     // Set up event handlers
     this.realtimeClient.on('connected', () => {
       console.log('Realtime API connected');
+      this.isConnected = true;
     });
 
     this.realtimeClient.on('disconnected', () => {
       console.log('Realtime API disconnected');
+      this.isConnected = false;
+      this.connectionPromise = null; // Clear promise on disconnect to allow reconnection
     });
 
     this.realtimeClient.on('error', (error: any) => {
@@ -90,10 +95,63 @@ export class CloudSpeechAdapter implements VoiceAdapter {
 
     this.realtimeClient.on('connection_failed', (reason: string) => {
       this.emit('error', new Error(`Failed to connect to OpenAI Realtime API: ${reason}`));
+      this.isConnected = false;
+      this.connectionPromise = null; // Clear promise on failure to allow retry
     });
 
     // Connect to Realtime API
     await this.realtimeClient.connect();
+  }
+
+  private async ensureConnection(): Promise<void> {
+    const maxRetries = 3;
+    
+    // If already connected, return immediately
+    if (this.isConnected && this.realtimeClient?.isConnected()) {
+      return;
+    }
+
+    // If connection is in progress, wait for it
+    if (this.connectionPromise) {
+      return this.connectionPromise;
+    }
+
+    // Start new connection attempt
+    this.connectionPromise = (async () => {
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+          if (!this.realtimeClient) {
+            console.log('Initializing OpenAI Realtime API connection...');
+            await this.initializeRealtimeClient();
+          } else if (!this.realtimeClient.isConnected()) {
+            console.log(`Reconnecting to OpenAI Realtime API (attempt ${attempt + 1}/${maxRetries})...`);
+            await this.realtimeClient.connect();
+          }
+          
+          // Success - exit retry loop
+          return;
+        } catch (error) {
+          const isLastAttempt = attempt === maxRetries - 1;
+          
+          if (isLastAttempt) {
+            console.error('Failed to connect after maximum retries:', error);
+            throw new Error('Unable to connect to voice service. Please check your connection and try again.');
+          }
+          
+          // Exponential backoff: 1s, 2s, 4s
+          const delayMs = Math.pow(2, attempt) * 1000;
+          console.log(`Connection failed, retrying in ${delayMs}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+      }
+    })();
+
+    try {
+      await this.connectionPromise;
+    } finally {
+      // Always clear the promise when done, regardless of success or failure
+      this.connectionPromise = null;
+    }
   }
 
   destroy(): void {
@@ -113,6 +171,9 @@ export class CloudSpeechAdapter implements VoiceAdapter {
 
   async startListening(options: { language?: string; continuous?: boolean } = {}): Promise<void> {
     if (this.isListening) return;
+
+    // Ensure we're connected before starting
+    await this.ensureConnection();
 
     if (!this.realtimeClient || !this.realtimeClient.isConnected()) {
       throw new Error('OpenAI Realtime API not connected. Please check your internet connection and API key.');
@@ -201,6 +262,9 @@ export class CloudSpeechAdapter implements VoiceAdapter {
   }
 
   async speak(text: string, options: { language?: string; rate?: number; pitch?: number; accent?: string } = {}): Promise<void> {
+    // Ensure we're connected before speaking
+    await this.ensureConnection();
+
     if (!this.realtimeClient || !this.realtimeClient.isConnected()) {
       throw new Error('OpenAI Realtime API not connected. Please check your internet connection and API key.');
     }

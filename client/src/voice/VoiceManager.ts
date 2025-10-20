@@ -12,28 +12,43 @@ export class VoiceManager {
   private intentRouter: IntentRouter;
   private currentLanguage = 'en-US';
   private eventCallbacks: Map<string, Function[]> = new Map();
+  private initializationPromise: Promise<void> | null = null;
 
   constructor() {
     this.intentRouter = new IntentRouter();
-    this.initializeAdapters();
+    this.initializationPromise = this.initializeAdapters();
   }
 
   private async initializeAdapters(): Promise<void> {
     // Only use OpenAI Realtime API - no browser TTS fallback
     try {
       const cloudAdapter = new CloudSpeechAdapter();
-      await cloudAdapter.initialize({});
       this.adapters.set('cloud', cloudAdapter);
       
-      // Set cloud adapter as the only option
+      // Set adapter immediately (before connecting)
       this.setAdapter('cloud');
+      
+      // Initialize in background (connects to OpenAI)
+      // Don't await - let it connect lazily
+      cloudAdapter.initialize({}).catch(error => {
+        console.error('OpenAI Realtime API failed to initialize:', error);
+        this.emit('error', { 
+          message: 'Voice connection failed. Will retry when needed.',
+          details: error
+        });
+      });
     } catch (error) {
-      console.error('OpenAI Realtime API failed to initialize:', error);
-      // Throw error instead of failing silently - user needs to know voice is unavailable
+      console.error('Failed to create voice adapter:', error);
       this.emit('error', { 
-        message: 'Voice interactions unavailable. Please check your internet connection and try again.',
+        message: 'Voice system unavailable.',
         details: error
       });
+    }
+  }
+
+  async ensureReady(): Promise<void> {
+    if (this.initializationPromise) {
+      await this.initializationPromise;
     }
   }
 
