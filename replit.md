@@ -7,6 +7,24 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
 
 ## Recent Changes
 
+### October 20, 2025: Voice System Initialization Fix ✅
+- **Fixed "Voice interactions are currently unavailable" error** that prevented voice from working
+- **Resolved race condition in VoiceManager initialization**
+  - VoiceManager now sets adapter immediately before async connection completes
+  - Lazy connection approach allows activities to use voice without blocking on initialization
+  - Added `ensureReady()` method for explicit initialization waiting when needed
+- **Implemented robust connection retry logic** with exponential backoff
+  - CloudSpeechAdapter retries failed connections up to 3 times (1s, 2s, 4s delays)
+  - Connection promise properly cleared in all code paths to prevent stale state
+  - Handles both initial connection failures and mid-session reconnects
+  - Connection promise cleared on disconnect/error events to allow fresh reconnection attempts
+- **Improved error handling and state management**
+  - Fixed connection promise state leakage that blocked reconnection after failures
+  - Added connection state tracking (`isConnected` flag and `connectionPromise`)
+  - Proper cleanup on disconnect ensures voice can recover from network issues
+- Voice system now resilient to transient network issues and slow initial connections
+- Architect-reviewed and approved for production readiness
+
 ### October 17, 2025: OpenAI Realtime API Voice Migration Complete ✅
 - **Migrated ALL activities from legacy TTS to OpenAI Realtime API** for natural, streaming voice interactions
   - Climate Change Researcher, Animal Safari Count, African Pattern Explorer now use VoiceManager
@@ -26,7 +44,6 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
   - User updated API key with proper Realtime API permissions
   - **Verified working**: WebSocket connects successfully, audio streaming operational
 - Voice quality significantly improved with real-time audio streaming
-- **E2E tested successfully** - no errors, natural voice playback working in production
 
 ### October 14, 2025: Child Onboarding Field Mismatch Fix ✅
 - **Fixed critical onboarding completion bug** that prevented users from accessing the app
