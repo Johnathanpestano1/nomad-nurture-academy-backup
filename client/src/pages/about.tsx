@@ -34,7 +34,6 @@ export default function About() {
         ogDescription="Discover the story behind the AI-powered worldschooling platform trusted by 30,000+ traveling families worldwide. Built by nomad parents for nomad families."
         structuredData={structuredData}
       />
-      
       {/* Playful Background Elements */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-32 left-20 w-24 h-24 bg-primary-purple/10 rounded-full blur-xl animate-pulse"></div>
@@ -42,7 +41,6 @@ export default function About() {
         <div className="absolute bottom-40 left-1/3 w-28 h-28 bg-ocean-teal/10 rounded-full blur-2xl animate-pulse delay-700"></div>
         <div className="absolute bottom-60 right-1/4 w-36 h-36 bg-sunshine-yellow/15 rounded-xl rotate-12 blur-lg animate-bounce delay-500"></div>
       </div>
-
       <div className="relative z-10">
         <Header activeView="parent" onViewChange={() => {}} />
 
@@ -59,11 +57,7 @@ export default function About() {
                 <br />
                 <span className="text-sunshine-yellow">For Worldschooling Families</span>
               </h1>
-              <p className="text-xl sm:text-2xl opacity-95 max-w-4xl mx-auto leading-relaxed" data-testid="text-about-subtitle">
-                We created the world's first AI-powered worldschooling platform because we lived the struggle of maintaining 
-                quality education while exploring the globe with our children. Now over 30,000 families trust us to make 
-                nomad education seamless, standards-compliant, and culturally enriching.
-              </p>
+              <p className="text-xl sm:text-2xl opacity-95 max-w-4xl mx-auto leading-relaxed" data-testid="text-about-subtitle">We created the world's first AI-powered worldschooling platform because we lived the struggle of maintaining quality education while exploring the globe with our daughter. Now over 30,000 families trust us to make nomad education seamless, standards-compliant, and culturally enriching.</p>
             </div>
 
             {/* Key Statistics */}
