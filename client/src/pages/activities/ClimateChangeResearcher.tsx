@@ -463,7 +463,7 @@ export default function ClimateChangeResearcher() {
   };
 
   const goHome = () => {
-    setLocation("/child-learning");
+    setLocation("/");
   };
 
   const getChallengeIcon = (type: string) => {

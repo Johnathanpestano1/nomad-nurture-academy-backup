@@ -105,42 +105,73 @@ export class CloudSpeechAdapter implements VoiceAdapter {
 
   private async ensureConnection(): Promise<void> {
     const maxRetries = 3;
-    
+    const connectionTimeout = 30000; // 30 second timeout
+
     // If already connected, return immediately
     if (this.isConnected && this.realtimeClient?.isConnected()) {
+      console.log('[CloudSpeechAdapter] Already connected');
       return;
     }
 
-    // If connection is in progress, wait for it
+    // If connection is in progress, wait for it with timeout
     if (this.connectionPromise) {
-      return this.connectionPromise;
+      console.log('[CloudSpeechAdapter] Connection in progress, waiting...');
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Connection timeout')), connectionTimeout)
+      );
+
+      try {
+        await Promise.race([this.connectionPromise, timeoutPromise]);
+        return;
+      } catch (error) {
+        console.error('[CloudSpeechAdapter] Connection wait failed:', error);
+        // Clear stale promise and try again
+        this.connectionPromise = null;
+      }
     }
 
-    // Start new connection attempt
+    // Start new connection attempt with timeout
     this.connectionPromise = (async () => {
       for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
+          console.log(`[CloudSpeechAdapter] Connection attempt ${attempt + 1}/${maxRetries}`);
+
           if (!this.realtimeClient) {
-            console.log('Initializing OpenAI Realtime API connection...');
-            await this.initializeRealtimeClient();
+            console.log('[CloudSpeechAdapter] Initializing Realtime client...');
+            await Promise.race([
+              this.initializeRealtimeClient(),
+              new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Init timeout')), connectionTimeout)
+              )
+            ]);
           } else if (!this.realtimeClient.isConnected()) {
-            console.log(`Reconnecting to OpenAI Realtime API (attempt ${attempt + 1}/${maxRetries})...`);
-            await this.realtimeClient.connect();
+            console.log('[CloudSpeechAdapter] Reconnecting Realtime client...');
+            await Promise.race([
+              this.realtimeClient.connect(),
+              new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Connect timeout')), connectionTimeout)
+              )
+            ]);
           }
-          
-          // Success - exit retry loop
-          return;
+
+          // Verify connection is actually established
+          if (this.realtimeClient && this.realtimeClient.isConnected()) {
+            console.log('[CloudSpeechAdapter] Connection successful');
+            return;
+          } else {
+            throw new Error('Connection established but client not connected');
+          }
         } catch (error) {
           const isLastAttempt = attempt === maxRetries - 1;
-          
+          console.error(`[CloudSpeechAdapter] Attempt ${attempt + 1} failed:`, error);
+
           if (isLastAttempt) {
-            console.error('Failed to connect after maximum retries:', error);
             throw new Error('Unable to connect to voice service. Please check your connection and try again.');
           }
-          
+
           // Exponential backoff: 1s, 2s, 4s
           const delayMs = Math.pow(2, attempt) * 1000;
-          console.log(`Connection failed, retrying in ${delayMs}ms...`);
+          console.log(`[CloudSpeechAdapter] Retrying in ${delayMs}ms...`);
           await new Promise(resolve => setTimeout(resolve, delayMs));
         }
       }
@@ -148,8 +179,11 @@ export class CloudSpeechAdapter implements VoiceAdapter {
 
     try {
       await this.connectionPromise;
+    } catch (error) {
+      console.error('[CloudSpeechAdapter] Connection failed:', error);
+      throw error;
     } finally {
-      // Always clear the promise when done, regardless of success or failure
+      // Clear the promise when done
       this.connectionPromise = null;
     }
   }

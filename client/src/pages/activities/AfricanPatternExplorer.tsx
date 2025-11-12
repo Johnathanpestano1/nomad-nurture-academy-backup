@@ -558,7 +558,7 @@ export default function AfricanPatternExplorer() {
   };
 
   const goHome = () => {
-    setLocation("/child-learning");
+    setLocation("/");
   };
 
   const readCurrentQuestion = () => {

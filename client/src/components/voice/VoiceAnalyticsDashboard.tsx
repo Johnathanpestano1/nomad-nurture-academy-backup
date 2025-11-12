@@ -6,37 +6,38 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  PieChart, 
-  Pie, 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
   Cell,
   LineChart,
   Line
 } from 'recharts';
-import { 
-  TrendingUp, 
-  Mic, 
-  Volume2, 
-  Star, 
-  Brain, 
-  Clock, 
+import {
+  TrendingUp,
+  Mic,
+  Volume2,
+  Star,
+  Brain,
+  Clock,
   Award,
   MessageCircle,
   Sparkles,
   Download,
   Eye
 } from "lucide-react";
+import type { SubscriptionTier } from "@/../../shared/subscription-types";
 
 interface VoiceAnalyticsDashboardProps {
   childId: string;
-  tier: 'free' | 'premium' | 'family';
+  tier: SubscriptionTier;
 }
 
 interface VoiceInsights {

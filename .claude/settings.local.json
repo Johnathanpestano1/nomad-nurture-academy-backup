@@ -5,7 +5,8 @@
       "Bash(env)",
       "Bash(pkill:*)",
       "Bash(curl:*)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(ls:*)"
     ],
     "deny": [],
     "ask": []

@@ -105,22 +105,14 @@ export class RealtimeVoiceClient {
         this.ws = new WebSocket(wsUrl);
 
         this.ws.onopen = () => {
+          console.log('[RealtimeVoiceClient] WebSocket opened');
           this.reconnectAttempts = 0;
           this.emit('connected');
-          
-          // Wait for WebSocket to be fully OPEN before sending
-          // onopen can fire while readyState is still CONNECTING
-          const waitForOpen = () => {
-            if (this.ws?.readyState === WebSocket.OPEN) {
-              this.sendSessionUpdate();
-              resolve();
-            } else {
-              // Check again on next tick
-              setTimeout(waitForOpen, 10);
-            }
-          };
-          
-          waitForOpen();
+
+          // WebSocket is guaranteed to be OPEN in onopen handler
+          // Send session configuration immediately
+          this.sendSessionUpdate();
+          resolve();
         };
 
         this.ws.onmessage = (event) => {
@@ -223,7 +215,7 @@ export class RealtimeVoiceClient {
           break;
 
         case 'response.audio.delta':
-          this.handleAudioDelta(message.delta);
+          this.handleAudioDelta(message.audio);
           break;
 
         case 'response.audio.done':
@@ -231,7 +223,7 @@ export class RealtimeVoiceClient {
           break;
 
         case 'response.text.delta':
-          this.emit('text_delta', message.delta);
+          this.emit('text_delta', message.text);
           break;
 
         case 'response.text.done':
