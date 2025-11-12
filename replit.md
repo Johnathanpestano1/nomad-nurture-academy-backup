@@ -7,6 +7,18 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
 
 ## Recent Changes
 
+### November 12, 2025: OpenAI Realtime API Voice System NOW WORKING ✅
+- **FIXED critical WebSocket race condition** that prevented voice from functioning
+  - Frontend: Added readyState polling before sending messages in RealtimeVoiceClient
+  - Backend: Implemented message queue to buffer messages until OpenAI connection ready
+  - Race condition: WebSocket `onopen` fires before `readyState === OPEN`, causing send failures
+- **End-to-end testing confirms voice works** across all activities and dashboard
+  - No more "Failed to execute 'send' on WebSocket: Still in CONNECTING state" errors
+  - Server logs show proper message queuing → flushing → session creation
+  - Voice initializes successfully on multiple pages without errors
+- **100% OpenAI Realtime API coverage** - natural voice interactions now fully functional
+- Architect-reviewed and approved, all tests passing
+
 ### November 12, 2025: Legacy Voice System Cleanup Complete ✅
 - **Removed ALL legacy voice code** per MVP audit recommendations
 - **Deleted audioCleanup.ts** - legacy file with browser speechSynthesis fallback (no longer needed)
@@ -17,7 +29,6 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
   - Removed voice speed slider
   - Simplified to personality selection only
   - Proper event handling and cleanup via VoiceManager
-- **100% OpenAI Realtime API coverage** - no browser speechSynthesis fallbacks remain
 - All voice interactions (activities + dashboards) now use consistent VoiceManager system
 - Architect-reviewed and approved with no security issues or regressions
 
