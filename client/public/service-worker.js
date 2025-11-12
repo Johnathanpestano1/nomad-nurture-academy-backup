@@ -1,7 +1,8 @@
 // Service Worker for Nomad Nurture Academy - Offline Support
-const CACHE_NAME = 'nomad-nurture-v1';
-const STATIC_CACHE_NAME = 'nomad-nurture-static-v1';
-const DYNAMIC_CACHE_NAME = 'nomad-nurture-dynamic-v1';
+// Version updated to clear all legacy voice code caches
+const CACHE_NAME = 'nomad-nurture-v2';
+const STATIC_CACHE_NAME = 'nomad-nurture-static-v2';
+const DYNAMIC_CACHE_NAME = 'nomad-nurture-dynamic-v2';
 const MAX_DYNAMIC_CACHE_SIZE = 50;
 
 // Essential URLs to cache for offline
