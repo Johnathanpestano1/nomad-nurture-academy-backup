@@ -117,6 +117,10 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
     // Store connection
     activeConnections.set(sessionId, { clientWs, openaiWs, sessionId });
 
+    // Message queue for buffering messages before OpenAI connection is ready
+    const messageQueue: string[] = [];
+    let openaiConnected = false;
+
     // Forward messages from client to OpenAI
     clientWs.on('message', (data) => {
       try {
@@ -135,11 +139,14 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
           }
         }
 
-        if (openaiWs.readyState === WebSocket.OPEN) {
+        const messageStr = JSON.stringify(message);
+
+        if (openaiWs.readyState === WebSocket.OPEN && openaiConnected) {
           console.log(`[Realtime Proxy] Client → OpenAI: ${message.type}`);
-          openaiWs.send(JSON.stringify(message));
+          openaiWs.send(messageStr);
         } else {
-          console.warn(`[Realtime Proxy] Cannot send to OpenAI (state: ${openaiWs.readyState}), message type: ${message.type}`);
+          console.log(`[Realtime Proxy] Queuing message (OpenAI state: ${openaiWs.readyState}): ${message.type}`);
+          messageQueue.push(messageStr);
         }
       } catch (error) {
         console.error('[Realtime Proxy] Error forwarding client message:', error);
@@ -173,6 +180,18 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
     // Handle OpenAI connection open
     openaiWs.on('open', () => {
       console.log(`[Realtime Proxy] Connected to OpenAI for session ${sessionId}`);
+      openaiConnected = true;
+      
+      // Flush queued messages
+      if (messageQueue.length > 0) {
+        console.log(`[Realtime Proxy] Flushing ${messageQueue.length} queued messages to OpenAI`);
+        messageQueue.forEach(msg => {
+          const parsed = JSON.parse(msg);
+          console.log(`[Realtime Proxy] Client → OpenAI (queued): ${parsed.type}`);
+          openaiWs.send(msg);
+        });
+        messageQueue.length = 0;
+      }
       
       // Send connection success to client
       if (clientWs.readyState === WebSocket.OPEN) {

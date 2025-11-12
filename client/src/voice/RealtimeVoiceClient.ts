@@ -108,9 +108,19 @@ export class RealtimeVoiceClient {
           this.reconnectAttempts = 0;
           this.emit('connected');
           
-          // Configure session with voice settings
-          this.sendSessionUpdate();
-          resolve();
+          // Wait for WebSocket to be fully OPEN before sending
+          // onopen can fire while readyState is still CONNECTING
+          const waitForOpen = () => {
+            if (this.ws?.readyState === WebSocket.OPEN) {
+              this.sendSessionUpdate();
+              resolve();
+            } else {
+              // Check again on next tick
+              setTimeout(waitForOpen, 10);
+            }
+          };
+          
+          waitForOpen();
         };
 
         this.ws.onmessage = (event) => {
@@ -137,7 +147,10 @@ export class RealtimeVoiceClient {
    * Configure session with voice and language settings
    */
   private sendSessionUpdate(): void {
-    if (!this.ws) return;
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      console.warn('Cannot send session update: WebSocket not in OPEN state');
+      return;
+    }
 
     const config = {
       type: 'session.update',
