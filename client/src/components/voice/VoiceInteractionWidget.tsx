@@ -2,21 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { VoiceManager } from "@/voice/VoiceManager";
 import { 
   Mic, 
   MicOff, 
   Volume2, 
-  VolumeX, 
-  Play, 
-  Pause, 
-  RotateCcw,
   Sparkles,
   Heart,
-  Star,
-  Smile
 } from "lucide-react";
 
 interface VoiceInteractionWidgetProps {
@@ -33,8 +26,6 @@ interface VoiceInteractionWidgetProps {
 }
 
 interface VoiceSettings {
-  voice: string;
-  speed: number;
   personality: 'friendly' | 'encouraging' | 'playful' | 'calm' | 'energetic';
   muted: boolean;
 }
@@ -53,29 +44,69 @@ export default function VoiceInteractionWidget({
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [audioLevel, setAudioLevel] = useState(0);
   const [transcript, setTranscript] = useState("");
   const [settings, setSettings] = useState<VoiceSettings>({
-    voice: 'alloy',
-    speed: 1.0,
     personality: 'friendly',
     muted: false
   });
-  const [availableVoices, setAvailableVoices] = useState<any[]>([]);
   const [visualFeedback, setVisualFeedback] = useState<'idle' | 'listening' | 'processing' | 'speaking'>('idle');
   const [isExpanded, setIsExpanded] = useState(false);
   
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animationRef = useRef<number>();
-  const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const hasDetectedSpeechRef = useRef<boolean>(false);
+  const voiceManagerRef = useRef<VoiceManager | null>(null);
 
   useEffect(() => {
-    loadAvailableVoices();
+    // Initialize VoiceManager
+    voiceManagerRef.current = new VoiceManager();
+    
+    // Set up event listeners
+    voiceManagerRef.current.on('listening_start', () => {
+      setIsListening(true);
+      setVisualFeedback('listening');
+    });
+    
+    voiceManagerRef.current.on('listening_end', () => {
+      setIsListening(false);
+      setVisualFeedback('idle');
+    });
+    
+    voiceManagerRef.current.on('transcript', (event: any) => {
+      const text = event.data.transcript || '';
+      if (text && event.data.isFinal) {
+        setTranscript(text);
+        onTranscript?.(text);
+        toast({
+          title: getAgeAppropriateSuccessMessage(),
+          description: `I heard: "${text}"`,
+        });
+      }
+    });
+    
+    voiceManagerRef.current.on('speaking_start', () => {
+      setIsSpeaking(true);
+      setVisualFeedback('speaking');
+      onSpeechStart?.();
+    });
+    
+    voiceManagerRef.current.on('speaking_end', () => {
+      setIsSpeaking(false);
+      setVisualFeedback('idle');
+      onSpeechEnd?.();
+    });
+    
+    voiceManagerRef.current.on('error', (event: any) => {
+      console.error('Voice error:', event.data);
+      toast({
+        title: "Voice Error",
+        description: "Sorry, I couldn't process that. Please try again.",
+        variant: "destructive"
+      });
+      setIsListening(false);
+      setIsSpeaking(false);
+      setVisualFeedback('idle');
+    });
+    
     return () => {
-      cleanup();
+      voiceManagerRef.current?.destroy();
     };
   }, []);
 
@@ -84,56 +115,9 @@ export default function VoiceInteractionWidget({
     setTranscript("");
   }, [country, context]);
 
-  useEffect(() => {
-    if (isListening) {
-      startAudioLevelMonitoring();
-    } else {
-      stopAudioLevelMonitoring();
-    }
-  }, [isListening]);
-
-  const loadAvailableVoices = async () => {
-    try {
-      const response = await fetch(`/api/voice/voices?ageGroup=${ageGroup}&tier=${tier}`);
-      const data = await response.json();
-      setAvailableVoices(data.voices || []);
-    } catch (error) {
-      console.error('Failed to load voices:', error);
-    }
-  };
-
   const startListening = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      
-      const audioChunks: Blob[] = [];
-      
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        audioChunks.push(event.data);
-      };
-
-      mediaRecorderRef.current.onstop = async () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-        await processAudio(audioBlob);
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      mediaRecorderRef.current.start();
-      setIsListening(true);
-      setVisualFeedback('listening');
-      
-      // Auto-stop after maximum time (safety fallback)
-      const maxTimeout = ageGroup === '2-4' ? 8000 : ageGroup === '5-7' ? 10000 : 12000; // Shorter max times
-      setTimeout(() => {
-        if (isListening && mediaRecorderRef.current) {
-          stopListening();
-        }
-      }, maxTimeout);
-
-      // Reset speech detection flag
-      hasDetectedSpeechRef.current = false;
-
+      await voiceManagerRef.current?.startListening();
     } catch (error) {
       console.error('Failed to start listening:', error);
       toast({
@@ -145,221 +129,21 @@ export default function VoiceInteractionWidget({
   };
 
   const stopListening = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-      try {
-        mediaRecorderRef.current.stop();
-        setIsListening(false);
-        setVisualFeedback('processing');
-        
-        // Clear silence timeout
-        if (silenceTimeoutRef.current) {
-          clearTimeout(silenceTimeoutRef.current);
-          silenceTimeoutRef.current = null;
-        }
-      } catch (error) {
-        console.error('Error stopping recording:', error);
-        setIsListening(false);
-      }
-    } else {
-      setIsListening(false);
-    }
-  };
-
-  const processAudio = async (audioBlob: Blob) => {
-    try {
-      setVisualFeedback('processing');
-      
-      const formData = new FormData();
-      formData.append('audio', audioBlob);
-      formData.append('language', 'en-US');
-      formData.append('ageGroup', ageGroup);
-      
-      // Add enhanced language context for foreign greetings
-      if (expectedWords) {
-        formData.append('expectedWords', JSON.stringify(expectedWords));
-      }
-      if (context) {
-        formData.append('context', context);
-      }
-      if (country) {
-        formData.append('country', country);
-      }
-
-      const response = await fetch('/api/voice/stt', {
-        method: 'POST',
-        body: formData
-      });
-
-      const result = await response.json();
-      
-      if (result.transcript) {
-        setTranscript(result.transcript);
-        onTranscript?.(result.transcript);
-        
-        // Log voice interaction for analytics
-        await logVoiceInteraction('stt', {
-          transcript: result.transcript,
-          confidence: result.confidence,
-          ageGroup,
-          childId
-        });
-        
-        toast({
-          title: getAgeAppropriateSuccessMessage(),
-          description: `I heard: "${result.transcript}"`,
-        });
-        
-        // Auto-stop listening after getting transcript
-        setIsListening(false);
-        setVisualFeedback('idle');
-      } else {
-        // Handle no transcript case
-        setIsListening(false);
-        setVisualFeedback('idle');
-        toast({
-          title: "Please try again",
-          description: "I couldn't hear you clearly. Try speaking louder!",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error('Speech processing failed:', error);
-      setIsListening(false);
-      setVisualFeedback('idle');
-      toast({
-        title: "Speech Error",
-        description: "Sorry, I couldn't understand that. Try again!",
-        variant: "destructive"
-      });
-    }
+    voiceManagerRef.current?.stopListening();
   };
 
   const speakText = async (text: string) => {
     if (settings.muted) return;
     
     try {
-      setIsSpeaking(true);
-      setVisualFeedback('speaking');
-      onSpeechStart?.();
-
-      const response = await fetch('/api/voice/uk-voice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text,
-          personality: settings.personality,
-          accent: 'british'
-        })
-      });
-
-      if (response.ok) {
-        const audioBuffer = await response.arrayBuffer();
-        const audio = new Audio();
-        audio.src = URL.createObjectURL(new Blob([audioBuffer], { type: 'audio/mpeg' }));
-        
-        audio.onended = () => {
-          setIsSpeaking(false);
-          setVisualFeedback('idle');
-          onSpeechEnd?.();
-        };
-        
-        await audio.play();
-        
-        // Log voice interaction for analytics
-        await logVoiceInteraction('tts', {
-          text,
-          voice: settings.voice,
-          ageGroup,
-          personality: settings.personality,
-          childId
-        });
-      }
+      await voiceManagerRef.current?.speak(text);
     } catch (error) {
       console.error('Speech synthesis failed:', error);
-      setIsSpeaking(false);
-      setVisualFeedback('idle');
-      onSpeechEnd?.();
-    }
-  };
-
-  const startAudioLevelMonitoring = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioContextRef.current = new AudioContext();
-      analyserRef.current = audioContextRef.current.createAnalyser();
-      
-      const source = audioContextRef.current.createMediaStreamSource(stream);
-      source.connect(analyserRef.current);
-      
-      analyserRef.current.fftSize = 256;
-      const bufferLength = analyserRef.current.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-      
-      const updateAudioLevel = () => {
-        if (analyserRef.current) {
-          analyserRef.current.getByteFrequencyData(dataArray);
-          const average = dataArray.reduce((a, b) => a + b) / bufferLength;
-          const normalizedLevel = average / 255;
-          setAudioLevel(normalizedLevel);
-          
-          // Silence detection for auto-stop
-          const speechThreshold = 0.01; // Even lower threshold for more sensitive speech detection
-          const silenceDelay = ageGroup === '2-4' ? 1000 : ageGroup === '5-7' ? 800 : 600; // Faster auto-stop after speech ends
-          
-          if (normalizedLevel > speechThreshold) {
-            // Speech detected
-            hasDetectedSpeechRef.current = true;
-            
-            // Clear any existing silence timeout
-            if (silenceTimeoutRef.current) {
-              clearTimeout(silenceTimeoutRef.current);
-              silenceTimeoutRef.current = null;
-            }
-          } else if (hasDetectedSpeechRef.current && isListening) {
-            // Silence detected after speech
-            if (!silenceTimeoutRef.current) {
-              silenceTimeoutRef.current = setTimeout(() => {
-                if (isListening) {
-                  stopListening();
-                }
-              }, silenceDelay);
-            }
-          }
-        }
-        
-        if (isListening) {
-          animationRef.current = requestAnimationFrame(updateAudioLevel);
-        }
-      };
-      
-      updateAudioLevel();
-    } catch (error) {
-      console.error('Audio monitoring failed:', error);
-    }
-  };
-
-  const stopAudioLevelMonitoring = () => {
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
-    }
-    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-      audioContextRef.current.close().then(() => {
-        audioContextRef.current = null;
-      }).catch(error => {
-        console.warn('AudioContext close warning:', error);
-        audioContextRef.current = null;
+      toast({
+        title: "Speech Error",
+        description: "Sorry, I couldn't speak that. Please try again.",
+        variant: "destructive"
       });
-    }
-  };
-
-  const cleanup = () => {
-    stopAudioLevelMonitoring();
-    if (mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
-    }
-    if (silenceTimeoutRef.current) {
-      clearTimeout(silenceTimeoutRef.current);
-      silenceTimeoutRef.current = null;
     }
   };
 
@@ -386,24 +170,6 @@ export default function VoiceInteractionWidget({
     }
   };
 
-  const logVoiceInteraction = async (type: 'stt' | 'tts', data: any) => {
-    if (tier === 'free') return; // Analytics only for premium tiers
-    
-    try {
-      await fetch('/api/voice/analytics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type,
-          data,
-          timestamp: new Date().toISOString(),
-          tier
-        })
-      });
-    } catch (error) {
-      console.error('Failed to log voice interaction:', error);
-    }
-  };
 
   return (
     <>
@@ -454,16 +220,6 @@ export default function VoiceInteractionWidget({
             {getVisualFeedbackIcon()}
           </div>
           
-          {/* Audio Level Indicator */}
-          {isListening && (
-            <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-blue-500 transition-all duration-100"
-                style={{ width: `${audioLevel * 100}%` }}
-              />
-            </div>
-          )}
-          
           {/* Status Text */}
           <p className="text-sm font-medium text-gray-600 mt-2" data-testid="voice-status">
             {visualFeedback === 'listening' && `🎤 Listening...`}
@@ -491,84 +247,24 @@ export default function VoiceInteractionWidget({
             </Button>
           </div>
 
-          {/* Voice Settings (Premium Features) */}
-          {(tier === 'free' || tier === 'premium' || tier === 'family') && (
-            <div className="space-y-4 bg-white p-4 rounded-lg border">
-              <h3 className="font-semibold text-sm text-gray-700">Voice Settings</h3>
-              
-              {/* Voice Selection */}
-              <div>
-                <label className="text-xs text-gray-600 mb-2 block">Voice Character</label>
-                <Select 
-                  value={settings.voice} 
-                  onValueChange={(value) => setSettings(prev => ({ ...prev, voice: value }))}
-                  data-testid="voice-select"
+          {/* Personality Selection (Simplified) */}
+          <div className="space-y-3 bg-white p-4 rounded-lg border">
+            <h3 className="font-semibold text-sm text-gray-700">Voice Personality</h3>
+            <div className="flex flex-wrap gap-2">
+              {['friendly', 'encouraging', 'playful', 'calm', 'energetic'].map((personality) => (
+                <Badge
+                  key={personality}
+                  variant={settings.personality === personality ? "default" : "outline"}
+                  className="cursor-pointer text-xs"
+                  onClick={() => setSettings(prev => ({ ...prev, personality: personality as any }))}
+                  data-testid={`personality-${personality}`}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableVoices.map((voice) => (
-                      <SelectItem key={voice.id} value={voice.id}>
-                        {voice.name} {voice.gender === 'female' ? '👩' : voice.gender === 'male' ? '👨' : '🤖'}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Speaking Speed */}
-              <div>
-                <label className="text-xs text-gray-600 mb-2 block">Speaking Speed</label>
-                <Slider
-                  value={[settings.speed]}
-                  onValueChange={([value]) => setSettings(prev => ({ ...prev, speed: value }))}
-                  min={0.5}
-                  max={1.5}
-                  step={0.1}
-                  className="w-full"
-                  data-testid="voice-speed-slider"
-                />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Slow</span>
-                  <span>Normal</span>
-                  <span>Fast</span>
-                </div>
-              </div>
-
-              {/* Personality Selection */}
-              <div>
-                <label className="text-xs text-gray-600 mb-2 block">Personality</label>
-                <div className="flex flex-wrap gap-2">
-                  {['friendly', 'encouraging', 'playful', 'calm', 'energetic'].map((personality) => (
-                    <Badge
-                      key={personality}
-                      variant={settings.personality === personality ? "default" : "outline"}
-                      className="cursor-pointer text-xs"
-                      onClick={() => setSettings(prev => ({ ...prev, personality: personality as any }))}
-                      data-testid={`personality-${personality}`}
-                    >
-                      {personality} {personality === 'friendly' ? '😊' : personality === 'encouraging' ? '💪' : 
-                                    personality === 'playful' ? '🎮' : personality === 'calm' ? '😌' : '⚡'}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              {/* Global Citizen Exclusive Features */}
-              {(tier === 'premium' || tier === 'family') && (
-                <div className="border-t pt-4 mt-4">
-                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white mb-2">
-                    <Star className="w-3 h-3 mr-1" />
-                    Global Citizen Exclusive
-                  </Badge>
-                  <p className="text-xs text-gray-600">
-                    Premium voice analytics, advanced personalities, and 15+ voice options available!
-                  </p>
-                </div>
-              )}
+                  {personality} {personality === 'friendly' ? '😊' : personality === 'encouraging' ? '💪' : 
+                                personality === 'playful' ? '🎮' : personality === 'calm' ? '😌' : '⚡'}
+                </Badge>
+              ))}
             </div>
-          )}
+          </div>
 
           {/* Recent Transcript */}
           {transcript && (
@@ -607,15 +303,6 @@ export default function VoiceInteractionWidget({
           {visualFeedback === 'idle' && `👋 Ready to chat!`}
         </p>
 
-        {/* Audio Level Indicator for mobile */}
-        {isListening && (
-          <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-blue-500 transition-all duration-100"
-              style={{ width: `${audioLevel * 100}%` }}
-            />
-          </div>
-        )}
 
         {/* Main Control Button */}
         <div className="flex justify-center">

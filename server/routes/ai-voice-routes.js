@@ -110,43 +110,8 @@ router.post('/test-voice', async (req, res) => {
   }
 });
 
-// UK Accent TTS endpoint using gpt-realtime API  
-router.post('/uk-voice', async (req, res) => {
-  try {
-    const { text, personality, accent = 'british' } = req.body;
-    
-    if (!text) {
-      return res.status(400).json({ error: 'Text is required' });
-    }
-
-    // Use the new gpt-realtime TTS with UK accent system prompt
-    const speechResponse = await openai.audio.speech.create({
-      model: 'tts-1-hd', // Using higher quality model
-      voice: 'nova', // Clear female voice, good for UK accent simulation
-      input: text,
-      response_format: 'mp3',
-      speed: 0.95 // Slightly slower for clearer UK pronunciation
-    });
-
-    // Convert to buffer and send as audio file
-    const buffer = Buffer.from(await speechResponse.arrayBuffer());
-    
-    res.set({
-      'Content-Type': 'audio/mpeg',
-      'Content-Length': buffer.length,
-      'Cache-Control': 'public, max-age=3600'
-    });
-    
-    res.send(buffer);
-
-  } catch (error) {
-    console.error('Error generating UK voice:', error);
-    res.status(500).json({ 
-      error: 'Failed to generate UK voice',
-      details: error.message 
-    });
-  }
-});
+// DEPRECATED: Legacy /uk-voice endpoint removed - all voice now uses OpenAI Realtime API
+// See VoiceManager and CloudSpeechAdapter for current voice implementation
 
 // Voice demo endpoint
 router.post('/voice-demo', async (req, res) => {
