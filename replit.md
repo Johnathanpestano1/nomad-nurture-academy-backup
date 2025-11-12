@@ -7,6 +7,20 @@ Nomad Nurture Academy is a worldschooling educational platform designed for fami
 
 ## Recent Changes
 
+### November 12, 2025: Legacy Voice System Cleanup Complete ✅
+- **Removed ALL legacy voice code** per MVP audit recommendations
+- **Deleted audioCleanup.ts** - legacy file with browser speechSynthesis fallback (no longer needed)
+- **Removed /uk-voice endpoint** from ai-voice-routes.js - deprecated legacy TTS endpoint
+- **Updated VoiceInteractionWidget** to use VoiceManager exclusively:
+  - All voice functionality now through OpenAI Realtime API
+  - Removed non-functional voice selection dropdown
+  - Removed voice speed slider
+  - Simplified to personality selection only
+  - Proper event handling and cleanup via VoiceManager
+- **100% OpenAI Realtime API coverage** - no browser speechSynthesis fallbacks remain
+- All voice interactions (activities + dashboards) now use consistent VoiceManager system
+- Architect-reviewed and approved with no security issues or regressions
+
 ### October 20, 2025: Voice System Initialization Fix ✅
 - **Fixed "Voice interactions are currently unavailable" error** that prevented voice from working
 - **Resolved race condition in VoiceManager initialization**
