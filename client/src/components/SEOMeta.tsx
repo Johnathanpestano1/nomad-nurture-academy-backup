@@ -85,7 +85,7 @@ export function SEOMeta({
 
     // Add structured data
     if (structuredData) {
-      let scriptTag = document.querySelector('script[type="application/ld+json"]');
+      let scriptTag = document.querySelector('script[type="application/ld+json"]') as HTMLScriptElement;
       if (!scriptTag) {
         scriptTag = document.createElement('script');
         scriptTag.type = 'application/ld+json';
