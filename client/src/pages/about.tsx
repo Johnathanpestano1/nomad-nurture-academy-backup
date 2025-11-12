@@ -134,7 +134,7 @@ export default function About() {
                   </div>
                   <div className="ml-4">
                     <div className="font-semibold text-gray-900">Nomad Nurture Academy Founders</div>
-                    <div className="text-gray-600">Former Teachers & Worldschooling Parents</div>
+                    <div className="text-gray-600">Worldschooling Parents</div>
                   </div>
                 </div>
               </div>
