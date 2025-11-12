@@ -20,8 +20,11 @@ import {
 
 export default function About() {
   const structuredData = {
-    ...createEducationalOrganizationSchema(),
-    ...createOrganizationSchema()
+    "@context": "https://schema.org",
+    "@graph": [
+      createEducationalOrganizationSchema(),
+      createOrganizationSchema()
+    ]
   };
 
   return (
@@ -239,45 +242,45 @@ export default function About() {
                 <CardContent className="p-10 lg:p-12">
                   <div className="grid md:grid-cols-2 gap-8 text-lg leading-relaxed text-gray-700">
                     <div className="space-y-6">
-                      <p className="flex items-start space-x-4" data-testid="text-belief-1">
+                      <div className="flex items-start space-x-4" data-testid="text-belief-1">
                         <div className="bg-ocean-teal p-2 rounded-lg flex-shrink-0">
                           <Globe2 className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>The world is our greatest classroom.</strong> From ancient ruins to bustling markets, every destination offers unique learning opportunities that no traditional classroom can replicate.</span>
-                      </p>
-                      <p className="flex items-start space-x-4" data-testid="text-belief-2">
+                      </div>
+                      <div className="flex items-start space-x-4" data-testid="text-belief-2">
                         <div className="bg-sunshine-yellow p-2 rounded-lg flex-shrink-0">
                           <Star className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>Every child is a natural explorer.</strong> Curiosity, creativity, and wonder are innate gifts that flourish when nurtured through travel and discovery.</span>
-                      </p>
-                      <p className="flex items-start space-x-4" data-testid="text-belief-3">
+                      </div>
+                      <div className="flex items-start space-x-4" data-testid="text-belief-3">
                         <div className="bg-primary-purple p-2 rounded-lg flex-shrink-0">
                           <Compass className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>Education should move with families.</strong> Learning must adapt to your journey, not constrain it. Flexible, nomad-friendly education empowers family adventures.</span>
-                      </p>
+                      </div>
                     </div>
                     
                     <div className="space-y-6">
-                      <p className="flex items-start space-x-4" data-testid="text-belief-4">
+                      <div className="flex items-start space-x-4" data-testid="text-belief-4">
                         <div className="bg-coral-pink p-2 rounded-lg flex-shrink-0">
                           <Users className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>Community transcends borders.</strong> Worldschooling families create global networks of support, shared experiences, and lifelong friendships across continents.</span>
-                      </p>
-                      <p className="flex items-start space-x-4" data-testid="text-belief-5">
+                      </div>
+                      <div className="flex items-start space-x-4" data-testid="text-belief-5">
                         <div className="bg-forest-green p-2 rounded-lg flex-shrink-0">
                           <Heart className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>Cultural immersion builds empathy.</strong> Direct experience with diverse cultures, languages, and perspectives creates globally-minded, compassionate citizens.</span>
-                      </p>
-                      <p className="flex items-start space-x-4" data-testid="text-belief-6">
+                      </div>
+                      <div className="flex items-start space-x-4" data-testid="text-belief-6">
                         <div className="bg-primary-blue p-2 rounded-lg flex-shrink-0">
                           <Lightbulb className="w-6 h-6 text-white" />
                         </div>
                         <span><strong>Technology enhances, not replaces, real-world learning.</strong> AI and digital tools should amplify hands-on experiences, not substitute for them.</span>
-                      </p>
+                      </div>
                     </div>
                   </div>
                   
