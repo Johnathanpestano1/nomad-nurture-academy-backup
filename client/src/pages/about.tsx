@@ -90,7 +90,7 @@ export default function About() {
                 Our Worldschooling Story
               </h2>
               <p className="text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed" data-testid="text-story-intro">
-                Founded by a team of educators, parents, and technology experts who experienced firsthand the challenges 
+                Founded by a team of worldschooling parents and technology experts who experienced firsthand the challenges 
                 and joys of worldschooling across six continents.
               </p>
             </div>
