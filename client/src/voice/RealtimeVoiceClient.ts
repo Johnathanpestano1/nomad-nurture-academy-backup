@@ -376,9 +376,11 @@ export class RealtimeVoiceClient {
    */
   sendText(text: string): void {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      console.warn('WebSocket not connected');
+      console.warn('[RealtimeVoiceClient] WebSocket not connected, readyState:', this.ws?.readyState);
       return;
     }
+
+    console.log('[RealtimeVoiceClient] Sending text to OpenAI:', text.substring(0, 50) + '...');
 
     this.ws.send(JSON.stringify({
       type: 'conversation.item.create',
@@ -401,6 +403,8 @@ export class RealtimeVoiceClient {
         voice: this.voice
       }
     }));
+
+    console.log('[RealtimeVoiceClient] Text and response.create sent');
   }
 
   /**

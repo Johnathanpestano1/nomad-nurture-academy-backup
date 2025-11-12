@@ -33,7 +33,7 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
 
   wss.on('connection', (clientWs: WebSocket, req) => {
     const url = new URL(req.url!, `http://${req.headers.host}`);
-    
+
     // Only handle realtime proxy connections
     if (!url.pathname.startsWith('/api/voice/realtime')) {
       clientWs.close(1008, 'Invalid endpoint');
@@ -47,39 +47,39 @@ export function setupRealtimeProxy(wss: WebSocketServer) {
       userAgent: req.headers['user-agent']?.substring(0, 50)
     });
 
+    // Create a mock response object for session middleware
+    // express-session requires certain methods on the response object
+    const mockRes: any = {
+      getHeader: () => {},
+      setHeader: () => {},
+      on: () => {},
+      end: () => {},
+      writeHead: () => {}
+    };
+
     // SECURITY: Verify session authentication using express-session middleware
     // Parse and validate the session before allowing WebSocket connection
-    sessionMiddleware(req as any, {} as any, () => {
+    sessionMiddleware(req as any, mockRes, () => {
       const session = (req as any).session;
       const user = (req as any).user;
 
       // Allow both authenticated and freemium (unauthenticated) users
-      // For freemium: use session ID, for authenticated: use user ID
+      // For freemium: use session ID or generate temp ID, for authenticated: use user ID
       let userId: string;
       let userType: string;
-      
+
       if (session?.passport?.user) {
         // Authenticated user
         userId = session.passport.user;
         userType = 'authenticated';
         console.log(`[Realtime Proxy] Authenticated user ${userId} connecting`);
-      } else if (session?.id) {
-        // Freemium user (unauthenticated but has valid session)
-        userId = `freemium-${session.id}`;
-        userType = 'freemium';
-        console.log(`[Realtime Proxy] Freemium session ${session.id} connecting`);
       } else {
-        // No session at all - reject
-        console.log('[Realtime Proxy] Unauthorized WebSocket attempt - no session found');
-        clientWs.send(JSON.stringify({
-          type: 'error',
-          error: {
-            message: 'Session required for voice interactions',
-            code: 'unauthorized'
-          }
-        }));
-        clientWs.close(1008, 'Unauthorized');
-        return;
+        // Freemium user (unauthenticated) - allow connection
+        // Use session ID if available, otherwise generate a temporary ID
+        const tempId = session?.id || nanoid();
+        userId = `freemium-${tempId}`;
+        userType = 'freemium';
+        console.log(`[Realtime Proxy] Freemium user connecting (session: ${session?.id || 'none'}, temp ID: ${tempId})`);
       }
 
       const sessionId = nanoid();

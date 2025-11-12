@@ -262,27 +262,53 @@ export class CloudSpeechAdapter implements VoiceAdapter {
   }
 
   async speak(text: string, options: { language?: string; rate?: number; pitch?: number; accent?: string } = {}): Promise<void> {
+    console.log('[CloudSpeechAdapter] speak() called with text:', text.substring(0, 50) + '...');
+
     // Ensure we're connected before speaking
     await this.ensureConnection();
 
     if (!this.realtimeClient || !this.realtimeClient.isConnected()) {
+      console.error('[CloudSpeechAdapter] Realtime client not connected');
       throw new Error('OpenAI Realtime API not connected. Please check your internet connection and API key.');
     }
+
+    console.log('[CloudSpeechAdapter] Realtime client is connected, sending text...');
 
     try {
       // Send text for voice synthesis via Realtime API
       this.realtimeClient.sendText(text);
-      
+      console.log('[CloudSpeechAdapter] Text sent, waiting for playback...');
+
       // The audio will be streamed back automatically via the event handlers
-      return new Promise((resolve) => {
-        const onPlaybackEnded = () => {
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          console.error('[CloudSpeechAdapter] Playback timeout after 30 seconds');
           this.realtimeClient?.off('playback_ended', onPlaybackEnded);
+          this.realtimeClient?.off('error', onError);
+          reject(new Error('Voice playback timeout'));
+        }, 30000);
+
+        const onPlaybackEnded = () => {
+          console.log('[CloudSpeechAdapter] Playback ended');
+          clearTimeout(timeout);
+          this.realtimeClient?.off('playback_ended', onPlaybackEnded);
+          this.realtimeClient?.off('error', onError);
           resolve();
         };
+
+        const onError = (error: any) => {
+          console.error('[CloudSpeechAdapter] Playback error:', error);
+          clearTimeout(timeout);
+          this.realtimeClient?.off('playback_ended', onPlaybackEnded);
+          this.realtimeClient?.off('error', onError);
+          reject(error);
+        };
+
         this.realtimeClient?.on('playback_ended', onPlaybackEnded);
+        this.realtimeClient?.on('error', onError);
       });
     } catch (error) {
-      console.error('OpenAI Realtime voice error:', error);
+      console.error('[CloudSpeechAdapter] OpenAI Realtime voice error:', error);
       this.emit('error', error);
       throw error;
     }
