@@ -208,7 +208,7 @@ export default function OnboardingLanding() {
                 <div className="w-14 h-14 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mb-4">
                   <Zap className="w-7 h-7 text-green-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">Global Access</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Location-Smart, Offline-Ready Projects</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">Works everywhere you go - online and offline capabilities</p>
               </div>
             </motion.div>
