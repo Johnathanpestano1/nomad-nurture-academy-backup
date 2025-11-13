@@ -193,7 +193,7 @@ export default function OnboardingLanding() {
                   <Heart className="w-7 h-7 text-blue-600" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Curricula Choice</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">Connect with like-minded families exploring the world together</p>
+                <p className="text-sm text-gray-600 leading-relaxed">Access US, UK and Australian curricula to match with location-based lessons and learning goals, giving your child a consistent worldschooling experience.</p>
               </div>
 
               <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
