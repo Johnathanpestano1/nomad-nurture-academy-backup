@@ -2521,6 +2521,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 🚀 LAUNCH-READY SUBSCRIPTION SYSTEM - Integrate subscription info routes
   subscriptionInfoRoutes(app);
 
+  // 🎓 ENHANCED CURRICULUM SYSTEM - 8 subjects + daily inspiration
+  const { setupEnhancedCurriculumRoutes } = await import('./routes/enhanced-curriculum');
+  setupEnhancedCurriculumRoutes(app);
+
   // 🚀 LAUNCH READINESS - Health Check Routes for Production Deployment
   const healthRoutes = await import('./routes/health-check');
   app.use('/api', healthRoutes.default);

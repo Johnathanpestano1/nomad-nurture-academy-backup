@@ -8,7 +8,12 @@
       "WebSearch",
       "Bash(ls:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git remote add:*)",
+      "SlashCommand(/init)",
+      "WebFetch(domain:www.notion.so)",
+      "Bash(npm run db:push:*)"
     ],
     "deny": [],
     "ask": []

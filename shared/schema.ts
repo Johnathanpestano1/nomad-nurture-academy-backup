@@ -548,3 +548,231 @@ export const insertLearningUploadSchema = createInsertSchema(learningUploads).om
   id: true,
   uploadedAt: true
 });
+
+// ============================================================================
+// ENHANCED CURRICULUM SYSTEM (8 Subjects + Daily Inspiration)
+// ============================================================================
+
+// Enhanced curriculum content table with all 8 subjects
+export const curriculumContent = pgTable("curriculum_content", {
+  id: serial("id").primaryKey(),
+  // Lesson identification
+  ageGroup: varchar("age_group", { length: 10 }).notNull(), // "4-5", "5-6", etc.
+  academicWeek: integer("academic_week").notNull(), // 1-40
+  lessonDay: integer("lesson_day").notNull(), // 1-5 (Monday-Friday)
+
+  // Lesson metadata
+  theme: varchar("theme", { length: 200 }).notNull(),
+  locationContext: varchar("location_context", { length: 100 }),
+  curriculumStandard: varchar("curriculum_standard", { length: 10 }).default('AU'),
+  totalDurationMinutes: integer("total_duration_minutes").notNull().default(180),
+
+  // Core academic subjects (5 subjects)
+  mathematicsContent: jsonb("mathematics_content").notNull(),
+  literacyContent: jsonb("literacy_content").notNull(),
+  scienceContent: jsonb("science_content").notNull(),
+  socialStudiesContent: jsonb("social_studies_content").notNull(),
+  creativeArtsContent: jsonb("creative_arts_content").notNull(),
+
+  // Elective life skills subjects (3 subjects)
+  climateChangeContent: jsonb("climate_change_content").notNull(),
+  nutritionHealthContent: jsonb("nutrition_health_content").notNull(),
+  financialLiteracyContent: jsonb("financial_literacy_content").notNull(),
+
+  // Learning support
+  dailyAssessment: jsonb("daily_assessment").notNull(),
+  aiTutorPrompts: jsonb("ai_tutor_prompts").notNull(),
+  voiceInstructions: jsonb("voice_instructions").notNull(),
+  parentNotes: text("parent_notes").notNull(),
+  extensionActivities: jsonb("extension_activities"),
+  worldschoolingConnections: jsonb("worldschooling_connections"),
+
+  // Resource requirements
+  requiredMaterials: jsonb("required_materials"),
+  preparationTime: integer("preparation_time").default(10),
+  safetyConsiderations: text("safety_considerations"),
+
+  // Quality and version control
+  contentQualityScore: integer("content_quality_score").default(85),
+  educationalAlignmentVerified: boolean("educational_alignment_verified").default(false),
+  culturalSensitivityReviewed: boolean("cultural_sensitivity_reviewed").default(false),
+
+  // Metadata
+  createdBy: varchar("created_by", { length: 100 }).default('Enhanced_AI_Generator_v2.0'),
+  version: integer("version").default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Daily inspiration content
+export const dailyInspiration = pgTable("daily_inspiration", {
+  id: serial("id").primaryKey(),
+  // Date and demographic
+  contentDate: date("content_date").notNull(),
+  ageGroup: varchar("age_group", { length: 10 }).notNull(),
+
+  // Affirmation content
+  affirmationText: text("affirmation_text").notNull(),
+  affirmationVoiceInstruction: text("affirmation_voice_instruction"),
+  affirmationActivity: text("affirmation_activity"),
+  affirmationReflectionPrompt: text("affirmation_reflection_prompt"),
+
+  // Quote content
+  quoteText: text("quote_text").notNull(),
+  quoteExplanation: text("quote_explanation").notNull(),
+  quoteDiscussionPrompt: text("quote_discussion_prompt"),
+  quoteAuthor: varchar("quote_author", { length: 100 }),
+  quoteSource: varchar("quote_source", { length: 200 }),
+
+  // Cultural and location integration
+  culturalConnection: text("cultural_connection"),
+  locationContext: varchar("location_context", { length: 100 }),
+
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Elective subjects management
+export const electiveSubjects = pgTable("elective_subjects", {
+  id: serial("id").primaryKey(),
+  // Subject identification
+  subjectCode: varchar("subject_code", { length: 50 }).notNull().unique(),
+  subjectName: varchar("subject_name", { length: 100 }).notNull(),
+  subjectDescription: text("subject_description"),
+  subjectIcon: varchar("subject_icon", { length: 50 }),
+  subjectColor: varchar("subject_color", { length: 20 }),
+
+  // Curriculum integration
+  isCoreElective: boolean("is_core_elective").default(false),
+  ageGroups: jsonb("age_groups").notNull(), // Array of age groups
+  prerequisites: jsonb("prerequisites"),
+  learningOutcomes: jsonb("learning_outcomes"),
+  assessmentCriteria: jsonb("assessment_criteria"),
+
+  // Content structure
+  weeklyProgression: jsonb("weekly_progression"),
+  dailyDurationMinutes: jsonb("daily_duration_minutes"),
+  requiredMaterials: jsonb("required_materials"),
+
+  // Subscription and access
+  requiresPremium: boolean("requires_premium").default(true),
+  launchDate: date("launch_date"),
+
+  // Status
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Offline learning packs (30-day downloadable content)
+export const offlineLearningPacks = pgTable("offline_learning_packs", {
+  id: serial("id").primaryKey(),
+  // Pack identification
+  packName: varchar("pack_name", { length: 200 }).notNull(),
+  ageGroup: varchar("age_group", { length: 10 }).notNull(),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  durationDays: integer("duration_days").notNull().default(30),
+
+  // Content specification
+  curriculumStandard: varchar("curriculum_standard", { length: 10 }).default('AU'),
+  locationContext: varchar("location_context", { length: 100 }),
+  includesElectives: boolean("includes_electives").default(true),
+  includesInspiration: boolean("includes_inspiration").default(true),
+
+  // Pack contents
+  lessonIds: jsonb("lesson_ids").notNull(), // Array of curriculum_content IDs
+  totalActivities: integer("total_activities").notNull(),
+  totalSubjects: integer("total_subjects").default(8),
+
+  // File generation
+  pdfGenerated: boolean("pdf_generated").default(false),
+  pdfFilePath: text("pdf_file_path"),
+  htmlGenerated: boolean("html_generated").default(false),
+  htmlFilePath: text("html_file_path"),
+  mobileGenerated: boolean("mobile_generated").default(false),
+  mobileFilePath: text("mobile_file_path"),
+
+  // Download tracking
+  downloadCount: integer("download_count").default(0),
+  lastDownloaded: timestamp("last_downloaded"),
+
+  // Status
+  generationStatus: varchar("generation_status", { length: 50 }).default('pending'),
+  generationStartedAt: timestamp("generation_started_at"),
+  generationCompletedAt: timestamp("generation_completed_at"),
+
+  // Metadata
+  createdForChildId: varchar("created_for_child_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Enhanced child progress tracking (all 8 subjects)
+export const enhancedChildProgress = pgTable("enhanced_child_progress", {
+  id: serial("id").primaryKey(),
+  // Child and lesson identification
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  curriculumContentId: integer("curriculum_content_id").references(() => curriculumContent.id).notNull(),
+
+  // Progress tracking
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  timeSpentMinutes: integer("time_spent_minutes").default(0),
+
+  // Subject-specific progress (all 8 subjects)
+  mathematicsCompleted: boolean("mathematics_completed").default(false),
+  mathematicsScore: integer("mathematics_score"),
+  literacyCompleted: boolean("literacy_completed").default(false),
+  literacyScore: integer("literacy_score"),
+  scienceCompleted: boolean("science_completed").default(false),
+  scienceScore: integer("science_score"),
+  socialStudiesCompleted: boolean("social_studies_completed").default(false),
+  socialStudiesScore: integer("social_studies_score"),
+  creativeArtsCompleted: boolean("creative_arts_completed").default(false),
+  creativeArtsScore: integer("creative_arts_score"),
+  climateChangeCompleted: boolean("climate_change_completed").default(false),
+  climateChangeScore: integer("climate_change_score"),
+  nutritionCompleted: boolean("nutrition_completed").default(false),
+  nutritionScore: integer("nutrition_score"),
+  financialLiteracyCompleted: boolean("financial_literacy_completed").default(false),
+  financialLiteracyScore: integer("financial_literacy_score"),
+
+  // Inspiration engagement
+  affirmationEngaged: boolean("affirmation_engaged").default(false),
+  quoteDiscussed: boolean("quote_discussed").default(false),
+
+  // Overall lesson completion
+  overallCompletionPercentage: integer("overall_completion_percentage").default(0),
+  starsEarned: integer("stars_earned").default(0),
+
+  // AI interaction tracking
+  aiTutorInteractions: integer("ai_tutor_interactions").default(0),
+  voiceInteractions: integer("voice_interactions").default(0),
+  helpRequests: integer("help_requests").default(0),
+
+  // Learning analytics
+  strugglingSubjects: jsonb("struggling_subjects"),
+  masteredSubjects: jsonb("mastered_subjects"),
+  engagementLevel: varchar("engagement_level", { length: 20 }).default('medium'),
+
+  // Parent feedback
+  parentNotes: text("parent_notes"),
+  parentRating: integer("parent_rating"),
+
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Type exports for enhanced curriculum tables
+export type CurriculumContent = typeof curriculumContent.$inferSelect;
+export type InsertCurriculumContent = typeof curriculumContent.$inferInsert;
+export type DailyInspiration = typeof dailyInspiration.$inferSelect;
+export type InsertDailyInspiration = typeof dailyInspiration.$inferInsert;
+export type ElectiveSubject = typeof electiveSubjects.$inferSelect;
+export type InsertElectiveSubject = typeof electiveSubjects.$inferInsert;
+export type OfflineLearningPack = typeof offlineLearningPacks.$inferSelect;
+export type InsertOfflineLearningPack = typeof offlineLearningPacks.$inferInsert;
+export type EnhancedChildProgress = typeof enhancedChildProgress.$inferSelect;
+export type InsertEnhancedChildProgress = typeof enhancedChildProgress.$inferInsert;
