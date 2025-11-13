@@ -765,6 +765,101 @@ export const enhancedChildProgress = pgTable("enhanced_child_progress", {
   updatedAt: timestamp("updated_at").defaultNow()
 });
 
+// Lessons table for structured lesson management
+export const lessons = pgTable("lessons", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title", { length: 200 }).notNull(),
+  subject: varchar("subject", { length: 50 }).notNull(),
+  ageGroup: varchar("age_group", { length: 10 }).notNull(),
+  gradeLevel: varchar("grade_level", { length: 20 }),
+  curriculumStandard: varchar("curriculum_standard", { length: 10 }),
+  learningObjectives: jsonb("learning_objectives").notNull(),
+  content: jsonb("content").notNull(),
+  estimatedDuration: integer("estimated_duration").notNull(),
+  difficulty: varchar("difficulty", { length: 20 }),
+  materials: jsonb("materials"),
+  prerequisites: jsonb("prerequisites"),
+  voiceEnabled: boolean("voice_enabled").default(true),
+  aiTutorEnabled: boolean("ai_tutor_enabled").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Learning context for personalized AI interactions
+export const learningContext = pgTable("learning_context", {
+  id: serial("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  currentLocation: jsonb("current_location"),
+  recentDestinations: jsonb("recent_destinations"),
+  culturalInterests: jsonb("cultural_interests"),
+  languageBackground: jsonb("language_background"),
+  learningPreferences: jsonb("learning_preferences"),
+  knownConcepts: jsonb("known_concepts"),
+  strugglingConcepts: jsonb("struggling_concepts"),
+  preferredLearningStyle: varchar("preferred_learning_style", { length: 50 }),
+  attentionSpan: integer("attention_span"),
+  optimalSessionLength: integer("optimal_session_length"),
+  bestTimeOfDay: varchar("best_time_of_day", { length: 20 }),
+  motivationalFactors: jsonb("motivational_factors"),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// Lesson sessions for tracking individual learning sessions
+export const lessonSessions = pgTable("lesson_sessions", {
+  id: varchar("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id).notNull(),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  sessionState: jsonb("session_state").notNull(),
+  totalTimeSpent: integer("total_time_spent").default(0),
+  pauseCount: integer("pause_count").default(0),
+  score: integer("score"),
+  feedback: jsonb("feedback"),
+  completionPercentage: integer("completion_percentage").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+// AI interactions tracking for lesson sessions
+export const aiInteractions = pgTable("ai_interactions", {
+  id: serial("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id),
+  sessionId: varchar("session_id").references(() => lessonSessions.id),
+  interactionType: varchar("interaction_type", { length: 50 }).notNull(),
+  userMessage: text("user_message"),
+  aiResponse: text("ai_response"),
+  context: jsonb("context"),
+  effectiveness: varchar("effectiveness", { length: 20 }),
+  helpfulnessRating: integer("helpfulness_rating"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Activity progress tracking (detailed per-activity tracking)
+export const activityProgress = pgTable("activity_progress", {
+  id: serial("id").primaryKey(),
+  childId: varchar("child_id").references(() => children.id).notNull(),
+  activityId: varchar("activity_id").notNull(),
+  lessonId: varchar("lesson_id").references(() => lessons.id),
+  sessionId: varchar("session_id").references(() => lessonSessions.id),
+  status: varchar("status", { length: 20 }).notNull().default('not_started'),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  timeSpent: integer("time_spent").default(0),
+  attempts: integer("attempts").default(0),
+  score: integer("score"),
+  correctAnswers: integer("correct_answers"),
+  incorrectAnswers: integer("incorrect_answers"),
+  hintsUsed: integer("hints_used").default(0),
+  aiAssistanceRequested: integer("ai_assistance_requested").default(0),
+  evidenceData: jsonb("evidence_data"),
+  feedback: jsonb("feedback"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
 // Type exports for enhanced curriculum tables
 export type CurriculumContent = typeof curriculumContent.$inferSelect;
 export type InsertCurriculumContent = typeof curriculumContent.$inferInsert;
@@ -776,3 +871,15 @@ export type OfflineLearningPack = typeof offlineLearningPacks.$inferSelect;
 export type InsertOfflineLearningPack = typeof offlineLearningPacks.$inferInsert;
 export type EnhancedChildProgress = typeof enhancedChildProgress.$inferSelect;
 export type InsertEnhancedChildProgress = typeof enhancedChildProgress.$inferInsert;
+
+// Type exports for lesson system
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = typeof lessons.$inferInsert;
+export type LearningContext = typeof learningContext.$inferSelect;
+export type InsertLearningContext = typeof learningContext.$inferInsert;
+export type LessonSession = typeof lessonSessions.$inferSelect;
+export type InsertLessonSession = typeof lessonSessions.$inferInsert;
+export type AIInteraction = typeof aiInteractions.$inferSelect;
+export type InsertAIInteraction = typeof aiInteractions.$inferInsert;
+export type ActivityProgress = typeof activityProgress.$inferSelect;
+export type InsertActivityProgress = typeof activityProgress.$inferInsert;

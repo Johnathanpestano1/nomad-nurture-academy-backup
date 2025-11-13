@@ -23,7 +23,7 @@ export function setupEnhancedCurriculumRoutes(app: Express) {
    * GET /api/curriculum/daily/:childId/:date
    * Get complete daily curriculum for a child (all 8 subjects)
    */
-  app.get('/api/curriculum/daily/:childId/:date', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+  app.get('/api/curriculum/daily/:childId/:date', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { childId, date } = req.params;
       const userId = getUserId(req);
@@ -138,7 +138,7 @@ export function setupEnhancedCurriculumRoutes(app: Express) {
    * GET /api/curriculum/week/:childId/:week
    * Get full week of curriculum (5 days)
    */
-  app.get('/api/curriculum/week/:childId/:week', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+  app.get('/api/curriculum/week/:childId/:week', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { childId, week } = req.params;
       const userId = getUserId(req);
@@ -275,7 +275,7 @@ export function setupEnhancedCurriculumRoutes(app: Express) {
    * POST /api/curriculum/progress
    * Update child's progress for a specific lesson
    */
-  app.post('/api/curriculum/progress', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+  app.post('/api/curriculum/progress', isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req);
       if (!userId) {
