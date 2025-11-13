@@ -77,7 +77,7 @@ export default function OnboardingLanding() {
     },
     {
       icon: <Sparkles className="w-5 h-5" />,
-      title: "Free forever plan",
+      title: "Free Forever Plan",
       description: "Plus try 3 free activities before signup - no credit card required"
     }
   ];
