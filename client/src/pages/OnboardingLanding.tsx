@@ -192,7 +192,7 @@ export default function OnboardingLanding() {
                 <div className="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-4">
                   <Heart className="w-7 h-7 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">Trusted Community</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Curricula Choice</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">Connect with like-minded families exploring the world together</p>
               </div>
 
