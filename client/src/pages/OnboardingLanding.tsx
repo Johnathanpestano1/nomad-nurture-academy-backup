@@ -150,7 +150,7 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-lg md:text-xl lg:text-2xl text-gray-700 mb-12 leading-relaxed max-w-4xl mx-auto font-medium"
             >
-              The only education platform where children explore the world, master accredited curricula, and unlock personalized adventures—driven by advanced AI, designed for life on the move.
+              AI tutors, multi-country curricula (US/UK/Australia), and offline-ready, location-aware learning for ages 4–12.
             </motion.h2>
 
             {/* Primary CTA - moved above the cards */}
