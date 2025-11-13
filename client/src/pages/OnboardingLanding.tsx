@@ -201,7 +201,7 @@ export default function OnboardingLanding() {
                   <MapPin className="w-7 h-7 text-purple-600" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Learning Journeys</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">Interactive adventures that bring cultures and subjects to life</p>
+                <p className="text-sm text-gray-600 leading-relaxed">A dedicated AI tutor for each child that personalizes instruction, pacing, and feedback in real time—seamless support for on-the-move learning.</p>
               </div>
 
               <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-gray-100 hover:shadow-lg transition-all duration-300">
