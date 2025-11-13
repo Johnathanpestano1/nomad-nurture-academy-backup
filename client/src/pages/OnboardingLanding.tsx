@@ -209,7 +209,7 @@ export default function OnboardingLanding() {
                   <Zap className="w-7 h-7 text-green-600" />
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">Location-Smart, Offline-Ready Projects</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">Works everywhere you go - online and offline capabilities</p>
+                <p className="text-sm text-gray-600 leading-relaxed">Worldschooling projects aligned to your surroundings, designed to work offline when needed, so learning continues anywhere.</p>
               </div>
             </motion.div>
           </motion.div>
