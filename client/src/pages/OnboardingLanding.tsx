@@ -68,7 +68,7 @@ export default function OnboardingLanding() {
     {
       icon: <BookOpen className="w-5 h-5" />,
       title: "Age-Tailored Activities",
-      description: "Perfect for ages 2-12 with content that grows with your child"
+      description: "Perfect for ages 4-12 with content that grows with your child"
     },
     {
       icon: <Users className="w-5 h-5" />,
