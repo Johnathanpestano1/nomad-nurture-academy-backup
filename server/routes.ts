@@ -1031,17 +1031,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = getUserId(req);
       
-      // Zod validation schema for onboarding data
+      // Zod validation schema for onboarding data - matches frontend payload
       const completeOnboardingSchema = z.object({
         childName: z.string().min(1),
         childAge: z.number().min(2).max(18),
-        learningStyle: z.string().optional(),
+        gradeLevel: z.string().optional(),
+        learningStyle: z.string().optional(), // Frontend sends as comma-separated string
         interests: z.array(z.string()).default([]),
-        educationalStandards: z.enum(['AU', 'UK', 'US']).default('AU'),
-        focusAreas: z.array(z.string()).default([]),
+        homeCountry: z.string().default('US'),
         currentLocation: z.string().optional(),
-        voicePreference: z.string().default('neutral'),
-        primaryLanguage: z.string().default('English'),
+        culturalInterests: z.array(z.string()).default([]),
+        preferredCurriculum: z.enum(['AU', 'UK', 'US', 'IB']).default('US'),
+        languagePreferences: z.object({
+          primaryLanguage: z.string().default('English'),
+          secondaryLanguages: z.array(z.string()).default([])
+        }).optional(),
+        electives: z.array(z.string()).default([]),
+        learningPreferences: z.object({
+          learningGoals: z.string().optional(),
+          preferredSchedule: z.string().optional(),
+          weeklyGoal: z.string().optional(),
+          learningStyle: z.array(z.string()).default([]),
+          primaryLanguage: z.string().default('English')
+        }).optional(),
+        aiPreferences: z.any().optional(), // Complex nested object, validate separately if needed
       });
       
       const validationResult = completeOnboardingSchema.safeParse(req.body);
@@ -1066,49 +1079,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: childId,
         parentId: userId,
         name: onboardingData.childName,
-        age: parseInt(onboardingData.childAge) || 6,
-        gradeLevel: calculateGradeLevel(onboardingData.childAge),
+        age: Number.parseInt(String(onboardingData.childAge ?? 6)),
+        gradeLevel: onboardingData.gradeLevel || calculateGradeLevel(onboardingData.childAge),
         learningStyle: onboardingData.learningStyle || null,
         interests: onboardingData.interests || [],
         
-        // Curriculum preferences
-        preferredCurriculum: onboardingData.educationalStandards || 'AU',
-        electives: onboardingData.focusAreas || [],
+        // Curriculum preferences - use fields as sent by frontend
+        preferredCurriculum: onboardingData.preferredCurriculum || 'US',
+        electives: onboardingData.electives || [],
         
-        // Location and travel context
-        homeCountry: 'AU', // Default to AU since most users are likely Australian
-        currentLocation: onboardingData.currentLocation || 'AU',
+        // Location and travel context - both are now ISO country codes from Select dropdowns
+        homeCountry: onboardingData.homeCountry || 'US',
+        currentLocation: {
+          country: onboardingData.currentLocation || onboardingData.homeCountry || 'US',
+          countryCode: onboardingData.currentLocation || onboardingData.homeCountry || 'US',
+          city: ''
+        },
         culturalInterests: onboardingData.culturalInterests || [],
         
-        // Learning preferences stored in JSONB
-        learningPreferences: {
-          learningGoals: onboardingData.learningGoals || null,
-          preferredSchedule: onboardingData.preferredSchedule || null,
-          weeklyGoal: onboardingData.weeklyGoal || null,
-          learningStyle: onboardingData.learningStyle || [],
-          primaryLanguage: onboardingData.primaryLanguage || 'English'
+        // Learning preferences - merge with frontend-provided data
+        learningPreferences: onboardingData.learningPreferences || {
+          learningGoals: null,
+          preferredSchedule: null,
+          weeklyGoal: null,
+          learningStyle: [],
+          primaryLanguage: 'English'
         },
         
-        // Language preferences
-        languagePreferences: {
-          primaryLanguage: onboardingData.primaryLanguage || 'English',
-          secondaryLanguages: onboardingData.additionalLanguages || []
+        // Language preferences - use frontend-provided data
+        primaryLanguage: onboardingData.languagePreferences?.primaryLanguage || 'English',
+        languagePreferences: onboardingData.languagePreferences || {
+          primaryLanguage: 'English',
+          secondaryLanguages: []
         },
         
-        // AI preferences with basic companion setup
-        aiPreferences: {
+        // AI preferences - use frontend-provided data with fallback defaults
+        aiPreferences: onboardingData.aiPreferences || {
           companion: {
-            name: onboardingData.childName ? `${onboardingData.childName}'s Helper` : 'Learning Buddy',
-            personality: 'friendly',
-            avatar: 'explorer',
-            backstory: `Hi! I'm your learning companion, ready to explore the world with you!`
+            name: 'Lyla',
+            personality: 'encouraging',
+            avatar: 'default'
           },
           voiceSettings: {
             enabled: true,
-            preference: onboardingData.voicePreference || 'neutral',
-            gender: 'neutral',
             style: 'warm',
-            accent: 'neutral',
             speed: 1.0,
             pitch: 1.0
           },
@@ -1116,11 +1130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             explanationDepth: 'detailed',
             encouragementLevel: 'moderate',
             challengeLevel: 'medium',
-            preferredSubjects: onboardingData.focusAreas || [],
-            interests: onboardingData.interests || [],
-            primaryLanguage: onboardingData.primaryLanguage || 'English',
-            weeklyGoal: onboardingData.weeklyGoal || null,
-            preferredSchedule: onboardingData.preferredSchedule || null
+            preferredSubjects: [],
+            interests: [],
+            primaryLanguage: 'English'
           }
         }
       };

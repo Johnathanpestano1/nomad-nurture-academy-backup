@@ -631,19 +631,38 @@ export default function PostSubscriptionOnboarding() {
                 </Select>
               </div>
 
-              {/* Current Location */}
+              {/* Current Location - Country */}
               <div className="space-y-2">
-                <Label htmlFor="current-location">
+                <Label htmlFor="current-location-country">
                   <MapPin className="inline w-4 h-4 mr-1" />
-                  Current Location (Country/City)
+                  Current Location
                 </Label>
-                <Input
-                  id="current-location"
-                  value={formData.currentLocation}
-                  onChange={(e) => setFormData({...formData, currentLocation: e.target.value})}
-                  placeholder="e.g., Barcelona, Spain or Thailand"
-                  data-testid="input-current-location"
-                />
+                <Select 
+                  value={formData.currentLocation} 
+                  onValueChange={(value) => setFormData({...formData, currentLocation: value})}
+                >
+                  <SelectTrigger data-testid="select-current-location">
+                    <SelectValue placeholder="Select current country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="US">🇺🇸 United States</SelectItem>
+                    <SelectItem value="CA">🇨🇦 Canada</SelectItem>
+                    <SelectItem value="AU">🇦🇺 Australia</SelectItem>
+                    <SelectItem value="UK">🇬🇧 United Kingdom</SelectItem>
+                    <SelectItem value="DE">🇩🇪 Germany</SelectItem>
+                    <SelectItem value="FR">🇫🇷 France</SelectItem>
+                    <SelectItem value="ES">🇪🇸 Spain</SelectItem>
+                    <SelectItem value="IT">🇮🇹 Italy</SelectItem>
+                    <SelectItem value="NZ">🇳🇿 New Zealand</SelectItem>
+                    <SelectItem value="JP">🇯🇵 Japan</SelectItem>
+                    <SelectItem value="NL">🇳🇱 Netherlands</SelectItem>
+                    <SelectItem value="PT">🇵🇹 Portugal</SelectItem>
+                    <SelectItem value="MX">🇲🇽 Mexico</SelectItem>
+                    <SelectItem value="TH">🇹🇭 Thailand</SelectItem>
+                    <SelectItem value="BR">🇧🇷 Brazil</SelectItem>
+                    <SelectItem value="other">🌍 Other</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Planned Destinations */}
