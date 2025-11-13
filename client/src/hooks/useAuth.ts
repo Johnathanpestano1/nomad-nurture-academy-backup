@@ -1,54 +1,76 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import type { User } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 
-export function useAuth() {
-  const [autoAuthAttempted, setAutoAuthAttempted] = useState(false);
-  const [isAutoAuthenticating, setIsAutoAuthenticating] = useState(false);
-  const initRef = useRef(false);
+// Global singleton for auto-authentication to prevent multiple simultaneous calls
+let globalAutoAuthPromise: Promise<void> | null = null;
+let globalAutoAuthCompleted = false;
+
+function ensureSingleAutoAuth(): Promise<void> {
+  if (globalAutoAuthCompleted) {
+    return Promise.resolve();
+  }
   
-  // Auto-authentication for development environment (run once)
+  if (globalAutoAuthPromise) {
+    return globalAutoAuthPromise;
+  }
+  
+  const isDev = import.meta.env.DEV;
+  
+  if (!isDev) {
+    globalAutoAuthCompleted = true;
+    return Promise.resolve();
+  }
+  
+  console.log('🎭 Starting auto-authentication for development (singleton)...');
+  
+  globalAutoAuthPromise = fetch('/api/auth/demo-login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include'
+  })
+  .then(response => response.json())
+  .then(result => {
+    console.log('🎭 Auto-authentication result:', result);
+    if (result.success) {
+      console.log('✅ Auto-authentication successful');
+      globalAutoAuthCompleted = true; // Only mark complete on success
+      // Clear any cached 401 responses and refetch
+      queryClient.removeQueries({ queryKey: ["/api/auth/user"] });
+    } else {
+      console.warn('⚠️ Auto-authentication failed:', result);
+      // Don't mark as completed - allow retry
+    }
+  })
+  .catch(error => {
+    console.error('❌ Auto-authentication error:', error);
+    // Don't mark as completed - allow retry on network errors
+  })
+  .finally(() => {
+    globalAutoAuthPromise = null; // Always clear promise to allow retry
+  });
+  
+  return globalAutoAuthPromise;
+}
+
+export function useAuth() {
+  const [autoAuthAttempted, setAutoAuthAttempted] = useState(globalAutoAuthCompleted);
+  const [isAutoAuthenticating, setIsAutoAuthenticating] = useState(false);
+  
+  // Auto-authentication for development environment (singleton)
   useEffect(() => {
-    if (initRef.current) return;
-    initRef.current = true;
+    if (globalAutoAuthCompleted) {
+      setAutoAuthAttempted(true);
+      return;
+    }
     
-    // Use Vite's built-in development flag - this is more secure than process.env checks
-    // import.meta.env.DEV is only true in development, false in production builds
-    const isDev = import.meta.env.DEV;
-    
-    if (isDev) {
-      setIsAutoAuthenticating(true);
-      
-      console.log('🎭 Starting auto-authentication for development...');
-      
-      // Attempt auto-authentication before starting user query
-      fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      })
-      .then(response => response.json())
-      .then(result => {
-        console.log('🎭 Auto-authentication result:', result);
-        if (result.success) {
-          console.log('✅ Auto-authentication successful');
-          // Clear any cached 401 responses and refetch
-          queryClient.removeQueries({ queryKey: ["/api/auth/user"] });
-        } else {
-          console.warn('⚠️ Auto-authentication failed:', result);
-        }
-      })
-      .catch(error => {
-        console.error('❌ Auto-authentication error:', error);
-      })
+    setIsAutoAuthenticating(true);
+    ensureSingleAutoAuth()
       .finally(() => {
         setIsAutoAuthenticating(false);
         setAutoAuthAttempted(true);
       });
-    } else {
-      setAutoAuthAttempted(true);
-    }
   }, []);
   
   // Only start the user query after auto-authentication is complete

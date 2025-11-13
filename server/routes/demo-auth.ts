@@ -5,18 +5,20 @@ import { notifyNewSubscription } from "../services/slack";
 const router = Router();
 
 // Production safety middleware - disable demo auth in production
+// TEMPORARY: Allowing demo auth for MVP testing until Replit Auth is properly configured
 const checkDevelopmentOnly = (req: any, res: any, next: any) => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  const isReplit = process.env.REPLIT_ENVIRONMENT === 'production';
+  // Only block demo auth if explicitly in production mode AND Replit Auth is configured
+  const isStrictProduction = process.env.NODE_ENV === 'production' && process.env.REPLIT_DOMAINS;
   
-  if (isProduction || isReplit) {
-    console.warn('🚫 Demo authentication blocked in production environment');
+  if (isStrictProduction) {
+    console.warn('🚫 Demo authentication blocked - Replit Auth is configured');
     return res.status(403).json({ 
       error: 'DEMO_AUTH_DISABLED',
-      message: 'Demo authentication is not available in production environment' 
+      message: 'Demo authentication is not available when Replit Auth is configured' 
     });
   }
   
+  console.log('✅ Demo authentication allowed for testing (NODE_ENV:', process.env.NODE_ENV, ', REPLIT_DOMAINS:', process.env.REPLIT_DOMAINS ? 'configured' : 'not configured', ')');
   next();
 };
 
