@@ -140,9 +140,7 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-tight"
             >
-              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-                Empowering Worldschooling Families with AI-Powered Global Learning
-              </span>
+              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">Worldschooling Online Platform for Traveling Families</span>
             </motion.h1>
 
             {/* Subtitle */}
@@ -217,7 +215,6 @@ export default function OnboardingLanding() {
           </motion.div>
         </div>
       </div>
-
       {/* Features Grid */}
       <div className="container mx-auto px-4 py-16 bg-white">
         <motion.div
@@ -253,7 +250,6 @@ export default function OnboardingLanding() {
           </div>
         </motion.div>
       </div>
-
       {/* Sample Activities Preview - Gamified Version */}
       <div id="activities-section" className="container mx-auto px-4 py-16">
         <motion.div
@@ -475,7 +471,6 @@ export default function OnboardingLanding() {
           <p className="text-xs text-gray-500 mt-2">⚡ Takes just 10 minutes • No email required</p>
         </div>
       </div>
-
       {/* Testimonials */}
       <div className="container mx-auto px-4 py-16 bg-gray-50">
         <motion.div
@@ -514,7 +509,6 @@ export default function OnboardingLanding() {
           </div>
         </motion.div>
       </div>
-
       {/* CTA Section */}
       <div className="container mx-auto px-4 py-16">
         <motion.div
