@@ -178,7 +178,7 @@ export default function OnboardingLanding() {
               transition={{ duration: 0.8, delay: 0.6 }}
               className="text-sm text-gray-500 font-medium mb-10"
             >
-              No credit card required. Experience three inspiring classes!
+              No credit card required. Free forever option. Experience three inspiring classes!
             </motion.p>
 
             {/* Value propositions in clean 3-column layout */}
