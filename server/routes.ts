@@ -2000,6 +2000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Mount voice routes
   // app.use("/api/voice", voiceRoutes);
+  app.use("/api/realtime", realtimeProxyRoutes);
 
   // // Subscription status endpoint (required by child-learning.tsx)
   app.get(
