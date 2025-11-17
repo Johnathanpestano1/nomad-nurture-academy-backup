@@ -66,7 +66,7 @@ async function generateLocationRecommendations(
           .replace(/^,\s*/, "")
       : location || "Unknown";
 
-  const recommendations = {
+  export function registerRoutesconst recommendations = {
     cultural: [] as string[],
     outdoor: [] as string[],
     educational: [] as string[],
@@ -506,14 +506,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     !process.env.NODE_ENV
   ) {
     const demoAuthRoutes = await import("./routes/demo-auth");
-    app.use("/api/auth", demoAuthRoutes.default);
+      /api/voice/realtime
+        ("/api/auth", demoAuthRoutes.default);
     console.log("🎭 Demo auth routes enabled for development environment");
   } else {
     console.log(
       "🔒 Demo auth routes DISABLED for production environment (NODE_ENV=" +
         process.env.NODE_ENV +
         ")",
-    );
+    http.createServer);
   }
 
   // Import and register child profile routes
